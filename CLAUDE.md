@@ -46,7 +46,7 @@ Validation happens at three levels:
 - **`classes/`** — 6 base classes (warrior, mage, healer, archer, rogue, artisan), each with `skills.json` and `passives.json`. Also `common_passives.json` (10 universal passives) and `_classes_index.json` (6 classes x 4 subclasses x 2 tier3 = 48 tier3 specs)
 - **`combat/`** — Targeting system (`targeting.json` : patterns de zone. Seule la clé `patterns` est lue par le moteur, le reste du fichier est documentaire), LoS mechanics, ability ideas
 - **`config/`** — Combat formulas (`combat.json`), game constants (`game.json`), monster AI (`monster_ai.json`), skill system (`skill_system.json`), role tags (`roles.json`), monster skill scaling, **monster scaling model (`monster_scaling_model.json`: derived-stats architecture — see Monster Structure)**, **récompenses (`rewards.json`: propriétaire unique XP/or/drop — voir « Récompenses »)**
-- **`entities/`** — Monsters (`monsters.json`), NPCs, boss mechanics, summons (`summons.json`: max 6/team), monster variants, healer/support monsters
+- **`entities/`** — Monsters (`monsters.json`, optional `phases` = kit swap at X % HP), NPCs, summons (`summons.json`: max 6/team), monster variants, healer/support monsters
 - **`items/`** — Equipment (10 slots, 5 rarities, T1-T5 scaling), consumables, materials, affixes, panoplies (25 sets with intentional Hebrew names), loot tables, currencies, substat crafting system
 - **`stats/`** — 40+ stat definitions, class base stats, growth rates, status effect definitions with IDs (`stats/status_effects.json` is the single canonical source for all status effects — definitions, balance rules, durations, stacking, formulas)
 - **`systems/`** — Economy, guilds, achievements, PvP, leaderboards, enhancement, keystones (max 1 active, radical gameplay modifiers), Koro cards (cross-class skills, C/B/A/S/SS ranks), encounter stars (0-5 difficulty), boutique/battle pass, daily rewards, social, progression
@@ -213,6 +213,27 @@ le seul outil du Rogue contre ce qu'il ne peut pas atteindre, la LoS les viderai
 - **`roster_status` (2026-08-02)** : `active` (défaut) = le monstre est dans le roster jouable ; `shelved` = parqué hors rotation (scaffolding endgame lv50-100 + échelle bosses Fissure pas encore dessinée). Le layer de spawn/presence ne sort QUE les `active`. **`art_pending: true`** = le sprite n'existe pas encore côté client (`kanarion_front/assets/monsters/`), tourne sur le fallback silhouette grise. **État courant : 107 active(art ok) + 16 active(art_pending, dont chaîne Edric = Acte 1 prioritaire) + 54 shelved.** Rien n'est supprimé (préserve refs quêtes/donjons + lore). Voir mémoire `project_monster_affix_refactor`. Le système préfixe/suffixe (affixe) sera rebâti proprement plus tard sur cette base saine.
 - **Tags catalog:** beast, humanoid, undead, elemental, demon, corrupted, ranged, melee, caster, tank, swarm, elite, boss, assassin, healer, support, artillery
 - Loot table `item_id` references must exist in items files (CI validates this)
+
+### Mécaniques de cases, phases de boss, visée IA (2026-10-20)
+
+Design : `_meta/carnet/rares_et_mecaniques_cases.md` §3-§4. Valeurs des briques livrées « à valider ».
+
+- **`cell_mechanic`** (bloc d'un SORT, joueur ou monstre ; schéma fermé, le combat refuse de démarrer sur une clé inconnue) : le sort ne frappe plus ses cibles, il POSE des cases.
+  - `selector` : `pattern` (motif du sort autour de la case visée), `rows` / `columns` (`count` lignes au hasard dans la moitié visée), `checkerboard`, `ring` (`ring: [inner, outer]` autour de la cible, centre sûr), `under_targets` (la case de chaque cible).
+  - `affects` : `enemies` / `allies` / `all` (aussi la moitié du plateau où l'on tire).
+  - `delay` (s) : frappe différée DÉTACHÉE du lanceur (annonce case par case, impact même s'il est interrompu ou mort). 0 = impact immédiat.
+  - `lethal: true` : vrai one-shot (ni bouclier ni invulnérabilité ni sauvetage). Exige `delay` ≥ recharge de pas (`combat.json movement_cooldown`, 8 s) + réaction (`timing.cell_mechanic_reaction_ticks`), sinon le service combat refuse de démarrer ; à l'exécution, chaque cible garde une case sûre atteignable (sinon sa case est épargnée).
+  - `min_safe_cells` (défaut 1) : la zone de tirage n'est jamais entièrement condamnée.
+  - `impact` (défaut true) : l'impact applique les dégâts et les `effects` du sort ; `zone` : `duration`, `tick_interval`, `damage_percent` (% de la puissance du sort) et/ou `effect` + `stacks` + `effect_duration`, à chaque intervalle.
+  - Les briques génériques vivent dans `skills/monster_skills.json` → `archetype_skills.mecaniques_cases` (aucun monstre ne les porte ; tests et démo dev).
+  - Vocabulaire repris de l'ancien `entities/boss_mechanics.json`, supprimé le 2026-10-20 (jamais lu par le serveur).
+- **`phases`** (monstre, `entities/monsters.json`, optionnel) : `[{id, hp_below_percent, skills}]`, seuils strictement décroissants ; à ce seuil le kit COMPLET est remplacé. Distinct de `config/monster_ai.json boss_phases` (rythme global de tous les boss).
+- **`aoe_aim`** (sort, optionnel) : `primary` (défaut) ou `max_targets` (l'IA centre la zone là où elle touche le plus de cibles ; un joueur n'est jamais revisé).
+- **Cases bloquées** : pas de système d'obstacle, ce sont des invocations (`summon`) ; une invocation ennemie bloque la ligne de vue des joueurs (testé).
+
+### Élites et boss rares (`world/zones.json` → zone → `rare_spawns[]`, 2026-10-20)
+
+Un exemplaire par entrée ; `respawn_minutes` après la MORT (chemin propre, jamais la file globale 60-180 s) ; un des `spawn_points` au hasard, jamais deux fois de suite le même ; points hors zones sûres et dans `area_limit` (presence refuse de démarrer sinon) ; une défaite des joueurs le remet en place tout de suite, réengageable par n'importe qui ; combat réservé au groupe qui engage (marqueur verrouillé) ; aucune annonce. Champs : `id`, `enabled`, `monster_id`, `level`, `star_level`, `pack` (`[{monster_id, count}]`, optionnel), `respawn_minutes`, `spawn_points` (`[[x, y], ...]`). L'exemple livré (`rare_exemple_bois_des_loups`) est DÉSACTIVÉ, à valider.
 
 ### Mercenary Structure (`entities/mercenaries.json`)
 Bots IA hires par les joueurs, jouent les classes du jeu en combat (1 par character max v1, persiste 24h Redis cote backend). Reutilises pour bots PvP futurs (juste `source_mode` et `balance_profile` differents).

@@ -5655,6 +5655,303 @@
           "range": 4
         }
       ]
+    },
+    "mecaniques_cases": {
+      "_comment": "Briques de mecaniques de cases (2026-10-20, carnet rares_et_mecaniques_cases.md §3). Sorts GENERIQUES, portes par aucun monstre du jeu : ils servent aux tests du vrai chemin runtime et a la demo dev (tools/dev/cell_mechanics_demo). Un boss les recoit par son kit (monsters.json skills / phases) quand Charleston le decide. Valeurs a valider.",
+      "pool": [
+        {
+          "id": "skill_mech_rangee_ardente",
+          "name_fr": "Rangee ardente",
+          "name_en": "Burning Row",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 120,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "Une rangee entiere du camp adverse est annoncee, puis s'embrase 4 s plus tard : 120% ATK degats magiques, et la rangee brule 15 s (20% de ces degats et Brulure chaque seconde).",
+          "description_en": "A whole row of the enemy side is announced, then ignites 4 s later: 120% ATK magic damage, and the row keeps burning for 15 s (20% of that damage and Burn every second).",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "zone",
+            "cell_mechanic"
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 12,
+          "cell_mechanic": {
+            "selector": "rows",
+            "count": 1,
+            "affects": "enemies",
+            "delay": 4.0,
+            "zone": {
+              "duration": 15.0,
+              "tick_interval": 1.0,
+              "damage_percent": 20,
+              "effect": "burn",
+              "stacks": 1,
+              "effect_duration": 3.0
+            }
+          }
+        },
+        {
+          "id": "skill_mech_colonne_differee",
+          "name_fr": "Colonne differee",
+          "name_en": "Delayed Column",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 200,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "Une colonne du camp adverse est marquee ; 3 s plus tard elle est frappee (200% ATK degats magiques), meme si le lanceur a ete interrompu ou abattu entre-temps.",
+          "description_en": "A column of the enemy side is marked; 3 s later it is struck (200% ATK magic damage), even if the caster was interrupted or slain in the meantime.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "delayed",
+            "cell_mechanic"
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 12,
+          "cell_mechanic": {
+            "selector": "columns",
+            "count": 1,
+            "affects": "enemies",
+            "delay": 3.0
+          }
+        },
+        {
+          "id": "skill_mech_damier_mortel",
+          "name_fr": "Damier mortel",
+          "name_en": "Deadly Checkerboard",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 30.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "Une case sur deux du camp adverse est annoncee comme mortelle. 10 s plus tard, quiconque s'y trouve encore est tue sur le coup. Chaque cible a toujours une case sure a sa portee.",
+          "description_en": "Every other cell of the enemy side is announced as deadly. 10 s later, anyone still standing on one is killed outright. Every target always has a safe cell within reach.",
+          "tags": [
+            "aoe",
+            "telegraph",
+            "lethal",
+            "cell_mechanic"
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 12,
+          "cell_mechanic": {
+            "selector": "checkerboard",
+            "affects": "enemies",
+            "delay": 10.0,
+            "lethal": true
+          }
+        },
+        {
+          "id": "skill_mech_anneau",
+          "name_fr": "Anneau",
+          "name_en": "Ring",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 150,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "Un anneau de cases est annonce autour de la cible, son centre reste sur ; 4 s plus tard l'anneau frappe (150% ATK degats magiques).",
+          "description_en": "A ring of cells is announced around the target, its centre stays safe; 4 s later the ring strikes (150% ATK magic damage).",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "cell_mechanic"
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 12,
+          "cell_mechanic": {
+            "selector": "ring",
+            "ring": [
+              1,
+              2
+            ],
+            "affects": "enemies",
+            "delay": 4.0
+          }
+        },
+        {
+          "id": "skill_mech_sous_chacun",
+          "name_fr": "Sous chacun",
+          "name_en": "Under Everyone",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 140,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "La case de chaque ennemi est marquee ; 5 s plus tard elle frappe (140% ATK degats magiques) et ralentit (3 s). Il suffit de bouger d'une case.",
+          "description_en": "Every enemy's cell is marked; 5 s later it strikes (140% ATK magic damage) and slows (3 s). Stepping one cell away is enough.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "cell_mechanic"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "slow",
+              "duration": 3.0,
+              "stacks_to_apply": 1
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 12,
+          "cell_mechanic": {
+            "selector": "under_targets",
+            "affects": "enemies",
+            "delay": 5.0
+          }
+        },
+        {
+          "id": "skill_mech_sol_ardent",
+          "name_fr": "Sol ardent",
+          "name_en": "Burning Ground",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "Embrase le sol vise (2x2) pendant 8 s : chaque seconde, Brulure sur les ennemis qui s'y tiennent. Utilisable aussi par un joueur.",
+          "description_en": "Sets the targeted ground (2x2) ablaze for 8 s: every second, Burn on the enemies standing there. Usable by a player too.",
+          "tags": [
+            "aoe",
+            "zone",
+            "cell_mechanic"
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": 12,
+          "cell_mechanic": {
+            "selector": "pattern",
+            "affects": "enemies",
+            "delay": 0.0,
+            "impact": false,
+            "zone": {
+              "duration": 8.0,
+              "tick_interval": 1.0,
+              "effect": "burn",
+              "stacks": 1,
+              "effect_duration": 3.0
+            }
+          }
+        },
+        {
+          "id": "skill_mech_eclat_groupe",
+          "name_fr": "Eclat groupe",
+          "name_en": "Clustered Burst",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "rect_3x3",
+          "damage_type": "magical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 130,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_fire",
+          "description_fr": "Zone 3x3 qui inflige 130% ATK degats magiques. L'IA la centre la ou elle touche le plus d'ennemis (aoe_aim max_targets).",
+          "description_en": "3x3 area dealing 130% ATK magic damage. The AI centres it where it hits the most enemies (aoe_aim max_targets).",
+          "tags": [
+            "damage",
+            "aoe"
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "rect_3x3"
+          },
+          "range": 12,
+          "aoe_aim": "max_targets"
+        }
+      ]
     }
   }
 }
