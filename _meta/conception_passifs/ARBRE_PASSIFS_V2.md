@@ -69,24 +69,24 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| 0 → 12 | Force (+2 attaque et +2 magie par rang), Œil vif (+1 % de chance critique par rang), Tranchant (+5 dégâts critiques par rang), Visée (+3 précision par rang) |
+| 0 → 12 | Force (+3 attaque par rang), Puissance (+2 attaque par rang), Œil vif (+2 % de chance critique par rang), Tranchant (+5 dégâts critiques par rang) |
 | **15** | *Exécution* (+15 % de dégâts contre une cible sous 30 % de ses PV) **ou** *Premier sang* (+6 % de chance critique et +10 dégâts critiques) ⚠ à valider. Détour à 20 : *Allonge* (+1 portée à tes sorts offensifs dont la portée de base est d'au moins 3) |
-| 15 → 30 | Poigne (+3 attaque et +3 magie par rang), Œil de lynx (+1 % de chance critique par rang) ; ou Vigueur (+2 % d'attaque et +2 % de magie par rang), Férocité (+1 % de dégâts infligés par rang) |
+| 15 → 30 | Poigne (+4 attaque par rang), Œil de lynx (+1 % de chance critique par rang) ; ou Vigueur (+3 % d'attaque par rang), Férocité (+1 % de dégâts infligés par rang) |
 | **30** | 1 sur 3 : *Lame : instinct du tueur* (Après un coup critique : +10 % de chance critique pendant 3 s), *Brute : percée* (+10 pénétration d'armure et +10 pénétration magique), *Cadence : élan* (+8 % de vitesse d'incantation et +4 % de dégâts infligés) ⚠ à valider |
-| 30 → 50 | Létalité (+4 dégâts critiques par rang), Point faible (+1 % de chance critique par rang), Main sûre (+3 précision par rang) ; ou Carnage (+1,2 % de dégâts infligés par rang), Puissance brute (+2 % d'attaque et +2 % de magie par rang), Perforation (+1,5 pénétration d'armure et +1,5 pénétration magique par rang) |
+| 30 → 50 | Létalité (+4 dégâts critiques par rang), Point faible (+1 % de chance critique par rang), Main sûre (+3 précision par rang) ; ou Carnage (+1,2 % de dégâts infligés par rang), Puissance brute (+3 % d'attaque par rang), Perforation (+2 pénétration d'armure par rang) |
 | **50** | *Acharnement* (+10 % de dégâts infligés) ⚠ à valider **ou** *Brise-garde* (+12 pénétration d'armure et +12 pénétration magique) ⚠ à valider. Détour à 55 : *Soif de sang* (+6 % de vol de vie et +6 % de vol de sort) ⚠ à valider |
-| 50 → 75 | Maîtrise : carnage (+1,5 % de dégâts infligés par rang), Maîtrise : coup mortel (+1 % de chance critique et +3 dégâts critiques par rang), Maîtrise : puissance (+2 % d'attaque et +2 % de magie par rang) |
+| 50 → 75 | Maîtrise : carnage (+1,5 % de dégâts infligés par rang), Maîtrise : coup mortel (+1 % de chance critique et +3 dégâts critiques par rang), Maîtrise : puissance (+3 % d'attaque par rang) |
 | **75 méga** | *Coup Fatal* (Tes coups critiques réduisent de 1 s la recharge du sort lancé. +50 dégâts critiques. Contrepartie : -10 % de dégâts infligés) ⚠ à valider **ou** *Déchaînement* (+35 % de dégâts infligés. Contrepartie : -30 % de soins reçus et -15 % de PV max) |
 ## Bras Défense
 
 | Distance | Contenu |
 |---|---|
 | Graine (feuille du centre) | Carrure (+12 PV max par rang) ⚠ à valider |
-| 0 → 12 | Peau dure (+2 armure par rang), Constitution (+12 PV max par rang), Esprit calme (+2 résistance magique par rang), Pas léger (+1 esquive par rang) |
+| 0 → 12 | Peau dure (+2 armure par rang), Constitution (+12 PV max par rang), Esprit calme (+2 résistance magique par rang), Pas léger (+3 esquive par rang) |
 | **15** | *Peau de fer* (-15 % de dégâts reçus des attaques de zone) **ou** *Position tenue* (Si tu ne t'es pas déplacé depuis 3 s : -10 % de dégâts reçus). Détour à 20 : *Sang-froid* (-12 % de dégâts reçus des ennemis à plus de 3 cases) |
 | 15 → 30 | Rempart (+3 armure et +3 résistance magique par rang), Robustesse (+15 PV max par rang) ; ou Bastion (+2 % de PV max par rang), Carapace (+2 % d'armure et +2 % de résistance magique par rang) |
 | **30** | 1 sur 3 : *Garde : parade* (+8 % de chance de parade et +8 % de chance de blocage), *Représailles : épines* (Renvoie 15 % des dégâts subis à l'attaquant), *Endurance : vampirisme* (+6 % de vol de vie et +6 % de vol de sort) |
-| 30 → 50 | Endurance (+1 % de réduction des dégâts subis par rang), Résilience (+2 résistance aux effets par rang), Ancrage (+2 ténacité par rang) ; ou Écailles (+2 % d'armure et +2 % de résistance magique par rang), Colosse (+2 % de PV max par rang), Régénération (+5 % de régénération de PV par rang) |
+| 30 → 50 | Endurance (+1 % de réduction des dégâts subis par rang), Résilience (+2 esquive et +2 résistance aux effets par rang), Ancrage (+2 ténacité par rang) ; ou Écailles (+2 % d'armure et +2 % de résistance magique par rang), Colosse (+2 % de PV max par rang), Régénération (+5 % de régénération de PV par rang) |
 | **50** | *Inébranlable* (Sous 30 % de PV : bouclier égal à 20 % de tes PV max. Une fois toutes les 45 s) **ou** *Dernier rempart* (+6 % de réduction des dégâts subis) ⚠ à valider. Détour à 55 : *Mur vivant* (+6 % de chance de blocage et +4 % de chance de parade) ⚠ à valider |
 | 50 → 75 | Maîtrise : bastion (+2 % de PV max par rang), Maîtrise : cuirasse (+2 % d'armure et +2 % de résistance magique par rang), Maîtrise : endurance (+1 % de réduction des dégâts subis par rang) |
 | **75 méga** | *Forteresse* (+30 % de PV max et +15 % de réduction des dégâts subis. Contrepartie : -25 % de dégâts infligés) **ou** *Colère du titan* (Renvoie 30 % des dégâts subis à l'attaquant et +10 % de vol de vie. Contrepartie : +15 % de dégâts subis et -25 % de soins reçus) |
@@ -95,7 +95,7 @@ naturellement (méga au plus tôt vers le niveau 75).
 | Distance | Contenu |
 |---|---|
 | Graine (feuille du centre) | Prière ardente (+2 magie par rang) ⚠ à valider |
-| 0 → 12 | Mains chaudes (+2 % de puissance de soin par rang), Sève (+10 Souffle max par rang), Grâce (+2 % de soins reçus par rang), Concentration (+2 magie par rang) |
+| 0 → 12 | Mains chaudes (+2 % de puissance de soin par rang), Concentration (+2 magie par rang), Grâce (+2 % de soins reçus par rang), Sève (+10 Souffle max par rang) |
 | **15** | *Main secourable* (+20 % de soin sur un allié sous 40 % de ses PV) **ou** *Soins préventifs* (+6 % de puissance de soin et +6 % de puissance de bouclier) ⚠ à valider. Détour à 20 : *Soin étendu* (Tes soins mono-cible soignent aussi l'allié le plus proche de la cible, à 30 %) |
 | 15 → 30 | Ferveur (+3 % de puissance de soin par rang), Réserve (+12 Souffle max par rang) ; ou Sagesse (+2 % de magie par rang), Art du bouclier (+2 % de puissance de bouclier par rang) |
 | **30** | 1 sur 3 : *Transfusion* (10 % des soins que tu donnes te reviennent), *Vol de sort* (+8 % de vol de sort), *Égide sacrée* (+15 % de puissance de bouclier et +10 % de soins reçus) |
@@ -107,7 +107,7 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| 0 → 12 | Savoir (+3 magie par rang), Flux (+10 Souffle max par rang), Perce-arcane (+1,5 pénétration magique par rang), Focalisation (+1 % de chance critique par rang) |
+| 0 → 12 | Savoir (+3 magie par rang), Perspicacité (+2 magie par rang), Perce-arcane (+1,5 pénétration magique par rang), Flux (+10 Souffle max par rang) |
 | **15** | *Puissance arcanique* (+8 % de magie) **ou** *Incantation vive* (+8 % de vitesse d'incantation). Détour à 20 : *Esprit perçant* (+6 pénétration magique) |
 | 15 → 30 | Érudition (+3 magie par rang), Source (+12 Souffle max par rang) ; ou Intellect (+2 % de magie par rang), Ferveur arcanique (+1 % de dégâts infligés par rang) |
 | **30** | 1 sur 3 : *Siphon* (+8 % de vol de sort), *Torrent* (+8 pénétration magique et +6 % de dégâts infligés), *Maîtrise du temps* (+8 % de réduction de recharge) |
@@ -120,11 +120,11 @@ naturellement (méga au plus tôt vers le niveau 75).
 | Distance | Contenu |
 |---|---|
 | Graine (feuille du centre) | Aplomb (+8 PV max et +1 armure par rang) ⚠ à valider |
-| 0 → 12 | Persistance (+2 % de durée des améliorations par rang), Vivacité (+2 % de vitesse d'incantation par rang), Souffle long (+10 Souffle max par rang), Volonté (+2 résistance aux effets par rang) |
+| 0 → 12 | Persistance (+2 % de durée des améliorations par rang), Résolution (+10 PV max par rang), Souffle long (+10 Souffle max par rang), Vivacité (+2 % de vitesse d'incantation par rang) |
 | **15** | *Inspiration* (Tes améliorations sur un allié lui donnent aussi +8 % de dégâts pendant leur durée) **ou** *Protection* (+12 % de puissance de bouclier et +4 % de durée des améliorations) ⚠ à valider. Détour à 20 : *Aura étendue* (Tes améliorations mono-cible touchent aussi un allié adjacent) |
-| 15 → 30 | Esprit vif (+1 % de réduction de recharge par rang), Ténacité (+2 ténacité par rang) ; ou Clarté (+3 % de Souffle max par rang), Harmonie (+2 % de magie par rang) |
+| 15 → 30 | Esprit vif (+1 % de réduction de recharge par rang), Ténacité (+2 ténacité par rang) ; ou Clarté (+3 % de Souffle max par rang), Harmonie (+2 % d'attaque et +2 % de magie par rang) |
 | **30** | 1 sur 3 : *Rythme* (Un sort sur 4 ne coûte pas de Souffle), *Chef d'orchestre* (Quand tu améliores un allié, ses recharges diminuent de 1 s. Une fois toutes les 5 s par allié), *Clairvoyance* (+15 % de durée des améliorations et +10 % de durée des affaiblissements) |
-| 30 → 50 | Sérénité (+2 % de durée des améliorations par rang), Discipline (+1 % de réduction de recharge par rang), Fermeté (+2 résistance aux effets par rang) ; ou Éloquence (+2 % de vitesse d'incantation par rang), Ampleur (+3 % de Souffle max par rang), Présence (+2 % de PV max par rang) |
+| 30 → 50 | Sérénité (+2 % de durée des améliorations par rang), Discipline (+1 % de réduction de recharge par rang), Souplesse (+2 esquive et +2 résistance aux effets par rang) ; ou Éloquence (+2 % de vitesse d'incantation par rang), Ampleur (+3 % de Souffle max par rang), Présence (+2 % de PV max par rang) |
 | **50** | *Chef de file* (Tes améliorations sur un allié lui donnent aussi +6 % de dégâts pendant leur durée (s'ajoute à Inspiration). +10 % de puissance de bouclier) ⚠ à valider **ou** *Accélération* (+10 % de vitesse d'incantation et +5 % de réduction de recharge) ⚠ à valider. Détour à 55 : *Élan partagé* (+5 % de dégâts infligés et +5 % de durée des améliorations) ⚠ à valider |
 | 50 → 75 | Maîtrise : durée (+3 % de durée des améliorations par rang), Maîtrise : tempo (+1 % de réduction de recharge par rang), Maîtrise : clarté (+3 % de Souffle max par rang) |
 | **75 méga** | *Maître de guerre* (Tes améliorations sur un allié lui donnent aussi +10 % de dégâts pendant leur durée. +50 % de durée des améliorations. Contrepartie : -25 % de dégâts infligés) **ou** *Hâte suprême* (+15 % de réduction de recharge et +15 % de vitesse d'incantation. Contrepartie : -20 % de PV max) ⚠ à valider |
@@ -132,8 +132,8 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| Graine (feuille du centre) | Sombre savoir (+2 magie par rang) ⚠ à valider |
-| 0 → 12 | Coup d'œil (+3 précision par rang), Venin (+2 % de chance d'effet par rang), Prolongation (+2 % de durée des affaiblissements par rang), Perce-esprit (+1,5 pénétration magique par rang) |
+| Graine (feuille du centre) | Sombre savoir (+2 attaque et +2 magie par rang) ⚠ à valider |
+| 0 → 12 | Coup d'œil (+3 précision par rang), Rancune (+2 attaque et +2 magie par rang), Prolongation (+2 % de durée des affaiblissements par rang), Venin (+2 % de chance d'effet par rang) |
 | **15** | *Emprise* (+10 % de dégâts contre une cible sous contrôle (étourdie, ralentie, réduite au silence...)) **ou** *Fléau* (+6 % de chance d'effet et +6 % de durée des affaiblissements) ⚠ à valider. Détour à 20 : *Contagion* (Quand une cible affaiblie meurt, ses affaiblissements passent à l'ennemi le plus proche) |
 | 15 → 30 | Ténèbres (+2 % de chance d'effet par rang), Hâte (+1 % de réduction de recharge par rang) ; ou Malice (+2 % d'attaque et +2 % de magie par rang), Corruption (+2 % de durée des affaiblissements par rang) |
 | **30** | 1 sur 3 : *Zone de contrôle* (Tes sorts de contrôle mono-cible touchent aussi une case adjacente), *Maître du tempo* (Quand tu contrôles une cible : -1 s de recharge sur tes autres sorts. Une fois toutes les 3 s), *Venin profond* (+15 % de chance d'effet et +10 % de durée des affaiblissements) |

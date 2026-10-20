@@ -173,15 +173,20 @@ def N(key, fr, en, effects, **kw):
     return dict(key=key, fr=fr, en=en, effects=effects, **kw)
 
 
+# Passe « profils de build » (2026-10-20, retour de Charleston apres un voleur : « pas de stats d'hp ou
+# d'atk dans les premiers cercles ») : ATK et MAG restent SEPARES (Attaque = ATK, Arcanes et Soin = MAG,
+# Affaiblissement = le bras MIXTE ATK+MAG), chaque bras a une 2e source de puissance au 2e cercle (e2),
+# l'esquive existe enfin (3 noeuds), et `build_profiles` dit au client quels noeuds mettre en valeur
+# pour chaque orientation (affichage seul). Valeurs A VALIDER.
 SUB = "mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider)"
 
 # Bras Attaque : contenu du proprietaire (arbre_v2_attaque.json) ; seuls les noeuds dont la mecanique
 # n'existe pas en combat sont remplaces, et les textes sont regeneres (accents, anglais).
 ATTACK = {
-    "e1": N("force", "Force", "Might", None),
-    "e2": N("eye", "Œil vif", "Keen Eye", None),
-    "e3": N("edge", "Tranchant", "Edge", None),
-    "e4": N("aim", "Visée", "Aim", None),
+    "e1": N("force", "Force", "Might", [flat("atk", 3)]),
+    "e2": N("strength", "Puissance", "Strength", [flat("atk", 2)]),
+    "e3": N("eye", "Œil vif", "Keen Eye", [flat("crit", 2)]),
+    "e4": N("edge", "Tranchant", "Edge", [flat("crit_dmg", 5)]),
     "n15a": N("execution", "Exécution", "Execution", None,
               mech=("+15 % de dégâts contre une cible sous 30 % de ses PV.",
                     "+15% damage against a target below 30% HP.")),
@@ -190,9 +195,9 @@ ATTACK = {
     "side15": N("reach", "Allonge", "Reach", None,
                 mech=("+1 portée à tes sorts offensifs dont la portée de base est d'au moins 3.",
                       "+1 range to your offensive spells whose base range is at least 3.")),
-    "ra1": N("grip", "Poigne", "Firm Grip", None),
+    "ra1": N("grip", "Poigne", "Firm Grip", [flat("atk", 4)]),
     "ra2": N("lynx", "Œil de lynx", "Lynx Eye", None),
-    "rb1": N("vigor", "Vigueur", "Vigor", None),
+    "rb1": N("vigor", "Vigueur", "Vigor", [pct("atk", 3)]),
     "rb2": N("ferocity", "Férocité", "Ferocity", None),
     "n30a": N("killer_instinct", "Lame : instinct du tueur", "Blade: Killer Instinct", None,
               mech=("Après un coup critique : +10 % de chance critique pendant 3 s.",
@@ -204,8 +209,8 @@ ATTACK = {
     "rc2": N("weak_point", "Point faible", "Weak Point", None),
     "rc3": N("steady", "Main sûre", "Steady Hand", None),
     "rd1": N("carnage", "Carnage", "Carnage", None),
-    "rd2": N("raw_power", "Puissance brute", "Raw Power", None),
-    "rd3": N("perforation", "Perforation", "Perforation", None),
+    "rd2": N("raw_power", "Puissance brute", "Raw Power", [pct("atk", 3)]),
+    "rd3": N("perforation", "Perforation", "Perforation", [flat("armor_pen", 2)]),
     "n50a": N("relentless", "Acharnement", "Relentless", [once("damage_percent", 10)],
               to_validate=SUB, v2_planned="consecutive_hit_stacks : +4 % par coup sur la meme cible, 5 cumuls"),
     "n50b": N("guardbreaker", "Brise-garde", "Guardbreaker", [once("armor_pen", 12), once("magic_pen", 12)],
@@ -214,7 +219,7 @@ ATTACK = {
                 to_validate=SUB, v2_planned="stat_window_after_event kill : +15 % de degats pendant 5 s apres un ennemi tue"),
     "m1": N("m_carnage", "Maîtrise : carnage", "Mastery: Carnage", None),
     "m2": N("m_lethal", "Maîtrise : coup mortel", "Mastery: Deadly Blow", None),
-    "m3": N("m_power", "Maîtrise : puissance", "Mastery: Power", None),
+    "m3": N("m_power", "Maîtrise : puissance", "Mastery: Power", [pct("atk", 3)]),
     "megaa": N("mega_fatal", "Coup Fatal", "Fatal Strike",
                [once("crit_dmg", 50),
                 mech("cooldown_reduction_on_event", event="crit", seconds=1, scope="cast_skill", internal_cooldown_s=0),
@@ -231,7 +236,7 @@ ARMS["defense"] = ("def", {
     "e1": N("hide", "Peau dure", "Thick Hide", [flat("armor", 2)]),
     "e2": N("constitution", "Constitution", "Constitution", [flat("hp", 12)]),
     "e3": N("calm", "Esprit calme", "Calm Mind", [flat("magic_resist", 2)]),
-    "e4": N("light_step", "Pas léger", "Light Step", [flat("flee", 1)]),
+    "e4": N("light_step", "Pas léger", "Light Step", [flat("flee", 3)]),
     "n15a": N("iron_skin", "Peau de fer", "Iron Skin",
               [mech("damage_taken_reduction_conditional", condition="area_attack", reduction_pct=15)],
               mech=("-15 % de dégâts reçus des attaques de zone.", "-15% damage taken from area attacks.")),
@@ -251,7 +256,7 @@ ARMS["defense"] = ("def", {
     "n30b": N("retaliation", "Représailles : épines", "Retaliation: Thorns", [once("thorns", 15)]),
     "n30c": N("vampire", "Endurance : vampirisme", "Endurance: Vampirism", [once("lifesteal", 6), once("spell_vamp", 6)]),
     "rc1": N("endurance", "Endurance", "Endurance", [flat("damage_reduction", 1)]),
-    "rc2": N("resilience", "Résilience", "Resilience", [flat("effect_resist", 2)]),
+    "rc2": N("resilience", "Résilience", "Resilience", [flat("flee", 2), flat("effect_resist", 2)]),
     "rc3": N("anchor", "Ancrage", "Anchor", [flat("tenacity", 2)]),
     "rd1": N("scales", "Écailles", "Scales", [pct("armor", 2), pct("magic_resist", 2)]),
     "rd2": N("colossus", "Colosse", "Colossus", [pct("hp", 2)]),
@@ -276,9 +281,9 @@ ARMS["defense"] = ("def", {
 
 ARMS["healing"] = ("heal", {
     "e1": N("warm_hands", "Mains chaudes", "Warm Hands", [flat("heal_power", 2)]),
-    "e2": N("sap", "Sève", "Sap", [flat("mp", 10)]),
+    "e2": N("focus", "Concentration", "Focus", [flat("mag", 2)]),
     "e3": N("grace", "Grâce", "Grace", [flat("healing_received", 2)]),
-    "e4": N("focus", "Concentration", "Focus", [flat("mag", 2)]),
+    "e4": N("sap", "Sève", "Sap", [flat("mp", 10)]),
     "n15a": N("helping_hand", "Main secourable", "Helping Hand",
               [mech("heal_bonus_target_hp_below", hp_pct=40, heal_pct=20)],
               mech=("+20 % de soin sur un allié sous 40 % de ses PV.", "+20% healing on an ally below 40% HP.")),
@@ -325,9 +330,9 @@ ARMS["healing"] = ("heal", {
 # 6e bras (2026-10-20, A VALIDER en entier) : la magie pure. Valeurs calquees sur Attaque.
 ARMS["arcane"] = ("arc", {
     "e1": N("lore", "Savoir", "Lore", [flat("mag", 3)]),
-    "e2": N("flow", "Flux", "Flow", [flat("mp", 10)]),
+    "e2": N("insight", "Perspicacité", "Insight", [flat("mag", 2)]),
     "e3": N("arcane_pierce", "Perce-arcane", "Arcane Pierce", [flat("magic_pen", 1.5)]),
-    "e4": N("focusing", "Focalisation", "Focusing", [flat("crit", 1)]),
+    "e4": N("flow", "Flux", "Flow", [flat("mp", 10)]),
     "n15a": N("arcane_power", "Puissance arcanique", "Arcane Power", [once("mag", 8, "add_percent")]),
     "n15b": N("quick_casting", "Incantation vive", "Quick Casting", [once("cast_speed", 8)]),
     "side15": N("piercing_mind", "Esprit perçant", "Piercing Mind", [once("magic_pen", 6)]),
@@ -358,9 +363,9 @@ ARMS["arcane"] = ("arc", {
 
 ARMS["support"] = ("sup", {
     "e1": N("persistence", "Persistance", "Persistence", [flat("buff_duration", 2)]),
-    "e2": N("liveliness", "Vivacité", "Liveliness", [flat("cast_speed", 2)]),
+    "e2": N("resolve", "Résolution", "Resolve", [flat("hp", 10)]),
     "e3": N("long_breath", "Souffle long", "Long Breath", [flat("mp", 10)]),
-    "e4": N("will", "Volonté", "Will", [flat("effect_resist", 2)]),
+    "e4": N("liveliness", "Vivacité", "Liveliness", [flat("cast_speed", 2)]),
     "n15a": N("inspiration", "Inspiration", "Inspiration", [mech("buff_grants_stat", stat="damage_percent", value=8)],
               mech=("Tes améliorations sur un allié lui donnent aussi +8 % de dégâts pendant leur durée.",
                     "Your buffs on an ally also grant them +8% damage for their duration.")),
@@ -373,7 +378,7 @@ ARMS["support"] = ("sup", {
     "ra1": N("swift_mind", "Esprit vif", "Swift Mind", [flat("cooldown_reduction", 1)]),
     "ra2": N("tenacity", "Ténacité", "Tenacity", [flat("tenacity", 2)]),
     "rb1": N("clarity", "Clarté", "Clarity", [pct("mp", 3)]),
-    "rb2": N("harmony", "Harmonie", "Harmony", [pct("mag", 2)]),
+    "rb2": N("harmony", "Harmonie", "Harmony", [pct("atk", 2), pct("mag", 2)]),
     "n30a": N("rhythm", "Rythme", "Rhythm", [mech("free_cast_every_n", n=4)],
               mech=("Un sort sur 4 ne coûte pas de Souffle.", "One spell in 4 costs no Breath.")),
     "n30b": N("conductor", "Chef d'orchestre", "Conductor",
@@ -383,7 +388,7 @@ ARMS["support"] = ("sup", {
     "n30c": N("foresight", "Clairvoyance", "Foresight", [once("buff_duration", 15), once("debuff_duration", 10)]),
     "rc1": N("serenity", "Sérénité", "Serenity", [flat("buff_duration", 2)]),
     "rc2": N("discipline", "Discipline", "Discipline", [flat("cooldown_reduction", 1)]),
-    "rc3": N("firmness", "Fermeté", "Firmness", [flat("effect_resist", 2)]),
+    "rc3": N("firmness", "Souplesse", "Suppleness", [flat("flee", 2), flat("effect_resist", 2)]),
     "rd1": N("eloquence", "Éloquence", "Eloquence", [flat("cast_speed", 2)]),
     "rd2": N("breadth", "Ampleur", "Breadth", [pct("mp", 3)]),
     "rd3": N("presence", "Présence", "Presence", [pct("hp", 2)]),
@@ -413,9 +418,9 @@ ARMS["support"] = ("sup", {
 
 ARMS["debuff"] = ("deb", {
     "e1": N("sure_hand", "Coup d'œil", "Sharp Glance", [flat("hit", 3)]),
-    "e2": N("venom", "Venin", "Venom", [flat("effect_chance", 2)]),
+    "e2": N("spite", "Rancune", "Spite", [flat("atk", 2), flat("mag", 2)]),
     "e3": N("lingering", "Prolongation", "Lingering", [flat("debuff_duration", 2)]),
-    "e4": N("mind_piercer", "Perce-esprit", "Mind Piercer", [flat("magic_pen", 1.5)]),
+    "e4": N("venom", "Venin", "Venom", [flat("effect_chance", 2)]),
     "n15a": N("grip", "Emprise", "Grip", [mech("damage_vs_target_with_status", status_category="control", damage_pct=10)],
               mech=("+10 % de dégâts contre une cible sous contrôle (étourdie, ralentie, réduite au silence...).",
                     "+10% damage against a controlled target (stunned, slowed, silenced...).")),
@@ -465,12 +470,13 @@ ARMS["debuff"] = ("deb", {
 # Graines (2026-10-20, A VALIDER) : petit noeud de debut, relie au centre seul, pour que chaque bras
 # donne tot de la MAG ou un peu d'ATK. Attaque (Force) et Arcanes (Savoir) commencent deja ainsi.
 # Retour de Charleston (2026-10-20, 2e passe) : des premiers noeuds GENERIQUES (PV, DEF, MAG) selon le
-# theme du bras, qui n'orientent pas un build des le debut. Attaque garde Force (ATK + MAG), Arcanes Savoir.
+# theme du bras, qui n'orientent pas un build des le debut. Attaque garde Force (ATK seule depuis la passe
+# profils de build), Arcanes Savoir ; Affaiblissement, bras mixte, commence par ATK + MAG.
 SEEDS = {
     "defense": N("seed_build", "Carrure", "Sturdy Build", [flat("hp", 12)]),
     "healing": N("seed_prayer", "Prière ardente", "Ardent Prayer", [flat("mag", 2)]),
     "support": N("seed_poise", "Aplomb", "Poise", [flat("hp", 8), flat("armor", 1)]),
-    "debuff": N("seed_dark_lore", "Sombre savoir", "Dark Lore", [flat("mag", 2)]),
+    "debuff": N("seed_dark_lore", "Sombre savoir", "Dark Lore", [flat("atk", 2), flat("mag", 2)]),
 }
 SEED_NOTE = ("premier noeud generique du bras (retour de Charleston 2026-10-20 : PV, DEF ou MAG selon le theme, "
              "sans orienter un build) : stat et valeur par rang a valider")
@@ -800,6 +806,63 @@ missing = [e for e in edges if e[0] not in ids or e[1] not in ids]
 assert not missing, missing
 assert len(ids) == len(nodes), "id en double"
 
+# ---------------------------------------------------------------------------------------------
+# Profils de build (2026-10-20, A VALIDER) : AFFICHAGE SEUL. Le client met en valeur les noeuds qui
+# portent une des `stats` du profil (match "any") ou toutes (match "all"), et souligne ses `arms`.
+# Rien n'est bloque : tout l'arbre reste ouvert a toutes les classes. Le serveur ne lit pas ce bloc.
+# ---------------------------------------------------------------------------------------------
+def P(pid, fr, en, dfr, den, stats, arms, match="any"):
+    return {"id": pid, "name_fr": fr, "name_en": en, "description_fr": dfr, "description_en": den,
+            "stats": stats, "match": match, "arms": arms}
+
+
+BUILD_PROFILES = {
+    "_note": "Affichage seul (client) : met en valeur des noeuds et deux bras. Ne bloque rien, le serveur ne le lit pas.",
+    "profiles": [
+        P("physical_crit", "Physique critique", "Physical crit",
+          "Attaque, coups critiques et pénétration d'armure.", "Attack, critical hits and armor penetration.",
+          ["atk", "crit", "crit_dmg", "armor_pen"], ["attack", "debuff"]),
+        P("magic_cast", "Magie et incantation", "Magic and casting",
+          "Magie, vitesse d'incantation, recharges et pénétration magique.",
+          "Magic, cast speed, cooldowns and magic penetration.",
+          ["mag", "cast_speed", "cooldown_reduction", "magic_pen"], ["arcane", "debuff"]),
+        P("hybrid", "Mixte", "Hybrid",
+          "Attaque et magie ensemble : les noeuds qui donnent les deux.", "Attack and magic together: the nodes that give both.",
+          ["atk", "mag"], ["debuff", "support"], match="all"),
+        P("tank", "Tank", "Tank",
+          "PV, armure, réduction des dégâts, blocage et parade.", "HP, armor, damage reduction, block and parry.",
+          ["hp", "armor", "damage_reduction", "block_chance", "parry_chance"], ["defense", "support"]),
+        P("evasion", "Esquive et résistance", "Evasion and resistance",
+          "Esquive, résistance magique, résistance aux effets et ténacité.",
+          "Evasion, magic resistance, effect resistance and tenacity.",
+          ["flee", "magic_resist", "effect_resist", "tenacity"], ["defense", "support"]),
+        P("healer", "Soin", "Healing",
+          "Puissance de soin, boucliers, Souffle et soins reçus.", "Healing power, shields, Breath and healing received.",
+          ["heal_power", "shield_power", "mp", "healing_received"], ["healing", "arcane"]),
+        P("control", "Contrôle", "Control",
+          "Chance d'effet et durée des affaiblissements.", "Effect chance and debuff duration.",
+          ["effect_chance", "debuff_duration"], ["debuff", "support"]),
+        P("support", "Soutien", "Support",
+          "Durée des améliorations, recharges et Souffle.", "Buff duration, cooldowns and Breath.",
+          ["buff_duration", "cooldown_reduction", "mp"], ["support", "healing"]),
+    ],
+    "_class_defaults_note": "[conseille, alternative] par classe (stats de base : stats/class_base_stats.json). "
+                            "Les sous-classes pourront surcharger plus tard (subclass_defaults).",
+    "class_defaults": {
+        "warrior": ["physical_crit", "tank"],
+        "archer": ["physical_crit", "evasion"],
+        "rogue": ["physical_crit", "evasion"],
+        "mage": ["magic_cast", "control"],
+        "healer": ["healer", "magic_cast"],
+        "artisan": ["hybrid", "support"],
+    },
+}
+_profile_ids = {pr["id"] for pr in BUILD_PROFILES["profiles"]}
+for _c, _ps in BUILD_PROFILES["class_defaults"].items():
+    assert all(x in _profile_ids for x in _ps), (_c, _ps)
+for _pr in BUILD_PROFILES["profiles"]:
+    assert all(a in RING for a in _pr["arms"]), _pr["id"]
+
 rules = json.loads(json.dumps(src["rules"]))
 rules["points"] = {
     "max_points": 99, "starting_points": 0, "points_per_level": 1,
@@ -836,6 +899,7 @@ out = {
     "arms": [{"id": a, "name_fr": NAMES[a][0], "name_en": NAMES[a][1], "color": COLORS[a], "angle_deg": ANGLES[a],
               "neighbors": [RING[(i - 1) % len(RING)], RING[(i + 1) % len(RING)]]} for i, a in enumerate(RING)],
     "mechanics": MECHANICS,
+    "build_profiles": BUILD_PROFILES,
     "nodes": nodes,
     "edges": edges,
 }

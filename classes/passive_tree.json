@@ -401,6 +401,178 @@
       "doc_fr": "Un allie ameliore inflige plus de degats a une cible que tu as affaiblie."
     }
   },
+  "build_profiles": {
+    "_note": "Affichage seul (client) : met en valeur des noeuds et deux bras. Ne bloque rien, le serveur ne le lit pas.",
+    "profiles": [
+      {
+        "id": "physical_crit",
+        "name_fr": "Physique critique",
+        "name_en": "Physical crit",
+        "description_fr": "Attaque, coups critiques et pénétration d'armure.",
+        "description_en": "Attack, critical hits and armor penetration.",
+        "stats": [
+          "atk",
+          "crit",
+          "crit_dmg",
+          "armor_pen"
+        ],
+        "match": "any",
+        "arms": [
+          "attack",
+          "debuff"
+        ]
+      },
+      {
+        "id": "magic_cast",
+        "name_fr": "Magie et incantation",
+        "name_en": "Magic and casting",
+        "description_fr": "Magie, vitesse d'incantation, recharges et pénétration magique.",
+        "description_en": "Magic, cast speed, cooldowns and magic penetration.",
+        "stats": [
+          "mag",
+          "cast_speed",
+          "cooldown_reduction",
+          "magic_pen"
+        ],
+        "match": "any",
+        "arms": [
+          "arcane",
+          "debuff"
+        ]
+      },
+      {
+        "id": "hybrid",
+        "name_fr": "Mixte",
+        "name_en": "Hybrid",
+        "description_fr": "Attaque et magie ensemble : les noeuds qui donnent les deux.",
+        "description_en": "Attack and magic together: the nodes that give both.",
+        "stats": [
+          "atk",
+          "mag"
+        ],
+        "match": "all",
+        "arms": [
+          "debuff",
+          "support"
+        ]
+      },
+      {
+        "id": "tank",
+        "name_fr": "Tank",
+        "name_en": "Tank",
+        "description_fr": "PV, armure, réduction des dégâts, blocage et parade.",
+        "description_en": "HP, armor, damage reduction, block and parry.",
+        "stats": [
+          "hp",
+          "armor",
+          "damage_reduction",
+          "block_chance",
+          "parry_chance"
+        ],
+        "match": "any",
+        "arms": [
+          "defense",
+          "support"
+        ]
+      },
+      {
+        "id": "evasion",
+        "name_fr": "Esquive et résistance",
+        "name_en": "Evasion and resistance",
+        "description_fr": "Esquive, résistance magique, résistance aux effets et ténacité.",
+        "description_en": "Evasion, magic resistance, effect resistance and tenacity.",
+        "stats": [
+          "flee",
+          "magic_resist",
+          "effect_resist",
+          "tenacity"
+        ],
+        "match": "any",
+        "arms": [
+          "defense",
+          "support"
+        ]
+      },
+      {
+        "id": "healer",
+        "name_fr": "Soin",
+        "name_en": "Healing",
+        "description_fr": "Puissance de soin, boucliers, Souffle et soins reçus.",
+        "description_en": "Healing power, shields, Breath and healing received.",
+        "stats": [
+          "heal_power",
+          "shield_power",
+          "mp",
+          "healing_received"
+        ],
+        "match": "any",
+        "arms": [
+          "healing",
+          "arcane"
+        ]
+      },
+      {
+        "id": "control",
+        "name_fr": "Contrôle",
+        "name_en": "Control",
+        "description_fr": "Chance d'effet et durée des affaiblissements.",
+        "description_en": "Effect chance and debuff duration.",
+        "stats": [
+          "effect_chance",
+          "debuff_duration"
+        ],
+        "match": "any",
+        "arms": [
+          "debuff",
+          "support"
+        ]
+      },
+      {
+        "id": "support",
+        "name_fr": "Soutien",
+        "name_en": "Support",
+        "description_fr": "Durée des améliorations, recharges et Souffle.",
+        "description_en": "Buff duration, cooldowns and Breath.",
+        "stats": [
+          "buff_duration",
+          "cooldown_reduction",
+          "mp"
+        ],
+        "match": "any",
+        "arms": [
+          "support",
+          "healing"
+        ]
+      }
+    ],
+    "_class_defaults_note": "[conseille, alternative] par classe (stats de base : stats/class_base_stats.json). Les sous-classes pourront surcharger plus tard (subclass_defaults).",
+    "class_defaults": {
+      "warrior": [
+        "physical_crit",
+        "tank"
+      ],
+      "archer": [
+        "physical_crit",
+        "evasion"
+      ],
+      "rogue": [
+        "physical_crit",
+        "evasion"
+      ],
+      "mage": [
+        "magic_cast",
+        "control"
+      ],
+      "healer": [
+        "healer",
+        "magic_cast"
+      ],
+      "artisan": [
+        "hybrid",
+        "support"
+      ]
+    }
+  },
   "nodes": [
     {
       "id": "pt_center",
@@ -429,16 +601,33 @@
       ],
       "name_fr": "Force",
       "name_en": "Might",
-      "description_fr": "+2 attaque et +2 magie par rang.",
-      "description_en": "+2 attack and +2 magic per rank.",
+      "description_fr": "+3 attaque par rang.",
+      "description_en": "+3 attack per rank.",
       "effects": [
         {
           "stat": "atk",
           "op": "add_flat",
-          "value_per_rank": 2
-        },
+          "value_per_rank": 3
+        }
+      ],
+      "icon": "common/strength"
+    },
+    {
+      "id": "pt2_atk_strength",
+      "kind": "small",
+      "arm": "attack",
+      "max_rank": 3,
+      "pos": [
+        0.0,
+        -138.0
+      ],
+      "name_fr": "Puissance",
+      "name_en": "Strength",
+      "description_fr": "+2 attaque par rang.",
+      "description_en": "+2 attack per rank.",
+      "effects": [
         {
-          "stat": "mag",
+          "stat": "atk",
           "op": "add_flat",
           "value_per_rank": 2
         }
@@ -452,17 +641,17 @@
       "max_rank": 3,
       "pos": [
         0.0,
-        -138.0
+        -184.0
       ],
       "name_fr": "Œil vif",
       "name_en": "Keen Eye",
-      "description_fr": "+1 % de chance critique par rang.",
-      "description_en": "+1% critical chance per rank.",
+      "description_fr": "+2 % de chance critique par rang.",
+      "description_en": "+2% critical chance per rank.",
       "effects": [
         {
           "stat": "crit",
           "op": "add_flat",
-          "value_per_rank": 1
+          "value_per_rank": 2
         }
       ],
       "icon": "common/critical_instinct"
@@ -474,7 +663,7 @@
       "max_rank": 3,
       "pos": [
         0.0,
-        -184.0
+        -230.0
       ],
       "name_fr": "Tranchant",
       "name_en": "Edge",
@@ -488,28 +677,6 @@
         }
       ],
       "icon": "tree/crit_damage"
-    },
-    {
-      "id": "pt2_atk_aim",
-      "kind": "small",
-      "arm": "attack",
-      "max_rank": 3,
-      "pos": [
-        0.0,
-        -230.0
-      ],
-      "name_fr": "Visée",
-      "name_en": "Aim",
-      "description_fr": "+3 précision par rang.",
-      "description_en": "+3 accuracy per rank.",
-      "effects": [
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_rank": 3
-        }
-      ],
-      "icon": "common/precision"
     },
     {
       "id": "pt2_atk_execution",
@@ -611,18 +778,13 @@
       ],
       "name_fr": "Poigne",
       "name_en": "Firm Grip",
-      "description_fr": "+3 attaque et +3 magie par rang.",
-      "description_en": "+3 attack and +3 magic per rank.",
+      "description_fr": "+4 attaque par rang.",
+      "description_en": "+4 attack per rank.",
       "effects": [
         {
           "stat": "atk",
           "op": "add_flat",
-          "value_per_rank": 3
-        },
-        {
-          "stat": "mag",
-          "op": "add_flat",
-          "value_per_rank": 3
+          "value_per_rank": 4
         }
       ],
       "icon": "common/strength"
@@ -660,18 +822,13 @@
       ],
       "name_fr": "Vigueur",
       "name_en": "Vigor",
-      "description_fr": "+2 % d'attaque et +2 % de magie par rang.",
-      "description_en": "+2% attack and +2% magic per rank.",
+      "description_fr": "+3 % d'attaque par rang.",
+      "description_en": "+3% attack per rank.",
       "effects": [
         {
           "stat": "atk",
           "op": "add_percent",
-          "value_per_rank": 2
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_rank": 2
+          "value_per_rank": 3
         }
       ],
       "icon": "common/strength"
@@ -894,18 +1051,13 @@
       ],
       "name_fr": "Puissance brute",
       "name_en": "Raw Power",
-      "description_fr": "+2 % d'attaque et +2 % de magie par rang.",
-      "description_en": "+2% attack and +2% magic per rank.",
+      "description_fr": "+3 % d'attaque par rang.",
+      "description_en": "+3% attack per rank.",
       "effects": [
         {
           "stat": "atk",
           "op": "add_percent",
-          "value_per_rank": 2
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_rank": 2
+          "value_per_rank": 3
         }
       ],
       "icon": "common/strength"
@@ -921,18 +1073,13 @@
       ],
       "name_fr": "Perforation",
       "name_en": "Perforation",
-      "description_fr": "+1,5 pénétration d'armure et +1,5 pénétration magique par rang.",
-      "description_en": "+1.5 armor penetration and +1.5 magic penetration per rank.",
+      "description_fr": "+2 pénétration d'armure par rang.",
+      "description_en": "+2 armor penetration per rank.",
       "effects": [
         {
           "stat": "armor_pen",
           "op": "add_flat",
-          "value_per_rank": 1.5
-        },
-        {
-          "stat": "magic_pen",
-          "op": "add_flat",
-          "value_per_rank": 1.5
+          "value_per_rank": 2
         }
       ],
       "icon": "tree/penetration"
@@ -1090,18 +1237,13 @@
       ],
       "name_fr": "Maîtrise : puissance",
       "name_en": "Mastery: Power",
-      "description_fr": "+2 % d'attaque et +2 % de magie par rang.",
-      "description_en": "+2% attack and +2% magic per rank.",
+      "description_fr": "+3 % d'attaque par rang.",
+      "description_en": "+3% attack per rank.",
       "effects": [
         {
           "stat": "atk",
           "op": "add_percent",
-          "value_per_rank": 2
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_rank": 2
+          "value_per_rank": 3
         }
       ],
       "icon": "common/strength"
@@ -1263,13 +1405,13 @@
       ],
       "name_fr": "Pas léger",
       "name_en": "Light Step",
-      "description_fr": "+1 esquive par rang.",
-      "description_en": "+1 evasion per rank.",
+      "description_fr": "+3 esquive par rang.",
+      "description_en": "+3 evasion per rank.",
       "effects": [
         {
           "stat": "flee",
           "op": "add_flat",
-          "value_per_rank": 1
+          "value_per_rank": 3
         }
       ],
       "icon": "common/agility"
@@ -1579,16 +1721,21 @@
       ],
       "name_fr": "Résilience",
       "name_en": "Resilience",
-      "description_fr": "+2 résistance aux effets par rang.",
-      "description_en": "+2 effect resistance per rank.",
+      "description_fr": "+2 esquive et +2 résistance aux effets par rang.",
+      "description_en": "+2 evasion and +2 effect resistance per rank.",
       "effects": [
+        {
+          "stat": "flee",
+          "op": "add_flat",
+          "value_per_rank": 2
+        },
         {
           "stat": "effect_resist",
           "op": "add_flat",
           "value_per_rank": 2
         }
       ],
-      "icon": "common/warding"
+      "icon": "common/agility"
     },
     {
       "id": "pt2_def_anchor",
@@ -1968,7 +2115,7 @@
       "icon": "tree/heal_power"
     },
     {
-      "id": "pt2_heal_sap",
+      "id": "pt2_heal_focus",
       "kind": "small",
       "arm": "healing",
       "max_rank": 3,
@@ -1976,18 +2123,18 @@
         119.5,
         69.0
       ],
-      "name_fr": "Sève",
-      "name_en": "Sap",
-      "description_fr": "+10 Souffle max par rang.",
-      "description_en": "+10 max Breath per rank.",
+      "name_fr": "Concentration",
+      "name_en": "Focus",
+      "description_fr": "+2 magie par rang.",
+      "description_en": "+2 magic per rank.",
       "effects": [
         {
-          "stat": "mp",
+          "stat": "mag",
           "op": "add_flat",
-          "value_per_rank": 10
+          "value_per_rank": 2
         }
       ],
-      "icon": "common/deep_breath"
+      "icon": "common/intellect"
     },
     {
       "id": "pt2_heal_grace",
@@ -2012,7 +2159,7 @@
       "icon": "tree/healing_received"
     },
     {
-      "id": "pt2_heal_focus",
+      "id": "pt2_heal_sap",
       "kind": "small",
       "arm": "healing",
       "max_rank": 3,
@@ -2020,18 +2167,18 @@
         199.2,
         115.0
       ],
-      "name_fr": "Concentration",
-      "name_en": "Focus",
-      "description_fr": "+2 magie par rang.",
-      "description_en": "+2 magic per rank.",
+      "name_fr": "Sève",
+      "name_en": "Sap",
+      "description_fr": "+10 Souffle max par rang.",
+      "description_en": "+10 max Breath per rank.",
       "effects": [
         {
-          "stat": "mag",
+          "stat": "mp",
           "op": "add_flat",
-          "value_per_rank": 2
+          "value_per_rank": 10
         }
       ],
-      "icon": "common/intellect"
+      "icon": "common/deep_breath"
     },
     {
       "id": "pt2_heal_helping_hand",
@@ -2704,7 +2851,7 @@
       "icon": "common/intellect"
     },
     {
-      "id": "pt2_arc_flow",
+      "id": "pt2_arc_insight",
       "kind": "small",
       "arm": "arcane",
       "max_rank": 3,
@@ -2712,18 +2859,18 @@
         0.0,
         138.0
       ],
-      "name_fr": "Flux",
-      "name_en": "Flow",
-      "description_fr": "+10 Souffle max par rang.",
-      "description_en": "+10 max Breath per rank.",
+      "name_fr": "Perspicacité",
+      "name_en": "Insight",
+      "description_fr": "+2 magie par rang.",
+      "description_en": "+2 magic per rank.",
       "effects": [
         {
-          "stat": "mp",
+          "stat": "mag",
           "op": "add_flat",
-          "value_per_rank": 10
+          "value_per_rank": 2
         }
       ],
-      "icon": "common/deep_breath"
+      "icon": "common/intellect"
     },
     {
       "id": "pt2_arc_arcane_pierce",
@@ -2748,7 +2895,7 @@
       "icon": "common/arcane_piercing"
     },
     {
-      "id": "pt2_arc_focusing",
+      "id": "pt2_arc_flow",
       "kind": "small",
       "arm": "arcane",
       "max_rank": 3,
@@ -2756,18 +2903,18 @@
         0.0,
         230.0
       ],
-      "name_fr": "Focalisation",
-      "name_en": "Focusing",
-      "description_fr": "+1 % de chance critique par rang.",
-      "description_en": "+1% critical chance per rank.",
+      "name_fr": "Flux",
+      "name_en": "Flow",
+      "description_fr": "+10 Souffle max par rang.",
+      "description_en": "+10 max Breath per rank.",
       "effects": [
         {
-          "stat": "crit",
+          "stat": "mp",
           "op": "add_flat",
-          "value_per_rank": 1
+          "value_per_rank": 10
         }
       ],
-      "icon": "common/critical_instinct"
+      "icon": "common/deep_breath"
     },
     {
       "id": "pt2_arc_arcane_power",
@@ -3408,7 +3555,7 @@
       "icon": "tree/buff_duration"
     },
     {
-      "id": "pt2_sup_liveliness",
+      "id": "pt2_sup_resolve",
       "kind": "small",
       "arm": "support",
       "max_rank": 3,
@@ -3416,18 +3563,18 @@
         -119.5,
         69.0
       ],
-      "name_fr": "Vivacité",
-      "name_en": "Liveliness",
-      "description_fr": "+2 % de vitesse d'incantation par rang.",
-      "description_en": "+2% cast speed per rank.",
+      "name_fr": "Résolution",
+      "name_en": "Resolve",
+      "description_fr": "+10 PV max par rang.",
+      "description_en": "+10 max HP per rank.",
       "effects": [
         {
-          "stat": "cast_speed",
+          "stat": "hp",
           "op": "add_flat",
-          "value_per_rank": 2
+          "value_per_rank": 10
         }
       ],
-      "icon": "tree/cast_speed"
+      "icon": "common/vitality"
     },
     {
       "id": "pt2_sup_long_breath",
@@ -3452,7 +3599,7 @@
       "icon": "common/deep_breath"
     },
     {
-      "id": "pt2_sup_will",
+      "id": "pt2_sup_liveliness",
       "kind": "small",
       "arm": "support",
       "max_rank": 3,
@@ -3460,18 +3607,18 @@
         -199.2,
         115.0
       ],
-      "name_fr": "Volonté",
-      "name_en": "Will",
-      "description_fr": "+2 résistance aux effets par rang.",
-      "description_en": "+2 effect resistance per rank.",
+      "name_fr": "Vivacité",
+      "name_en": "Liveliness",
+      "description_fr": "+2 % de vitesse d'incantation par rang.",
+      "description_en": "+2% cast speed per rank.",
       "effects": [
         {
-          "stat": "effect_resist",
+          "stat": "cast_speed",
           "op": "add_flat",
           "value_per_rank": 2
         }
       ],
-      "icon": "common/warding"
+      "icon": "tree/cast_speed"
     },
     {
       "id": "pt2_sup_inspiration",
@@ -3637,16 +3784,21 @@
       ],
       "name_fr": "Harmonie",
       "name_en": "Harmony",
-      "description_fr": "+2 % de magie par rang.",
-      "description_en": "+2% magic per rank.",
+      "description_fr": "+2 % d'attaque et +2 % de magie par rang.",
+      "description_en": "+2% attack and +2% magic per rank.",
       "effects": [
+        {
+          "stat": "atk",
+          "op": "add_percent",
+          "value_per_rank": 2
+        },
         {
           "stat": "mag",
           "op": "add_percent",
           "value_per_rank": 2
         }
       ],
-      "icon": "common/intellect"
+      "icon": "common/strength"
     },
     {
       "id": "pt2_sup_rhythm",
@@ -3792,18 +3944,23 @@
         -583.0,
         416.3
       ],
-      "name_fr": "Fermeté",
-      "name_en": "Firmness",
-      "description_fr": "+2 résistance aux effets par rang.",
-      "description_en": "+2 effect resistance per rank.",
+      "name_fr": "Souplesse",
+      "name_en": "Suppleness",
+      "description_fr": "+2 esquive et +2 résistance aux effets par rang.",
+      "description_en": "+2 evasion and +2 effect resistance per rank.",
       "effects": [
+        {
+          "stat": "flee",
+          "op": "add_flat",
+          "value_per_rank": 2
+        },
         {
           "stat": "effect_resist",
           "op": "add_flat",
           "value_per_rank": 2
         }
       ],
-      "icon": "common/warding"
+      "icon": "common/agility"
     },
     {
       "id": "pt2_sup_eloquence",
@@ -4166,7 +4323,7 @@
       "icon": "common/precision"
     },
     {
-      "id": "pt2_deb_venom",
+      "id": "pt2_deb_spite",
       "kind": "small",
       "arm": "debuff",
       "max_rank": 3,
@@ -4174,18 +4331,23 @@
         -119.5,
         -69.0
       ],
-      "name_fr": "Venin",
-      "name_en": "Venom",
-      "description_fr": "+2 % de chance d'effet par rang.",
-      "description_en": "+2% effect chance per rank.",
+      "name_fr": "Rancune",
+      "name_en": "Spite",
+      "description_fr": "+2 attaque et +2 magie par rang.",
+      "description_en": "+2 attack and +2 magic per rank.",
       "effects": [
         {
-          "stat": "effect_chance",
+          "stat": "atk",
+          "op": "add_flat",
+          "value_per_rank": 2
+        },
+        {
+          "stat": "mag",
           "op": "add_flat",
           "value_per_rank": 2
         }
       ],
-      "icon": "tree/effect_chance"
+      "icon": "common/strength"
     },
     {
       "id": "pt2_deb_lingering",
@@ -4210,7 +4372,7 @@
       "icon": "tree/debuff_duration"
     },
     {
-      "id": "pt2_deb_mind_piercer",
+      "id": "pt2_deb_venom",
       "kind": "small",
       "arm": "debuff",
       "max_rank": 3,
@@ -4218,18 +4380,18 @@
         -199.2,
         -115.0
       ],
-      "name_fr": "Perce-esprit",
-      "name_en": "Mind Piercer",
-      "description_fr": "+1,5 pénétration magique par rang.",
-      "description_en": "+1.5 magic penetration per rank.",
+      "name_fr": "Venin",
+      "name_en": "Venom",
+      "description_fr": "+2 % de chance d'effet par rang.",
+      "description_en": "+2% effect chance per rank.",
       "effects": [
         {
-          "stat": "magic_pen",
+          "stat": "effect_chance",
           "op": "add_flat",
-          "value_per_rank": 1.5
+          "value_per_rank": 2
         }
       ],
-      "icon": "common/arcane_piercing"
+      "icon": "tree/effect_chance"
     },
     {
       "id": "pt2_deb_grip",
@@ -4898,9 +5060,14 @@
       ],
       "name_fr": "Sombre savoir",
       "name_en": "Dark Lore",
-      "description_fr": "+2 magie par rang.",
-      "description_en": "+2 magic per rank.",
+      "description_fr": "+2 attaque et +2 magie par rang.",
+      "description_en": "+2 attack and +2 magic per rank.",
       "effects": [
+        {
+          "stat": "atk",
+          "op": "add_flat",
+          "value_per_rank": 2
+        },
         {
           "stat": "mag",
           "op": "add_flat",
@@ -4908,7 +5075,7 @@
         }
       ],
       "to_validate": "premier noeud generique du bras (retour de Charleston 2026-10-20 : PV, DEF ou MAG selon le theme, sans orienter un build) : stat et valeur par rang a valider",
-      "icon": "common/intellect"
+      "icon": "common/strength"
     },
     {
       "id": "pt2_brg_atk_def_a",
@@ -5674,6 +5841,10 @@
     ],
     [
       "pt2_atk_force",
+      "pt2_atk_strength"
+    ],
+    [
+      "pt2_atk_strength",
       "pt2_atk_eye"
     ],
     [
@@ -5682,14 +5853,10 @@
     ],
     [
       "pt2_atk_edge",
-      "pt2_atk_aim"
-    ],
-    [
-      "pt2_atk_aim",
       "pt2_atk_execution"
     ],
     [
-      "pt2_atk_aim",
+      "pt2_atk_edge",
       "pt2_atk_first_blood"
     ],
     [
@@ -6014,22 +6181,22 @@
     ],
     [
       "pt2_heal_warm_hands",
-      "pt2_heal_sap"
-    ],
-    [
-      "pt2_heal_sap",
-      "pt2_heal_grace"
-    ],
-    [
-      "pt2_heal_grace",
       "pt2_heal_focus"
     ],
     [
       "pt2_heal_focus",
+      "pt2_heal_grace"
+    ],
+    [
+      "pt2_heal_grace",
+      "pt2_heal_sap"
+    ],
+    [
+      "pt2_heal_sap",
       "pt2_heal_helping_hand"
     ],
     [
-      "pt2_heal_focus",
+      "pt2_heal_sap",
       "pt2_heal_prevention"
     ],
     [
@@ -6186,22 +6353,22 @@
     ],
     [
       "pt2_arc_lore",
-      "pt2_arc_flow"
+      "pt2_arc_insight"
     ],
     [
-      "pt2_arc_flow",
+      "pt2_arc_insight",
       "pt2_arc_arcane_pierce"
     ],
     [
       "pt2_arc_arcane_pierce",
-      "pt2_arc_focusing"
+      "pt2_arc_flow"
     ],
     [
-      "pt2_arc_focusing",
+      "pt2_arc_flow",
       "pt2_arc_arcane_power"
     ],
     [
-      "pt2_arc_focusing",
+      "pt2_arc_flow",
       "pt2_arc_quick_casting"
     ],
     [
@@ -6354,22 +6521,22 @@
     ],
     [
       "pt2_sup_persistence",
-      "pt2_sup_liveliness"
+      "pt2_sup_resolve"
     ],
     [
-      "pt2_sup_liveliness",
+      "pt2_sup_resolve",
       "pt2_sup_long_breath"
     ],
     [
       "pt2_sup_long_breath",
-      "pt2_sup_will"
+      "pt2_sup_liveliness"
     ],
     [
-      "pt2_sup_will",
+      "pt2_sup_liveliness",
       "pt2_sup_inspiration"
     ],
     [
-      "pt2_sup_will",
+      "pt2_sup_liveliness",
       "pt2_sup_protection"
     ],
     [
@@ -6526,22 +6693,22 @@
     ],
     [
       "pt2_deb_sure_hand",
-      "pt2_deb_venom"
+      "pt2_deb_spite"
     ],
     [
-      "pt2_deb_venom",
+      "pt2_deb_spite",
       "pt2_deb_lingering"
     ],
     [
       "pt2_deb_lingering",
-      "pt2_deb_mind_piercer"
+      "pt2_deb_venom"
     ],
     [
-      "pt2_deb_mind_piercer",
+      "pt2_deb_venom",
       "pt2_deb_grip"
     ],
     [
-      "pt2_deb_mind_piercer",
+      "pt2_deb_venom",
       "pt2_deb_plague_touch"
     ],
     [
