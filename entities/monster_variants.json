@@ -2,91 +2,19 @@
   "_meta": {
     "version": "3.1",
     "last_updated": "2026-08-02",
-    "description": "Systeme de variantes de monstres (prefix, elite, boss)",
+    "description": "Systeme de variantes de monstres (elite, boss, etoiles, taille)",
     "_refactor_2026_08": {
       "status": "en_transition",
       "direction": "Les stats_mult de ce fichier DOUBLONNENT config/monster_scaling_model.json (pivot stats derivees 2026-07-31). Modele cible = BASE(sprite) x NIVEAU(level_range) x TIER(menace) x AFFIXE-RARETE(prefix) x ETOILES(pack), stats 100% derivees.",
       "source_unique_stats": {
         "tier_mult (fodder..boss)": "config/monster_scaling_model.json -> tier_multipliers (PAS elite_variant/boss_variant.stats_mult ci-dessous)",
-        "rarite_mult (normal/magic/rare/champion)": "config/monster_scaling_model.json -> rarity_multipliers (PAS prefix_variants.stats_mult ci-dessous)"
+        "rarite_mult (normal/magic/rare/champion)": "config/monster_scaling_model.json -> rarity_multipliers"
       },
-      "prefix_devient_rarete": "corrupted/angry/armored/giant/swift = saveurs nommees des tiers magic/rare/champion. Gardent leur 'special'; le stat-mult vient de rarity_multipliers. Ne plus lire prefix_variants.stats_mult au runtime.",
+      "prefixes_retires_2026_10_20": "prefix_variants, spawn_rules et stacking_rules supprimes : le serveur ne tirait aucun prefixe, seul le client en tirait un lui-meme (aleatoire local, hors autorite serveur), retire aussi. Si des prefixes reviennent, le serveur les tire (presence, au spawn) et les transmet.",
       "species_families_collapse": "species_families = entites distinctes par stade de vie = cause de l'inflation 177 ids. A collapser: 1 base + level_range, l'alpha/geant = affixe champion (sprite agrandi + tint). Retombe vers ~74 sprites reels (voir memoire project_monster_affix_refactor).",
       "elite_boss_variant": "Garder size_mult/xp/gold/loot/phases/respawn/special_abilities. RETIRER stats_mult (source = tier_multipliers).",
       "conserves_tels_quels": "star_system (compo de pack) + size_by_danger (taille visuelle) = orthogonaux, aucun doublon."
     }
-  },
-  "prefix_variants": {
-    "_comment": "Modifie les stats et le nom du monstre (ex: 'Corrupted Goblin')",
-    "_deprecated_2026_08": "stats_mult DOUBLONNE rarity_multipliers (scaling_model). Runtime cible: prefix = affixe de rarete, ne garder que 'special'/'name_prefix'/'cooldown_mult'. Voir _meta._refactor_2026_08.",
-    "corrupted": {
-      "name_prefix": "Corrupted",
-      "stats_mult": {
-        "hp": 1.2,
-        "atk": 1.3,
-        "def": 0.9
-      },
-      "xp_mult": 1.5,
-      "loot_bonus": 0.25,
-      "special": "chance_poison_attack"
-    },
-    "angry": {
-      "name_prefix": "Angry",
-      "stats_mult": {
-        "hp": 1.0,
-        "atk": 1.5,
-        "def": 0.8
-      },
-      "xp_mult": 1.3,
-      "loot_bonus": 0.15,
-      "special": "increased_attack_speed"
-    },
-    "armored": {
-      "name_prefix": "Armored",
-      "stats_mult": {
-        "hp": 1.3,
-        "atk": 0.9,
-        "def": 1.5
-      },
-      "xp_mult": 1.4,
-      "loot_bonus": 0.2,
-      "special": "damage_reduction"
-    },
-    "giant": {
-      "name_prefix": "Giant",
-      "stats_mult": {
-        "hp": 1.8,
-        "atk": 1.4,
-        "def": 1.2
-      },
-      "xp_mult": 2.0,
-      "loot_bonus": 0.4,
-      "special": "increased_size"
-    },
-    "swift": {
-      "name_prefix": "Swift",
-      "stats_mult": {
-        "hp": 1.0,
-        "atk": 1.0,
-        "def": 1.0
-      },
-      "xp_mult": 1.3,
-      "loot_bonus": 0.15,
-      "special": "cooldown_reduction_20",
-      "cooldown_mult": 0.8
-    }
-  },
-  "stacking_rules": {
-    "_comment": "REGLE ANTI-STACKING: rank (elite/boss) et prefix NE MULTIPLIENT PAS leurs stats. Seul le rank s'applique sur les stats. Le prefix apporte uniquement son 'special' effect.",
-    "rule": "rank_overrides_prefix_stats",
-    "details": [
-      "Un 'Giant Elite' = Elite stats (x1.5 HP, x1.2 ATK) + Giant special (increased_size)",
-      "Un 'Swift Boss' = Boss stats (x2.2 HP, x1.3 ATK) + Swift special (cooldown_reduction_20)",
-      "Les prefix stats_mult sont IGNORES quand un rank est present",
-      "Seul le champ 'special' du prefix s'applique en plus du rank"
-    ],
-    "max_hp_mult_cap": 2.5,
-    "max_atk_mult_cap": 1.5
   },
   "star_system": {
     "_comment": "High risk high reward - Plus d'etoiles = plus de mobs + stats buffees + elites/boss possibles. Encourage le grouping.",
@@ -669,18 +597,6 @@
         }
       }
     }
-  },
-  "spawn_rules": {
-    "prefix_spawn_chance": 0.15,
-    "prefix_weights": {
-      "corrupted": 30,
-      "angry": 25,
-      "armored": 20,
-      "giant": 10,
-      "swift": 15
-    },
-    "elite_spawn_chance": 0.02,
-    "boss_spawn": "scripted_only"
   },
   "species_families": {
     "_comment": "Variantes par espece (style Dofus): meme animal a differents stades de vie / niveaux. Chaque variante est une entite distincte dans monsters.json avec ses propres stats/drops/skills, PAS un prefix runtime. Utilise pour permettre a une zone level_range 1-5 d'avoir cohérence biologique (ex: jeunes rats lv 1, rats adultes lv 3, alpha lv 5).",
