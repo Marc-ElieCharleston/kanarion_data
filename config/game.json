@@ -207,6 +207,18 @@
       "_ground_fx_reference_cell_width_note": "Largeur de case (px monde) pour laquelle les effets AU SOL ont ete dessines et regles (sprites de zone, pulse d'AoE, cercles et anneaux poses dans la case). Regle unique (feat/combat-cell-64) : un effet dont l'emprise est le SOL est multiplie par largeur de case reelle / cette valeur (0.5 avec la case 64) ; un effet attache au CORPS (aura, impact sur le personnage, symbole au-dessus de la tete) garde sa taille, car le personnage ne change pas de taille. Client : LayoutProjection.ground_fx_scale(). Ne pas confondre avec combat_camera.zoom_cell_width (calibrage de la camera)."
     }
   },
+  "combat_pointer": {
+    "_comment": "Pointeur (souris, doigt) sur le plateau de combat, feat/combat-cell-64. Toutes les distances sont en LARGEURS DE CASE (LayoutProjection.cell_size().x), jamais en px : elles suivent la case quand la data la change. Client seulement, purement visuel ou d'entree : le serveur reste seul juge de la cible et de la portee (CombatPick, scripts/combat/arena/combat_pick.gd).",
+    "_pick_rule": "Designer une unite : 1) l'OCCUPANT de la case (losange) sous le pointeur ; 2) sinon l'unite la PLUS PROCHE dont le corps est a moins de body_pick_radius_cells du pointeur (le personnage deborde de sa case : on peut aussi viser sa silhouette). Plus proche, pas premiere trouvee.",
+    "body_pick_radius_cells": 0.5,
+    "_body_pick_radius_note": "Rayon autour de l'origine du sprite (hauteur de taille). 0.5 = 32 px monde sur la case 64. Ancien clic : 40 px fixes sur la case 128.",
+    "drag_threshold_cells": 0.12,
+    "_drag_threshold_note": "Deplacement du pointeur avant qu'un appui devienne un glisser (placement au decompte). 0.12 = les anciens 15 px sur la case 128 ; a l'ecran la distance reste la meme car le zoom double avec la case.",
+    "cast_target_radius_cells": 1.17,
+    "_cast_target_radius_note": "Sort a cible unique lache sur le plateau sans case occupee visee : l'unite valide la plus proche dans ce rayon. 1.17 = les anciens 150 px sur la case 128.",
+    "slot_marker_ratio": 0.5,
+    "_slot_marker_ratio_note": "Losange de survol / selection du SlotMarker en part de la demi-case (0.5 = l'ancien 32x16 sur la case 128). La zone de clic du marqueur couvre, elle, toute la case."
+  },
   "combat_reach": {
     "_comment": "Regles de portee lues par le moteur (server-combat grid_distance.hpp, injectees par CombatHost comme les dims de grille) et par scripts/balance/skill_power_matrix.py. Distances Manhattan sur le plateau (diagonale = 2). La portee de chaque classe vit dans config/roles.json base_range ; celle des monstres vient de leur ai_role.",
     "default_base_range": 5,
