@@ -121,12 +121,14 @@
   },
   "combat_camera": {
     "_comment": "Combat-specific camera (more restrictive zoom)",
-    "_scale_note": "Board unifie fronts-colles, dims SERVEUR-AUTORITAIRES via ROOM_JOINED (grid_rows/grid_cols). Actuel 12x6 (2026-10-17). Case 128x64 (axes 64/32, voir combat_grids.layout) : le plateau couvre (rows+cols) x 64 de large sur (rows+cols) x 32 de haut, soit 1152x576 pour le 12x6. min_zoom EGALE default_zoom : on ne dezoome PAS en dessous du cadrage nominal, sinon les personnages deviennent trop petits pour se lire sur un sol texture. default_zoom 1.6 cadre le 12x6 en 1920x1080 (1152x576 de plateau -> 1843x922 a l'ecran, la meme emprise que l'ancien 10x6 a 1.8). A REAJUSTER si le board grandit. Mobile : ce zoom n'est pas lu, combat_arena.gd _fit_mobile_grid ajuste a l'emprise mesuree.",
-    "default_zoom": 1.6,
-    "min_zoom": 1.6,
-    "max_zoom": 3.0,
+    "_scale_note": "Board unifie fronts-colles, dims SERVEUR-AUTORITAIRES via ROOM_JOINED (grid_rows/grid_cols). Actuel 12x6 (2026-10-17). Case 64x32 depuis feat/combat-cell-64 (une tuile du monde, proportions Dofus, decision Charleston du 2026-10-21 ; avant : 128x64) : le plateau couvre (rows+cols) x 32 de large sur (rows+cols) x 16 de haut, soit 576x288 pour le 12x6. Les zooms ci-dessous sont ecrits POUR la case de reference zoom_cell_width (128) : le client les multiplie par zoom_cell_width / largeur de case reelle (GameConfig.combat_cell_zoom_factor), soit x2 avec la case 64. Zooms effectifs sur la case 64 : defaut 1.5 x 2 = 3.0, min 1.0 x 2 = 2.0, max 2.0 x 2 = 4.0, pas 0.5 x 2 = 1.0, soit trois crans ENTIERS 2 / 3 / 4 (un pixel d'art = 2, 3 ou 4 pixels d'ecran en 1920x1080, regle de densite de pixels). Au cran 3 le 12x6 occupe 1728x864 ecran en 1920x1080 (l'ancien cadrage 1.6 sur la case 128 occupait 1843x922) ; au cran 2 il occupe 1152x576 et le decor autour se voit (le dezoom a enfin un sens) ; au cran 4 (2304x1152) le plateau deborde et la camera se deplace. Mobile : ces zooms ne sont pas lus, combat_arena.gd _fit_mobile_grid ajuste a l'emprise mesuree (inchange en dp).",
+    "zoom_cell_width": 128,
+    "_zoom_cell_width_note": "Largeur de case (px monde) pour laquelle default_zoom / min_zoom / max_zoom / zoom_step / pinch_sensitivity sont ecrits. Obligatoire depuis la case 64 : la retirer ferait jouer ces valeurs telles quelles sur une case deux fois plus petite (plateau a moitie de taille a l'ecran).",
+    "default_zoom": 1.5,
+    "min_zoom": 1.0,
+    "max_zoom": 2.0,
     "screen_offset_y": 42.0,
-    "zoom_step": 0.2,
+    "zoom_step": 0.5,
     "pinch_sensitivity": 0.003,
     "_mobile_note": "Mobile (2026-10-20, retour de test 0.20) : le client mesure le zoom ou TOUT le plateau tient a l ecran (fitted, combat_arena.gd _fit_mobile_grid). Le combat demarre a fitted x mobile_start_zoom_factor : 1.0 = dezoom maximum, plateau entier visible. Le joueur zoome ensuite jusqu a fitted x mobile_max_zoom_factor. Le PC ne lit pas ces deux valeurs.",
     "mobile_start_zoom_factor": 1.0,
@@ -184,7 +186,7 @@
     "layout": {
       "_comment": "Board iso unifie FRONTS-COLLES (Canaan-style): un seul lattice continu, single origin + single axis pair, AUCUNE rangee vide au milieu (le no man's land du modele pre-0.7.0.0 est mort). Les deux equipes se plient sur le meme board: ennemi = rangs [0, rows/2) (front = rows/2 - 1, rendu HAUT de l'ecran / loin de la camera), joueur = rangs [rows/2, rows) (front = rows/2, rendu BAS pres de la camera), fronts adjacents colles au centre. rows/cols = SERVEUR-AUTORITAIRES (ROOM_JOINED), actuel 12x6. Colonnes ennemies MIRRORED (vcol = (cols-1)-logical_col) pour que l'axe colonne partage reproduise la distance cross-team serveur.",
       "_formula": "pos(row, col) = origin + (col - (cols-1)/2)*axis_col + (row - (rows-1)/2)*axis_row (centrage sur le board complet). row absolu = index de rang serveur (0 = fond ennemi en haut, rows-1 = fond joueur en bas), col absolu. board_cell_to_screen (layout_projection.gd) applique cette formule directement: PAS de fold, PAS de gap.",
-      "_scale_note": "Axes iso 2:1, voir _axis_comment (case 128x64). Orientation fixed 2026-07-22: axis_col down-right, axis_row down-LEFT so rising row advances toward the bottom of the screen -> PLAYER team (high rows) renders at the bottom near the camera, ENEMY (low rows) at the top. board_rows/board_cols DERIVED AT RUNTIME from the server grid dims (CombatGrid.rows/cols via ROOM_JOINED) in layout_projection.gd; the values below are documentation of the CURRENT server default only. Zoom de combat : voir combat_camera.",
+      "_scale_note": "Axes iso 2:1, voir _axis_comment (case 64x32). Orientation fixed 2026-07-22: axis_col down-right, axis_row down-LEFT so rising row advances toward the bottom of the screen -> PLAYER team (high rows) renders at the bottom near the camera, ENEMY (low rows) at the top. board_rows/board_cols DERIVED AT RUNTIME from the server grid dims (CombatGrid.rows/cols via ROOM_JOINED) in layout_projection.gd; the values below are documentation of the CURRENT server default only. Zoom de combat : voir combat_camera.",
       "board_rows": 12,
       "_middle_row_note": "Legacy: plus de rangee vide. Le pli est entre le rang rows/2-1 (front ennemi) et rows/2 (front joueur), fronts colles.",
       "middle_row": 6,
@@ -192,15 +194,17 @@
         "x": 0,
         "y": 0
       },
-      "_axis_comment": "Case = 128x64, soit EXACTEMENT 2x2 tuiles des atlas de combat V3 (face 64x32, un VRAI 2:1). Les 128x60 precedents suivaient terrain_v2 (64x30, rapport 2,133) ; les tuiles V3 mesurees donnent un pas de (32,16) contre (32,15), donc la maille devait suivre. Les anciens 68/34 donnaient une case de 136x68 : ni le meme pas ni le meme rapport que la tuile (2,000 contre 2,133), donc le sol tuile et la grille derivaient l'un par rapport a l'autre en travers du plateau, et aucune mise a l'echelle uniforme ne les reconciliait. Changer ces axes est la CONDITION pour poser un sol tuile aligne.",
+      "_axis_comment": "Case = 64x32 (feat/combat-cell-64, decision Charleston du 2026-10-21 : une case = UNE tuile du monde 64x32, proportions Dofus, le personnage deborde de sa case). Avant : 128x64 = 2x2 tuiles des atlas de combat V3 ; encore avant 128x60 et 136x68, abandonnes parce que leur rapport ne suivait pas la tuile. La maille doit rester un vrai 2:1 et un multiple entier de la tuile 64x32 pour poser un sol tuile aligne. TOUT ce qui se mesure a l'echelle de la case cote client derive de ces axes (LayoutProjection.cell_size) : jamais de 128 ou 64 en dur.",
       "axis_col": {
-        "x": 64,
-        "y": 32
+        "x": 32,
+        "y": 16
       },
       "axis_row": {
-        "x": -64,
-        "y": 32
-      }
+        "x": -32,
+        "y": 16
+      },
+      "ground_fx_reference_cell_width": 128,
+      "_ground_fx_reference_cell_width_note": "Largeur de case (px monde) pour laquelle les effets AU SOL ont ete dessines et regles (sprites de zone, pulse d'AoE, cercles et anneaux poses dans la case). Regle unique (feat/combat-cell-64) : un effet dont l'emprise est le SOL est multiplie par largeur de case reelle / cette valeur (0.5 avec la case 64) ; un effet attache au CORPS (aura, impact sur le personnage, symbole au-dessus de la tete) garde sa taille, car le personnage ne change pas de taille. Client : LayoutProjection.ground_fx_scale(). Ne pas confondre avec combat_camera.zoom_cell_width (calibrage de la camera)."
     }
   },
   "combat_reach": {
