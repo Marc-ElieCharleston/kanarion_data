@@ -121,9 +121,9 @@
   },
   "combat_camera": {
     "_comment": "Combat-specific camera (more restrictive zoom)",
-    "_scale_note": "Board unifie fronts-colles, dims SERVEUR-AUTORITAIRES via ROOM_JOINED (grid_rows/grid_cols). Actuel 12x6 (2026-10-17). Case 64x32 depuis feat/combat-cell-64 (une tuile du monde, proportions Dofus, decision Charleston du 2026-10-21 ; avant : 128x64) : le plateau couvre (rows+cols) x 32 de large sur (rows+cols) x 16 de haut, soit 576x288 pour le 12x6. Les zooms ci-dessous sont ecrits POUR la case de reference zoom_cell_width (128) : le client les multiplie par zoom_cell_width / largeur de case reelle (GameConfig.combat_cell_zoom_factor), soit x2 avec la case 64. Zooms effectifs sur la case 64 : defaut 1.5 x 2 = 3.0, min 1.0 x 2 = 2.0, max 2.0 x 2 = 4.0, pas 0.5 x 2 = 1.0, soit trois crans ENTIERS 2 / 3 / 4 (un pixel d'art = 2, 3 ou 4 pixels d'ecran en 1920x1080, regle de densite de pixels). Au cran 3 le 12x6 occupe 1728x864 ecran en 1920x1080 (l'ancien cadrage 1.6 sur la case 128 occupait 1843x922) ; au cran 2 il occupe 1152x576 et le decor autour se voit (le dezoom a enfin un sens) ; au cran 4 (2304x1152) le plateau deborde et la camera se deplace. Mobile : ces zooms ne sont pas lus, combat_arena.gd _fit_mobile_grid ajuste a l'emprise mesuree (inchange en dp).",
+    "_scale_note": "Board unifie fronts-colles, dims SERVEUR-AUTORITAIRES via ROOM_JOINED (grid_rows/grid_cols). Actuel 12x6 (2026-10-17). Case 128x64 : le plateau couvre (rows+cols) x 64 de large sur (rows+cols) x 32 de haut, soit 1152x576 pour le 12x6. Decision Charleston du 2026-10-21 (approche B) : combattants x2 (combat_fighters.visual_scale), zoom divise par deux, trois crans : 1.0 / 1.5 / 2.0 (pas 0.5), defaut 1.5. Un pixel d'art de combattant (x2) fait alors 2 / 3 / 4 pixels d'ecran en 1920x1080, toujours un entier (regle de densite de pixels). Au cran 1.5 le 12x6 occupe 1728x864 a l'ecran ; au cran 1.0 il occupe 1152x576 et le decor autour se voit ; au cran 2.0 (2304x1152) le plateau deborde et la camera se deplace. Ces zooms sont ecrits pour la case zoom_cell_width : le client les multiplie par zoom_cell_width / largeur de case reelle (GameConfig.combat_cell_zoom_factor, 1 aujourd'hui). Mobile : ces zooms ne sont pas lus, combat_arena.gd _fit_mobile_grid ajuste a l'emprise mesuree.",
     "zoom_cell_width": 128,
-    "_zoom_cell_width_note": "Largeur de case (px monde) pour laquelle default_zoom / min_zoom / max_zoom / zoom_step / pinch_sensitivity sont ecrits. Obligatoire depuis la case 64 : la retirer ferait jouer ces valeurs telles quelles sur une case deux fois plus petite (plateau a moitie de taille a l'ecran).",
+    "_zoom_cell_width_note": "Largeur de case (px monde) pour laquelle default_zoom / min_zoom / max_zoom / zoom_step / pinch_sensitivity sont ecrits. Cle obligatoire : si la case change un jour, les zooms suivent sans etre recopies.",
     "default_zoom": 1.5,
     "min_zoom": 1.0,
     "max_zoom": 2.0,
@@ -186,7 +186,7 @@
     "layout": {
       "_comment": "Board iso unifie FRONTS-COLLES (Canaan-style): un seul lattice continu, single origin + single axis pair, AUCUNE rangee vide au milieu (le no man's land du modele pre-0.7.0.0 est mort). Les deux equipes se plient sur le meme board: ennemi = rangs [0, rows/2) (front = rows/2 - 1, rendu HAUT de l'ecran / loin de la camera), joueur = rangs [rows/2, rows) (front = rows/2, rendu BAS pres de la camera), fronts adjacents colles au centre. rows/cols = SERVEUR-AUTORITAIRES (ROOM_JOINED), actuel 12x6. Colonnes ennemies MIRRORED (vcol = (cols-1)-logical_col) pour que l'axe colonne partage reproduise la distance cross-team serveur.",
       "_formula": "pos(row, col) = origin + (col - (cols-1)/2)*axis_col + (row - (rows-1)/2)*axis_row (centrage sur le board complet). row absolu = index de rang serveur (0 = fond ennemi en haut, rows-1 = fond joueur en bas), col absolu. board_cell_to_screen (layout_projection.gd) applique cette formule directement: PAS de fold, PAS de gap.",
-      "_scale_note": "Axes iso 2:1, voir _axis_comment (case 64x32). Orientation fixed 2026-07-22: axis_col down-right, axis_row down-LEFT so rising row advances toward the bottom of the screen -> PLAYER team (high rows) renders at the bottom near the camera, ENEMY (low rows) at the top. board_rows/board_cols DERIVED AT RUNTIME from the server grid dims (CombatGrid.rows/cols via ROOM_JOINED) in layout_projection.gd; the values below are documentation of the CURRENT server default only. Zoom de combat : voir combat_camera.",
+      "_scale_note": "Axes iso 2:1, voir _axis_comment (case 128x64). Orientation fixed 2026-07-22: axis_col down-right, axis_row down-LEFT so rising row advances toward the bottom of the screen -> PLAYER team (high rows) renders at the bottom near the camera, ENEMY (low rows) at the top. board_rows/board_cols DERIVED AT RUNTIME from the server grid dims (CombatGrid.rows/cols via ROOM_JOINED) in layout_projection.gd; the values below are documentation of the CURRENT server default only. Zoom de combat : voir combat_camera.",
       "board_rows": 12,
       "_middle_row_note": "Legacy: plus de rangee vide. Le pli est entre le rang rows/2-1 (front ennemi) et rows/2 (front joueur), fronts colles.",
       "middle_row": 6,
@@ -194,40 +194,46 @@
         "x": 0,
         "y": 0
       },
-      "_axis_comment": "Case = 64x32 (feat/combat-cell-64, decision Charleston du 2026-10-21 : une case = UNE tuile du monde 64x32, proportions Dofus, le personnage deborde de sa case). Avant : 128x64 = 2x2 tuiles des atlas de combat V3 ; encore avant 128x60 et 136x68, abandonnes parce que leur rapport ne suivait pas la tuile. La maille doit rester un vrai 2:1 et un multiple entier de la tuile 64x32 pour poser un sol tuile aligne. TOUT ce qui se mesure a l'echelle de la case cote client derive de ces axes (LayoutProjection.cell_size) : jamais de 128 ou 64 en dur.",
+      "_axis_comment": "Case = 128x64, soit EXACTEMENT 2x2 tuiles des atlas de combat V3 (face 64x32, un VRAI 2:1). Decision Charleston du 2026-10-21 (evaluation A/B, approche B) : la case RESTE 128x64 et ce sont les combattants qui passent a x2 (combat_fighters), camera de combat divisee par deux ; memes proportions a l'ecran qu'une case 64 avec des personnages x1, sans refaire l'art des effets au sol. Les 128x60 et 136x68 precedents ont ete abandonnes parce que leur rapport ne suivait pas la tuile. TOUT ce qui se mesure a l'echelle de la case cote client derive de ces axes (LayoutProjection.cell_size) : jamais de 128 ou 64 en dur.",
       "axis_col": {
-        "x": 32,
-        "y": 16
+        "x": 64,
+        "y": 32
       },
       "axis_row": {
-        "x": -32,
-        "y": 16
+        "x": -64,
+        "y": 32
       },
       "ground_fx_reference_cell_width": 128,
-      "_ground_fx_reference_cell_width_note": "Largeur de case (px monde) pour laquelle les effets AU SOL ont ete dessines et regles (sprites de zone, pulse d'AoE, cercles et anneaux poses dans la case). Regle unique (feat/combat-cell-64) : un effet dont l'emprise est le SOL est multiplie par largeur de case reelle / cette valeur (0.5 avec la case 64) ; un effet attache au CORPS (aura, impact sur le personnage, symbole au-dessus de la tete) garde sa taille, car le personnage ne change pas de taille. Client : LayoutProjection.ground_fx_scale(). Ne pas confondre avec combat_camera.zoom_cell_width (calibrage de la camera)."
+      "_ground_fx_reference_cell_width_note": "Largeur de case (px monde) pour laquelle les effets AU SOL ont ete dessines et regles (sprites de zone, pulse d'AoE, cercles et anneaux poses dans la case). Regle unique (feat/combat-cell-64) : un effet dont l'emprise est le SOL est multiplie par largeur de case reelle / cette valeur (1 avec la case 128 : la regle reste active si la case change un jour) ; un effet attache au CORPS (aura, impact sur le personnage, symbole au-dessus de la tete) garde sa taille, car le personnage ne change pas de taille. Client : LayoutProjection.ground_fx_scale(). Ne pas confondre avec combat_camera.zoom_cell_width (calibrage de la camera)."
     }
+  },
+  "combat_fighters": {
+    "_comment": "Echelle des COMBATTANTS (personnages, monstres, familiers, invocations) sur le plateau de combat, client seulement (presentation). Decision Charleston du 2026-10-21 (approche B) : x2 exactement, un facteur ENTIER (regle de densite de pixels ; l'ancien x1.15 ne l'etait pas). Le personnage fait environ 1.8 case de haut. Les pieds restent sur la case (CombatVisualSize compense par FEET_BELOW_ORIGIN), l'ombre de contact suit.",
+    "visual_scale": 2,
+    "body_fx_scale": 2,
+    "_body_fx_scale_note": "Multiplicateur ENTIER des effets attaches au CORPS (aura, impact sur le personnage, symbole au-dessus de la tete, projectile, statut), dessines pour des combattants a l'echelle 1 de l'art : x2 avec les combattants x2, donc un sprite d'effet x2 devient x4. Les effets AU SOL suivent la case (combat_grids.layout.ground_fx_reference_cell_width), pas ce facteur. Client : CombatVisualSize.body_fx_scale()."
   },
   "combat_pointer": {
     "_comment": "Pointeur (souris, doigt) sur le plateau de combat, feat/combat-cell-64. Toutes les distances sont en LARGEURS DE CASE (LayoutProjection.cell_size().x), jamais en px : elles suivent la case quand la data la change. Client seulement, purement visuel ou d'entree : le serveur reste seul juge de la cible et de la portee (CombatPick, scripts/combat/arena/combat_pick.gd).",
     "_pick_rule": "Designer une unite : 1) l'OCCUPANT de la case (losange) sous le pointeur ; 2) sinon l'unite la PLUS PROCHE dont le corps est a moins de body_pick_radius_cells du pointeur (le personnage deborde de sa case : on peut aussi viser sa silhouette). Plus proche, pas premiere trouvee.",
     "body_pick_radius_cells": 0.5,
-    "_body_pick_radius_note": "Rayon autour de l'origine du sprite (hauteur de taille). 0.5 = 32 px monde sur la case 64. Ancien clic : 40 px fixes sur la case 128.",
+    "_body_pick_radius_note": "Rayon autour de l'origine du sprite (hauteur de taille). 0.5 = 64 px monde sur la case 128 (les combattants x2 sont plus hauts). Ancien clic : 40 px fixes, premier trouve.",
     "drag_threshold_cells": 0.12,
-    "_drag_threshold_note": "Deplacement du pointeur avant qu'un appui devienne un glisser (placement au decompte). 0.12 = les anciens 15 px sur la case 128 ; a l'ecran la distance reste la meme car le zoom double avec la case.",
+    "_drag_threshold_note": "Deplacement du pointeur avant qu'un appui devienne un glisser (placement au decompte). 0.12 = les anciens 15 px sur la case 128.",
     "cast_target_radius_cells": 1.17,
     "_cast_target_radius_note": "Sort a cible unique lache sur le plateau sans case occupee visee : l'unite valide la plus proche dans ce rayon. 1.17 = les anciens 150 px sur la case 128.",
     "slot_marker_ratio": 0.5,
     "_slot_marker_ratio_note": "Losange de survol / selection du SlotMarker en part de la demi-case (0.5 = l'ancien 32x16 sur la case 128). La zone de clic du marqueur couvre, elle, toute la case."
   },
   "combat_nameplate": {
-    "_comment": "Barres de vie posees sur le plateau de combat (HPBar, scripts/combat/visuals/hp_bar.gd), feat/combat-cell-64. CHOIX PROVISOIRE a valider par Charleston : sur la case 64 deux voisins de front sont a 64 px l'un de l'autre, l'ancienne plaque 64x14 + badge de role les faisait se chevaucher. Les valeurs sont en px monde (la plaque suit le PERSONNAGE, qui ne change pas de taille) ; seules les couleurs restent celles d'UITheme (allies / ennemis inchanges).",
-    "bar_width": 44,
-    "bar_height": 8,
-    "mp_bar_height": 4,
-    "_bars_note": "Barre de vie compacte 44x8 (avant 64x14), Souffle 4 (avant 8). Pour revenir a l'ancienne plaque : 64 / 14 / 8.",
+    "_comment": "Barres de vie posees sur le plateau de combat (HPBar, scripts/combat/visuals/hp_bar.gd), feat/combat-cell-64. Les valeurs sont en px monde (la plaque suit le PERSONNAGE). Couleurs : UITheme (allies / ennemis inchanges). La plaque se pose sur le haut VISIBLE de la silhouette (combattants x2, combat_fighters) et deux plaques voisines ne s'empilent jamais (overlap_mode).",
+    "bar_width": 64,
+    "bar_height": 14,
+    "mp_bar_height": 8,
+    "_bars_note": "Plaque de combat 64x14 avec le chiffre de vie, Souffle 8 (decision Charleston du 2026-10-21, approche B : style actuel garde). Valeurs en px monde.",
     "hp_value_min_bar_height": 12,
-    "_hp_value_note": "Le chiffre de vie n'est ecrit DANS la barre que si elle fait au moins cette hauteur (12 : illisible en dessous). Avec la barre 8 il n'est pas ecrit sur le plateau ; le cadre de cible et la rangee de groupe le portent.",
-    "silhouette_clearance": 3,
+    "_hp_value_note": "Le chiffre de vie n'est ecrit DANS la barre que si elle fait au moins cette hauteur (12 : illisible en dessous). Avec la barre 14 il est ecrit.",
+    "silhouette_clearance": 6,
     "_silhouette_note": "Air (px) entre le haut VISIBLE de la silhouette (pixels opaques mesures par VfxContentBox, pas le haut de la toile 104-124 px) et le bas des barres. Le nom, quand il s'affiche, pousse vers le haut sans deplacer la barre.",
     "overlap_mode": "lift",
     "_overlap_mode_note": "Deux plaques qui se chevauchent : la plus prioritaire (moi, ma cible, l'unite survolee, puis la plus en avant a l'ecran) garde sa place. lift = l'autre remonte d'un cran (hauteur de sa plaque + overlap_gap), hide = l'autre est masquee tant que le chevauchement dure. Au-dela de overlap_max_lifts crans, lift masque aussi.",
