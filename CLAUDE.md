@@ -351,6 +351,14 @@ Le critère de rangement est le **verbe** :
 
 **Migration en cours (étape 1/2, 2026-08-14) :** les blocs d'origine sont encore là, marqués `_deprecated_moved_to`, avec des valeurs identiques, le temps que le backend bascule ses lecteurs. L'étape 8 de `validate_cross_references.py` vérifie l'égalité tant que les deux coexistent. Étape 2 = suppression des blocs, et la garde devient anti-retour.
 
+### Chroniques (`systems/lore_pages.json`, 2026-10-31)
+
+48 pages d'histoire du monde, 4 fragments chacune (192), 6 chapitres de 8 pages. Lié au **compte**, non échangeable (table `account_lore_fragments`, migration back 128) ; seul écrivain : le service de quêtes (`services/quest/src/quest_lore.cpp`). Le client lit ce fichier pour l'**affichage** seulement (textes, indices, stèles posées dans le monde).
+- **Écrire un texte** : remplacer `text_fr` / `text_en` du fragment (un quart de page, lisible seul : ordre libre) et `title_fr` / `title_en` de la page. Ne jamais changer `id` ni `index` (en base).
+- **Choisir un lieu** : fragment `world_object` = `zone_id` + `x`/`y` (repère de `world/zones.json`), vérifiés par le serveur (zone + distance `rules.interact_range` sur la position presence) ; le client pose la stèle au même point. Les trois autres voies se décrivent librement : `monster_drop` (`species` et/ou `monster_ids`, bande `min_level`/`max_level`), `quest` (`quest_id`, donné au rendu, rattrapé à la lecture), `activity` (`activity` parmi `rules.activities`, `content_id`, bande de niveau de contenu). `chance` optionnelle, sinon `rules.default_chance`.
+- **Sans doublon** : une source aléatoire retire d'abord ce que le compte possède, puis tire. **Chapitre complet** = `reward.title_id` + `reward.arena_tokens`, jamais d'XP (la CI refuse toute autre clé).
+- État au 31/10 : **tout est provisoire** (`[À ÉCRIRE]`, lieux, chances, jetons). Garde CI : `validate_cross_references.py` étape 12z.
+
 ### Budget de puissance des objets (2026-09-28) : modèle Dofus horizontal
 
 Trois familles, trois rôles : le **classique** à gros jet est la référence ; une **pièce de panoplie** seule vaut un peu moins (sa force vient du set complet) ; un **unique** a des stats modestes et un effet qui fait un build (fort seulement dans ce build). Tous les boutons sont dans la data, avec un défaut serveur = ancien comportement si la clé manque.

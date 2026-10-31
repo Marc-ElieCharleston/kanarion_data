@@ -1,0 +1,3649 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "created": "2026-10-31",
+    "status": "PROVISOIRE : 48 pages, textes et lieux a valider par Charleston (0.20.29)",
+    "description": "Chroniques : 48 pages d'histoire du monde, 4 fragments chacune. Lie au COMPTE, non echangeable. Lu par le service de quetes (possession, chute, deblocage, recompense de chapitre) et par le client pour l'AFFICHAGE seulement (textes, indices, stele posee dans le monde).",
+    "how_to_write": "Remplacer text_fr / text_en de chaque fragment (un quart de page chacun ; ordre libre, chaque fragment se lit seul). title_fr / title_en = titre de la page. Laisser 'id' et 'index' intacts : ils sont en base (account_lore_fragments).",
+    "how_to_place": "Voie 1 (world_object) : zone_id + x/y en coordonnees du monde (meme repere que world/zones.json). Le serveur verifie la zone et la distance (rules.interact_range) a partir de la position tenue par presence ; le client pose la stele au meme point. Voies 2-4 : changer source librement (types dans source_types).",
+    "source_types": {
+      "world_object": "objet pose (stele, livre) : object_id unique, zone_id, x, y, look. Interaction LORE_INTERACT_REQUEST 0x1007, verifiee par le serveur.",
+      "monster_drop": "butin rare d'une famille de monstres : species (entities/monsters.json species) et/ou monster_ids, bande min_level/max_level optionnelle, chance optionnelle (sinon rules.default_chance.monster_drop). Un tirage par combat gagne et par joueur.",
+      "quest": "recompense de quete ou de PNJ : quest_id (world/quests.json). Donne au rendu, sans tirage ; rattrape a la lecture de l'etat si la quete etait deja rendue par un personnage du compte.",
+      "activity": "activite : activity parmi rules.activities, content_id optionnel (donjon, metier...), bande min_content_level/max_content_level optionnelle, chance optionnelle (sinon rules.default_chance.<activity>)."
+    },
+    "no_duplicate_rule": "Une source aleatoire ne donne qu'un fragment que le COMPTE n'a pas : le serveur filtre d'abord les fragments deja possedes, puis tire. Au plus rules.max_random_fragments_per_event par evenement et par joueur.",
+    "chapter_rule": "Chapitre complet (ses 8 pages entieres) = titre + jetons d'arene au compte, une fois par compte. JAMAIS d'XP (cf. succes de compte, prod 28/10)."
+  },
+  "rules": {
+    "fragments_per_page": 4,
+    "interact_range": 160,
+    "max_random_fragments_per_event": 1,
+    "default_chance": {
+      "monster_drop": 0.03,
+      "dungeon_clear": 0.25,
+      "tower_floor_won": 0.1,
+      "arena_match": 0.05,
+      "arena_win": 0.1,
+      "gather": 0.02,
+      "zone_chest_open": 0.2,
+      "fissure_invasion_won": 0.2,
+      "contract_complete": 0.1
+    },
+    "_a_valider": "Toutes les chances, la portee d'interaction et les jetons de chapitre sont PROVISOIRES (Charleston).",
+    "activities": [
+      "dungeon_clear",
+      "tower_floor_won",
+      "arena_match",
+      "arena_win",
+      "gather",
+      "zone_chest_open",
+      "fissure_invasion_won",
+      "contract_complete"
+    ]
+  },
+  "chapters": [
+    {
+      "id": "lore_ch01",
+      "number": 1,
+      "name_fr": "[À ÉCRIRE] Chapitre 1",
+      "name_en": "[TO WRITE] Chapter 1",
+      "pages": [
+        "lore_p01",
+        "lore_p02",
+        "lore_p03",
+        "lore_p04",
+        "lore_p05",
+        "lore_p06",
+        "lore_p07",
+        "lore_p08"
+      ],
+      "reward": {
+        "title_id": "title_chronicle_ch1",
+        "arena_tokens": 50
+      },
+      "status": "a_valider"
+    },
+    {
+      "id": "lore_ch02",
+      "number": 2,
+      "name_fr": "[À ÉCRIRE] Chapitre 2",
+      "name_en": "[TO WRITE] Chapter 2",
+      "pages": [
+        "lore_p09",
+        "lore_p10",
+        "lore_p11",
+        "lore_p12",
+        "lore_p13",
+        "lore_p14",
+        "lore_p15",
+        "lore_p16"
+      ],
+      "reward": {
+        "title_id": "title_chronicle_ch2",
+        "arena_tokens": 50
+      },
+      "status": "a_valider"
+    },
+    {
+      "id": "lore_ch03",
+      "number": 3,
+      "name_fr": "[À ÉCRIRE] Chapitre 3",
+      "name_en": "[TO WRITE] Chapter 3",
+      "pages": [
+        "lore_p17",
+        "lore_p18",
+        "lore_p19",
+        "lore_p20",
+        "lore_p21",
+        "lore_p22",
+        "lore_p23",
+        "lore_p24"
+      ],
+      "reward": {
+        "title_id": "title_chronicle_ch3",
+        "arena_tokens": 100
+      },
+      "status": "a_valider"
+    },
+    {
+      "id": "lore_ch04",
+      "number": 4,
+      "name_fr": "[À ÉCRIRE] Chapitre 4",
+      "name_en": "[TO WRITE] Chapter 4",
+      "pages": [
+        "lore_p25",
+        "lore_p26",
+        "lore_p27",
+        "lore_p28",
+        "lore_p29",
+        "lore_p30",
+        "lore_p31",
+        "lore_p32"
+      ],
+      "reward": {
+        "title_id": "title_chronicle_ch4",
+        "arena_tokens": 100
+      },
+      "status": "a_valider"
+    },
+    {
+      "id": "lore_ch05",
+      "number": 5,
+      "name_fr": "[À ÉCRIRE] Chapitre 5",
+      "name_en": "[TO WRITE] Chapter 5",
+      "pages": [
+        "lore_p33",
+        "lore_p34",
+        "lore_p35",
+        "lore_p36",
+        "lore_p37",
+        "lore_p38",
+        "lore_p39",
+        "lore_p40"
+      ],
+      "reward": {
+        "title_id": "title_chronicle_ch5",
+        "arena_tokens": 150
+      },
+      "status": "a_valider"
+    },
+    {
+      "id": "lore_ch06",
+      "number": 6,
+      "name_fr": "[À ÉCRIRE] Chapitre 6",
+      "name_en": "[TO WRITE] Chapter 6",
+      "pages": [
+        "lore_p41",
+        "lore_p42",
+        "lore_p43",
+        "lore_p44",
+        "lore_p45",
+        "lore_p46",
+        "lore_p47",
+        "lore_p48"
+      ],
+      "reward": {
+        "title_id": "title_chronicle_ch6",
+        "arena_tokens": 150
+      },
+      "status": "a_valider"
+    }
+  ],
+  "pages": [
+    {
+      "id": "lore_p01",
+      "number": 1,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 1",
+      "title_en": "[TO WRITE] Page 1",
+      "place_fr": "Havreden, la place",
+      "place_en": "Havreden, the square",
+      "zone_id": "village",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p01_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 1, fragment 1",
+          "text_en": "[TO WRITE] Page 1, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Havreden, la place",
+          "hint_en": "A stele, somewhere: Havreden, the square",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p01",
+            "zone_id": "village",
+            "x": 3153,
+            "y": 1569,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p01_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 1, fragment 2",
+          "text_en": "[TO WRITE] Page 1, fragment 2",
+          "hint_fr": "Butin rare des rats autour d'Havreden",
+          "hint_en": "Rare loot from the rats around Havreden",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 1,
+            "max_level": 12
+          }
+        },
+        {
+          "id": "lore_p01_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 1, fragment 3",
+          "text_en": "[TO WRITE] Page 1, fragment 3",
+          "hint_fr": "Récompense de la quête « Ton tour est venu »",
+          "hint_en": "Reward of the quest \"Your Turn Has Come\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_havreden_arrivee"
+          }
+        },
+        {
+          "id": "lore_p01_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 1, fragment 4",
+          "text_en": "[TO WRITE] Page 1, fragment 4",
+          "hint_fr": "En combattant dans l'arène",
+          "hint_en": "By fighting in the arena",
+          "source": {
+            "type": "activity",
+            "activity": "arena_match"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p02",
+      "number": 2,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 2",
+      "title_en": "[TO WRITE] Page 2",
+      "place_fr": "Havreden, les quais",
+      "place_en": "Havreden, the docks",
+      "zone_id": "village",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p02_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 2, fragment 1",
+          "text_en": "[TO WRITE] Page 2, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Havreden, les quais",
+          "hint_en": "A stele, somewhere: Havreden, the docks",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p02",
+            "zone_id": "village",
+            "x": 2453,
+            "y": 1749,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p02_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 2, fragment 2",
+          "text_en": "[TO WRITE] Page 2, fragment 2",
+          "hint_fr": "Butin rare des rats autour d'Havreden",
+          "hint_en": "Rare loot from the rats around Havreden",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 1,
+            "max_level": 12
+          }
+        },
+        {
+          "id": "lore_p02_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 2, fragment 3",
+          "text_en": "[TO WRITE] Page 2, fragment 3",
+          "hint_fr": "Récompense de la quête « Ce qui rentre au village »",
+          "hint_en": "Reward of the quest \"What Comes Into the Village\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_milo_ravitaillement"
+          }
+        },
+        {
+          "id": "lore_p02_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 2, fragment 4",
+          "text_en": "[TO WRITE] Page 2, fragment 4",
+          "hint_fr": "En combattant dans l'arène",
+          "hint_en": "By fighting in the arena",
+          "source": {
+            "type": "activity",
+            "activity": "arena_match"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p03",
+      "number": 3,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 3",
+      "title_en": "[TO WRITE] Page 3",
+      "place_fr": "Abords d'Havreden",
+      "place_en": "Havreden Outskirts",
+      "zone_id": "village",
+      "area_id": "mz_abords_d_havreden_1_8",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p03_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 3, fragment 1",
+          "text_en": "[TO WRITE] Page 3, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Abords d'Havreden",
+          "hint_en": "A stele, somewhere: Havreden Outskirts",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p03",
+            "zone_id": "village",
+            "x": 2488,
+            "y": 2605,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p03_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 3, fragment 2",
+          "text_en": "[TO WRITE] Page 3, fragment 2",
+          "hint_fr": "Butin rare des monstres de Abords d'Havreden (niv. 1-8)",
+          "hint_en": "Rare loot from the monsters of Havreden Outskirts (lv. 1-8)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 1,
+            "max_level": 8
+          }
+        },
+        {
+          "id": "lore_p03_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 3, fragment 3",
+          "text_en": "[TO WRITE] Page 3, fragment 3",
+          "hint_fr": "Récompense de la quête « La lisière agitée »",
+          "hint_en": "Reward of the quest \"Trouble at the Edge\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_rey_lisiere"
+          }
+        },
+        {
+          "id": "lore_p03_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 3, fragment 4",
+          "text_en": "[TO WRITE] Page 3, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 1-8)",
+          "hint_en": "In a zone chest (lv. 1-8)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 1,
+            "max_content_level": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p04",
+      "number": 4,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 4",
+      "title_en": "[TO WRITE] Page 4",
+      "place_fr": "Lisière d'Havreden",
+      "place_en": "Havreden Fringe",
+      "zone_id": "village",
+      "area_id": "mz_lisiere_d_havreden_3_8",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p04_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 4, fragment 1",
+          "text_en": "[TO WRITE] Page 4, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Lisière d'Havreden",
+          "hint_en": "A stele, somewhere: Havreden Fringe",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p04",
+            "zone_id": "village",
+            "x": 1269,
+            "y": 1079,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p04_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 4, fragment 2",
+          "text_en": "[TO WRITE] Page 4, fragment 2",
+          "hint_fr": "Butin rare des monstres de Lisière d'Havreden (niv. 3-8)",
+          "hint_en": "Rare loot from the monsters of Havreden Fringe (lv. 3-8)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "scarabee",
+              "scorpion"
+            ],
+            "min_level": 3,
+            "max_level": 8
+          }
+        },
+        {
+          "id": "lore_p04_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 4, fragment 3",
+          "text_en": "[TO WRITE] Page 4, fragment 3",
+          "hint_fr": "Récompense de la quête « Des traces inhabituelles »",
+          "hint_en": "Reward of the quest \"Unusual Traces\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_rey_traces"
+          }
+        },
+        {
+          "id": "lore_p04_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 4, fragment 4",
+          "text_en": "[TO WRITE] Page 4, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 3-8)",
+          "hint_en": "By repelling a Fissure invasion (lv. 3-8)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 3,
+            "max_content_level": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p05",
+      "number": 5,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 5",
+      "title_en": "[TO WRITE] Page 5",
+      "place_fr": "Égouts de Havreden",
+      "place_en": "Havreden Sewers",
+      "zone_id": "dungeon_rat_den_fissure_room",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p05_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 5, fragment 1",
+          "text_en": "[TO WRITE] Page 5, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Égouts de Havreden",
+          "hint_en": "A stele, somewhere: Havreden Sewers",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p05",
+            "zone_id": "dungeon_rat_den_fissure_room",
+            "x": -92,
+            "y": 46,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p05_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 5, fragment 2",
+          "text_en": "[TO WRITE] Page 5, fragment 2",
+          "hint_fr": "Butin rare des monstres de Égouts de Havreden",
+          "hint_en": "Rare loot from the monsters of Havreden Sewers",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 8,
+            "max_level": 12
+          }
+        },
+        {
+          "id": "lore_p05_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 5, fragment 3",
+          "text_en": "[TO WRITE] Page 5, fragment 3",
+          "hint_fr": "Récompense de la quête « La ronde des égouts »",
+          "hint_en": "Reward of the quest \"The Sewer Round\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_varn_egouts"
+          }
+        },
+        {
+          "id": "lore_p05_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 5, fragment 4",
+          "text_en": "[TO WRITE] Page 5, fragment 4",
+          "hint_fr": "En terminant Égouts de Havreden",
+          "hint_en": "By clearing Havreden Sewers",
+          "source": {
+            "type": "activity",
+            "activity": "dungeon_clear",
+            "content_id": "dungeon_rat_den"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p06",
+      "number": 6,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 6",
+      "title_en": "[TO WRITE] Page 6",
+      "place_fr": "Égouts de Havreden",
+      "place_en": "Havreden Sewers",
+      "zone_id": "village",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p06_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 6, fragment 1",
+          "text_en": "[TO WRITE] Page 6, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Égouts de Havreden",
+          "hint_en": "A stele, somewhere: Havreden Sewers",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p06",
+            "zone_id": "village",
+            "x": 3114,
+            "y": 2020,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p06_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 6, fragment 2",
+          "text_en": "[TO WRITE] Page 6, fragment 2",
+          "hint_fr": "Butin rare des monstres de Égouts de Havreden",
+          "hint_en": "Rare loot from the monsters of Havreden Sewers",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 8,
+            "max_level": 12
+          }
+        },
+        {
+          "id": "lore_p06_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 6, fragment 3",
+          "text_en": "[TO WRITE] Page 6, fragment 3",
+          "hint_fr": "Récompense de la quête « Sous Havreden »",
+          "hint_en": "Reward of the quest \"Beneath Havreden\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_main_ezra_egouts"
+          }
+        },
+        {
+          "id": "lore_p06_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 6, fragment 4",
+          "text_en": "[TO WRITE] Page 6, fragment 4",
+          "hint_fr": "En terminant Égouts de Havreden",
+          "hint_en": "By clearing Havreden Sewers",
+          "source": {
+            "type": "activity",
+            "activity": "dungeon_clear",
+            "content_id": "dungeon_rat_den"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p07",
+      "number": 7,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 7",
+      "title_en": "[TO WRITE] Page 7",
+      "place_fr": "Fourrés des Sangliers",
+      "place_en": "Boar Thicket",
+      "zone_id": "village",
+      "area_id": "mz_fourres_des_sangliers_8_15",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p07_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 7, fragment 1",
+          "text_en": "[TO WRITE] Page 7, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Fourrés des Sangliers",
+          "hint_en": "A stele, somewhere: Boar Thicket",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p07",
+            "zone_id": "village",
+            "x": 1178,
+            "y": 364,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p07_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 7, fragment 2",
+          "text_en": "[TO WRITE] Page 7, fragment 2",
+          "hint_fr": "Butin rare des monstres de Fourrés des Sangliers (niv. 8-15)",
+          "hint_en": "Rare loot from the monsters of Boar Thicket (lv. 8-15)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "ovin_caprin",
+              "sanglier"
+            ],
+            "min_level": 8,
+            "max_level": 15
+          }
+        },
+        {
+          "id": "lore_p07_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 7, fragment 3",
+          "text_en": "[TO WRITE] Page 7, fragment 3",
+          "hint_fr": "Récompense de la quête « Crocs et cuirs »",
+          "hint_en": "Reward of the quest \"Fangs and Hides\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_gorik_crocs_et_cuirs"
+          }
+        },
+        {
+          "id": "lore_p07_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 7, fragment 4",
+          "text_en": "[TO WRITE] Page 7, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 8-15)",
+          "hint_en": "By repelling a Fissure invasion (lv. 8-15)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 8,
+            "max_content_level": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p08",
+      "number": 8,
+      "chapter_id": "lore_ch01",
+      "title_fr": "[À ÉCRIRE] Page 8",
+      "title_en": "[TO WRITE] Page 8",
+      "place_fr": "Anse des Naufragés",
+      "place_en": "Castaway Cove",
+      "zone_id": "village",
+      "area_id": "mz_anse_des_naufrages_1_100_no",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p08_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 8, fragment 1",
+          "text_en": "[TO WRITE] Page 8, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Anse des Naufragés",
+          "hint_en": "A stele, somewhere: Castaway Cove",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p08",
+            "zone_id": "village",
+            "x": -683,
+            "y": 18541,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p08_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 8, fragment 2",
+          "text_en": "[TO WRITE] Page 8, fragment 2",
+          "hint_fr": "Butin rare des monstres de Anse des Naufragés (niv. 1-25)",
+          "hint_en": "Rare loot from the monsters of Castaway Cove (lv. 1-25)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bovin",
+              "cheval",
+              "hyene",
+              "ovin_caprin",
+              "tatou"
+            ],
+            "min_level": 1,
+            "max_level": 25
+          }
+        },
+        {
+          "id": "lore_p08_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 8, fragment 3",
+          "text_en": "[TO WRITE] Page 8, fragment 3",
+          "hint_fr": "Récompense de la quête « Le premier Cristal »",
+          "hint_en": "Reward of the quest \"The First Crystal\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_milo_premier_cristal"
+          }
+        },
+        {
+          "id": "lore_p08_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 8, fragment 4",
+          "text_en": "[TO WRITE] Page 8, fragment 4",
+          "hint_fr": "En récoltant (Pêcheur)",
+          "hint_en": "By gathering (Fisher)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fisher"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p09",
+      "number": 9,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 9",
+      "title_en": "[TO WRITE] Page 9",
+      "place_fr": "Prairie",
+      "place_en": "Havreden Meadows",
+      "zone_id": "village",
+      "area_id": "mz_prairie_10_20",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p09_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 9, fragment 1",
+          "text_en": "[TO WRITE] Page 9, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Prairie",
+          "hint_en": "A stele, somewhere: Havreden Meadows",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p09",
+            "zone_id": "village",
+            "x": 4182,
+            "y": 1005,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p09_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 9, fragment 2",
+          "text_en": "[TO WRITE] Page 9, fragment 2",
+          "hint_fr": "Butin rare des monstres de Prairie (niv. 10-20)",
+          "hint_en": "Rare loot from the monsters of Havreden Meadows (lv. 10-20)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bovin",
+              "cochon",
+              "ovin_caprin"
+            ],
+            "min_level": 10,
+            "max_level": 20
+          }
+        },
+        {
+          "id": "lore_p09_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 9, fragment 3",
+          "text_en": "[TO WRITE] Page 9, fragment 3",
+          "hint_fr": "Récompense de la quête « Un compagnon de la lisière »",
+          "hint_en": "Reward of the quest \"A Companion from the Verge\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_colette_premier_compagnon"
+          }
+        },
+        {
+          "id": "lore_p09_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 9, fragment 4",
+          "text_en": "[TO WRITE] Page 9, fragment 4",
+          "hint_fr": "En récoltant (Herboriste)",
+          "hint_en": "By gathering (Herbalist)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "herbalist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p10",
+      "number": 10,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 10",
+      "title_en": "[TO WRITE] Page 10",
+      "place_fr": "Le Bocage",
+      "place_en": "The Hedgerows",
+      "zone_id": "village",
+      "area_id": "mz_bocage_9_20",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p10_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 10, fragment 1",
+          "text_en": "[TO WRITE] Page 10, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Le Bocage",
+          "hint_en": "A stele, somewhere: The Hedgerows",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p10",
+            "zone_id": "village",
+            "x": 1078,
+            "y": 3810,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p10_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 10, fragment 2",
+          "text_en": "[TO WRITE] Page 10, fragment 2",
+          "hint_fr": "Butin rare des monstres de Le Bocage (niv. 9-20)",
+          "hint_en": "Rare loot from the monsters of The Hedgerows (lv. 9-20)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "hyene"
+            ],
+            "min_level": 9,
+            "max_level": 20
+          }
+        },
+        {
+          "id": "lore_p10_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 10, fragment 3",
+          "text_en": "[TO WRITE] Page 10, fragment 3",
+          "hint_fr": "Récompense de la quête « Teste tes compétences »",
+          "hint_en": "Reward of the quest \"Test Your Skills\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_dargo_arene"
+          }
+        },
+        {
+          "id": "lore_p10_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 10, fragment 4",
+          "text_en": "[TO WRITE] Page 10, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 9-20)",
+          "hint_en": "By repelling a Fissure invasion (lv. 9-20)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 9,
+            "max_content_level": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p11",
+      "number": 11,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 11",
+      "title_en": "[TO WRITE] Page 11",
+      "place_fr": "Forêt Nord",
+      "place_en": "Northwood",
+      "zone_id": "village",
+      "area_id": "mz_foret_nord_12_26",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p11_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 11, fragment 1",
+          "text_en": "[TO WRITE] Page 11, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Forêt Nord",
+          "hint_en": "A stele, somewhere: Northwood",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p11",
+            "zone_id": "village",
+            "x": 5869,
+            "y": 3271,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p11_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 11, fragment 2",
+          "text_en": "[TO WRITE] Page 11, fragment 2",
+          "hint_fr": "Butin rare des monstres de Forêt Nord (niv. 12-26)",
+          "hint_en": "Rare loot from the monsters of Northwood (lv. 12-26)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "blaireau",
+              "cervide",
+              "lievre",
+              "renard"
+            ],
+            "min_level": 12,
+            "max_level": 26
+          }
+        },
+        {
+          "id": "lore_p11_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 11, fragment 3",
+          "text_en": "[TO WRITE] Page 11, fragment 3",
+          "hint_fr": "Récompense de la quête « Réserves pour la forge »",
+          "hint_en": "Reward of the quest \"Supplies for the Forge\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_gorik_reserves"
+          }
+        },
+        {
+          "id": "lore_p11_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 11, fragment 4",
+          "text_en": "[TO WRITE] Page 11, fragment 4",
+          "hint_fr": "En récoltant (Bûcheron)",
+          "hint_en": "By gathering (Lumberjack)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "lumberjack"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p12",
+      "number": 12,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 12",
+      "title_en": "[TO WRITE] Page 12",
+      "place_fr": "Bois des Loups",
+      "place_en": "Wolf Woods",
+      "zone_id": "village",
+      "area_id": "mz_bois_des_loups_13_32_a",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p12_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 12, fragment 1",
+          "text_en": "[TO WRITE] Page 12, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Bois des Loups",
+          "hint_en": "A stele, somewhere: Wolf Woods",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p12",
+            "zone_id": "village",
+            "x": 2434,
+            "y": 3632,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p12_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 12, fragment 2",
+          "text_en": "[TO WRITE] Page 12, fragment 2",
+          "hint_fr": "Butin rare des monstres de Bois des Loups (niv. 13-19)",
+          "hint_en": "Rare loot from the monsters of Wolf Woods (lv. 13-19)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup"
+            ],
+            "min_level": 13,
+            "max_level": 19
+          }
+        },
+        {
+          "id": "lore_p12_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 12, fragment 3",
+          "text_en": "[TO WRITE] Page 12, fragment 3",
+          "hint_fr": "Récompense de la quête « Les hurlements ont cessé »",
+          "hint_en": "Reward of the quest \"The Howling Has Stopped\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_act2_wolves_silence"
+          }
+        },
+        {
+          "id": "lore_p12_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 12, fragment 4",
+          "text_en": "[TO WRITE] Page 12, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 13-19)",
+          "hint_en": "In a zone chest (lv. 13-19)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 13,
+            "max_content_level": 19
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p13",
+      "number": 13,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 13",
+      "title_en": "[TO WRITE] Page 13",
+      "place_fr": "Bois des Loups",
+      "place_en": "Wolf Woods",
+      "zone_id": "village",
+      "area_id": "mz_bois_des_loups_13_32_b",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p13_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 13, fragment 1",
+          "text_en": "[TO WRITE] Page 13, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Bois des Loups",
+          "hint_en": "A stele, somewhere: Wolf Woods",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p13",
+            "zone_id": "village",
+            "x": 2451,
+            "y": 4971,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p13_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 13, fragment 2",
+          "text_en": "[TO WRITE] Page 13, fragment 2",
+          "hint_fr": "Butin rare des monstres de Bois des Loups (niv. 20-26)",
+          "hint_en": "Rare loot from the monsters of Wolf Woods (lv. 20-26)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup"
+            ],
+            "min_level": 20,
+            "max_level": 26
+          }
+        },
+        {
+          "id": "lore_p13_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 13, fragment 3",
+          "text_en": "[TO WRITE] Page 13, fragment 3",
+          "hint_fr": "Récompense de la quête « Ce qu'ils fuient »",
+          "hint_en": "Reward of the quest \"What They're Running From\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_act2_wolves_tracks"
+          }
+        },
+        {
+          "id": "lore_p13_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 13, fragment 4",
+          "text_en": "[TO WRITE] Page 13, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 20-26)",
+          "hint_en": "By repelling a Fissure invasion (lv. 20-26)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 20,
+            "max_content_level": 26
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p14",
+      "number": 14,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 14",
+      "title_en": "[TO WRITE] Page 14",
+      "place_fr": "Tanière des Loups",
+      "place_en": "Wolf Den",
+      "zone_id": "dungeon_wolf_den_fissure_room",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p14_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 14, fragment 1",
+          "text_en": "[TO WRITE] Page 14, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Tanière des Loups",
+          "hint_en": "A stele, somewhere: Wolf Den",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p14",
+            "zone_id": "dungeon_wolf_den_fissure_room",
+            "x": -176,
+            "y": 20,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p14_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 14, fragment 2",
+          "text_en": "[TO WRITE] Page 14, fragment 2",
+          "hint_fr": "Butin rare des monstres de Tanière des Loups",
+          "hint_en": "Rare loot from the monsters of Wolf Den",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup"
+            ],
+            "min_level": 15,
+            "max_level": 20
+          }
+        },
+        {
+          "id": "lore_p14_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 14, fragment 3",
+          "text_en": "[TO WRITE] Page 14, fragment 3",
+          "hint_fr": "Récompense de la quête « La tanière oubliée »",
+          "hint_en": "Reward of the quest \"The Forgotten Den\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_act2_wolves_den"
+          }
+        },
+        {
+          "id": "lore_p14_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 14, fragment 4",
+          "text_en": "[TO WRITE] Page 14, fragment 4",
+          "hint_fr": "En terminant Tanière des Loups",
+          "hint_en": "By clearing Wolf Den",
+          "source": {
+            "type": "activity",
+            "activity": "dungeon_clear",
+            "content_id": "dungeon_wolf_den"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p15",
+      "number": 15,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 15",
+      "title_en": "[TO WRITE] Page 15",
+      "place_fr": "Tanière des Loups",
+      "place_en": "Wolf Den",
+      "zone_id": "village",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p15_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 15, fragment 1",
+          "text_en": "[TO WRITE] Page 15, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Tanière des Loups",
+          "hint_en": "A stele, somewhere: Wolf Den",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p15",
+            "zone_id": "village",
+            "x": 2762,
+            "y": 3798,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p15_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 15, fragment 2",
+          "text_en": "[TO WRITE] Page 15, fragment 2",
+          "hint_fr": "Butin rare des monstres de Tanière des Loups",
+          "hint_en": "Rare loot from the monsters of Wolf Den",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup"
+            ],
+            "min_level": 15,
+            "max_level": 20
+          }
+        },
+        {
+          "id": "lore_p15_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 15, fragment 3",
+          "text_en": "[TO WRITE] Page 15, fragment 3",
+          "hint_fr": "Récompense de la quête « Ce qui fait peur aux rats »",
+          "hint_en": "Reward of the quest \"What Frightens the Rats\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_main_ezra_retrouvailles"
+          }
+        },
+        {
+          "id": "lore_p15_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 15, fragment 4",
+          "text_en": "[TO WRITE] Page 15, fragment 4",
+          "hint_fr": "En terminant Tanière des Loups",
+          "hint_en": "By clearing Wolf Den",
+          "source": {
+            "type": "activity",
+            "activity": "dungeon_clear",
+            "content_id": "dungeon_wolf_den"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p16",
+      "number": 16,
+      "chapter_id": "lore_ch02",
+      "title_fr": "[À ÉCRIRE] Page 16",
+      "title_en": "[TO WRITE] Page 16",
+      "place_fr": "Combe aux Ours",
+      "place_en": "Bearhollow",
+      "zone_id": "village",
+      "area_id": "mz_combe_aux_ours_20_28",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p16_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 16, fragment 1",
+          "text_en": "[TO WRITE] Page 16, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Combe aux Ours",
+          "hint_en": "A stele, somewhere: Bearhollow",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p16",
+            "zone_id": "village",
+            "x": 284,
+            "y": 6043,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p16_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 16, fragment 2",
+          "text_en": "[TO WRITE] Page 16, fragment 2",
+          "hint_fr": "Butin rare des monstres de Combe aux Ours (niv. 20-28)",
+          "hint_en": "Rare loot from the monsters of Bearhollow (lv. 20-28)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "ours"
+            ],
+            "min_level": 20,
+            "max_level": 28
+          }
+        },
+        {
+          "id": "lore_p16_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 16, fragment 3",
+          "text_en": "[TO WRITE] Page 16, fragment 3",
+          "hint_fr": "Récompense de la quête « Le panneau »",
+          "hint_en": "Reward of the quest \"The Board\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_varn_le_panneau"
+          }
+        },
+        {
+          "id": "lore_p16_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 16, fragment 4",
+          "text_en": "[TO WRITE] Page 16, fragment 4",
+          "hint_fr": "En récoltant (Bûcheron)",
+          "hint_en": "By gathering (Lumberjack)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "lumberjack"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p17",
+      "number": 17,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 17",
+      "title_en": "[TO WRITE] Page 17",
+      "place_fr": "Marécage",
+      "place_en": "Havreden Mire",
+      "zone_id": "village",
+      "area_id": "mz_marecage_20_30",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p17_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 17, fragment 1",
+          "text_en": "[TO WRITE] Page 17, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Marécage",
+          "hint_en": "A stele, somewhere: Havreden Mire",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p17",
+            "zone_id": "village",
+            "x": -830,
+            "y": 945,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p17_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 17, fragment 2",
+          "text_en": "[TO WRITE] Page 17, fragment 2",
+          "hint_fr": "Butin rare des monstres de Marécage (niv. 20-30)",
+          "hint_en": "Rare loot from the monsters of Havreden Mire (lv. 20-30)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "batracien",
+              "loutre"
+            ],
+            "min_level": 20,
+            "max_level": 30
+          }
+        },
+        {
+          "id": "lore_p17_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 17, fragment 3",
+          "text_en": "[TO WRITE] Page 17, fragment 3",
+          "hint_fr": "Récompense de la quête « Ne descends pas seul »",
+          "hint_en": "Reward of the quest \"Don't Go Down Alone\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_hestia_ne_pars_pas_seul"
+          }
+        },
+        {
+          "id": "lore_p17_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 17, fragment 4",
+          "text_en": "[TO WRITE] Page 17, fragment 4",
+          "hint_fr": "En récoltant (Herboriste)",
+          "hint_en": "By gathering (Herbalist)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "herbalist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p18",
+      "number": 18,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 18",
+      "title_en": "[TO WRITE] Page 18",
+      "place_fr": "Forêt Sud",
+      "place_en": "Southwood",
+      "zone_id": "village",
+      "area_id": "mz_foret_sud_25_35",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p18_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 18, fragment 1",
+          "text_en": "[TO WRITE] Page 18, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Forêt Sud",
+          "hint_en": "A stele, somewhere: Southwood",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p18",
+            "zone_id": "village",
+            "x": 5844,
+            "y": 5929,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p18_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 18, fragment 2",
+          "text_en": "[TO WRITE] Page 18, fragment 2",
+          "hint_fr": "Butin rare des monstres de Forêt Sud (niv. 25-35)",
+          "hint_en": "Rare loot from the monsters of Southwood (lv. 25-35)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup",
+              "ours",
+              "sanglier_loup"
+            ],
+            "min_level": 25,
+            "max_level": 35
+          }
+        },
+        {
+          "id": "lore_p18_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 18, fragment 3",
+          "text_en": "[TO WRITE] Page 18, fragment 3",
+          "hint_fr": "Récompense de la quête « Têtes de bande »",
+          "hint_en": "Reward of the quest \"Pack Leaders\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_varn_tetes_de_bande"
+          }
+        },
+        {
+          "id": "lore_p18_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 18, fragment 4",
+          "text_en": "[TO WRITE] Page 18, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 25-35)",
+          "hint_en": "In a zone chest (lv. 25-35)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 25,
+            "max_content_level": 35
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p19",
+      "number": 19,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 19",
+      "title_en": "[TO WRITE] Page 19",
+      "place_fr": "Bois Flétri",
+      "place_en": "Witherwood",
+      "zone_id": "village",
+      "area_id": "mz_bois_fletri_25_35",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p19_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 19, fragment 1",
+          "text_en": "[TO WRITE] Page 19, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Bois Flétri",
+          "hint_en": "A stele, somewhere: Witherwood",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p19",
+            "zone_id": "village",
+            "x": -816,
+            "y": 4673,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p19_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 19, fragment 2",
+          "text_en": "[TO WRITE] Page 19, fragment 2",
+          "hint_fr": "Butin rare des monstres de Bois Flétri (niv. 25-35)",
+          "hint_en": "Rare loot from the monsters of Witherwood (lv. 25-35)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "blaireau",
+              "cervide",
+              "renard"
+            ],
+            "min_level": 25,
+            "max_level": 35
+          }
+        },
+        {
+          "id": "lore_p19_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 19, fragment 3",
+          "text_en": "[TO WRITE] Page 19, fragment 3",
+          "hint_fr": "Récompense de la quête « La forêt qui dépérit »",
+          "hint_en": "Reward of the quest \"The Withering Woods\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_act2_withered_woods"
+          }
+        },
+        {
+          "id": "lore_p19_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 19, fragment 4",
+          "text_en": "[TO WRITE] Page 19, fragment 4",
+          "hint_fr": "En récoltant (Herboriste)",
+          "hint_en": "By gathering (Herbalist)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "herbalist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p20",
+      "number": 20,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 20",
+      "title_en": "[TO WRITE] Page 20",
+      "place_fr": "Bois Flétri",
+      "place_en": "Witherwood",
+      "zone_id": "village",
+      "area_id": "mz_bois_fletri_25_35",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p20_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 20, fragment 1",
+          "text_en": "[TO WRITE] Page 20, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Bois Flétri",
+          "hint_en": "A stele, somewhere: Witherwood",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p20",
+            "zone_id": "village",
+            "x": -556,
+            "y": 4813,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p20_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 20, fragment 2",
+          "text_en": "[TO WRITE] Page 20, fragment 2",
+          "hint_fr": "Butin rare des monstres de Bois Flétri (niv. 25-35)",
+          "hint_en": "Rare loot from the monsters of Witherwood (lv. 25-35)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "blaireau",
+              "cervide",
+              "renard"
+            ],
+            "min_level": 25,
+            "max_level": 35
+          }
+        },
+        {
+          "id": "lore_p20_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 20, fragment 3",
+          "text_en": "[TO WRITE] Page 20, fragment 3",
+          "hint_fr": "Récompense de la quête « Des arbres encore verts »",
+          "hint_en": "Reward of the quest \"Still Green\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_act2_green_trees"
+          }
+        },
+        {
+          "id": "lore_p20_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 20, fragment 4",
+          "text_en": "[TO WRITE] Page 20, fragment 4",
+          "hint_fr": "En récoltant (Herboriste)",
+          "hint_en": "By gathering (Herbalist)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "herbalist"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p21",
+      "number": 21,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 21",
+      "title_en": "[TO WRITE] Page 21",
+      "place_fr": "Clairière",
+      "place_en": "The Clearing",
+      "zone_id": "village",
+      "area_id": "mz_clairiere_30_40",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p21_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 21, fragment 1",
+          "text_en": "[TO WRITE] Page 21, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Clairière",
+          "hint_en": "A stele, somewhere: The Clearing",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p21",
+            "zone_id": "village",
+            "x": 4110,
+            "y": 5937,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p21_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 21, fragment 2",
+          "text_en": "[TO WRITE] Page 21, fragment 2",
+          "hint_fr": "Butin rare des monstres de Clairière (niv. 30-40)",
+          "hint_en": "Rare loot from the monsters of The Clearing (lv. 30-40)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup",
+              "sanglier"
+            ],
+            "min_level": 30,
+            "max_level": 40
+          }
+        },
+        {
+          "id": "lore_p21_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 21, fragment 3",
+          "text_en": "[TO WRITE] Page 21, fragment 3",
+          "hint_fr": "Récompense de la quête « Purge des hauteurs »",
+          "hint_en": "Reward of the quest \"Cleansing the Sands\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_varn_purge"
+          }
+        },
+        {
+          "id": "lore_p21_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 21, fragment 4",
+          "text_en": "[TO WRITE] Page 21, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 30-40)",
+          "hint_en": "In a zone chest (lv. 30-40)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 30,
+            "max_content_level": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p22",
+      "number": 22,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 22",
+      "title_en": "[TO WRITE] Page 22",
+      "place_fr": "Bois des Loups",
+      "place_en": "Wolf Woods",
+      "zone_id": "village",
+      "area_id": "mz_bois_des_loups_13_32_c",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p22_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 22, fragment 1",
+          "text_en": "[TO WRITE] Page 22, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Bois des Loups",
+          "hint_en": "A stele, somewhere: Wolf Woods",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p22",
+            "zone_id": "village",
+            "x": 2468,
+            "y": 6319,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p22_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 22, fragment 2",
+          "text_en": "[TO WRITE] Page 22, fragment 2",
+          "hint_fr": "Butin rare des monstres de Bois des Loups (niv. 27-32)",
+          "hint_en": "Rare loot from the monsters of Wolf Woods (lv. 27-32)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "loup"
+            ],
+            "min_level": 27,
+            "max_level": 32
+          }
+        },
+        {
+          "id": "lore_p22_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 22, fragment 3",
+          "text_en": "[TO WRITE] Page 22, fragment 3",
+          "hint_fr": "Récompense de la quête « Reviens quand tu seras prêt »",
+          "hint_en": "Reward of the quest \"Come Back When You're Ready\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_soren_voie"
+          }
+        },
+        {
+          "id": "lore_p22_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 22, fragment 4",
+          "text_en": "[TO WRITE] Page 22, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 27-32)",
+          "hint_en": "By repelling a Fissure invasion (lv. 27-32)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 27,
+            "max_content_level": 32
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p23",
+      "number": 23,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 23",
+      "title_en": "[TO WRITE] Page 23",
+      "place_fr": "Anse des Naufragés",
+      "place_en": "Castaway Cove",
+      "zone_id": "village",
+      "area_id": "mz_anse_des_naufrages_1_100_ne",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p23_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 23, fragment 1",
+          "text_en": "[TO WRITE] Page 23, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Anse des Naufragés",
+          "hint_en": "A stele, somewhere: Castaway Cove",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p23",
+            "zone_id": "village",
+            "x": 1251,
+            "y": 18546,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p23_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 23, fragment 2",
+          "text_en": "[TO WRITE] Page 23, fragment 2",
+          "hint_fr": "Butin rare des monstres de Anse des Naufragés (niv. 26-50)",
+          "hint_en": "Rare loot from the monsters of Castaway Cove (lv. 26-50)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bovin",
+              "cheval",
+              "hyene",
+              "ovin_caprin",
+              "tatou"
+            ],
+            "min_level": 26,
+            "max_level": 50
+          }
+        },
+        {
+          "id": "lore_p23_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 23, fragment 3",
+          "text_en": "[TO WRITE] Page 23, fragment 3",
+          "hint_fr": "Récompense de la quête « Ce qui a refusé de lâcher »",
+          "hint_en": "Reward of the quest \"What Refused to Let Go\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_colette_incubation"
+          }
+        },
+        {
+          "id": "lore_p23_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 23, fragment 4",
+          "text_en": "[TO WRITE] Page 23, fragment 4",
+          "hint_fr": "En récoltant (Pêcheur)",
+          "hint_en": "By gathering (Fisher)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fisher"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p24",
+      "number": 24,
+      "chapter_id": "lore_ch03",
+      "title_fr": "[À ÉCRIRE] Page 24",
+      "title_en": "[TO WRITE] Page 24",
+      "place_fr": "Ruines de Guetteval",
+      "place_en": "Watchvale Ruins",
+      "zone_id": "village",
+      "area_id": "mz_ruines_de_guetteval_35_45",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p24_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 24, fragment 1",
+          "text_en": "[TO WRITE] Page 24, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Ruines de Guetteval",
+          "hint_en": "A stele, somewhere: Watchvale Ruins",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p24",
+            "zone_id": "village",
+            "x": -1444,
+            "y": 6225,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p24_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 24, fragment 2",
+          "text_en": "[TO WRITE] Page 24, fragment 2",
+          "hint_fr": "Butin rare des monstres de Ruines de Guetteval (niv. 35-45)",
+          "hint_en": "Rare loot from the monsters of Watchvale Ruins (lv. 35-45)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 35,
+            "max_level": 45
+          }
+        },
+        {
+          "id": "lore_p24_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 24, fragment 3",
+          "text_en": "[TO WRITE] Page 24, fragment 3",
+          "hint_fr": "Récompense de la quête « Une pierre pour ton chemin »",
+          "hint_en": "Reward of the quest \"A Stone for Your Path\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_keystone_first_resonance"
+          }
+        },
+        {
+          "id": "lore_p24_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 24, fragment 4",
+          "text_en": "[TO WRITE] Page 24, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 35-45)",
+          "hint_en": "In a zone chest (lv. 35-45)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 35,
+            "max_content_level": 45
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p25",
+      "number": 25,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 25",
+      "title_en": "[TO WRITE] Page 25",
+      "place_fr": "Route de Rochebourg",
+      "place_en": "Rochebourg Road",
+      "zone_id": "village",
+      "area_id": "mz_route_de_rochebourg_40_50",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p25_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 25, fragment 1",
+          "text_en": "[TO WRITE] Page 25, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Route de Rochebourg",
+          "hint_en": "A stele, somewhere: Rochebourg Road",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p25",
+            "zone_id": "village",
+            "x": 2469,
+            "y": 8211,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p25_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 25, fragment 2",
+          "text_en": "[TO WRITE] Page 25, fragment 2",
+          "hint_fr": "Butin rare des monstres de Route de Rochebourg (niv. 40-50)",
+          "hint_en": "Rare loot from the monsters of Rochebourg Road (lv. 40-50)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bandit",
+              "hors_la_loi"
+            ],
+            "min_level": 40,
+            "max_level": 50
+          }
+        },
+        {
+          "id": "lore_p25_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 25, fragment 3",
+          "text_en": "[TO WRITE] Page 25, fragment 3",
+          "hint_fr": "Récompense de la quête « Ceux qui ne reviennent pas »",
+          "hint_en": "Reward of the quest \"Those Who Haven't Returned\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_act2_missing_caravans"
+          }
+        },
+        {
+          "id": "lore_p25_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 25, fragment 4",
+          "text_en": "[TO WRITE] Page 25, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 40-50)",
+          "hint_en": "By repelling a Fissure invasion (lv. 40-50)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 40,
+            "max_content_level": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p26",
+      "number": 26,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 26",
+      "title_en": "[TO WRITE] Page 26",
+      "place_fr": "Route de Rochebourg",
+      "place_en": "Rochebourg Road",
+      "zone_id": "village",
+      "area_id": "mz_route_de_rochebourg_40_50",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p26_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 26, fragment 1",
+          "text_en": "[TO WRITE] Page 26, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Route de Rochebourg",
+          "hint_en": "A stele, somewhere: Rochebourg Road",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p26",
+            "zone_id": "village",
+            "x": 2729,
+            "y": 8351,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p26_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 26, fragment 2",
+          "text_en": "[TO WRITE] Page 26, fragment 2",
+          "hint_fr": "Butin rare des monstres de Route de Rochebourg (niv. 40-50)",
+          "hint_en": "Rare loot from the monsters of Rochebourg Road (lv. 40-50)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bandit",
+              "hors_la_loi"
+            ],
+            "min_level": 40,
+            "max_level": 50
+          }
+        },
+        {
+          "id": "lore_p26_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 26, fragment 3",
+          "text_en": "[TO WRITE] Page 26, fragment 3",
+          "hint_fr": "Récompense de la quête « Des nouvelles de la route »",
+          "hint_en": "Reward of the quest \"News from the Road\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_rey_nouvelles"
+          }
+        },
+        {
+          "id": "lore_p26_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 26, fragment 4",
+          "text_en": "[TO WRITE] Page 26, fragment 4",
+          "hint_fr": "En gravissant la Tour de la Faille",
+          "hint_en": "By climbing the Rift Tower",
+          "source": {
+            "type": "activity",
+            "activity": "tower_floor_won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p27",
+      "number": 27,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 27",
+      "title_en": "[TO WRITE] Page 27",
+      "place_fr": "Rochebourg",
+      "place_en": "Rochebourg",
+      "zone_id": "village",
+      "area_id": "",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p27_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 27, fragment 1",
+          "text_en": "[TO WRITE] Page 27, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Rochebourg",
+          "hint_en": "A stele, somewhere: Rochebourg",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p27",
+            "zone_id": "village",
+            "x": 4754,
+            "y": 10869,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p27_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 27, fragment 2",
+          "text_en": "[TO WRITE] Page 27, fragment 2",
+          "hint_fr": "Butin rare des rats autour d'Havreden",
+          "hint_en": "Rare loot from the rats around Havreden",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 1,
+            "max_level": 12
+          }
+        },
+        {
+          "id": "lore_p27_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 27, fragment 3",
+          "text_en": "[TO WRITE] Page 27, fragment 3",
+          "hint_fr": "Récompense de la quête « Au-delà de Havreden »",
+          "hint_en": "Reward of the quest \"Beyond Havreden\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_tobin_au_dela"
+          }
+        },
+        {
+          "id": "lore_p27_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 27, fragment 4",
+          "text_en": "[TO WRITE] Page 27, fragment 4",
+          "hint_fr": "En combattant dans l'arène",
+          "hint_en": "By fighting in the arena",
+          "source": {
+            "type": "activity",
+            "activity": "arena_match"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p28",
+      "number": 28,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 28",
+      "title_en": "[TO WRITE] Page 28",
+      "place_fr": "Abords de Rochebourg",
+      "place_en": "Rochebourg Outskirts",
+      "zone_id": "village",
+      "area_id": "mz_abords_de_rochebourg_45_50",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p28_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 28, fragment 1",
+          "text_en": "[TO WRITE] Page 28, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Abords de Rochebourg",
+          "hint_en": "A stele, somewhere: Rochebourg Outskirts",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p28",
+            "zone_id": "village",
+            "x": 4706,
+            "y": 10851,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p28_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 28, fragment 2",
+          "text_en": "[TO WRITE] Page 28, fragment 2",
+          "hint_fr": "Butin rare des monstres de Abords de Rochebourg (niv. 45-50)",
+          "hint_en": "Rare loot from the monsters of Rochebourg Outskirts (lv. 45-50)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "rat"
+            ],
+            "min_level": 45,
+            "max_level": 50
+          }
+        },
+        {
+          "id": "lore_p28_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 28, fragment 3",
+          "text_en": "[TO WRITE] Page 28, fragment 3",
+          "hint_fr": "Récompense de la quête « Personne ne tient seul »",
+          "hint_en": "Reward of the quest \"Nobody Lasts Alone\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_verena_guilde"
+          }
+        },
+        {
+          "id": "lore_p28_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 28, fragment 4",
+          "text_en": "[TO WRITE] Page 28, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 45-50)",
+          "hint_en": "By repelling a Fissure invasion (lv. 45-50)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 45,
+            "max_content_level": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p29",
+      "number": 29,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 29",
+      "title_en": "[TO WRITE] Page 29",
+      "place_fr": "Chemin des Pèlerins",
+      "place_en": "Pilgrim's Way",
+      "zone_id": "village",
+      "area_id": "mz_chemin_des_pelerins_45_60",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p29_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 29, fragment 1",
+          "text_en": "[TO WRITE] Page 29, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Chemin des Pèlerins",
+          "hint_en": "A stele, somewhere: Pilgrim's Way",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p29",
+            "zone_id": "village",
+            "x": -53,
+            "y": 8749,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p29_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 29, fragment 2",
+          "text_en": "[TO WRITE] Page 29, fragment 2",
+          "hint_fr": "Butin rare des monstres de Chemin des Pèlerins (niv. 45-60)",
+          "hint_en": "Rare loot from the monsters of Pilgrim's Way (lv. 45-60)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "converti",
+              "zelote"
+            ],
+            "min_level": 45,
+            "max_level": 60
+          }
+        },
+        {
+          "id": "lore_p29_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 29, fragment 3",
+          "text_en": "[TO WRITE] Page 29, fragment 3",
+          "hint_fr": "Récompense de la quête « Un écho entre tes mains »",
+          "hint_en": "Reward of the quest \"An Echo in Your Hands\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_koro_first_echo"
+          }
+        },
+        {
+          "id": "lore_p29_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 29, fragment 4",
+          "text_en": "[TO WRITE] Page 29, fragment 4",
+          "hint_fr": "En gravissant la Tour de la Faille",
+          "hint_en": "By climbing the Rift Tower",
+          "source": {
+            "type": "activity",
+            "activity": "tower_floor_won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p30",
+      "number": 30,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 30",
+      "title_en": "[TO WRITE] Page 30",
+      "place_fr": "Chemin des Pèlerins",
+      "place_en": "Pilgrim's Way",
+      "zone_id": "village",
+      "area_id": "mz_chemin_des_pelerins_45_60",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p30_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 30, fragment 1",
+          "text_en": "[TO WRITE] Page 30, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Chemin des Pèlerins",
+          "hint_en": "A stele, somewhere: Pilgrim's Way",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p30",
+            "zone_id": "village",
+            "x": 207,
+            "y": 8889,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p30_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 30, fragment 2",
+          "text_en": "[TO WRITE] Page 30, fragment 2",
+          "hint_fr": "Butin rare des monstres de Chemin des Pèlerins (niv. 45-60)",
+          "hint_en": "Rare loot from the monsters of Pilgrim's Way (lv. 45-60)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "converti",
+              "zelote"
+            ],
+            "min_level": 45,
+            "max_level": 60
+          }
+        },
+        {
+          "id": "lore_p30_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 30, fragment 3",
+          "text_en": "[TO WRITE] Page 30, fragment 3",
+          "hint_fr": "Récompense de la quête « Ta voie t'attend »",
+          "hint_en": "Reward of the quest \"Your Path Awaits\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_soren_sous_classe"
+          }
+        },
+        {
+          "id": "lore_p30_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 30, fragment 4",
+          "text_en": "[TO WRITE] Page 30, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 45-60)",
+          "hint_en": "In a zone chest (lv. 45-60)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 45,
+            "max_content_level": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p31",
+      "number": 31,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 31",
+      "title_en": "[TO WRITE] Page 31",
+      "place_fr": "Mines Basses",
+      "place_en": "Lower Mines",
+      "zone_id": "village",
+      "area_id": "mz_mines_basses_50_60",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p31_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 31, fragment 1",
+          "text_en": "[TO WRITE] Page 31, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Mines Basses",
+          "hint_en": "A stele, somewhere: Lower Mines",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p31",
+            "zone_id": "village",
+            "x": 4681,
+            "y": 8607,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p31_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 31, fragment 2",
+          "text_en": "[TO WRITE] Page 31, fragment 2",
+          "hint_fr": "Butin rare des monstres de Mines Basses (niv. 50-60)",
+          "hint_en": "Rare loot from the monsters of Lower Mines (lv. 50-60)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "gobelin"
+            ],
+            "min_level": 50,
+            "max_level": 60
+          }
+        },
+        {
+          "id": "lore_p31_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 31, fragment 3",
+          "text_en": "[TO WRITE] Page 31, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 41-60 (rang D) »",
+          "hint_en": "Reward of the quest \"Hunt 41-60 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_c_41"
+          }
+        },
+        {
+          "id": "lore_p31_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 31, fragment 4",
+          "text_en": "[TO WRITE] Page 31, fragment 4",
+          "hint_fr": "En récoltant (Mineur)",
+          "hint_en": "By gathering (Miner)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "miner"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p32",
+      "number": 32,
+      "chapter_id": "lore_ch04",
+      "title_fr": "[À ÉCRIRE] Page 32",
+      "title_en": "[TO WRITE] Page 32",
+      "place_fr": "Anse des Naufragés",
+      "place_en": "Castaway Cove",
+      "zone_id": "village",
+      "area_id": "mz_anse_des_naufrages_1_100_se",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p32_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 32, fragment 1",
+          "text_en": "[TO WRITE] Page 32, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Anse des Naufragés",
+          "hint_en": "A stele, somewhere: Castaway Cove",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p32",
+            "zone_id": "village",
+            "x": 1251,
+            "y": 19985,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p32_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 32, fragment 2",
+          "text_en": "[TO WRITE] Page 32, fragment 2",
+          "hint_fr": "Butin rare des monstres de Anse des Naufragés (niv. 51-75)",
+          "hint_en": "Rare loot from the monsters of Castaway Cove (lv. 51-75)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bovin",
+              "cheval",
+              "hyene",
+              "ovin_caprin",
+              "tatou"
+            ],
+            "min_level": 51,
+            "max_level": 75
+          }
+        },
+        {
+          "id": "lore_p32_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 32, fragment 3",
+          "text_en": "[TO WRITE] Page 32, fragment 3",
+          "hint_fr": "Récompense de la quête « Meute 41-60 (rang D) »",
+          "hint_en": "Reward of the quest \"Pack 41-60 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_meute_c_41"
+          }
+        },
+        {
+          "id": "lore_p32_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 32, fragment 4",
+          "text_en": "[TO WRITE] Page 32, fragment 4",
+          "hint_fr": "En récoltant (Pêcheur)",
+          "hint_en": "By gathering (Fisher)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fisher"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p33",
+      "number": 33,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 33",
+      "title_en": "[TO WRITE] Page 33",
+      "place_fr": "Terres de Givre",
+      "place_en": "Frostlands",
+      "zone_id": "village",
+      "area_id": "mz_terres_de_givre_60_66",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p33_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 33, fragment 1",
+          "text_en": "[TO WRITE] Page 33, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Terres de Givre",
+          "hint_en": "A stele, somewhere: Frostlands",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p33",
+            "zone_id": "village",
+            "x": -424,
+            "y": 11465,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p33_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 33, fragment 2",
+          "text_en": "[TO WRITE] Page 33, fragment 2",
+          "hint_fr": "Butin rare des monstres de Terres de Givre (niv. 60-66)",
+          "hint_en": "Rare loot from the monsters of Frostlands (lv. 60-66)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "cristal",
+              "golem",
+              "spectre"
+            ],
+            "min_level": 60,
+            "max_level": 66
+          }
+        },
+        {
+          "id": "lore_p33_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 33, fragment 3",
+          "text_en": "[TO WRITE] Page 33, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 61-80 (rang D) »",
+          "hint_en": "Reward of the quest \"Hunt 61-80 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_c_61"
+          }
+        },
+        {
+          "id": "lore_p33_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 33, fragment 4",
+          "text_en": "[TO WRITE] Page 33, fragment 4",
+          "hint_fr": "En récoltant (Mineur)",
+          "hint_en": "By gathering (Miner)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "miner"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p34",
+      "number": 34,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 34",
+      "title_en": "[TO WRITE] Page 34",
+      "place_fr": "Col d'Asher",
+      "place_en": "Asher's Pass",
+      "zone_id": "village",
+      "area_id": "mz_col_d_asher_63_70",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p34_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 34, fragment 1",
+          "text_en": "[TO WRITE] Page 34, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Col d'Asher",
+          "hint_en": "A stele, somewhere: Asher's Pass",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p34",
+            "zone_id": "village",
+            "x": 1922,
+            "y": 12466,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p34_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 34, fragment 2",
+          "text_en": "[TO WRITE] Page 34, fragment 2",
+          "hint_fr": "Butin rare des monstres de Col d'Asher (niv. 63-70)",
+          "hint_en": "Rare loot from the monsters of Asher's Pass (lv. 63-70)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "braise",
+              "cristal",
+              "zelote"
+            ],
+            "min_level": 63,
+            "max_level": 70
+          }
+        },
+        {
+          "id": "lore_p34_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 34, fragment 3",
+          "text_en": "[TO WRITE] Page 34, fragment 3",
+          "hint_fr": "Récompense de la quête « Meute 61-80 (rang D) »",
+          "hint_en": "Reward of the quest \"Pack 61-80 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_meute_c_61"
+          }
+        },
+        {
+          "id": "lore_p34_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 34, fragment 4",
+          "text_en": "[TO WRITE] Page 34, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 63-70)",
+          "hint_en": "By repelling a Fissure invasion (lv. 63-70)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 63,
+            "max_content_level": 70
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p35",
+      "number": 35,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 35",
+      "title_en": "[TO WRITE] Page 35",
+      "place_fr": "Lac Gelé",
+      "place_en": "Frozen Lake",
+      "zone_id": "village",
+      "area_id": "mz_lac_gele_64_70",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p35_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 35, fragment 1",
+          "text_en": "[TO WRITE] Page 35, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Lac Gelé",
+          "hint_en": "A stele, somewhere: Frozen Lake",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p35",
+            "zone_id": "village",
+            "x": -435,
+            "y": 13639,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p35_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 35, fragment 2",
+          "text_en": "[TO WRITE] Page 35, fragment 2",
+          "hint_fr": "Butin rare des monstres de Lac Gelé (niv. 64-70)",
+          "hint_en": "Rare loot from the monsters of Frozen Lake (lv. 64-70)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "cristal",
+              "golem",
+              "spectre"
+            ],
+            "min_level": 64,
+            "max_level": 70
+          }
+        },
+        {
+          "id": "lore_p35_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 35, fragment 3",
+          "text_en": "[TO WRITE] Page 35, fragment 3",
+          "hint_fr": "Récompense de la quête « Endurance 61-80 (rang D) »",
+          "hint_en": "Reward of the quest \"Endurance 61-80 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_endurance_c_61"
+          }
+        },
+        {
+          "id": "lore_p35_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 35, fragment 4",
+          "text_en": "[TO WRITE] Page 35, fragment 4",
+          "hint_fr": "En récoltant (Pêcheur)",
+          "hint_en": "By gathering (Fisher)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fisher"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p36",
+      "number": 36,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 36",
+      "title_en": "[TO WRITE] Page 36",
+      "place_fr": "Terres de Braise",
+      "place_en": "Emberlands",
+      "zone_id": "village",
+      "area_id": "mz_terres_de_braise_63_70",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p36_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 36, fragment 1",
+          "text_en": "[TO WRITE] Page 36, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Terres de Braise",
+          "hint_en": "A stele, somewhere: Emberlands",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p36",
+            "zone_id": "village",
+            "x": 4512,
+            "y": 14445,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p36_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 36, fragment 2",
+          "text_en": "[TO WRITE] Page 36, fragment 2",
+          "hint_fr": "Butin rare des monstres de Terres de Braise (niv. 63-70)",
+          "hint_en": "Rare loot from the monsters of Emberlands (lv. 63-70)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "braise",
+              "faille"
+            ],
+            "min_level": 63,
+            "max_level": 70
+          }
+        },
+        {
+          "id": "lore_p36_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 36, fragment 3",
+          "text_en": "[TO WRITE] Page 36, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 61-80 (rang C) »",
+          "hint_en": "Reward of the quest \"Hunt 61-80 (rank C)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_b_61"
+          }
+        },
+        {
+          "id": "lore_p36_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 36, fragment 4",
+          "text_en": "[TO WRITE] Page 36, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 63-70)",
+          "hint_en": "In a zone chest (lv. 63-70)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 63,
+            "max_content_level": 70
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p37",
+      "number": 37,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 37",
+      "title_en": "[TO WRITE] Page 37",
+      "place_fr": "Marais de la Faille",
+      "place_en": "Riftmire",
+      "zone_id": "village",
+      "area_id": "mz_marais_de_la_faille_65_72",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p37_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 37, fragment 1",
+          "text_en": "[TO WRITE] Page 37, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Marais de la Faille",
+          "hint_en": "A stele, somewhere: Riftmire",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p37",
+            "zone_id": "village",
+            "x": 344,
+            "y": 16264,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p37_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 37, fragment 2",
+          "text_en": "[TO WRITE] Page 37, fragment 2",
+          "hint_fr": "Butin rare des monstres de Marais de la Faille (niv. 65-72)",
+          "hint_en": "Rare loot from the monsters of Riftmire (lv. 65-72)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "faille",
+              "homme_lezard"
+            ],
+            "min_level": 65,
+            "max_level": 72
+          }
+        },
+        {
+          "id": "lore_p37_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 37, fragment 3",
+          "text_en": "[TO WRITE] Page 37, fragment 3",
+          "hint_fr": "Récompense de la quête « Meute 61-80 (rang C) »",
+          "hint_en": "Reward of the quest \"Pack 61-80 (rank C)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_meute_b_61"
+          }
+        },
+        {
+          "id": "lore_p37_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 37, fragment 4",
+          "text_en": "[TO WRITE] Page 37, fragment 4",
+          "hint_fr": "En récoltant (Chasseur de Failles)",
+          "hint_en": "By gathering (Rift Hunter)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fissure_hunter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p38",
+      "number": 38,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 38",
+      "title_en": "[TO WRITE] Page 38",
+      "place_fr": "Chemin des Cendres",
+      "place_en": "Ashen Trail",
+      "zone_id": "village",
+      "area_id": "mz_chemin_des_cendres_66_72",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p38_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 38, fragment 1",
+          "text_en": "[TO WRITE] Page 38, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Chemin des Cendres",
+          "hint_en": "A stele, somewhere: Ashen Trail",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p38",
+            "zone_id": "village",
+            "x": 6225,
+            "y": 15432,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p38_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 38, fragment 2",
+          "text_en": "[TO WRITE] Page 38, fragment 2",
+          "hint_fr": "Butin rare des monstres de Chemin des Cendres (niv. 66-72)",
+          "hint_en": "Rare loot from the monsters of Ashen Trail (lv. 66-72)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "braise",
+              "faille"
+            ],
+            "min_level": 66,
+            "max_level": 72
+          }
+        },
+        {
+          "id": "lore_p38_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 38, fragment 3",
+          "text_en": "[TO WRITE] Page 38, fragment 3",
+          "hint_fr": "Récompense de la quête « La Fracture »",
+          "hint_en": "Reward of the quest \"The Fracture\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_main_fracture"
+          }
+        },
+        {
+          "id": "lore_p38_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 38, fragment 4",
+          "text_en": "[TO WRITE] Page 38, fragment 4",
+          "hint_fr": "En gravissant la Tour de la Faille",
+          "hint_en": "By climbing the Rift Tower",
+          "source": {
+            "type": "activity",
+            "activity": "tower_floor_won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p39",
+      "number": 39,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 39",
+      "title_en": "[TO WRITE] Page 39",
+      "place_fr": "Champ des Ossuaires",
+      "place_en": "Ossuary Fields",
+      "zone_id": "village",
+      "area_id": "mz_champ_des_ossuaires_70_78",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p39_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 39, fragment 1",
+          "text_en": "[TO WRITE] Page 39, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Champ des Ossuaires",
+          "hint_en": "A stele, somewhere: Ossuary Fields",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p39",
+            "zone_id": "village",
+            "x": 5036,
+            "y": 20375,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p39_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 39, fragment 2",
+          "text_en": "[TO WRITE] Page 39, fragment 2",
+          "hint_fr": "Butin rare des monstres de Champ des Ossuaires (niv. 70-78)",
+          "hint_en": "Rare loot from the monsters of Ossuary Fields (lv. 70-78)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "spectre",
+              "squelette"
+            ],
+            "min_level": 70,
+            "max_level": 78
+          }
+        },
+        {
+          "id": "lore_p39_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 39, fragment 3",
+          "text_en": "[TO WRITE] Page 39, fragment 3",
+          "hint_fr": "Récompense de la quête « Endurance 61-80 (rang C) »",
+          "hint_en": "Reward of the quest \"Endurance 61-80 (rank C)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_endurance_b_61"
+          }
+        },
+        {
+          "id": "lore_p39_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 39, fragment 4",
+          "text_en": "[TO WRITE] Page 39, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 70-78)",
+          "hint_en": "In a zone chest (lv. 70-78)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 70,
+            "max_content_level": 78
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p40",
+      "number": 40,
+      "chapter_id": "lore_ch05",
+      "title_fr": "[À ÉCRIRE] Page 40",
+      "title_en": "[TO WRITE] Page 40",
+      "place_fr": "Champ des Ossuaires",
+      "place_en": "Ossuary Fields",
+      "zone_id": "village",
+      "area_id": "mz_champ_des_ossuaires_70_78",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p40_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 40, fragment 1",
+          "text_en": "[TO WRITE] Page 40, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Champ des Ossuaires",
+          "hint_en": "A stele, somewhere: Ossuary Fields",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p40",
+            "zone_id": "village",
+            "x": 5296,
+            "y": 20515,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p40_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 40, fragment 2",
+          "text_en": "[TO WRITE] Page 40, fragment 2",
+          "hint_fr": "Butin rare des monstres de Champ des Ossuaires (niv. 70-78)",
+          "hint_en": "Rare loot from the monsters of Ossuary Fields (lv. 70-78)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "spectre",
+              "squelette"
+            ],
+            "min_level": 70,
+            "max_level": 78
+          }
+        },
+        {
+          "id": "lore_p40_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 40, fragment 3",
+          "text_en": "[TO WRITE] Page 40, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 61-80 (rang B) »",
+          "hint_en": "Reward of the quest \"Hunt 61-80 (rank B)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_a_61"
+          }
+        },
+        {
+          "id": "lore_p40_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 40, fragment 4",
+          "text_en": "[TO WRITE] Page 40, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 70-78)",
+          "hint_en": "By repelling a Fissure invasion (lv. 70-78)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 70,
+            "max_content_level": 78
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p41",
+      "number": 41,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 41",
+      "title_en": "[TO WRITE] Page 41",
+      "place_fr": "Plaine Fendue",
+      "place_en": "Riven Plain",
+      "zone_id": "village",
+      "area_id": "mz_plaine_fendue_72_80",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p41_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 41, fragment 1",
+          "text_en": "[TO WRITE] Page 41, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Plaine Fendue",
+          "hint_en": "A stele, somewhere: Riven Plain",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p41",
+            "zone_id": "village",
+            "x": 4734,
+            "y": 17588,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p41_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 41, fragment 2",
+          "text_en": "[TO WRITE] Page 41, fragment 2",
+          "hint_fr": "Butin rare des monstres de Plaine Fendue (niv. 72-80)",
+          "hint_en": "Rare loot from the monsters of Riven Plain (lv. 72-80)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "abyssal",
+              "spectre",
+              "vide"
+            ],
+            "min_level": 72,
+            "max_level": 80
+          }
+        },
+        {
+          "id": "lore_p41_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 41, fragment 3",
+          "text_en": "[TO WRITE] Page 41, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 81-100 (rang D) »",
+          "hint_en": "Reward of the quest \"Hunt 81-100 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_c_81"
+          }
+        },
+        {
+          "id": "lore_p41_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 41, fragment 4",
+          "text_en": "[TO WRITE] Page 41, fragment 4",
+          "hint_fr": "En récoltant (Chasseur de Failles)",
+          "hint_en": "By gathering (Rift Hunter)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fissure_hunter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p42",
+      "number": 42,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 42",
+      "title_en": "[TO WRITE] Page 42",
+      "place_fr": "Plaine Fendue",
+      "place_en": "Riven Plain",
+      "zone_id": "village",
+      "area_id": "mz_plaine_fendue_72_80",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p42_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 42, fragment 1",
+          "text_en": "[TO WRITE] Page 42, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Plaine Fendue",
+          "hint_en": "A stele, somewhere: Riven Plain",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p42",
+            "zone_id": "village",
+            "x": 4994,
+            "y": 17728,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p42_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 42, fragment 2",
+          "text_en": "[TO WRITE] Page 42, fragment 2",
+          "hint_fr": "Butin rare des monstres de Plaine Fendue (niv. 72-80)",
+          "hint_en": "Rare loot from the monsters of Riven Plain (lv. 72-80)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "abyssal",
+              "spectre",
+              "vide"
+            ],
+            "min_level": 72,
+            "max_level": 80
+          }
+        },
+        {
+          "id": "lore_p42_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 42, fragment 3",
+          "text_en": "[TO WRITE] Page 42, fragment 3",
+          "hint_fr": "Récompense de la quête « Meute 81-100 (rang D) »",
+          "hint_en": "Reward of the quest \"Pack 81-100 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_meute_c_81"
+          }
+        },
+        {
+          "id": "lore_p42_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 42, fragment 4",
+          "text_en": "[TO WRITE] Page 42, fragment 4",
+          "hint_fr": "En récoltant (Chasseur de Failles)",
+          "hint_en": "By gathering (Rift Hunter)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fissure_hunter"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p43",
+      "number": 43,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 43",
+      "title_en": "[TO WRITE] Page 43",
+      "place_fr": "Chaussée Brisée",
+      "place_en": "Broken Causeway",
+      "zone_id": "village",
+      "area_id": "mz_chaussee_brisee_78_88",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p43_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 43, fragment 1",
+          "text_en": "[TO WRITE] Page 43, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Chaussée Brisée",
+          "hint_en": "A stele, somewhere: Broken Causeway",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p43",
+            "zone_id": "village",
+            "x": 3113,
+            "y": 18790,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p43_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 43, fragment 2",
+          "text_en": "[TO WRITE] Page 43, fragment 2",
+          "hint_fr": "Butin rare des monstres de Chaussée Brisée (niv. 78-88)",
+          "hint_en": "Rare loot from the monsters of Broken Causeway (lv. 78-88)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "demon",
+              "effroi",
+              "vide"
+            ],
+            "min_level": 78,
+            "max_level": 88
+          }
+        },
+        {
+          "id": "lore_p43_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 43, fragment 3",
+          "text_en": "[TO WRITE] Page 43, fragment 3",
+          "hint_fr": "Récompense de la quête « Endurance 81-100 (rang D) »",
+          "hint_en": "Reward of the quest \"Endurance 81-100 (rank D)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_endurance_c_81"
+          }
+        },
+        {
+          "id": "lore_p43_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 43, fragment 4",
+          "text_en": "[TO WRITE] Page 43, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 78-88)",
+          "hint_en": "By repelling a Fissure invasion (lv. 78-88)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 78,
+            "max_content_level": 88
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p44",
+      "number": 44,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 44",
+      "title_en": "[TO WRITE] Page 44",
+      "place_fr": "Chaussée Brisée",
+      "place_en": "Broken Causeway",
+      "zone_id": "village",
+      "area_id": "mz_chaussee_brisee_78_88",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p44_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 44, fragment 1",
+          "text_en": "[TO WRITE] Page 44, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Chaussée Brisée",
+          "hint_en": "A stele, somewhere: Broken Causeway",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p44",
+            "zone_id": "village",
+            "x": 3373,
+            "y": 18930,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p44_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 44, fragment 2",
+          "text_en": "[TO WRITE] Page 44, fragment 2",
+          "hint_fr": "Butin rare des monstres de Chaussée Brisée (niv. 78-88)",
+          "hint_en": "Rare loot from the monsters of Broken Causeway (lv. 78-88)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "demon",
+              "effroi",
+              "vide"
+            ],
+            "min_level": 78,
+            "max_level": 88
+          }
+        },
+        {
+          "id": "lore_p44_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 44, fragment 3",
+          "text_en": "[TO WRITE] Page 44, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 81-100 (rang C) »",
+          "hint_en": "Reward of the quest \"Hunt 81-100 (rank C)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_b_81"
+          }
+        },
+        {
+          "id": "lore_p44_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 44, fragment 4",
+          "text_en": "[TO WRITE] Page 44, fragment 4",
+          "hint_fr": "En gravissant la Tour de la Faille",
+          "hint_en": "By climbing the Rift Tower",
+          "source": {
+            "type": "activity",
+            "activity": "tower_floor_won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p45",
+      "number": 45,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 45",
+      "title_en": "[TO WRITE] Page 45",
+      "place_fr": "Anse des Naufragés",
+      "place_en": "Castaway Cove",
+      "zone_id": "village",
+      "area_id": "mz_anse_des_naufrages_1_100_so",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p45_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 45, fragment 1",
+          "text_en": "[TO WRITE] Page 45, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Anse des Naufragés",
+          "hint_en": "A stele, somewhere: Castaway Cove",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p45",
+            "zone_id": "village",
+            "x": -667,
+            "y": 19985,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p45_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 45, fragment 2",
+          "text_en": "[TO WRITE] Page 45, fragment 2",
+          "hint_fr": "Butin rare des monstres de Anse des Naufragés (niv. 76-100)",
+          "hint_en": "Rare loot from the monsters of Castaway Cove (lv. 76-100)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "bovin",
+              "cheval",
+              "hyene",
+              "ovin_caprin",
+              "tatou"
+            ],
+            "min_level": 76,
+            "max_level": 100
+          }
+        },
+        {
+          "id": "lore_p45_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 45, fragment 3",
+          "text_en": "[TO WRITE] Page 45, fragment 3",
+          "hint_fr": "Récompense de la quête « Meute 81-100 (rang C) »",
+          "hint_en": "Reward of the quest \"Pack 81-100 (rank C)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_meute_b_81"
+          }
+        },
+        {
+          "id": "lore_p45_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 45, fragment 4",
+          "text_en": "[TO WRITE] Page 45, fragment 4",
+          "hint_fr": "En récoltant (Pêcheur)",
+          "hint_en": "By gathering (Fisher)",
+          "source": {
+            "type": "activity",
+            "activity": "gather",
+            "content_id": "fisher"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p46",
+      "number": 46,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 46",
+      "title_en": "[TO WRITE] Page 46",
+      "place_fr": "Terres Déchirées",
+      "place_en": "Sundered Lands",
+      "zone_id": "village",
+      "area_id": "mz_terres_dechirees_85_95",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p46_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 46, fragment 1",
+          "text_en": "[TO WRITE] Page 46, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Terres Déchirées",
+          "hint_en": "A stele, somewhere: Sundered Lands",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p46",
+            "zone_id": "village",
+            "x": 227,
+            "y": 22993,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p46_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 46, fragment 2",
+          "text_en": "[TO WRITE] Page 46, fragment 2",
+          "hint_fr": "Butin rare des monstres de Terres Déchirées (niv. 85-95)",
+          "hint_en": "Rare loot from the monsters of Sundered Lands (lv. 85-95)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "abyssal"
+            ],
+            "min_level": 85,
+            "max_level": 95
+          }
+        },
+        {
+          "id": "lore_p46_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 46, fragment 3",
+          "text_en": "[TO WRITE] Page 46, fragment 3",
+          "hint_fr": "Récompense de la quête « Endurance 81-100 (rang C) »",
+          "hint_en": "Reward of the quest \"Endurance 81-100 (rank C)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_endurance_b_81"
+          }
+        },
+        {
+          "id": "lore_p46_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 46, fragment 4",
+          "text_en": "[TO WRITE] Page 46, fragment 4",
+          "hint_fr": "En repoussant une invasion de Fissure (niv. 85-95)",
+          "hint_en": "By repelling a Fissure invasion (lv. 85-95)",
+          "source": {
+            "type": "activity",
+            "activity": "fissure_invasion_won",
+            "min_content_level": 85,
+            "max_content_level": 95
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p47",
+      "number": 47,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 47",
+      "title_en": "[TO WRITE] Page 47",
+      "place_fr": "Terres Déchirées",
+      "place_en": "Sundered Lands",
+      "zone_id": "village",
+      "area_id": "mz_terres_dechirees_85_95",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p47_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 47, fragment 1",
+          "text_en": "[TO WRITE] Page 47, fragment 1",
+          "hint_fr": "Une stèle, quelque part : Terres Déchirées",
+          "hint_en": "A stele, somewhere: Sundered Lands",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p47",
+            "zone_id": "village",
+            "x": 487,
+            "y": 23133,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p47_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 47, fragment 2",
+          "text_en": "[TO WRITE] Page 47, fragment 2",
+          "hint_fr": "Butin rare des monstres de Terres Déchirées (niv. 85-95)",
+          "hint_en": "Rare loot from the monsters of Sundered Lands (lv. 85-95)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "abyssal"
+            ],
+            "min_level": 85,
+            "max_level": 95
+          }
+        },
+        {
+          "id": "lore_p47_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 47, fragment 3",
+          "text_en": "[TO WRITE] Page 47, fragment 3",
+          "hint_fr": "Récompense de la quête « Chasse 81-100 (rang B) »",
+          "hint_en": "Reward of the quest \"Hunt 81-100 (rank B)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_chasse_a_81"
+          }
+        },
+        {
+          "id": "lore_p47_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 47, fragment 4",
+          "text_en": "[TO WRITE] Page 47, fragment 4",
+          "hint_fr": "En gravissant la Tour de la Faille",
+          "hint_en": "By climbing the Rift Tower",
+          "source": {
+            "type": "activity",
+            "activity": "tower_floor_won"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lore_p48",
+      "number": 48,
+      "chapter_id": "lore_ch06",
+      "title_fr": "[À ÉCRIRE] Page 48",
+      "title_en": "[TO WRITE] Page 48",
+      "place_fr": "L'Abîme",
+      "place_en": "The Abyss",
+      "zone_id": "village",
+      "area_id": "mz_l_abime_90_100",
+      "status": "a_valider",
+      "fragments": [
+        {
+          "id": "lore_p48_f1",
+          "index": 1,
+          "text_fr": "[À ÉCRIRE] Page 48, fragment 1",
+          "text_en": "[TO WRITE] Page 48, fragment 1",
+          "hint_fr": "Une stèle, quelque part : L'Abîme",
+          "hint_en": "A stele, somewhere: The Abyss",
+          "source": {
+            "type": "world_object",
+            "object_id": "lore_obj_p48",
+            "zone_id": "village",
+            "x": 4967,
+            "y": 23643,
+            "look": "stele"
+          }
+        },
+        {
+          "id": "lore_p48_f2",
+          "index": 2,
+          "text_fr": "[À ÉCRIRE] Page 48, fragment 2",
+          "text_en": "[TO WRITE] Page 48, fragment 2",
+          "hint_fr": "Butin rare des monstres de L'Abîme (niv. 90-100)",
+          "hint_en": "Rare loot from the monsters of The Abyss (lv. 90-100)",
+          "source": {
+            "type": "monster_drop",
+            "species": [
+              "abyssal"
+            ],
+            "min_level": 90,
+            "max_level": 100
+          }
+        },
+        {
+          "id": "lore_p48_f3",
+          "index": 3,
+          "text_fr": "[À ÉCRIRE] Page 48, fragment 3",
+          "text_en": "[TO WRITE] Page 48, fragment 3",
+          "hint_fr": "Récompense de la quête « Meute 81-100 (rang B) »",
+          "hint_en": "Reward of the quest \"Pack 81-100 (rank B)\"",
+          "source": {
+            "type": "quest",
+            "quest_id": "q_contract_meute_a_81"
+          }
+        },
+        {
+          "id": "lore_p48_f4",
+          "index": 4,
+          "text_fr": "[À ÉCRIRE] Page 48, fragment 4",
+          "text_en": "[TO WRITE] Page 48, fragment 4",
+          "hint_fr": "Dans un coffre de zone (niv. 90-100)",
+          "hint_en": "In a zone chest (lv. 90-100)",
+          "source": {
+            "type": "activity",
+            "activity": "zone_chest_open",
+            "min_content_level": 90,
+            "max_content_level": 100
+          }
+        }
+      ]
+    }
+  ]
+}

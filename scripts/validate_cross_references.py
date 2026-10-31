@@ -1222,6 +1222,152 @@ def validate_achievements(db: Path) -> list:
     return errors
 
 
+# --- Chroniques (2026-10-31) ----------------------------------------------------
+# Miroir des regles de chargement de services/quest/src/lore/lore_catalog.hpp : le
+# service refuse un fichier qui viole l'une d'elles (aucun fragment ne tombe alors).
+LORE_SOURCE_TYPES = {"world_object", "monster_drop", "quest", "activity"}
+LORE_REWARD_KEYS = {"title_id", "arena_tokens"}
+
+
+def validate_lore_pages(db: Path) -> list:
+    """systems/lore_pages.json : 4 fragments par page, sources connues, chapitres sans XP."""
+    errors = []
+    path = db / "systems" / "lore_pages.json"
+    if not path.exists():
+        return errors
+    data = load_json(path)
+    rules = data.get("rules", {})
+    per_page = rules.get("fragments_per_page", 4)
+    activities = set(rules.get("activities", []))
+    chances = rules.get("default_chance", {})
+    if not isinstance(rules.get("interact_range"), (int, float)) or rules.get("interact_range", 0) <= 0:
+        errors.append("[lore_pages.json] rules.interact_range doit etre un nombre > 0")
+    if not isinstance(rules.get("max_random_fragments_per_event"), int) or rules["max_random_fragments_per_event"] < 1:
+        errors.append("[lore_pages.json] rules.max_random_fragments_per_event doit etre un entier >= 1")
+    for key in ["monster_drop"] + sorted(activities):
+        c = chances.get(key)
+        if not isinstance(c, (int, float)) or not (0 < c <= 1):
+            errors.append(f"[lore_pages.json] rules.default_chance.{key} absente ou hors de ]0, 1]")
+    zones = {z["id"] for z in load_json(db / "world" / "zones.json").get("zones", [])}
+    monsters = load_json(db / "entities" / "monsters.json").get("monsters", [])
+    mob_ids = {m["id"] for m in monsters}
+    species = {m.get("species") for m in monsters if m.get("species")}
+    quests = {q["id"] for q in load_json(db / "world" / "quests.json").get("quests", [])}
+    dungeons_doc = load_json(db / "world" / "dungeons.json").get("dungeons", [])
+    dungeons = {d["id"] for d in (dungeons_doc if isinstance(dungeons_doc, list) else dungeons_doc.values())
+                if isinstance(d, dict) and "id" in d}
+    gathering = {p["id"] for p in load_json(db / "systems" / "professions.json").get("professions", [])
+                 if p.get("kind") == "gathering"}
+    cosmetics = load_json(db / "ui" / "cosmetics.json").get("cosmetics", [])
+    grant_titles = {c["id"] for c in cosmetics if c.get("type") == "title" and c.get("acquisition") == "grant"}
+
+    def player_text(owner, entry, keys):
+        for k in keys:
+            for lang in ("fr", "en"):
+                v = entry.get(f"{k}_{lang}")
+                if not isinstance(v, str) or not v.strip():
+                    errors.append(f"[lore_pages.json] {owner} : {k}_{lang} manquant")
+                elif "—" in v:
+                    errors.append(f"[lore_pages.json] {owner} : tiret long dans {k}_{lang}")
+
+    page_ids, frag_ids, object_ids = set(), set(), set()
+    page_chapter = {}
+    for page in data.get("pages", []):
+        pid = page.get("id", "?")
+        if pid in page_ids:
+            errors.append(f"[lore_pages.json] page en double '{pid}'")
+        page_ids.add(pid)
+        page_chapter[pid] = page.get("chapter_id")
+        player_text(pid, page, ("title", "place"))
+        frags = page.get("fragments", [])
+        if len(frags) != per_page:
+            errors.append(f"[lore_pages.json] {pid} : {len(frags)} fragments au lieu de {per_page}")
+        if sorted(f.get("index", 0) for f in frags) != list(range(1, len(frags) + 1)):
+            errors.append(f"[lore_pages.json] {pid} : index des fragments doivent valoir 1..{len(frags)}")
+        for f in frags:
+            fid = f.get("id", "?")
+            if fid != f"{pid}_f{f.get('index')}":
+                errors.append(f"[lore_pages.json] fragment '{fid}' : id attendu {pid}_f{f.get('index')}")
+            if fid in frag_ids:
+                errors.append(f"[lore_pages.json] fragment en double '{fid}'")
+            frag_ids.add(fid)
+            player_text(fid, f, ("text", "hint"))
+            src = f.get("source", {})
+            st = src.get("type")
+            if st not in LORE_SOURCE_TYPES:
+                errors.append(f"[lore_pages.json] {fid} : source.type '{st}' inconnu ({sorted(LORE_SOURCE_TYPES)})")
+                continue
+            c = src.get("chance")
+            if c is not None and (not isinstance(c, (int, float)) or not (0 < c <= 1)):
+                errors.append(f"[lore_pages.json] {fid} : chance hors de ]0, 1]")
+            if st == "world_object":
+                oid = src.get("object_id", "")
+                if not oid or oid in object_ids:
+                    errors.append(f"[lore_pages.json] {fid} : object_id vide ou en double '{oid}'")
+                object_ids.add(oid)
+                if src.get("zone_id") not in zones:
+                    errors.append(f"[lore_pages.json] {fid} : zone '{src.get('zone_id')}' absente de world/zones.json")
+                if not all(isinstance(src.get(k), (int, float)) for k in ("x", "y")):
+                    errors.append(f"[lore_pages.json] {fid} : x/y doivent etre des nombres")
+            elif st == "monster_drop":
+                sp = src.get("species", [])
+                mids = src.get("monster_ids", [])
+                if not sp and not mids:
+                    errors.append(f"[lore_pages.json] {fid} : monster_drop sans species ni monster_ids")
+                for x in sp:
+                    if x not in species:
+                        errors.append(f"[lore_pages.json] {fid} : species '{x}' inconnue de entities/monsters.json")
+                for x in mids:
+                    if x not in mob_ids:
+                        errors.append(f"[lore_pages.json] {fid} : monstre '{x}' inexistant")
+                lo, hi = src.get("min_level", 0), src.get("max_level", 0)
+                if not isinstance(lo, int) or not isinstance(hi, int) or (hi and lo > hi):
+                    errors.append(f"[lore_pages.json] {fid} : bande min_level/max_level invalide")
+            elif st == "quest":
+                if src.get("quest_id") not in quests:
+                    errors.append(f"[lore_pages.json] {fid} : quete '{src.get('quest_id')}' inexistante")
+            elif st == "activity":
+                act = src.get("activity")
+                if act not in activities:
+                    errors.append(f"[lore_pages.json] {fid} : activite '{act}' absente de rules.activities")
+                cid = src.get("content_id")
+                if act == "dungeon_clear" and cid and cid not in dungeons:
+                    errors.append(f"[lore_pages.json] {fid} : donjon '{cid}' inexistant")
+                if act == "gather" and cid and cid not in gathering:
+                    errors.append(f"[lore_pages.json] {fid} : metier de recolte '{cid}' inexistant")
+                if act == "contract_complete" and cid and cid not in quests:
+                    errors.append(f"[lore_pages.json] {fid} : contrat '{cid}' inexistant")
+                lo, hi = src.get("min_content_level", 0), src.get("max_content_level", 0)
+                if not isinstance(lo, int) or not isinstance(hi, int) or (hi and lo > hi):
+                    errors.append(f"[lore_pages.json] {fid} : bande de niveau de contenu invalide")
+
+    in_chapter = {}
+    for ch in data.get("chapters", []):
+        cid = ch.get("id", "?")
+        player_text(cid, ch, ("name",))
+        reward = ch.get("reward", {})
+        unknown = set(reward) - LORE_REWARD_KEYS
+        if unknown:
+            errors.append(f"[lore_pages.json] {cid} : recompense inconnue {sorted(unknown)} "
+                          f"(jamais d'XP : titre et jetons seulement)")
+        if reward.get("title_id") and reward["title_id"] not in grant_titles:
+            errors.append(f"[lore_pages.json] {cid} : titre '{reward['title_id']}' absent de ui/cosmetics.json "
+                          f"ou non octroyable")
+        if not isinstance(reward.get("arena_tokens", 0), int) or reward.get("arena_tokens", 0) < 0:
+            errors.append(f"[lore_pages.json] {cid} : arena_tokens doit etre un entier >= 0")
+        for pid in ch.get("pages", []):
+            if pid not in page_ids:
+                errors.append(f"[lore_pages.json] {cid} : page '{pid}' inexistante")
+            if pid in in_chapter:
+                errors.append(f"[lore_pages.json] page '{pid}' dans deux chapitres")
+            in_chapter[pid] = cid
+            if page_chapter.get(pid) != cid:
+                errors.append(f"[lore_pages.json] page '{pid}' : chapter_id '{page_chapter.get(pid)}' != {cid}")
+    for pid in sorted(page_ids - set(in_chapter)):
+        errors.append(f"[lore_pages.json] page '{pid}' hors de tout chapitre")
+    return errors
+
+
 # --- Quest engine contract (lot 0, 2026-10-17) --------------------------------
 # Mirrors the load rules of services/quest (it refuses to start on any of these),
 # so a data commit fails here first. world/quests.json _meta.engine_contract is the doc.
@@ -3649,6 +3795,11 @@ def main():
 
     print("[12y/12] Validating dungeon keys (key_required, key drop rules, key recipes)...")
     errs = validate_dungeon_key_refs(db, all_item_ids)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12z/12] Validating the Chronicles (lore pages, fragments, sources, chapters)...")
+    errs = validate_lore_pages(db)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
