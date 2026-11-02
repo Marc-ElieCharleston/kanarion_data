@@ -1253,6 +1253,12 @@ def _flag_list(owner: str, obj: dict, key: str, errors: list) -> list:
 def validate_quest_engine(db: Path, all_item_ids: set) -> list:
     """world/quests.json + entities/npcs.json : regles de chargement du service de quetes."""
     errors = []
+    # Les objets de metier (items/profession_recipes.json new_items : herbes, minerais...)
+    # sont des modeles connus de l'economie (load_profession_items), donc livrables par
+    # deliver_item, comme validate_arena_token_shop les accepte deja.
+    pr = db / "items" / "profession_recipes.json"
+    if pr.exists():
+        all_item_ids = set(all_item_ids) | {i["id"] for i in load_json(pr).get("new_items", []) if "id" in i}
     quests = load_json(db / "world" / "quests.json").get("quests", [])
     npcs = _npc_entries(db)
     npc_ids = {n["id"] for n in npcs}
