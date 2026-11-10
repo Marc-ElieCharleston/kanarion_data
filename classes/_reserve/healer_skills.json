@@ -1,0 +1,121 @@
+{
+  "_meta": {
+    "description": "Sorts GARES : retires des kits mais conserves tels quels pour un futur systeme d'emplacements. Aucun lecteur ne charge ce dossier : le serveur de combat saute les dossiers de classes/ commencant par '_' (content_loader.cpp), economy ne lit que classes/<x>/skills.json (skill_unlock_registry.cpp, donc ces sorts ne sont plus allouables), le client ne lit que classes/<classe>/skills.json (data_db.gd), le generateur Koro ne lit que classes/*/skills.json. Pour en reactiver un : le remettre dans le kit de sa sous-classe (classes/<classe>/skills.json) et retirer son remplacant, puis regenerer les cartes Koro, les resumes et la matrice.",
+    "parked_at": "2026-11-10",
+    "decision": "Charleston, 2026-11-10 : Nova sacree remplace Benediction (Lightbringer), Ronces vivantes remplace Regeneration (Lifewarden). Points des joueurs transferes vers le remplacant par la migration back 135_healer_nova_ronces_points.sql.",
+    "replaced_by": {
+      "skill_healer_lightbringer_bless": "skill_healer_lightbringer_holy_nova",
+      "skill_healer_lifewarden_regeneration": "skill_healer_lifewarden_living_thorns"
+    }
+  },
+  "skills": [
+    {
+      "id": "skill_healer_lightbringer_bless",
+      "name_en": "Bless",
+      "name_fr": "Bénédiction",
+      "tier": "standard",
+      "target": "allies",
+      "pattern": "circle1",
+      "damage_type": "none",
+      "mana_cost": 32,
+      "cooldown": 28.0,
+      "vfx_type": "buff_aura",
+      "description_fr": "Accorde +10% de réduction de dégâts aux alliés de la zone pendant 6s (+0,2s par rang). Portée de placement 3.",
+      "description_en": "Grants allies in the area 10% damage reduction for 6s (+0.2s per rank). Placement range 3.",
+      "tags": [
+        "buff",
+        "defense",
+        "aoe"
+      ],
+      "effects": [
+        {
+          "type": "buff",
+          "stat": "damage_reduction_up",
+          "stacks_to_apply": 2,
+          "duration": 6,
+          "duration_per_level": 0.2
+        }
+      ],
+      "base_class_id": "healer",
+      "subclass_id": "lightbringer",
+      "tier3_id": "",
+      "source_scope": "SUBCLASS",
+      "targeting": {
+        "selection_mode": "tile",
+        "valid_target_team": "ally",
+        "requires_line_of_sight": false,
+        "bypasses_los": false,
+        "requires_entity_on_target_tile": false,
+        "aoe_pattern_id": "circle1"
+      },
+      "base_power": 0,
+      "base_heal": 0,
+      "power_per_level": 0,
+      "effect_power_per_level": 0,
+      "mana_cost_per_level": 1,
+      "_souffle_a_valider": "A VALIDER (2026-11-06, decision Charleston, reequilibrage du Souffle A+B+C) : mana_cost 27 -> 32, mana_cost_per_level 1 -> 1 (sort de sous-classe x1,2 au rang 1, arrondi, option B).",
+      "percent_per_level": 0,
+      "range": 3
+    },
+    {
+      "id": "skill_healer_lifewarden_regeneration",
+      "name_en": "Regeneration",
+      "name_fr": "Régénération",
+      "tier": "strong",
+      "target": "allies",
+      "pattern": "col_2",
+      "damage_type": "none",
+      "mana_cost": 53,
+      "cooldown": 36.0,
+      "cast_time": 2.5,
+      "vfx_type": "regeneration",
+      "description_fr": "Après 2s, accorde +10% de réduction de dégâts et un soin de 8% MAG par tick aux alliés de la colonne pendant 8s (+0,2s par rang). Portée de placement 3.",
+      "description_en": "After 2s, grants allies in the column 10% damage reduction and 8% MAG healing per tick for 8s (+0.2s per rank). Placement range 3.",
+      "tags": [
+        "heal",
+        "hot",
+        "aoe",
+        "buff",
+        "defense"
+      ],
+      "effects": [
+        {
+          "type": "buff",
+          "stat": "damage_reduction_up",
+          "stacks_to_apply": 2,
+          "duration": 8,
+          "duration_per_level": 0.2
+        },
+        {
+          "type": "buff",
+          "stat": "heal_over_time_mag",
+          "value": 0,
+          "pct": 8,
+          "duration": 8,
+          "duration_per_level": 0.2,
+          "pct_per_level": 0
+        }
+      ],
+      "base_class_id": "healer",
+      "subclass_id": "lifewarden",
+      "tier3_id": "",
+      "source_scope": "SUBCLASS",
+      "targeting": {
+        "selection_mode": "tile",
+        "valid_target_team": "ally",
+        "requires_line_of_sight": false,
+        "bypasses_los": false,
+        "requires_entity_on_target_tile": false,
+        "aoe_pattern_id": "col_2"
+      },
+      "base_power": 0,
+      "base_heal": 0,
+      "power_per_level": 0,
+      "effect_power_per_level": 0,
+      "mana_cost_per_level": 1,
+      "_souffle_a_valider": "A VALIDER (2026-11-06, decision Charleston, reequilibrage du Souffle A+B+C) : mana_cost 44 -> 53, mana_cost_per_level 1 -> 1 (sort de sous-classe x1,2 au rang 1, arrondi, option B).",
+      "percent_per_level": 0,
+      "range": 3
+    }
+  ]
+}
