@@ -59,7 +59,7 @@
   "extra_pulses[]": "facultatif (Summoner, provocation du golem) : pulses supplementaires a statuts seulement {interval_sec, radius, distance, on_spawn, requires_target, statuses, status_source owner|invocation, animation}. Chaque activation : INVOCATION_TRIGGERED (message = animation, target NO_ENTITY, value = unites touchees) puis un STATUS_APPLIED par ennemi (message = animation).",
   "on_spawn.statuses": "facultatif (Summoner, Bond du loup) : {radius, distance, targets enemies, statuses, animation}. A l'apparition : INVOCATION_TRIGGERED (message = animation) puis les statuts (source = le lanceur, message = animation) sur chaque ennemi a portee.",
   "rank_bonus": "facultatif (Summoner, effets de palier provisoires, a valider) : {rank, every_n_activations | on_spawn_extra_sec | extra_pulse_radius}. Quand le rang de la competence atteint `rank` : flaque plus frequente, statuts du Bond plus longs, provocation plus large.",
-  "client_visual": "facultatif, lu par le CLIENT seul (Summoner, 2026-11-11) : {sprite_frames, sprite_scale}. Planche du corps d'une invocation a PV (animations <cle>_<ne|sw>, une par cle d'animation des evenements) et son echelle d'affichage (1,3 pour le golem, decision Charleston du 11/11, a ajuster en jeu ; jamais dans un script). spawn_arc_px (loup) : a l'apparition, le corps arrive en arc (hauteur en px) pendant son animation d'apparition. cast_effect : effet dessine joue sous la case visee pendant l'incantation (CAST_STARTED). effects : cle d'evenement -> effet dessine (assets/vfx/concepts/spec_<rang 3>_v1) joue par-dessus le corps, sur sa case, ou sur la cible avec le suffixe @target. Sans la cle : socle provisoire."
+  "client_visual": "facultatif, lu par le CLIENT seul (Summoner, 2026-11-11) : {sprite_frames, sprite_scale}. Planche du corps d'une invocation a PV (animations <cle>_<ne|sw>, une par cle d'animation des evenements) et son echelle d'affichage (1,3 pour le golem, decision Charleston du 11/11, a ajuster en jeu ; jamais dans un script). spawn_arc_px (loup) : a l'apparition, le corps arrive en arc (hauteur en px) pendant son animation d'apparition. cast_effect : effet dessine joue sous la case visee pendant l'incantation (CAST_STARTED). effects : cle d'evenement -> effet dessine (assets/vfx/concepts/spec_<rang 3>_v1) joue par-dessus le corps, sur sa case, ou sur la cible avec le suffixe @target. Sans la cle : socle provisoire. vfx_set (Grand faucon du Falconer, 2026-11-12) : jeu d'effets dessines (assets/vfx/concepts/spec_<vfx_set>_v1) d'une invocation posee par un sort de SOUS-CLASSE, qui n'a pas de specialisation a elle ; sans la cle, celui de la specialisation du sort."
     }
   },
   "global_limits": {
@@ -1468,6 +1468,88 @@
         "rank_bonus": {
           "rank": 10,
           "extra_pulse_radius": 2
+        }
+      }
+    },
+    {
+      "id": "falconer_great_falcon",
+      "name_fr": "Grand faucon",
+      "name_en": "Great Falcon",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "falcon_striker_maneuver_v1",
+      "client_visual": {
+        "_provisoire": "PROVISOIRE (2026-11-12) : planche du faucon des sorts du Falconer (assets/vfx/archer/falconer/falcon_shared, 64 x 64) reprise telle quelle, agrandie x1,3 comme le golem du Summoner, a ajuster en jeu ; vfx_set falcon_striker = effets dessines de la Ronde du faucon. Vrai sprite a produire : brief art kanarion_brief_art_gros_faucon.md.",
+        "sprite_frames": "res://assets/animations/invocations/falconer_great_falcon_frames.tres",
+        "sprite_scale": 1.3,
+        "vfx_set": "falcon_striker"
+      },
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 12,
+        "duration_sec_at_rank": {
+          "rank": 10,
+          "duration_sec": 20
+        }
+      },
+      "invocation": {
+        "_a_valider": "A VALIDER (2026-11-12, 6e sort de sous-classe du Falconer) : grand faucon statique, PV 25 % des PV max du lanceur (stats du lanceur heritees), ne bloque pas la ligne de vue. Toutes les 2 s (premier coup 2 s apres la pose), un coup sur l'ennemi porteur de la Marque du Chasseur du lanceur a 4 cases (Manhattan), sinon le plus proche ; rien a portee = il attend. 45 % ATQ physiques. Toutes les 3 attaques, 1 charge de Saignement 6 s sur la cible (source = le lanceur, donc consommee par Laceration de Serres). Rang 10 : Saignement toutes les 2 attaques.",
+        "animations": {
+          "spawn": "arrive",
+          "idle": "idle",
+          "trigger": "dive",
+          "hit": "hit",
+          "destroyed": "summon_fade",
+          "end": "summon_fade"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 25,
+          "blocks_line_of_sight": false,
+          "occupies_cell": true,
+          "inherit_owner_stats": true
+        },
+        "placement": {
+          "mode": "cell_in_range",
+          "range": 3
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 4,
+          "interval_sec": 2,
+          "on_spawn": false,
+          "selection": "nearest",
+          "priority_status": "hunter_mark",
+          "requires_target": true
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "physical",
+            "base_power": 0,
+            "scaling_percent": 45
+          },
+          "every_n_activations": {
+            "n": 3,
+            "statuses": [
+              {
+                "effect_id": "bleed",
+                "stacks": 1,
+                "duration_sec": 6
+              }
+            ],
+            "animation": "talon_rake"
+          }
+        },
+        "rank_bonus": {
+          "rank": 10,
+          "every_n_activations": 2
         }
       }
     }
