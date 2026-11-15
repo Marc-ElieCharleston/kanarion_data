@@ -13,6 +13,14 @@
    to hp / mp / atk / mag / armor / magic_resist: the only stats the combat host applies from a
    familiar passive today.
 
+3. Family identity (owner 2026-11-15): config/familiar_families.json is the single source of a
+   family's body type, gestures and FAMILY PASSIVE. A family that defines `family_passive` gets it
+   copied here into species_passives (the server reads only species_passives); the others keep
+   the stat passive of SPECIES_PASSIVE below. A family passive may carry `special` effects
+   (on_hit_poison, on_crit_bleed, on_hit_silence: the only specials the combat runs today,
+   server-combat FamiliarPassiveProcessor). The same pass checks the body and family fields of
+   classes/familiar/skills.json (body_types, family) against that file.
+
 Usage:  python scripts/apply_familiar_species.py [--check]
 """
 import argparse
@@ -113,6 +121,63 @@ TIERS = [(1, 4.0), (20, 8.0), (50, 12.0), (100, 18.0)]  # (min familiar level, %
 STAT_FR = {"hp": "PV max", "atk": "attaque", "mag": "magie", "armor": "armure", "magic_resist": "résistance magique"}
 STAT_EN = {"hp": "max HP", "atk": "attack", "mag": "magic", "armor": "armor", "magic_resist": "magic resist"}
 STATS = ["hp", "mp", "atk", "mag", "armor", "magic_resist"]
+# Stats a familiar passive may carry: the six core stats (combat_host) + the secondary stats
+# applied by server-combat domain/familiar_passive_stats.hpp. Specials = FamiliarPassiveProcessor.
+PASSIVE_STATS = set(STATS) | {"crit", "evasion", "lifesteal", "thorns_percent", "heal_power",
+                              "cooldown_reduction", "damage_reduction", "mp_regen"}
+PASSIVE_SPECIALS = {"on_hit_poison", "on_crit_bleed", "on_hit_silence"}
+ROLES = {"attaque", "tank", "heal", "utilitaire"}
+
+
+def check_family_identity(families_doc, fams, skills, errors):
+    """config/familiar_families.json <-> entities/familiars.json <-> classes/familiar/skills.json."""
+    body_types = set(families_doc["_meta"]["body_types"])
+    families = families_doc["families"]
+    used = {f["monster_species"] for f in fams if f.get("monster_species")}
+    for fam in sorted(used - set(families)):
+        errors.append(f"famille sans entree dans config/familiar_families.json : {fam}")
+    for fam in sorted(set(families) - used):
+        errors.append(f"famille inconnue dans config/familiar_families.json : {fam}")
+    species_family = {f["species"]: f["monster_species"] for f in fams}
+    roles_by_family = {}
+    for f in fams:
+        roles_by_family.setdefault(f["monster_species"], set()).add(f["role"])
+    for fam, e in families.items():
+        if e.get("body") not in body_types:
+            errors.append(f"famille {fam} : corps inconnu {e.get('body')!r}")
+        for t in (e.get("family_passive") or {}).get("tiers", []):
+            for ef in t.get("effects", []):
+                if "special" in ef:
+                    if ef["special"] not in PASSIVE_SPECIALS:
+                        errors.append(f"famille {fam} : special sans moteur {ef['special']!r}")
+                elif ef.get("stat") not in PASSIVE_STATS:
+                    errors.append(f"famille {fam} : stat de passif sans effet en combat {ef.get('stat')!r}")
+    for sp, body in families_doc.get("species_body", {}).items():
+        if sp not in species_family:
+            errors.append(f"species_body : espece inconnue {sp}")
+        if body not in body_types:
+            errors.append(f"species_body : corps inconnu {body!r} ({sp})")
+    family_skills = {}
+    for s in skills:
+        sid = s["id"]
+        if "body_types" in s:
+            if not s.get("role") or s.get("family"):
+                errors.append(f"{sid} : body_types sur un sort hors du pool de role")
+            for b in s["body_types"]:
+                if b not in body_types:
+                    errors.append(f"{sid} : corps inconnu {b!r}")
+        if "family" in s:
+            fam = s["family"]
+            family_skills.setdefault(fam, []).append(sid)
+            if fam not in families:
+                errors.append(f"{sid} : famille inconnue {fam!r}")
+            elif s.get("role") not in ROLES:
+                errors.append(f"{sid} : sort de famille sans role valide")
+            elif s["role"] not in roles_by_family.get(fam, set()):
+                errors.append(f"{sid} : aucune espece de la famille {fam} n'a le role {s['role']} (sort jamais tire)")
+    for fam, e in families.items():
+        if e.get("wave") and len(family_skills.get(fam, [])) != 2:
+            errors.append(f"famille {fam} : {len(family_skills.get(fam, []))} sort(s) de famille au lieu de 2")
 
 
 def load(rel):
@@ -132,7 +197,10 @@ def main():
     fams = load("entities/familiars.json")
     balance = load("config/familiar_balance.json")
     passives = load("classes/familiar/passives.json")
+    families_doc = load("config/familiar_families.json")
+    skills = load("classes/familiar/skills.json")["base_skills"]
     errors = []
+    check_family_identity(families_doc, fams["familiars"], skills, errors)
 
     # Role profiles: written once from the current data (identical inside a role), then source.
     if "role_profiles" not in balance:
@@ -179,6 +247,14 @@ def main():
     sp_passives = {"_comment": "Passif d'ESPÈCE de chaque familier (2026-10-02), qui monte en puissance aux niveaux 1 / 20 / 50 / 100. Hors tirage aléatoire : le service des familiers ajoute le palier correspondant au niveau du familier à ses passifs tirés (valeur x multiplicateur de rareté). Généré par scripts/apply_familiar_species.py depuis l'espèce de monstre."}
     for fsp in used:
         msp = FAMILIAR_TO_MONSTER.get(fsp)
+        fam_passive = families_doc["families"].get(msp, {}).get("family_passive")
+        if fam_passive:
+            # Family passive (2026-11-15): copied as written in config/familiar_families.json.
+            sp_passives[fsp] = {"monster_species": msp, "id": fam_passive["id"], "name_fr": fam_passive["name_fr"],
+                                "name_en": fam_passive["name_en"],
+                                "tiers": [{k: t[k] for k in ("min_level", "effects", "description_fr", "description_en")}
+                                          for t in fam_passive["tiers"]]}
+            continue
         if msp not in SPECIES_PASSIVE:
             errors.append(f"pas de passif d'espèce pour {fsp} -> {msp}")
             continue

@@ -352,6 +352,15 @@ def extract_all_skills(data):
 #   icon               -> icone de la signature cote client (sig_<template>)
 FAMILIAR_SIGNATURE_FIELDS = {"signature_template", "icon"}
 
+# Identite des familles de compagnon (2026-11-15), champs des sorts de familier, autorises sur
+# eux seuls (source_scope FAMILIAR). Lus par services/familiar LoadoutRoller, jamais par le combat
+# (server-combat skill_schema_keys.hpp les classe en metadonnees) :
+#   body_types -> sort reserve a ces types de corps (bete, oiseau...) ; absent = sort neutre
+#   family     -> sort de famille (config/familiar_families.json), tire en priorite, hors du pool du role
+#   icon       -> icone du sort de famille cote client, comme pour les signatures
+FAMILIAR_IDENTITY_FIELDS = {"body_types", "family"}
+FAMILIAR_FAMILY_SKILL_FIELDS = {"icon"}
+
 
 def validate_skill_fields(skill, file_path, errors, warnings):
     """Check that every field in a skill is in an allowed whitelist."""
@@ -370,6 +379,10 @@ def validate_skill_fields(skill, file_path, errors, warnings):
         if field in ALLOWED_METADATA_FIELDS:
             continue
         if skill.get("is_signature") and field in FAMILIAR_SIGNATURE_FIELDS:
+            continue
+        if skill.get("source_scope") == "FAMILIAR" and field in FAMILIAR_IDENTITY_FIELDS:
+            continue
+        if skill.get("family") and field in FAMILIAR_FAMILY_SKILL_FIELDS:
             continue
         if field in LEGACY_FIELDS_BLOCKED:
             errors.append(f"{file_path}: skill '{sid}' uses LEGACY field '{field}' — must be migrated to effects[]")
@@ -561,6 +574,10 @@ def validate_damage_scaling_coherence(skill, file_path, errors):
         "physical": {"atk", "armor", "current_shield", "max_hp"},
         "magical": {"mag", "max_hp", "armor"},
     }
+    # Familiers (audit 3c, 2026-11-15) : un sort magique de familier garde le scaling ATK. La MAG
+    # d'un familier est basse ; le combat route la mitigation sur le damage_type, pas sur la stat.
+    if dt == "magical" and st == "atk" and skill.get("source_scope") == "FAMILIAR":
+        return
     if dt in allowed and st not in allowed[dt]:
         errors.append(
             f"{file_path}: skill '{sid}' INCOHERENT — damage_type '{dt}' "

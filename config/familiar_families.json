@@ -1,0 +1,899 @@
+{
+  "_meta": {
+    "description": "Identite des familles de compagnon (Charleston 2026-11-15). Une famille = une valeur de monster_species (38). Source unique du type de corps, des gestes et du passif de famille.",
+    "readers": {
+      "body / species_body": "services/familiar LoadoutRoller : le tirage ne propose que les sorts compatibles avec le corps de l'espece (body_types d'un sort de classes/familiar/skills.json ; sans body_types = sort neutre, tout corps)",
+      "family_passive": "recopie par scripts/apply_familiar_species.py dans classes/familiar/passives.json species_passives (lu par le service des familiers) : ne pas editer species_passives a la main",
+      "gesture_melee / gesture_ranged": "client, affichage seulement (choix de l'animation d'un sort generique)",
+      "sorts de famille": "classes/familiar/skills.json, champ `family` + `role` : tires en priorite a la capture chez une espece de la famille DONT LE ROLE CORRESPOND, hors du pool commun du role"
+    },
+    "body_types": {
+      "bete": "bête / beast",
+      "oiseau": "oiseau / bird",
+      "insecte": "insecte / insect",
+      "construction": "construction / construct",
+      "humanoide": "humanoïde / humanoid"
+    },
+    "gesture_ids": "tongue, spit, coil, venom_jet, quick_bite, bite, howl, tusk_ram, grunt, antler, bellow, paw, roar, peck, croak, mandibles, buzz ; null = pas de geste a distance",
+    "pending_decision": {
+      "species": [
+        "demon_mineur",
+        "titan_vide",
+        "matrone_effroi",
+        "horreur_effroi",
+        "traqueur_effroi",
+        "devoreur_ames"
+      ],
+      "note": "Especes 'a trancher' de l'audit 3b (decision de Charleston en attente) : laissees en bete. scorpion classe insecte faute de type arachnide."
+    },
+    "balance": "a valider (identite des compagnons, vague 1, 2026-11-15)"
+  },
+  "families": {
+    "abyssal": {
+      "body": "bete"
+    },
+    "batracien": {
+      "body": "bete",
+      "gesture_melee": "tongue",
+      "gesture_ranged": "spit",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_batracien",
+        "name_fr": "Peau visqueuse",
+        "name_en": "Slick Skin",
+        "mechanic_fr": "Ses attaques à distance posent 1 Toxine.",
+        "mechanic_en": "Its ranged attacks apply 1 Toxin.",
+        "fallback": "repli : la Toxine passe sur le sort de famille Jet corrosif ; le passif reste des statistiques (le serveur n'a pas de declencheur 'attaque a distance' ni de Toxine au toucher)",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 4
+              },
+              {
+                "stat": "evasion",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "+4% résistance magique, +2% esquive",
+            "description_en": "+4% magic resist, +2% evasion"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 8
+              },
+              {
+                "stat": "evasion",
+                "op": "add_percent",
+                "value": 3
+              }
+            ],
+            "description_fr": "+8% résistance magique, +3% esquive",
+            "description_en": "+8% magic resist, +3% evasion"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 12
+              },
+              {
+                "stat": "evasion",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "+12% résistance magique, +4% esquive",
+            "description_en": "+12% magic resist, +4% evasion"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 18
+              },
+              {
+                "stat": "evasion",
+                "op": "add_percent",
+                "value": 6
+              }
+            ],
+            "description_fr": "+18% résistance magique, +6% esquive",
+            "description_en": "+18% magic resist, +6% evasion"
+          }
+        ]
+      }
+    },
+    "belette": {
+      "body": "bete"
+    },
+    "blaireau": {
+      "body": "bete"
+    },
+    "bovin": {
+      "body": "bete"
+    },
+    "braise": {
+      "body": "bete"
+    },
+    "cervide": {
+      "body": "bete",
+      "gesture_melee": "antler",
+      "gesture_ranged": "bellow",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_cervide",
+        "name_fr": "Grâce sylvestre",
+        "name_en": "Sylvan Grace",
+        "mechanic_fr": "Les soins et les boucliers qu'il pose sont renforcés.",
+        "mechanic_en": "The heals and shields it casts are stronger.",
+        "fallback": "repli du tableau : +soins seulement (heal_power, stat secondaire deja lue)",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "heal_power",
+                "op": "add_percent",
+                "value": 4
+              },
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "+4% puissance de soin, +2% résistance magique",
+            "description_en": "+4% healing power, +2% magic resist"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "heal_power",
+                "op": "add_percent",
+                "value": 8
+              },
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "+8% puissance de soin, +4% résistance magique",
+            "description_en": "+8% healing power, +4% magic resist"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "heal_power",
+                "op": "add_percent",
+                "value": 12
+              },
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 6
+              }
+            ],
+            "description_fr": "+12% puissance de soin, +6% résistance magique",
+            "description_en": "+12% healing power, +6% magic resist"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "heal_power",
+                "op": "add_percent",
+                "value": 18
+              },
+              {
+                "stat": "magic_resist",
+                "op": "add_percent",
+                "value": 9
+              }
+            ],
+            "description_fr": "+18% puissance de soin, +9% résistance magique",
+            "description_en": "+18% healing power, +9% magic resist"
+          }
+        ]
+      }
+    },
+    "chat_sauvage": {
+      "body": "bete"
+    },
+    "cheval": {
+      "body": "bete"
+    },
+    "chien": {
+      "body": "bete"
+    },
+    "cochon": {
+      "body": "bete"
+    },
+    "corbeau": {
+      "body": "oiseau",
+      "gesture_melee": "peck",
+      "gesture_ranged": "croak",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_corbeau",
+        "name_fr": "Œil du charognard",
+        "name_en": "Scavenger's Eye",
+        "mechanic_fr": "Frappe à 3 cases, chance d'aveugler.",
+        "mechanic_en": "Strikes from 3 cells, chance to blind.",
+        "fallback": "repli du tableau : l'aveuglement passe sur le sort Piqué aveuglant (portee 3) ; le passif reste des statistiques",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 2
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "+2% chance de critique, +2% attaque",
+            "description_en": "+2% crit chance, +2% attack"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 4
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "+4% chance de critique, +4% attaque",
+            "description_en": "+4% crit chance, +4% attack"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 6
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 6
+              }
+            ],
+            "description_fr": "+6% chance de critique, +6% attaque",
+            "description_en": "+6% crit chance, +6% attack"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 9
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 9
+              }
+            ],
+            "description_fr": "+9% chance de critique, +9% attaque",
+            "description_en": "+9% crit chance, +9% attack"
+          }
+        ]
+      }
+    },
+    "cristal": {
+      "body": "bete"
+    },
+    "demon": {
+      "body": "bete"
+    },
+    "effroi": {
+      "body": "bete"
+    },
+    "faille": {
+      "body": "bete"
+    },
+    "golem": {
+      "body": "construction"
+    },
+    "herisson": {
+      "body": "bete"
+    },
+    "hyene": {
+      "body": "bete"
+    },
+    "lievre": {
+      "body": "bete"
+    },
+    "loup": {
+      "body": "bete",
+      "gesture_melee": "bite",
+      "gesture_ranged": "howl",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_loup",
+        "name_fr": "Instinct de meute",
+        "name_en": "Pack Instinct",
+        "mechanic_fr": "+dégâts sur une cible déjà frappée par un allié ce tour.",
+        "mechanic_en": "+damage on a target an ally already struck this turn.",
+        "fallback": "repli : le bonus contre une cible marquee passe sur le sort Encerclement (marked_bonus_percent) ; le passif reste des statistiques",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 3
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 1
+              }
+            ],
+            "description_fr": "+3% attaque, +1% chance de critique",
+            "description_en": "+3% attack, +1% crit chance"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 6
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "+6% attaque, +2% chance de critique",
+            "description_en": "+6% attack, +2% crit chance"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 9
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 3
+              }
+            ],
+            "description_fr": "+9% attaque, +3% chance de critique",
+            "description_en": "+9% attack, +3% crit chance"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 13
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 5
+              }
+            ],
+            "description_fr": "+13% attaque, +5% chance de critique",
+            "description_en": "+13% attack, +5% crit chance"
+          }
+        ]
+      }
+    },
+    "loup_garou": {
+      "body": "bete"
+    },
+    "loutre": {
+      "body": "bete"
+    },
+    "ours": {
+      "body": "bete",
+      "gesture_melee": "paw",
+      "gesture_ranged": "roar",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_ours",
+        "name_fr": "Force de l'ours",
+        "name_en": "Bear Strength",
+        "mechanic_fr": "Ses dégâts montent avec ses PV max.",
+        "mechanic_en": "Its damage grows with its max HP.",
+        "fallback": "repli du tableau : +PV et +ATK, plus fort qu'avant (2/4/6/9 % chacun)",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 4
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "+4% PV max, +4% attaque",
+            "description_en": "+4% max HP, +4% attack"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 8
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 8
+              }
+            ],
+            "description_fr": "+8% PV max, +8% attaque",
+            "description_en": "+8% max HP, +8% attack"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 12
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 12
+              }
+            ],
+            "description_fr": "+12% PV max, +12% attaque",
+            "description_en": "+12% max HP, +12% attack"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 18
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 18
+              }
+            ],
+            "description_fr": "+18% PV max, +18% attaque",
+            "description_en": "+18% max HP, +18% attack"
+          }
+        ]
+      }
+    },
+    "ovin_caprin": {
+      "body": "bete"
+    },
+    "ragondin": {
+      "body": "bete"
+    },
+    "rat": {
+      "body": "bete",
+      "gesture_melee": "quick_bite",
+      "gesture_ranged": null,
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_rat",
+        "name_fr": "Dents du nid",
+        "name_en": "Nest Teeth",
+        "mechanic_fr": "+dégâts pour chaque autre allié au contact de la cible.",
+        "mechanic_en": "+damage for each other ally next to the target.",
+        "fallback": "repli approche : Saignement au coup critique (special on_crit_bleed, existant) au lieu de 'a chaque morsure' (pas de Saignement au toucher) ; le bonus par allie au contact de la CIBLE n'existe pas (damage_per_adjacent_ally compte les allies du LANCEUR)",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "special": "on_crit_bleed",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 2
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 1
+              }
+            ],
+            "description_fr": "Ses coups critiques appliquent Saignement (1 charge), +2% attaque, +1% chance de critique",
+            "description_en": "Its critical hits apply Bleed (1 stack), +2% attack, +1% crit chance"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "special": "on_crit_bleed",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 4
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "Ses coups critiques appliquent Saignement (1 charge), +4% attaque, +2% chance de critique",
+            "description_en": "Its critical hits apply Bleed (1 stack), +4% attack, +2% crit chance"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "special": "on_crit_bleed",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 6
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 3
+              }
+            ],
+            "description_fr": "Ses coups critiques appliquent Saignement (1 charge), +6% attaque, +3% chance de critique",
+            "description_en": "Its critical hits apply Bleed (1 stack), +6% attack, +3% crit chance"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "special": "on_crit_bleed",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 9
+              },
+              {
+                "stat": "crit",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "Ses coups critiques appliquent Saignement (1 charge), +9% attaque, +4% chance de critique",
+            "description_en": "Its critical hits apply Bleed (1 stack), +9% attack, +4% crit chance"
+          }
+        ]
+      }
+    },
+    "renard": {
+      "body": "bete"
+    },
+    "sanglier": {
+      "body": "bete",
+      "gesture_melee": "tusk_ram",
+      "gesture_ranged": "grunt",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_sanglier",
+        "name_fr": "Cuir épais",
+        "name_en": "Thick Hide",
+        "mechanic_fr": "Plus il est frappé, plus il encaisse (armure cumulable, plafond).",
+        "mechanic_en": "The more it is hit, the more it takes (stacking armor, capped).",
+        "fallback": "repli du tableau : armure fixe plus elevee",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 6
+              },
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "+6% armure, +2% PV max",
+            "description_en": "+6% armor, +2% max HP"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 12
+              },
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "+12% armure, +4% PV max",
+            "description_en": "+12% armor, +4% max HP"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 18
+              },
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 6
+              }
+            ],
+            "description_fr": "+18% armure, +6% PV max",
+            "description_en": "+18% armor, +6% max HP"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 27
+              },
+              {
+                "stat": "hp",
+                "op": "add_percent",
+                "value": 9
+              }
+            ],
+            "description_fr": "+27% armure, +9% PV max",
+            "description_en": "+27% armor, +9% max HP"
+          }
+        ]
+      }
+    },
+    "sanglier_loup": {
+      "body": "bete"
+    },
+    "scarabee": {
+      "body": "insecte",
+      "gesture_melee": "mandibles",
+      "gesture_ranged": "buzz",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_scarabee",
+        "name_fr": "Chitine",
+        "name_en": "Chitin",
+        "mechanic_fr": "Chaque coup reçu lui donne de l'armure (cumulable, plafond).",
+        "mechanic_en": "Each hit it takes gives it armor (stacking, capped).",
+        "fallback": "repli du tableau : armure fixe",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 6
+              },
+              {
+                "stat": "damage_reduction",
+                "op": "add_percent",
+                "value": 1
+              }
+            ],
+            "description_fr": "+6% armure, +1% réduction des dégâts",
+            "description_en": "+6% armor, +1% damage reduction"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 12
+              },
+              {
+                "stat": "damage_reduction",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "+12% armure, +2% réduction des dégâts",
+            "description_en": "+12% armor, +2% damage reduction"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 18
+              },
+              {
+                "stat": "damage_reduction",
+                "op": "add_percent",
+                "value": 3
+              }
+            ],
+            "description_fr": "+18% armure, +3% réduction des dégâts",
+            "description_en": "+18% armor, +3% damage reduction"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "stat": "armor",
+                "op": "add_percent",
+                "value": 27
+              },
+              {
+                "stat": "damage_reduction",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "+27% armure, +4% réduction des dégâts",
+            "description_en": "+27% armor, +4% damage reduction"
+          }
+        ]
+      }
+    },
+    "scorpion": {
+      "body": "insecte"
+    },
+    "serpent": {
+      "body": "bete",
+      "gesture_melee": "coil",
+      "gesture_ranged": "venom_jet",
+      "wave": 1,
+      "family_passive": {
+        "id": "fsp_serpent",
+        "name_fr": "Venin",
+        "name_en": "Venom",
+        "mechanic_fr": "Sa première attaque sur une cible l'immobilise 1 s ; chaque attaque ajoute 1 charge de venin.",
+        "mechanic_en": "Its first attack on a target roots it for 1 s; each attack adds 1 stack of venom.",
+        "fallback": "partiel : le venin a chaque attaque est fait (special on_hit_poison, existant) ; l'immobilisation au premier coup (ou au critique) n'existe pas cote serveur, a coder",
+        "tiers": [
+          {
+            "min_level": 1,
+            "effects": [
+              {
+                "special": "on_hit_poison",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 2
+              }
+            ],
+            "description_fr": "Ses attaques appliquent Poison (1 charge), +2% attaque",
+            "description_en": "Its attacks apply Poison (1 stack), +2% attack"
+          },
+          {
+            "min_level": 20,
+            "effects": [
+              {
+                "special": "on_hit_poison",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 4
+              }
+            ],
+            "description_fr": "Ses attaques appliquent Poison (1 charge), +4% attaque",
+            "description_en": "Its attacks apply Poison (1 stack), +4% attack"
+          },
+          {
+            "min_level": 50,
+            "effects": [
+              {
+                "special": "on_hit_poison",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 6
+              }
+            ],
+            "description_fr": "Ses attaques appliquent Poison (1 charge), +6% attaque",
+            "description_en": "Its attacks apply Poison (1 stack), +6% attack"
+          },
+          {
+            "min_level": 100,
+            "effects": [
+              {
+                "special": "on_hit_poison",
+                "stacks": 1
+              },
+              {
+                "stat": "atk",
+                "op": "add_percent",
+                "value": 9
+              }
+            ],
+            "description_fr": "Ses attaques appliquent Poison (1 charge), +9% attaque",
+            "description_en": "Its attacks apply Poison (1 stack), +9% attack"
+          }
+        ]
+      }
+    },
+    "spectre": {
+      "body": "bete"
+    },
+    "squelette": {
+      "body": "humanoide"
+    },
+    "tatou": {
+      "body": "bete"
+    },
+    "tortue": {
+      "body": "bete"
+    },
+    "vide": {
+      "body": "bete"
+    }
+  },
+  "species_body": {
+    "sorcier_abyssal": "humanoide",
+    "invocateur_neant": "humanoide",
+    "pretre_vide": "humanoide",
+    "archonte_abyssal": "humanoide",
+    "seraphin_abyssal": "humanoide",
+    "moissonneur_ames": "humanoide",
+    "revenant_vide": "humanoide",
+    "ecumeur_abyssal": "humanoide",
+    "juggernaut_abyssal": "humanoide"
+  }
+}
