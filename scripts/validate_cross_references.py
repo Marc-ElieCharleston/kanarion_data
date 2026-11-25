@@ -1904,13 +1904,6 @@ def _profession_data(db: Path) -> dict:
             "suffixes": suffixes}
 
 
-def _crafting_kit_type(prof: dict) -> str:
-    """Type d'outil du Necessaire d'artisan (tools.crafting_kit.tool_type, 2026-11-24), "" sans bloc.
-    Le seul outil qui n'appartient a aucun metier de recolte : il sert a toute fabrication."""
-    kit = prof.get("tools", {}).get("crafting_kit")
-    return kit.get("tool_type", "") if isinstance(kit, dict) else ""
-
-
 def _derived_links(pd: dict):
     """consumes[p] / feeds[p] derives des recettes et des outils (le Glaneur produit les materiaux de monstre)."""
     consumes, uses = {}, {}
@@ -2167,18 +2160,18 @@ def validate_profession_recipes(db: Path, all_item_ids: set) -> list:
             errors.append(f"[profession_recipes.json] '{iid}' : gathered_by '{it['gathered_by']}' n'est pas un "
                           f"metier de recolte")
         if it.get("kind") == "tool":
-            kit_type = _crafting_kit_type(pd["prof"])
-            if kit_type and it.get("tool_type") == kit_type:
-                # Necessaire d'artisan : aucun metier proprietaire, fabrique par crafting_kit.crafted_by.
-                if "profession" in it:
-                    errors.append(f"[profession_recipes.json] outil '{iid}' : le Necessaire d'artisan n'a pas de "
-                                  f"champ profession (il sert a toute fabrication)")
-                if it.get("crafted_by") != pd["prof"]["tools"]["crafting_kit"].get("crafted_by"):
-                    errors.append(f"[profession_recipes.json] outil '{iid}' : crafted_by doit valoir "
-                                  f"tools.crafting_kit.crafted_by")
-            elif it.get("profession") not in pd["gathering"]:
-                errors.append(f"[profession_recipes.json] outil '{iid}' : profession '{it.get('profession')}' "
-                              f"n'est pas un metier de recolte")
+            # Chaque metier a UN type d'outil (tools.by_profession). Depuis le 2026-11-25 les neuf
+            # metiers de fabrication y figurent aussi : les neuf outils distincts remplacent le
+            # Necessaire d'artisan generique, qui n'appartenait a aucun metier.
+            by_prof_outil = pd["prof"].get("tools", {}).get("by_profession", {})
+            p_outil = it.get("profession")
+            if p_outil not in by_prof_outil:
+                errors.append(f"[profession_recipes.json] outil '{iid}' : profession '{p_outil}' n'a pas "
+                              f"d'outil (systems/professions.json tools.by_profession)")
+            elif by_prof_outil[p_outil] != it.get("tool_type"):
+                errors.append(f"[profession_recipes.json] outil '{iid}' : tool_type "
+                              f"'{it.get('tool_type')}' n'est pas '{by_prof_outil[p_outil]}', "
+                              f"l'outil de '{p_outil}'")
             if not isinstance(it.get("uses"), int) or it["uses"] <= 0:
                 errors.append(f"[profession_recipes.json] outil '{iid}' : uses doit etre > 0")
     # Cycles : un objet NOUVEAU sans autre source (pas starter) ne doit pas dependre de lui-meme.
@@ -3055,8 +3048,6 @@ def validate_tool_sellers(db: Path) -> list:
     tools = {iid: it for iid, it in pd["new_items"].items() if it.get("kind") == "tool"}
     max_rank = sellers.get("max_sold_rank")
     r2_seller = sellers.get("rank_2")
-    # Necessaire d'artisan (tools.crafting_kit, 2026-11-24) : rang I chez son vendeur, rien d'autre en boutique.
-    kit = tools_cfg.get("crafting_kit") if isinstance(tools_cfg.get("crafting_kit"), dict) else None
     npcs = {n["id"]: n for n in _npc_entries(db)}
     if r2_seller not in npcs:
         errors.append(f"[professions.json] tools.sellers.rank_2 : PNJ inconnu '{r2_seller}'")
@@ -3083,15 +3074,15 @@ def validate_tool_sellers(db: Path) -> list:
             if not isinstance(rank, int) or not isinstance(max_rank, int) or rank > max_rank:
                 errors.append(f"[npcs.json] '{nid}' vend '{iid}' : rang {rank} > max_sold_rank {max_rank} "
                               f"(fabrication seulement)")
-            elif rank == 1 and kit and tools[iid].get("tool_type") == kit.get("tool_type"):
-                if nid != kit.get("rank_1_seller") or npcs[nid].get("location") != kit.get("rank_1_location"):
-                    errors.append(f"[npcs.json] '{nid}' vend '{iid}' : le Necessaire d'artisan de rang I se vend "
-                                  f"chez '{kit.get('rank_1_seller')}' a {kit.get('rank_1_location')} seulement")
             elif rank == 1:
+                # 2026-11-25 : le rang I se vend chez le maitre de SON metier, ou qu'il soit. Les huit
+                # maitres de fabrication sont a Havreden comme ceux de recolte, mais celui du
+                # Collectionneur (Yuki) tient son cabinet a Rochebourg. Le lieu des maitres de recolte
+                # reste verifie plus bas (decision du 2026-10-26).
                 prof = tools[iid].get("profession")
-                if masters.get(prof) != nid or npcs[nid].get("location") != sellers.get("rank_1_location"):
+                if masters.get(prof) != nid:
                     errors.append(f"[npcs.json] '{nid}' vend '{iid}' : le rang I se vend chez le maitre "
-                                  f"'{masters.get(prof)}' a {sellers.get('rank_1_location')} seulement")
+                                  f"de son metier, '{masters.get(prof)}', seulement")
             elif rank == 2 and nid != r2_seller:
                 errors.append(f"[npcs.json] '{nid}' vend '{iid}' : le rang II se vend seulement chez "
                               f"'{r2_seller}' ({sellers.get('rank_2_location')})")
@@ -3100,14 +3091,13 @@ def validate_tool_sellers(db: Path) -> list:
         if r1 in tools and r1 not in sold.get(masters.get(prof), set()):
             errors.append(f"[npcs.json] le maitre '{masters.get(prof)}' ne vend pas '{r1}'")
         if r2 in tools and r2 not in sold.get(r2_seller, set()):
-            errors.append(f"[npcs.json] '{r2_seller}' ne vend pas '{r2}' (les six outils de rang II)")
-    if kit:
-        k1 = f"tool_{kit.get('tool_type')}_r1"
-        if kit.get("rank_1_seller") not in npcs:
-            errors.append(f"[professions.json] tools.crafting_kit.rank_1_seller : PNJ inconnu "
-                          f"'{kit.get('rank_1_seller')}'")
-        elif k1 in tools and k1 not in sold.get(kit.get("rank_1_seller"), set()):
-            errors.append(f"[npcs.json] '{kit.get('rank_1_seller')}' ne vend pas '{k1}'")
+            errors.append(f"[npcs.json] '{r2_seller}' ne vend pas '{r2}' (tous les rangs II)")
+    # Les maitres de RECOLTE restent a Havreden (decision Charleston 2026-10-26).
+    for prof in sorted(pd["gathering"]):
+        nid = masters.get(prof)
+        if nid in npcs and npcs[nid].get("location") != sellers.get("rank_1_location"):
+            errors.append(f"[npcs.json] le maitre de recolte '{nid}' doit etre a "
+                          f"'{sellers.get('rank_1_location')}', pas '{npcs[nid].get('location')}'")
     return errors
 
 
@@ -3125,25 +3115,20 @@ def validate_tool_slots(db: Path) -> list:
         return ["[professions.json] tools.slots absent ou mal forme (liste des types d'outil, ordre des emplacements)"]
     if len(set(slots)) != len(slots):
         errors.append(f"[professions.json] tools.slots contient un doublon : {slots}")
-    # Le Necessaire d'artisan (tools.crafting_kit) a son emplacement sans appartenir a un metier.
-    kit_type = _crafting_kit_type(pd["prof"])
-    want = set(by_prof.values()) | ({kit_type} if kit_type else set())
+    # 2026-11-25 : un emplacement = un metier, les quinze. Plus aucun type hors metier (le
+    # Necessaire d'artisan generique et son bloc tools.crafting_kit ont ete supprimes).
+    want = set(by_prof.values())
     if set(slots) != want:
-        errors.append(f"[professions.json] tools.slots {sorted(set(slots))} doit contenir exactement les types de "
-                      f"tools.by_profession et tools.crafting_kit.tool_type {sorted(want)}")
-    if kit_type:
-        kit = tools_cfg["crafting_kit"]
-        if kit_type in by_prof.values():
-            errors.append(f"[professions.json] tools.crafting_kit.tool_type '{kit_type}' est deja un outil de "
-                          f"recolte (by_profession)")
-        if not isinstance(kit.get("rank_guard"), bool):
-            errors.append("[professions.json] tools.crafting_kit.rank_guard doit etre un booleen")
-        if kit.get("crafted_by") not in pd["prof_ids"]:
-            errors.append(f"[professions.json] tools.crafting_kit.crafted_by : metier inconnu "
-                          f"'{kit.get('crafted_by')}'")
-    # Un type d'outil existant garde son index (item_instances.slot_index, migrations 131 et 153) :
-    # les six premiers emplacements ne bougent jamais, un nouveau type s'ajoute en fin de liste.
-    frozen = ["pickaxe", "axe", "sickle", "fishing_rod", "satchel", "lantern", "artisan_kit"]
+        errors.append(f"[professions.json] tools.slots {sorted(set(slots))} doit contenir exactement les "
+                      f"types de tools.by_profession {sorted(want)}")
+    if len(by_prof) != len(pd["prof_ids"]):
+        errors.append(f"[professions.json] tools.by_profession couvre {len(by_prof)} metiers sur "
+                      f"{len(pd['prof_ids'])} : chaque metier a son outil")
+    # Un type d'outil existant garde son index (item_instances.slot_index, migrations 131, 153
+    # puis 154_outils_fabrication.sql) : les six premiers emplacements ne bougent jamais, l'index 6
+    # est passe de artisan_kit a chisel (meme emplacement, outil du Sculpteur d'os), et un nouveau
+    # type s'ajoute EN FIN de liste.
+    frozen = ['pickaxe', 'axe', 'sickle', 'fishing_rod', 'satchel', 'lantern', 'chisel', 'paring_knife', 'mortar', 'cleaver', 'mash_paddle', 'quill', 'grooming_brush', 'rune_stylus', 'loupe']
     if slots[:len(frozen)] != frozen[:len(slots)]:
         errors.append(f"[professions.json] tools.slots {slots} : l'ordre fige par les migrations back est "
                       f"{frozen} (un type nouveau s'ajoute EN FIN de liste)")
