@@ -56,16 +56,18 @@
   },
 
   "armor_base_stats": {
-    "_comment": "SOURCE UNIQUE des stats FIXES de base (PV, armure, RM) des pieces d'armure (decision Charleston du 2026-11-26). Une table emplacement x palier x poids : valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier], arrondie a l'entier le plus proche (moitie vers le haut), minimum 1. Ecrite dans items/equipment.json base_items.armor.*.base_stats par scripts/balance/apply_armor_base_stats.py (--check en CI : une piece qui differe de la table est refusee). Une piece d'armure ne porte en stats de BASE QUE les cles de base_stats_keys (decisions Charleston du 2026-11-26 au soir : PV, armure, RM et Souffle ; la MAG, l'esquive et la regen de Souffle sortent du socle ; le Souffle croit du lourd au leger, le leger garde a peu pres son Souffle d'avant, 10 au torse b1) ; ce sont les sous-stats, ponderees par poids dans items/equipment_stats.json equipment_categories.armor, qui distinguent lourd, intermediaire et leger. Le SERVEUR applique ensuite la rarete (rarity_system.rarities.<r>.power_mult) et l'amelioration (systems/enhancement_system.json) a ces stats de modele, comme avant (economy StatCalculator) : la table ne contient pas la rarete. Les trois poids donnent armure et RM a parts egales (brief equilibrage 12.4) ; le lourd a plus de PV et de defense, le leger garde l'offensif (MAG, Souffle) de ses pieces. Palier b1..b5 = suffixe du modele (niveaux 1-20 ... 81-100). Palier tournament = pieces tournoi_*_role_<role>, poids donne par tournament_weight_by_role. Toutes les valeurs A VALIDER (proposition du 2026-11-26).",
-    "base_stats_keys": ["hp", "armor", "magic_resist", "mp"],
+    "_comment": "SOURCE UNIQUE des stats FIXES de base (PV, armure, RM) des pieces d'armure (decision Charleston du 2026-11-26). Une table emplacement x palier x poids : valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier], arrondie a l'entier le plus proche (moitie vers le haut), minimum 1. Ecrite dans items/equipment.json base_items.armor.*.base_stats par scripts/balance/apply_armor_base_stats.py (--check en CI : une piece qui differe de la table est refusee). Une piece d'armure ne porte en stats de BASE QUE les cles de base_stats_keys (decisions Charleston du 2026-11-26 au soir : PV, armure, RM et Souffle ; la MAG, l'esquive et la regen de Souffle sortent du socle ; le Souffle croit du lourd au leger, le leger garde a peu pres son Souffle d'avant, 10 au torse b1) ; ce sont les sous-stats, ponderees par poids dans items/equipment_stats.json equipment_categories.armor, qui distinguent lourd, intermediaire et leger. Le SERVEUR applique ensuite la rarete (rarity_system.rarities.<r>.power_mult) et l'amelioration (systems/enhancement_system.json) a ces stats de modele, comme avant (economy StatCalculator) : la table ne contient pas la rarete. Les trois poids donnent armure et RM a parts egales (brief equilibrage 12.4) ; le lourd a plus de PV et de defense, le leger garde l'offensif (MAG, Souffle) de ses pieces. Palier b1..b5 = suffixe du modele (niveaux 1-20 ... 81-100). Palier tournament = pieces tournoi_*_role_<role>, poids donne par tournament_weight_by_role. Toutes les valeurs A VALIDER (proposition du 2026-11-26). Retouche Charleston du 2026-11-28 : esquive (flee) de base sur le CUIR (poids medium) et RM du TISSU (poids light) relevee, voir _2026_11_28.",
+    "_2026_11_28": "Demande Charleston du 2026-11-28 : de l'esquive dans le cuir, plus de RM dans le tissu. (1) flee entre dans base_stats_keys, mais seul le poids medium (cuir, et l'ecaille du palier b5) en porte une valeur : un poids sans la cle dans unit_by_weight n'a pas cette stat de base, et la cle est retiree de ses pieces. L'esquive est un TAUX plafonne a 40 (stats/definitions.json precision.flee) : elle ne suit pas tier_mult (x4 au b5) mais rate_tier_mult, plus doux. Set complet de cuir commun avant rarete : 6 / 6 / 7 / 8 / 11 de b1 a b5 (base de classe 10, passif commun +1 par niveau). La rarete (power_mult, legendaire x2) et l'amelioration s'appliquent ensuite cote serveur comme aux autres stats de base (troncature). (2) magic_resist du leger passe de 3,5 a 7 par unite, au niveau du lourd ; l'armure du leger reste a 3,5 : le tissu protege de la magie, le metal des deux. Valeurs A VALIDER (simulations Charleston).",
+    "base_stats_keys": ["hp", "armor", "magic_resist", "mp", "flee"],
+    "rate_stats": ["flee"],
     "excluded_items": {
       "_comment": "Pieces d'armure que la table NE reecrit PAS : leur socle est un effet scripte voulu, garde tel quel par apply_armor_base_stats.py (ecriture et --check). Decision Charleston du 2026-11-27 (0.23.13).",
       "expedition_belt": "Ceinture de Dargo (recompense de q_onb_forces) : seul effet voulu +1 Souffle/s en combat (base_stats = {mp_regen: 1}), aucune autre stat."
     },
     "unit_by_weight": {
       "heavy": { "hp": 18, "armor": 7, "magic_resist": 7, "mp": 3 },
-      "medium": { "hp": 14, "armor": 5, "magic_resist": 5, "mp": 6 },
-      "light": { "hp": 10, "armor": 3.5, "magic_resist": 3.5, "mp": 10 }
+      "medium": { "hp": 14, "armor": 5, "magic_resist": 5, "mp": 6, "flee": 1 },
+      "light": { "hp": 10, "armor": 3.5, "magic_resist": 7, "mp": 10 }
     },
     "slot_weight": {
       "_comment": "Part de chaque emplacement, torse = 1. Recopie les proportions des pieces lourdes d'avant le 2026-11-26 (tete 13/5, jambes 15/6, bottes 11/4, ceinture 9/4, cape 10/4 pour un torse 18/7).",
@@ -84,6 +86,15 @@
       "b4": 2.8,
       "b5": 4.0,
       "tournament": 1.5
+    },
+    "rate_tier_mult": {
+      "_comment": "Multiplicateur de palier des stats de base en TAUX (rate_stats, aujourd'hui la seule esquive), a la place de tier_mult : une progression douce, dans l'esprit de tier_system.tiers.rate_stat_multiplier, un peu plus marquee pour que la stat de base grandisse visiblement (decision du 2026-11-28, A VALIDER). tournament = b2, comme tier_mult.",
+      "b1": 1.0,
+      "b2": 1.25,
+      "b3": 1.5,
+      "b4": 2.0,
+      "b5": 2.5,
+      "tournament": 1.25
     },
     "tournament_weight_by_role": {
       "_comment": "Poids des pieces de tournoi par role (systems/tournament_role_kits.json) : le tank en lourd, les combattants physiques en intermediaire, les mages, soigneurs et soutiens en leger.",
