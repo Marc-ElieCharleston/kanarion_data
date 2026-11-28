@@ -1,0 +1,1595 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "last_updated": "2026-11-28",
+    "description": "Emblemes de guilde composes (decision Charleston du 2026-11-28, maquettes Guilde creation, modification de l'embleme et telephone validees). Le chef compose : forme, partition, une ou deux teintes de champ, symbole, teinte du symbole. Serveur : services/guild (shared/gameplay/guild_emblem.hpp) valide chaque id a la creation et au changement. Client : dessine forme, partition, couleurs, symbole puis bordure argent ou or (niveau de guilde).",
+    "readers": {
+      "services/guild": "guild_emblem::load : creation (CreateRequest.emblem), changement (GuildEmblemChangeRequest, 0x0574), etat de guilde (GuildData.emblem), liste (GuildSummary.emblem), presence (ZonePlayerInfo / PlayerEntered guild_emblem), fiche joueur (PlayerProfile.guild_emblem).",
+      "rules.max_field_tinctures": "reserve de Charleston du 27/11 : deux couleurs de champ au plus, plus la couleur du symbole, pour toutes les partitions. divisions[].field_tinctures dit combien une partition en demande (plein : 1, les autres : 2, differentes).",
+      "default": "embleme des guildes qui n'en ont pas choisi (toutes celles d'avant le 28/11), a la lecture, jamais ecrit en base. A valider par Charleston.",
+      "rules.min_contrast_ratio": "contraste minimal (rapport WCAG, luminance relative des hex) entre la teinte du symbole et CHAQUE teinte du champ, applique par services/guild a la creation et au changement : en dessous, refus GUILD_EMBLEM_INVALID, jamais de correction silencieuse (proposition contrast_rule). La meme teinte est toujours refusee."
+    },
+    "source": "Ids, fichiers, teintes et symboles repris EXACTEMENT de la proposition validee kanarion_front/art_staging/guild_emblems_composable/emblem_parts.proposition.json (16 formes, 12 partitions, 24 teintes, 80 symboles en 4 familles de 20 : betes, outils, monde, astres). name_en des formes, partitions et teintes ajoutes ici (absents de la proposition), a relire. Les chemins `file` sont relatifs a kanarion_front/assets/icons/ui/guild_emblems/ (copie des images faite cote client)."
+  },
+  "rules": {
+    "max_field_tinctures": 2,
+    "min_contrast_ratio": 2.5
+  },
+  "contrast_rule": {
+    "minimum_ratio": 2.5,
+    "check": "symbol against every active field color; same tincture forbidden",
+    "ui_correction": "propose palette color maximizing minimum contrast; player confirms; if none reaches 2.5 require a field color change",
+    "server": "reject invalid configuration, never silently change it"
+  },
+  "rendering": {
+    "canvas": [
+      256,
+      256
+    ],
+    "ink": "#302b3c",
+    "outline_px": 5,
+    "order": [
+      "shape",
+      "division",
+      "symbol_outline",
+      "symbol_mask_tinted",
+      "shape_outline",
+      "rank_border"
+    ],
+    "symbol_fit": "largest centered size whose dilated alpha fits shape eroded by 13 pixels",
+    "partitions": "procedural; no partition PNG assets"
+  },
+  "default": {
+    "shape": "ecu",
+    "division": "plein",
+    "tinctures": [
+      "azur"
+    ],
+    "symbol": "symbol_betes_loup",
+    "symbol_tincture": "or"
+  },
+  "shapes": [
+    {
+      "id": "ecu",
+      "name_fr": "Écu",
+      "name_en": "Heater shield",
+      "file": "shapes/ecu_mask.png",
+      "outline_file": "shapes/ecu_outline.png",
+      "borders": {
+        "argent": "borders/ecu_argent.png",
+        "or": "borders/ecu_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ecu_pointu",
+      "name_fr": "Écu pointu",
+      "name_en": "Pointed shield",
+      "file": "shapes/ecu_pointu_mask.png",
+      "outline_file": "shapes/ecu_pointu_outline.png",
+      "borders": {
+        "argent": "borders/ecu_pointu_argent.png",
+        "or": "borders/ecu_pointu_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "rond",
+      "name_fr": "Rond",
+      "name_en": "Round",
+      "file": "shapes/rond_mask.png",
+      "outline_file": "shapes/rond_outline.png",
+      "borders": {
+        "argent": "borders/rond_argent.png",
+        "or": "borders/rond_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ovale",
+      "name_fr": "Ovale",
+      "name_en": "Oval",
+      "file": "shapes/ovale_mask.png",
+      "outline_file": "shapes/ovale_outline.png",
+      "borders": {
+        "argent": "borders/ovale_argent.png",
+        "or": "borders/ovale_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "carre",
+      "name_fr": "Carré",
+      "name_en": "Square",
+      "file": "shapes/carre_mask.png",
+      "outline_file": "shapes/carre_outline.png",
+      "borders": {
+        "argent": "borders/carre_argent.png",
+        "or": "borders/carre_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "losange",
+      "name_fr": "Losange",
+      "name_en": "Lozenge",
+      "file": "shapes/losange_mask.png",
+      "outline_file": "shapes/losange_outline.png",
+      "borders": {
+        "argent": "borders/losange_argent.png",
+        "or": "borders/losange_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "banniere",
+      "name_fr": "Bannière",
+      "name_en": "Banner",
+      "file": "shapes/banniere_mask.png",
+      "outline_file": "shapes/banniere_outline.png",
+      "borders": {
+        "argent": "borders/banniere_argent.png",
+        "or": "borders/banniere_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "hexagone",
+      "name_fr": "Hexagone",
+      "name_en": "Hexagon",
+      "file": "shapes/hexagone_mask.png",
+      "outline_file": "shapes/hexagone_outline.png",
+      "borders": {
+        "argent": "borders/hexagone_argent.png",
+        "or": "borders/hexagone_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ecu_evase",
+      "name_fr": "Écu évasé",
+      "name_en": "Flared shield",
+      "file": "shapes/ecu_evase_mask.png",
+      "outline_file": "shapes/ecu_evase_outline.png",
+      "borders": {
+        "argent": "borders/ecu_evase_argent.png",
+        "or": "borders/ecu_evase_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ecu_arrondi",
+      "name_fr": "Écu arrondi",
+      "name_en": "Rounded shield",
+      "file": "shapes/ecu_arrondi_mask.png",
+      "outline_file": "shapes/ecu_arrondi_outline.png",
+      "borders": {
+        "argent": "borders/ecu_arrondi_argent.png",
+        "or": "borders/ecu_arrondi_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "pennon",
+      "name_fr": "Pennon",
+      "name_en": "Pennon",
+      "file": "shapes/pennon_mask.png",
+      "outline_file": "shapes/pennon_outline.png",
+      "borders": {
+        "argent": "borders/pennon_argent.png",
+        "or": "borders/pennon_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "gonfanon",
+      "name_fr": "Gonfanon",
+      "name_en": "Gonfalon",
+      "file": "shapes/gonfanon_mask.png",
+      "outline_file": "shapes/gonfanon_outline.png",
+      "borders": {
+        "argent": "borders/gonfanon_argent.png",
+        "or": "borders/gonfanon_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "octogone",
+      "name_fr": "Octogone",
+      "name_en": "Octagon",
+      "file": "shapes/octogone_mask.png",
+      "outline_file": "shapes/octogone_outline.png",
+      "borders": {
+        "argent": "borders/octogone_argent.png",
+        "or": "borders/octogone_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "cartouche",
+      "name_fr": "Cartouche",
+      "name_en": "Cartouche",
+      "file": "shapes/cartouche_mask.png",
+      "outline_file": "shapes/cartouche_outline.png",
+      "borders": {
+        "argent": "borders/cartouche_argent.png",
+        "or": "borders/cartouche_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "rond_festonne",
+      "name_fr": "Rond festonné",
+      "name_en": "Scalloped round",
+      "file": "shapes/rond_festonne_mask.png",
+      "outline_file": "shapes/rond_festonne_outline.png",
+      "borders": {
+        "argent": "borders/rond_festonne_argent.png",
+        "or": "borders/rond_festonne_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ecu_encoche",
+      "name_fr": "Écu à encoche",
+      "name_en": "Notched shield",
+      "file": "shapes/ecu_encoche_mask.png",
+      "outline_file": "shapes/ecu_encoche_outline.png",
+      "borders": {
+        "argent": "borders/ecu_encoche_argent.png",
+        "or": "borders/ecu_encoche_or.png"
+      },
+      "acquisition": "free",
+      "enabled": true
+    }
+  ],
+  "divisions": [
+    {
+      "id": "plein",
+      "name_fr": "Plein",
+      "name_en": "Plain",
+      "field_tinctures": 1,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "coupe",
+      "name_fr": "Coupé",
+      "name_en": "Per fess",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "parti",
+      "name_fr": "Parti",
+      "name_en": "Per pale",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ecartele",
+      "name_fr": "Écartelé",
+      "name_en": "Quarterly",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "chevron",
+      "name_fr": "Chevron",
+      "name_en": "Chevron",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "bande",
+      "name_fr": "Bande",
+      "name_en": "Bend",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "barre",
+      "name_fr": "Barre",
+      "name_en": "Bend sinister",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "sautoir",
+      "name_fr": "Sautoir",
+      "name_en": "Saltire",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "croix",
+      "name_fr": "Croix",
+      "name_en": "Cross",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "pal",
+      "name_fr": "Pal",
+      "name_en": "Pale",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "fasce",
+      "name_fr": "Fasce",
+      "name_en": "Fess",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "gyronne",
+      "name_fr": "Gironné",
+      "name_en": "Gyronny",
+      "field_tinctures": 2,
+      "acquisition": "free",
+      "enabled": true
+    }
+  ],
+  "tinctures": [
+    {
+      "id": "gueules",
+      "hex": "#B7373C",
+      "name_fr": "Gueules",
+      "name_en": "Gules",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "azur",
+      "hex": "#3268B2",
+      "name_fr": "Azur",
+      "name_en": "Azure",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "sinople",
+      "hex": "#397346",
+      "name_fr": "Sinople",
+      "name_en": "Vert",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "sable",
+      "hex": "#292735",
+      "name_fr": "Sable",
+      "name_en": "Sable",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "pourpre",
+      "hex": "#74418D",
+      "name_fr": "Pourpre",
+      "name_en": "Purpure",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "or",
+      "hex": "#E5B743",
+      "name_fr": "Or",
+      "name_en": "Or",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "argent",
+      "hex": "#EEE8D8",
+      "name_fr": "Argent",
+      "name_en": "Argent",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "orange",
+      "hex": "#D47732",
+      "name_fr": "Orangé",
+      "name_en": "Orange",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "bleu_nuit",
+      "hex": "#253957",
+      "name_fr": "Bleu nuit",
+      "name_en": "Midnight blue",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "turquoise",
+      "hex": "#318E91",
+      "name_fr": "Turquoise",
+      "name_en": "Turquoise",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "bordeaux",
+      "hex": "#6E293C",
+      "name_fr": "Bordeaux",
+      "name_en": "Burgundy",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ocre",
+      "hex": "#A77830",
+      "name_fr": "Ocre",
+      "name_en": "Ochre",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ivoire",
+      "hex": "#FFF5D4",
+      "name_fr": "Ivoire",
+      "name_en": "Ivory",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "cuivre",
+      "hex": "#A95B40",
+      "name_fr": "Cuivre",
+      "name_en": "Copper",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "rouille",
+      "hex": "#8E432E",
+      "name_fr": "Rouille",
+      "name_en": "Rust",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "corail",
+      "hex": "#E17D68",
+      "name_fr": "Corail",
+      "name_en": "Coral",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "rose",
+      "hex": "#C76E99",
+      "name_fr": "Rose",
+      "name_en": "Pink",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "lavande",
+      "hex": "#A797CC",
+      "name_fr": "Lavande",
+      "name_en": "Lavender",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "indigo",
+      "hex": "#484779",
+      "name_fr": "Indigo",
+      "name_en": "Indigo",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "ciel",
+      "hex": "#8AB7D9",
+      "name_fr": "Ciel",
+      "name_en": "Sky",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "sauge",
+      "hex": "#93AD86",
+      "name_fr": "Sauge",
+      "name_en": "Sage",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "emeraude",
+      "hex": "#20765E",
+      "name_fr": "Émeraude",
+      "name_en": "Emerald",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "olive",
+      "hex": "#737D39",
+      "name_fr": "Olive",
+      "name_en": "Olive",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "brun",
+      "hex": "#694733",
+      "name_fr": "Brun",
+      "name_en": "Brown",
+      "acquisition": "free",
+      "enabled": true
+    }
+  ],
+  "symbols": [
+    {
+      "id": "symbol_betes_loup",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 1,
+      "name_fr": "Loup",
+      "name_en": "Wolf",
+      "file": "symbols/symbol_betes_loup.png",
+      "outline_file": "symbols/symbol_betes_loup_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_sanglier",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 2,
+      "name_fr": "Sanglier",
+      "name_en": "Boar",
+      "file": "symbols/symbol_betes_sanglier.png",
+      "outline_file": "symbols/symbol_betes_sanglier_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_rat",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 3,
+      "name_fr": "Rat",
+      "name_en": "Rat",
+      "file": "symbols/symbol_betes_rat.png",
+      "outline_file": "symbols/symbol_betes_rat_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_corbeau",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 4,
+      "name_fr": "Corbeau",
+      "name_en": "Raven",
+      "file": "symbols/symbol_betes_corbeau.png",
+      "outline_file": "symbols/symbol_betes_corbeau_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_serpent",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 5,
+      "name_fr": "Serpent",
+      "name_en": "Snake",
+      "file": "symbols/symbol_betes_serpent.png",
+      "outline_file": "symbols/symbol_betes_serpent_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_ours",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 6,
+      "name_fr": "Ours",
+      "name_en": "Bear",
+      "file": "symbols/symbol_betes_ours.png",
+      "outline_file": "symbols/symbol_betes_ours_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_cerf",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 7,
+      "name_fr": "Cerf",
+      "name_en": "Stag",
+      "file": "symbols/symbol_betes_cerf.png",
+      "outline_file": "symbols/symbol_betes_cerf_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_aigle",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 8,
+      "name_fr": "Aigle",
+      "name_en": "Eagle",
+      "file": "symbols/symbol_betes_aigle.png",
+      "outline_file": "symbols/symbol_betes_aigle_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_araignee",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 9,
+      "name_fr": "Araignée",
+      "name_en": "Spider",
+      "file": "symbols/symbol_betes_araignee.png",
+      "outline_file": "symbols/symbol_betes_araignee_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_dragon",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 10,
+      "name_fr": "Dragon",
+      "name_en": "Dragon",
+      "file": "symbols/symbol_betes_dragon.png",
+      "outline_file": "symbols/symbol_betes_dragon_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_renard",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 11,
+      "name_fr": "Renard",
+      "name_en": "Fox head",
+      "file": "symbols/symbol_betes_renard.png",
+      "outline_file": "symbols/symbol_betes_renard_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_lion",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 12,
+      "name_fr": "Lion",
+      "name_en": "Lion head with broad mane",
+      "file": "symbols/symbol_betes_lion.png",
+      "outline_file": "symbols/symbol_betes_lion_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_hibou",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 13,
+      "name_fr": "Hibou",
+      "name_en": "Owl with spread short wings",
+      "file": "symbols/symbol_betes_hibou.png",
+      "outline_file": "symbols/symbol_betes_hibou_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_chauve_souris",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 14,
+      "name_fr": "Chauve-souris",
+      "name_en": "Bat with wide wings",
+      "file": "symbols/symbol_betes_chauve_souris.png",
+      "outline_file": "symbols/symbol_betes_chauve_souris_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_scorpion",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 15,
+      "name_fr": "Scorpion",
+      "name_en": "Scorpion with arched tail and pincers",
+      "file": "symbols/symbol_betes_scorpion.png",
+      "outline_file": "symbols/symbol_betes_scorpion_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_tortue",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 16,
+      "name_fr": "Tortue",
+      "name_en": "Turtle viewed from above",
+      "file": "symbols/symbol_betes_tortue.png",
+      "outline_file": "symbols/symbol_betes_tortue_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_belier",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 17,
+      "name_fr": "Bélier",
+      "name_en": "Ram head with curled horns",
+      "file": "symbols/symbol_betes_belier.png",
+      "outline_file": "symbols/symbol_betes_belier_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_cheval",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 18,
+      "name_fr": "Cheval",
+      "name_en": "Horse head in profile",
+      "file": "symbols/symbol_betes_cheval.png",
+      "outline_file": "symbols/symbol_betes_cheval_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_poisson",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 19,
+      "name_fr": "Poisson",
+      "name_en": "Fish in side profile",
+      "file": "symbols/symbol_betes_poisson.png",
+      "outline_file": "symbols/symbol_betes_poisson_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_betes_grenouille",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "order": 20,
+      "name_fr": "Grenouille",
+      "name_en": "Frog viewed from above with splayed legs",
+      "file": "symbols/symbol_betes_grenouille.png",
+      "outline_file": "symbols/symbol_betes_grenouille_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_epees",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 21,
+      "name_fr": "Épées croisées",
+      "name_en": "Crossed Swords",
+      "file": "symbols/symbol_outils_epees.png",
+      "outline_file": "symbols/symbol_outils_epees_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_hache",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 22,
+      "name_fr": "Hache",
+      "name_en": "Axe",
+      "file": "symbols/symbol_outils_hache.png",
+      "outline_file": "symbols/symbol_outils_hache_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_arc",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 23,
+      "name_fr": "Arc et flèche",
+      "name_en": "Bow and Arrow",
+      "file": "symbols/symbol_outils_arc.png",
+      "outline_file": "symbols/symbol_outils_arc_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_bouclier",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 24,
+      "name_fr": "Bouclier",
+      "name_en": "Shield",
+      "file": "symbols/symbol_outils_bouclier.png",
+      "outline_file": "symbols/symbol_outils_bouclier_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_marteau",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 25,
+      "name_fr": "Marteau",
+      "name_en": "Hammer",
+      "file": "symbols/symbol_outils_marteau.png",
+      "outline_file": "symbols/symbol_outils_marteau_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_dague",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 26,
+      "name_fr": "Dague",
+      "name_en": "Dagger",
+      "file": "symbols/symbol_outils_dague.png",
+      "outline_file": "symbols/symbol_outils_dague_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_baton",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 27,
+      "name_fr": "Bâton de mage",
+      "name_en": "Mage Staff",
+      "file": "symbols/symbol_outils_baton.png",
+      "outline_file": "symbols/symbol_outils_baton_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_pioche",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 28,
+      "name_fr": "Pioche",
+      "name_en": "Pickaxe",
+      "file": "symbols/symbol_outils_pioche.png",
+      "outline_file": "symbols/symbol_outils_pioche_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_faucille",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 29,
+      "name_fr": "Faucille",
+      "name_en": "Sickle",
+      "file": "symbols/symbol_outils_faucille.png",
+      "outline_file": "symbols/symbol_outils_faucille_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_ancre",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 30,
+      "name_fr": "Ancre",
+      "name_en": "Anchor",
+      "file": "symbols/symbol_outils_ancre.png",
+      "outline_file": "symbols/symbol_outils_ancre_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_lance",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 31,
+      "name_fr": "Lance",
+      "name_en": "Broad spear head and short shaft",
+      "file": "symbols/symbol_outils_lance.png",
+      "outline_file": "symbols/symbol_outils_lance_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_arbalete",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 32,
+      "name_fr": "Arbalète",
+      "name_en": "Crossbow viewed from above",
+      "file": "symbols/symbol_outils_arbalete.png",
+      "outline_file": "symbols/symbol_outils_arbalete_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_fleau",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 33,
+      "name_fr": "Fléau",
+      "name_en": "Spiked flail with short curved chain",
+      "file": "symbols/symbol_outils_fleau.png",
+      "outline_file": "symbols/symbol_outils_fleau_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_trident",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 34,
+      "name_fr": "Trident",
+      "name_en": "Trident with three wide prongs",
+      "file": "symbols/symbol_outils_trident.png",
+      "outline_file": "symbols/symbol_outils_trident_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_enclume",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 35,
+      "name_fr": "Enclume",
+      "name_en": "Anvil side view",
+      "file": "symbols/symbol_outils_enclume.png",
+      "outline_file": "symbols/symbol_outils_enclume_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_cle_mecanique",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 36,
+      "name_fr": "Clé mécanique",
+      "name_en": "Open ended wrench",
+      "file": "symbols/symbol_outils_cle_mecanique.png",
+      "outline_file": "symbols/symbol_outils_cle_mecanique_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_ciseaux",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 37,
+      "name_fr": "Ciseaux",
+      "name_en": "Open scissors",
+      "file": "symbols/symbol_outils_ciseaux.png",
+      "outline_file": "symbols/symbol_outils_ciseaux_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_aiguille",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 38,
+      "name_fr": "Aiguille et fil",
+      "name_en": "Large sewing needle with one loop of thread",
+      "file": "symbols/symbol_outils_aiguille.png",
+      "outline_file": "symbols/symbol_outils_aiguille_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_lanterne",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 39,
+      "name_fr": "Lanterne",
+      "name_en": "Hanging lantern",
+      "file": "symbols/symbol_outils_lanterne.png",
+      "outline_file": "symbols/symbol_outils_lanterne_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_outils_plume",
+      "family": "outils",
+      "family_fr": "Outils",
+      "family_en": "Tools",
+      "order": 40,
+      "name_fr": "Plume",
+      "name_en": "Quill feather",
+      "file": "symbols/symbol_outils_plume.png",
+      "outline_file": "symbols/symbol_outils_plume_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_cristal_souffle",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 41,
+      "name_fr": "Cristal de Souffle",
+      "name_en": "Breath Crystal",
+      "file": "symbols/symbol_monde_cristal_souffle.png",
+      "outline_file": "symbols/symbol_monde_cristal_souffle_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_goutte_souffle",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 42,
+      "name_fr": "Goutte de Souffle",
+      "name_en": "Breath Drop",
+      "file": "symbols/symbol_monde_goutte_souffle.png",
+      "outline_file": "symbols/symbol_monde_goutte_souffle_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_faille",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 43,
+      "name_fr": "Faille",
+      "name_en": "Rift",
+      "file": "symbols/symbol_monde_faille.png",
+      "outline_file": "symbols/symbol_monde_faille_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_tour_asher",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 44,
+      "name_fr": "Tour d’Asher",
+      "name_en": "Asher Tower",
+      "file": "symbols/symbol_monde_tour_asher.png",
+      "outline_file": "symbols/symbol_monde_tour_asher_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_fontaine_havreden",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 45,
+      "name_fr": "Fontaine de Havreden",
+      "name_en": "Havreden Fountain",
+      "file": "symbols/symbol_monde_fontaine_havreden.png",
+      "outline_file": "symbols/symbol_monde_fontaine_havreden_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_flamme",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 46,
+      "name_fr": "Flamme",
+      "name_en": "Flame",
+      "file": "symbols/symbol_monde_flamme.png",
+      "outline_file": "symbols/symbol_monde_flamme_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_eclair",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 47,
+      "name_fr": "Éclair",
+      "name_en": "Lightning",
+      "file": "symbols/symbol_monde_eclair.png",
+      "outline_file": "symbols/symbol_monde_eclair_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_flocon",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 48,
+      "name_fr": "Flocon",
+      "name_en": "Snowflake",
+      "file": "symbols/symbol_monde_flocon.png",
+      "outline_file": "symbols/symbol_monde_flocon_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_feuille",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 49,
+      "name_fr": "Feuille",
+      "name_en": "Leaf",
+      "file": "symbols/symbol_monde_feuille.png",
+      "outline_file": "symbols/symbol_monde_feuille_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_vague",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 50,
+      "name_fr": "Vague",
+      "name_en": "Wave",
+      "file": "symbols/symbol_monde_vague.png",
+      "outline_file": "symbols/symbol_monde_vague_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_montagne",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 51,
+      "name_fr": "Montagne",
+      "name_en": "Three angular mountain peaks",
+      "file": "symbols/symbol_monde_montagne.png",
+      "outline_file": "symbols/symbol_monde_montagne_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_arbre",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 52,
+      "name_fr": "Arbre",
+      "name_en": "Oak tree with broad canopy",
+      "file": "symbols/symbol_monde_arbre.png",
+      "outline_file": "symbols/symbol_monde_arbre_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_champignon",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 53,
+      "name_fr": "Champignon",
+      "name_en": "Mushroom with large cap",
+      "file": "symbols/symbol_monde_champignon.png",
+      "outline_file": "symbols/symbol_monde_champignon_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_rose",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 54,
+      "name_fr": "Rose",
+      "name_en": "Heraldic rose with five petals",
+      "file": "symbols/symbol_monde_rose.png",
+      "outline_file": "symbols/symbol_monde_rose_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_coquillage",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 55,
+      "name_fr": "Coquillage",
+      "name_en": "Scallop seashell",
+      "file": "symbols/symbol_monde_coquillage.png",
+      "outline_file": "symbols/symbol_monde_coquillage_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_vortex",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 56,
+      "name_fr": "Vortex",
+      "name_en": "Three armed spiral vortex",
+      "file": "symbols/symbol_monde_vortex.png",
+      "outline_file": "symbols/symbol_monde_vortex_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_racines",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 57,
+      "name_fr": "Racines",
+      "name_en": "Thick branching roots",
+      "file": "symbols/symbol_monde_racines.png",
+      "outline_file": "symbols/symbol_monde_racines_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_nuage",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 58,
+      "name_fr": "Nuage",
+      "name_en": "Cloud with three rain drops",
+      "file": "symbols/symbol_monde_nuage.png",
+      "outline_file": "symbols/symbol_monde_nuage_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_pont",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 59,
+      "name_fr": "Pont",
+      "name_en": "Stone bridge with single broad arch",
+      "file": "symbols/symbol_monde_pont.png",
+      "outline_file": "symbols/symbol_monde_pont_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_monde_portail",
+      "family": "monde",
+      "family_fr": "Monde",
+      "family_en": "World",
+      "order": 60,
+      "name_fr": "Portail",
+      "name_en": "Freestanding arched portal with open empty doorway",
+      "file": "symbols/symbol_monde_portail.png",
+      "outline_file": "symbols/symbol_monde_portail_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_soleil",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 61,
+      "name_fr": "Soleil",
+      "name_en": "Sun",
+      "file": "symbols/symbol_astres_soleil.png",
+      "outline_file": "symbols/symbol_astres_soleil_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_lune",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 62,
+      "name_fr": "Lune",
+      "name_en": "Moon",
+      "file": "symbols/symbol_astres_lune.png",
+      "outline_file": "symbols/symbol_astres_lune_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_etoile",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 63,
+      "name_fr": "Étoile",
+      "name_en": "Star",
+      "file": "symbols/symbol_astres_etoile.png",
+      "outline_file": "symbols/symbol_astres_etoile_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_comete",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 64,
+      "name_fr": "Comète",
+      "name_en": "Comet",
+      "file": "symbols/symbol_astres_comete.png",
+      "outline_file": "symbols/symbol_astres_comete_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_couronne",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 65,
+      "name_fr": "Couronne",
+      "name_en": "Crown",
+      "file": "symbols/symbol_astres_couronne.png",
+      "outline_file": "symbols/symbol_astres_couronne_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_oeil",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 66,
+      "name_fr": "Œil",
+      "name_en": "Eye",
+      "file": "symbols/symbol_astres_oeil.png",
+      "outline_file": "symbols/symbol_astres_oeil_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_coeur",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 67,
+      "name_fr": "Cœur",
+      "name_en": "Heart",
+      "file": "symbols/symbol_astres_coeur.png",
+      "outline_file": "symbols/symbol_astres_coeur_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_cle",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 68,
+      "name_fr": "Clé",
+      "name_en": "Key",
+      "file": "symbols/symbol_astres_cle.png",
+      "outline_file": "symbols/symbol_astres_cle_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_sablier",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 69,
+      "name_fr": "Sablier",
+      "name_en": "Hourglass",
+      "file": "symbols/symbol_astres_sablier.png",
+      "outline_file": "symbols/symbol_astres_sablier_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_rune",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 70,
+      "name_fr": "Rune",
+      "name_en": "Rune",
+      "file": "symbols/symbol_astres_rune.png",
+      "outline_file": "symbols/symbol_astres_rune_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_diamant",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 71,
+      "name_fr": "Diamant",
+      "name_en": "Faceted diamond represented by solid silhouette and few negative space facet cuts",
+      "file": "symbols/symbol_astres_diamant.png",
+      "outline_file": "symbols/symbol_astres_diamant_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_infini",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 72,
+      "name_fr": "Infini",
+      "name_en": "Infinity loop",
+      "file": "symbols/symbol_astres_infini.png",
+      "outline_file": "symbols/symbol_astres_infini_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_noeud",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 73,
+      "name_fr": "Nœud",
+      "name_en": "Interwoven heraldic knot with four loops",
+      "file": "symbols/symbol_astres_noeud.png",
+      "outline_file": "symbols/symbol_astres_noeud_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_ailes",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 74,
+      "name_fr": "Ailes",
+      "name_en": "Pair of spread feathered wings",
+      "file": "symbols/symbol_astres_ailes.png",
+      "outline_file": "symbols/symbol_astres_ailes_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_balance",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 75,
+      "name_fr": "Balance",
+      "name_en": "Balance scales",
+      "file": "symbols/symbol_astres_balance.png",
+      "outline_file": "symbols/symbol_astres_balance_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_boussole",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 76,
+      "name_fr": "Boussole",
+      "name_en": "Compass rose with four large points",
+      "file": "symbols/symbol_astres_boussole.png",
+      "outline_file": "symbols/symbol_astres_boussole_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_masque",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 77,
+      "name_fr": "Masque",
+      "name_en": "Theatrical mask with two eye openings",
+      "file": "symbols/symbol_astres_masque.png",
+      "outline_file": "symbols/symbol_astres_masque_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_livre",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 78,
+      "name_fr": "Livre",
+      "name_en": "Open book",
+      "file": "symbols/symbol_astres_livre.png",
+      "outline_file": "symbols/symbol_astres_livre_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_calice",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 79,
+      "name_fr": "Calice",
+      "name_en": "Chalice",
+      "file": "symbols/symbol_astres_calice.png",
+      "outline_file": "symbols/symbol_astres_calice_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    },
+    {
+      "id": "symbol_astres_cloche",
+      "family": "astres",
+      "family_fr": "Astres",
+      "family_en": "Stars",
+      "order": 80,
+      "name_fr": "Cloche",
+      "name_en": "Bell with visible clapper",
+      "file": "symbols/symbol_astres_cloche.png",
+      "outline_file": "symbols/symbol_astres_cloche_outline.png",
+      "acquisition": "free",
+      "enabled": true
+    }
+  ]
+}
