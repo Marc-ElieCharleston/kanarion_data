@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "last_updated": "2026-11-28",
+    "description": "Bandeau serveur (decision Charleston du 2026-11-28, planches Bandeau serveur et Compte a rebours de maintenance) : maintenance annoncee, incident, message de l'equipe. Un seul push, SYSTEM_SERVER_NOTICE 0x0709 (common.fbs ServerNotice). Valeurs A VALIDER par Charleston.",
+    "readers": {
+      "maintenance": "kanarion_back tools/maintenance.py restart : ecrit ces valeurs dans le plan (KANARION_MAINTENANCE_FILE, mode restart), lu par gateway, combat, economy, matchmaking (shared/cpp-common/include/maintenance_policy.hpp). Le build se fait AVANT l'annonce : le compte a rebours ne couvre que l'arret et le redemarrage.",
+      "maintenance.announce_seconds": "delai par defaut entre l'annonce et l'arret (restart sans --in-seconds).",
+      "maintenance.block_before_shutdown_seconds": "phase blocage : plus aucun nouveau combat (PvE, donjon, Tour, arene, duel, file), ni nouvel echange, code MAINTENANCE_IMMINENT (0x000B). Les combats deja lances continuent.",
+      "maintenance.chat_reminder_minutes": "une ligne Serveur dans le chat a ces minutes avant l'arret (cle client @MAINTENANCE_CHAT_IN_MINUTES|minutes=N).",
+      "maintenance.plan_expiry_seconds": "apres l'heure d'arret, un plan restart que personne n'a suivi d'un redemarrage cesse de bloquer (pose abandonnee sans cancel).",
+      "admin": "PAS ici : les bornes de duree des annonces de l'equipe (/admin announce, /admin notice) vivent dans kanarion_back services/admin/config/admin.yaml (notice_min_seconds, notice_max_seconds, announce_banner_seconds)."
+    }
+  },
+  "maintenance": {
+    "announce_seconds": 300,
+    "block_before_shutdown_seconds": 60,
+    "chat_reminder_minutes": [5, 3, 1],
+    "plan_expiry_seconds": 900
+  }
+}

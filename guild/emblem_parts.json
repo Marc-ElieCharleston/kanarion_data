@@ -1,0 +1,651 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "last_updated": "2026-11-28",
+    "description": "Emblemes de guilde composes (decision Charleston du 2026-11-28, maquettes Guilde creation, modification de l'embleme et telephone validees). Le chef compose : forme, partition, une ou deux teintes de champ, symbole, teinte du symbole. Serveur : services/guild (shared/gameplay/guild_emblem.hpp) valide chaque id a la creation et au changement. Client : dessine forme, partition, couleurs, symbole puis bordure argent ou or (niveau de guilde).",
+    "_a_completer": "PROVISOIRE (agent serveur du 28/11) : ids, noms et teintes repris des libelles et couleurs des maquettes validees, car la proposition emblem_parts.proposition.json de kanarion_front/art_staging/guild_emblems_composable/ n'etait pas lisible depuis l'espace de travail. Seules les 20 betes de la maquette sont listees : les 60 autres symboles (familles Monde, Astres, Outils...) sont a reporter depuis la proposition, et les ids comme les chemins `file` a aligner sur l'art copie dans kanarion_front/assets/icons/ui/guild_emblems/. Le serveur accepte tout id present ici ; changer un id deja enregistre en base demande une migration.",
+    "readers": {
+      "services/guild": "guild_emblem::load : creation (CreateRequest.emblem), changement (GuildEmblemChangeRequest, 0x0574), etat de guilde (GuildData.emblem), liste (GuildSummary.emblem), presence (ZonePlayerInfo / PlayerEntered guild_emblem), fiche joueur (PlayerProfile.guild_emblem).",
+      "rules.max_field_tinctures": "reserve de Charleston du 27/11 : deux couleurs de champ au plus, plus la couleur du symbole, pour toutes les partitions. divisions[].field_tinctures dit combien une partition en demande (plein : 1, les autres : 2, differentes).",
+      "rules.symbol_differs_from_field": "le symbole ne prend aucune teinte du champ (illisible a 32 px). Ecrit ici pour reference, applique par le code.",
+      "default": "embleme des guildes qui n'en ont pas choisi (toutes celles d'avant le 28/11), a la lecture, jamais ecrit en base. A valider par Charleston."
+    }
+  },
+  "rules": {
+    "max_field_tinctures": 2,
+    "symbol_differs_from_field": true
+  },
+  "default": {
+    "shape": "ecu",
+    "division": "plein",
+    "tinctures": [
+      "azur"
+    ],
+    "symbol": "loup",
+    "symbol_tincture": "or"
+  },
+  "shapes": [
+    {
+      "id": "ecu",
+      "name_fr": "Écu",
+      "name_en": "Heater shield",
+      "file": "shapes/ecu.png",
+      "border_silver": "borders/ecu_argent.png",
+      "border_gold": "borders/ecu_or.png",
+      "enabled": true
+    },
+    {
+      "id": "ecu_pointu",
+      "name_fr": "Écu pointu",
+      "name_en": "Pointed shield",
+      "file": "shapes/ecu_pointu.png",
+      "border_silver": "borders/ecu_pointu_argent.png",
+      "border_gold": "borders/ecu_pointu_or.png",
+      "enabled": true
+    },
+    {
+      "id": "ecu_arrondi",
+      "name_fr": "Écu arrondi",
+      "name_en": "Rounded shield",
+      "file": "shapes/ecu_arrondi.png",
+      "border_silver": "borders/ecu_arrondi_argent.png",
+      "border_gold": "borders/ecu_arrondi_or.png",
+      "enabled": true
+    },
+    {
+      "id": "ecu_evase",
+      "name_fr": "Écu évasé",
+      "name_en": "Flared shield",
+      "file": "shapes/ecu_evase.png",
+      "border_silver": "borders/ecu_evase_argent.png",
+      "border_gold": "borders/ecu_evase_or.png",
+      "enabled": true
+    },
+    {
+      "id": "ecu_encoche",
+      "name_fr": "Écu à encoche",
+      "name_en": "Notched shield",
+      "file": "shapes/ecu_encoche.png",
+      "border_silver": "borders/ecu_encoche_argent.png",
+      "border_gold": "borders/ecu_encoche_or.png",
+      "enabled": true
+    },
+    {
+      "id": "rond",
+      "name_fr": "Rond",
+      "name_en": "Round",
+      "file": "shapes/rond.png",
+      "border_silver": "borders/rond_argent.png",
+      "border_gold": "borders/rond_or.png",
+      "enabled": true
+    },
+    {
+      "id": "rond_festonne",
+      "name_fr": "Rond festonné",
+      "name_en": "Scalloped round",
+      "file": "shapes/rond_festonne.png",
+      "border_silver": "borders/rond_festonne_argent.png",
+      "border_gold": "borders/rond_festonne_or.png",
+      "enabled": true
+    },
+    {
+      "id": "ovale",
+      "name_fr": "Ovale",
+      "name_en": "Oval",
+      "file": "shapes/ovale.png",
+      "border_silver": "borders/ovale_argent.png",
+      "border_gold": "borders/ovale_or.png",
+      "enabled": true
+    },
+    {
+      "id": "carre",
+      "name_fr": "Carré",
+      "name_en": "Square",
+      "file": "shapes/carre.png",
+      "border_silver": "borders/carre_argent.png",
+      "border_gold": "borders/carre_or.png",
+      "enabled": true
+    },
+    {
+      "id": "losange",
+      "name_fr": "Losange",
+      "name_en": "Lozenge",
+      "file": "shapes/losange.png",
+      "border_silver": "borders/losange_argent.png",
+      "border_gold": "borders/losange_or.png",
+      "enabled": true
+    },
+    {
+      "id": "hexagone",
+      "name_fr": "Hexagone",
+      "name_en": "Hexagon",
+      "file": "shapes/hexagone.png",
+      "border_silver": "borders/hexagone_argent.png",
+      "border_gold": "borders/hexagone_or.png",
+      "enabled": true
+    },
+    {
+      "id": "octogone",
+      "name_fr": "Octogone",
+      "name_en": "Octagon",
+      "file": "shapes/octogone.png",
+      "border_silver": "borders/octogone_argent.png",
+      "border_gold": "borders/octogone_or.png",
+      "enabled": true
+    },
+    {
+      "id": "banniere",
+      "name_fr": "Bannière",
+      "name_en": "Banner",
+      "file": "shapes/banniere.png",
+      "border_silver": "borders/banniere_argent.png",
+      "border_gold": "borders/banniere_or.png",
+      "enabled": true
+    },
+    {
+      "id": "pennon",
+      "name_fr": "Pennon",
+      "name_en": "Pennon",
+      "file": "shapes/pennon.png",
+      "border_silver": "borders/pennon_argent.png",
+      "border_gold": "borders/pennon_or.png",
+      "enabled": true
+    },
+    {
+      "id": "gonfanon",
+      "name_fr": "Gonfanon",
+      "name_en": "Gonfalon",
+      "file": "shapes/gonfanon.png",
+      "border_silver": "borders/gonfanon_argent.png",
+      "border_gold": "borders/gonfanon_or.png",
+      "enabled": true
+    },
+    {
+      "id": "cartouche",
+      "name_fr": "Cartouche",
+      "name_en": "Cartouche",
+      "file": "shapes/cartouche.png",
+      "border_silver": "borders/cartouche_argent.png",
+      "border_gold": "borders/cartouche_or.png",
+      "enabled": true
+    }
+  ],
+  "divisions": [
+    {
+      "id": "plein",
+      "name_fr": "Plein",
+      "name_en": "Plain",
+      "field_tinctures": 1,
+      "enabled": true
+    },
+    {
+      "id": "coupe",
+      "name_fr": "Coupé",
+      "name_en": "Per fess",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "parti",
+      "name_fr": "Parti",
+      "name_en": "Per pale",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "ecartele",
+      "name_fr": "Écartelé",
+      "name_en": "Quarterly",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "chevron",
+      "name_fr": "Chevron",
+      "name_en": "Chevron",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "bande",
+      "name_fr": "Bande",
+      "name_en": "Bend",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "barre",
+      "name_fr": "Barre",
+      "name_en": "Bend sinister",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "fasce",
+      "name_fr": "Fasce",
+      "name_en": "Fess",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "pal",
+      "name_fr": "Pal",
+      "name_en": "Pale",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "croix",
+      "name_fr": "Croix",
+      "name_en": "Cross",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "sautoir",
+      "name_fr": "Sautoir",
+      "name_en": "Saltire",
+      "field_tinctures": 2,
+      "enabled": true
+    },
+    {
+      "id": "gironne",
+      "name_fr": "Gironné",
+      "name_en": "Gyronny",
+      "field_tinctures": 2,
+      "enabled": true
+    }
+  ],
+  "tinctures": [
+    {
+      "id": "ivoire",
+      "hex": "#FFF5D4",
+      "name_fr": "Ivoire",
+      "name_en": "Ivory",
+      "enabled": true
+    },
+    {
+      "id": "argent",
+      "hex": "#EEE8D8",
+      "name_fr": "Argent",
+      "name_en": "Argent",
+      "enabled": true
+    },
+    {
+      "id": "or",
+      "hex": "#E5B743",
+      "name_fr": "Or",
+      "name_en": "Or",
+      "enabled": true
+    },
+    {
+      "id": "corail",
+      "hex": "#E17D68",
+      "name_fr": "Corail",
+      "name_en": "Coral",
+      "enabled": true
+    },
+    {
+      "id": "orange",
+      "hex": "#D47732",
+      "name_fr": "Orangé",
+      "name_en": "Orange",
+      "enabled": true
+    },
+    {
+      "id": "rose",
+      "hex": "#C76E99",
+      "name_fr": "Rose",
+      "name_en": "Pink",
+      "enabled": true
+    },
+    {
+      "id": "gueules",
+      "hex": "#B7373C",
+      "name_fr": "Gueules",
+      "name_en": "Gules",
+      "enabled": true
+    },
+    {
+      "id": "cuivre",
+      "hex": "#A95B40",
+      "name_fr": "Cuivre",
+      "name_en": "Copper",
+      "enabled": true
+    },
+    {
+      "id": "lavande",
+      "hex": "#A797CC",
+      "name_fr": "Lavande",
+      "name_en": "Lavender",
+      "enabled": true
+    },
+    {
+      "id": "ocre",
+      "hex": "#A77830",
+      "name_fr": "Ocre",
+      "name_en": "Ochre",
+      "enabled": true
+    },
+    {
+      "id": "sauge",
+      "hex": "#93AD86",
+      "name_fr": "Sauge",
+      "name_en": "Sage",
+      "enabled": true
+    },
+    {
+      "id": "brique",
+      "hex": "#8E432E",
+      "name_fr": "Brique",
+      "name_en": "Brick",
+      "enabled": true
+    },
+    {
+      "id": "ciel",
+      "hex": "#8AB7D9",
+      "name_fr": "Bleu ciel",
+      "name_en": "Sky blue",
+      "enabled": true
+    },
+    {
+      "id": "pourpre",
+      "hex": "#74418D",
+      "name_fr": "Pourpre",
+      "name_en": "Purpure",
+      "enabled": true
+    },
+    {
+      "id": "olive",
+      "hex": "#737D39",
+      "name_fr": "Olive",
+      "name_en": "Olive",
+      "enabled": true
+    },
+    {
+      "id": "bordeaux",
+      "hex": "#6E293C",
+      "name_fr": "Bordeaux",
+      "name_en": "Burgundy",
+      "enabled": true
+    },
+    {
+      "id": "brun",
+      "hex": "#694733",
+      "name_fr": "Brun",
+      "name_en": "Brown",
+      "enabled": true
+    },
+    {
+      "id": "indigo",
+      "hex": "#484779",
+      "name_fr": "Indigo",
+      "name_en": "Indigo",
+      "enabled": true
+    },
+    {
+      "id": "sinople",
+      "hex": "#397346",
+      "name_fr": "Sinople",
+      "name_en": "Vert",
+      "enabled": true
+    },
+    {
+      "id": "azur",
+      "hex": "#3268B2",
+      "name_fr": "Azur",
+      "name_en": "Azure",
+      "enabled": true
+    },
+    {
+      "id": "turquoise",
+      "hex": "#318E91",
+      "name_fr": "Turquoise",
+      "name_en": "Turquoise",
+      "enabled": true
+    },
+    {
+      "id": "sable",
+      "hex": "#292735",
+      "name_fr": "Sable",
+      "name_en": "Sable",
+      "enabled": true
+    },
+    {
+      "id": "bleu_nuit",
+      "hex": "#253957",
+      "name_fr": "Bleu nuit",
+      "name_en": "Midnight blue",
+      "enabled": true
+    },
+    {
+      "id": "emeraude",
+      "hex": "#20765E",
+      "name_fr": "Émeraude",
+      "name_en": "Emerald",
+      "enabled": true
+    }
+  ],
+  "symbols": [
+    {
+      "id": "loup",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/loup.png",
+      "outline": "symbols/loup_contour.png",
+      "name_fr": "Loup",
+      "name_en": "Wolf",
+      "enabled": true
+    },
+    {
+      "id": "lion",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/lion.png",
+      "outline": "symbols/lion_contour.png",
+      "name_fr": "Lion",
+      "name_en": "Lion",
+      "enabled": true
+    },
+    {
+      "id": "ours",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/ours.png",
+      "outline": "symbols/ours_contour.png",
+      "name_fr": "Ours",
+      "name_en": "Bear",
+      "enabled": true
+    },
+    {
+      "id": "sanglier",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/sanglier.png",
+      "outline": "symbols/sanglier_contour.png",
+      "name_fr": "Sanglier",
+      "name_en": "Boar",
+      "enabled": true
+    },
+    {
+      "id": "cerf",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/cerf.png",
+      "outline": "symbols/cerf_contour.png",
+      "name_fr": "Cerf",
+      "name_en": "Stag",
+      "enabled": true
+    },
+    {
+      "id": "renard",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/renard.png",
+      "outline": "symbols/renard_contour.png",
+      "name_fr": "Renard",
+      "name_en": "Fox",
+      "enabled": true
+    },
+    {
+      "id": "rat",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/rat.png",
+      "outline": "symbols/rat_contour.png",
+      "name_fr": "Rat",
+      "name_en": "Rat",
+      "enabled": true
+    },
+    {
+      "id": "aigle",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/aigle.png",
+      "outline": "symbols/aigle_contour.png",
+      "name_fr": "Aigle",
+      "name_en": "Eagle",
+      "enabled": true
+    },
+    {
+      "id": "corbeau",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/corbeau.png",
+      "outline": "symbols/corbeau_contour.png",
+      "name_fr": "Corbeau",
+      "name_en": "Raven",
+      "enabled": true
+    },
+    {
+      "id": "hibou",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/hibou.png",
+      "outline": "symbols/hibou_contour.png",
+      "name_fr": "Hibou",
+      "name_en": "Owl",
+      "enabled": true
+    },
+    {
+      "id": "dragon",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/dragon.png",
+      "outline": "symbols/dragon_contour.png",
+      "name_fr": "Dragon",
+      "name_en": "Dragon",
+      "enabled": true
+    },
+    {
+      "id": "serpent",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/serpent.png",
+      "outline": "symbols/serpent_contour.png",
+      "name_fr": "Serpent",
+      "name_en": "Serpent",
+      "enabled": true
+    },
+    {
+      "id": "scorpion",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/scorpion.png",
+      "outline": "symbols/scorpion_contour.png",
+      "name_fr": "Scorpion",
+      "name_en": "Scorpion",
+      "enabled": true
+    },
+    {
+      "id": "tortue",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/tortue.png",
+      "outline": "symbols/tortue_contour.png",
+      "name_fr": "Tortue",
+      "name_en": "Turtle",
+      "enabled": true
+    },
+    {
+      "id": "poisson",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/poisson.png",
+      "outline": "symbols/poisson_contour.png",
+      "name_fr": "Poisson",
+      "name_en": "Fish",
+      "enabled": true
+    },
+    {
+      "id": "grenouille",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/grenouille.png",
+      "outline": "symbols/grenouille_contour.png",
+      "name_fr": "Grenouille",
+      "name_en": "Frog",
+      "enabled": true
+    },
+    {
+      "id": "cheval",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/cheval.png",
+      "outline": "symbols/cheval_contour.png",
+      "name_fr": "Cheval",
+      "name_en": "Horse",
+      "enabled": true
+    },
+    {
+      "id": "belier",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/belier.png",
+      "outline": "symbols/belier_contour.png",
+      "name_fr": "Bélier",
+      "name_en": "Ram",
+      "enabled": true
+    },
+    {
+      "id": "chauve_souris",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/chauve_souris.png",
+      "outline": "symbols/chauve_souris_contour.png",
+      "name_fr": "Chauve-souris",
+      "name_en": "Bat",
+      "enabled": true
+    },
+    {
+      "id": "araignee",
+      "family": "betes",
+      "family_fr": "Bêtes",
+      "family_en": "Beasts",
+      "file": "symbols/araignee.png",
+      "outline": "symbols/araignee_contour.png",
+      "name_fr": "Araignée",
+      "name_en": "Spider",
+      "enabled": true
+    }
+  ]
+}
