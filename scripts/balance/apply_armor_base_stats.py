@@ -4,11 +4,14 @@
 Source unique : items/equipment_scaling.json `armor_base_stats` (decision Charleston du
 2026-11-26). Ce script recopie la table dans items/equipment.json
 base_items.armor.<emplacement>[].base_stats. Le socle d'une piece d'armure ne porte QUE les
-cles de armor_base_stats.base_stats_keys (hp / armor / magic_resist / mp) : toute autre cle
-(MAG, esquive, regen de Souffle) est retiree. Les sous-stats font la difference.
+cles de armor_base_stats.base_stats_keys (hp / armor / magic_resist / mp / flee) que son
+POIDS declare dans unit_by_weight : toute autre cle (MAG, regen de Souffle, esquive d'une
+piece qui n'est pas en cuir) est retiree. Les sous-stats font la difference.
 
-    valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier]
+    valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x mult[palier]
     arrondi a l'entier le plus proche (moitie vers le haut), minimum 1
+    mult = rate_tier_mult pour une stat de rate_stats (esquive, un taux plafonne),
+           tier_mult pour les autres (2026-11-28)
 
   - poids   : champ `weight` de la piece ; pour une piece de tournoi
               (tournoi_<emplacement>_role_<role>), tournament_weight_by_role[role], et le
@@ -59,9 +62,19 @@ def tier_of(piece, brackets):
     raise SystemExit(f"{piece['id']}: level_req {lvl} hors de toute tranche")
 
 
+def weight_stats(table, weight):
+    """Cles de base_stats_keys que ce poids porte (ordre de la table)."""
+    return [s for s in STATS if s in table["unit_by_weight"][weight]]
+
+
 def expected(table, slot, weight, tier):
     unit = table["unit_by_weight"][weight]
-    return {s: rnd(unit[s] * table["slot_weight"][slot] * table["tier_mult"][tier]) for s in STATS}
+    rate = set(table.get("rate_stats", []))
+    out = {}
+    for s in weight_stats(table, weight):
+        mult = table["rate_tier_mult"][tier] if s in rate else table["tier_mult"][tier]
+        out[s] = rnd(unit[s] * table["slot_weight"][slot] * mult)
+    return out
 
 
 def main():
@@ -82,16 +95,17 @@ def main():
         tiers = [t for t in table["tier_mult"] if not t.startswith("_")]
         slots = [s for s in table["slot_weight"] if not s.startswith("_")]
         for w in table["unit_by_weight"]:
-            print(f"\n{w} ({' / '.join(STATS)}, avant rarete)")
+            keys = weight_stats(table, w)
+            print(f"\n{w} ({' / '.join(keys)}, avant rarete)")
             print("  " + "emplacement".ljust(12) + "".join(t.rjust(16) for t in tiers))
             for s in slots:
                 cells = []
                 for t in tiers:
                     e = expected(table, s, w, t)
-                    cells.append("/".join(str(e[k]) for k in STATS).rjust(16))
+                    cells.append("/".join(str(e[k]) for k in keys).rjust(16))
                 print("  " + s.ljust(12) + "".join(cells))
-            tot = {t: {k: sum(expected(table, s, w, t)[k] for s in slots) for k in STATS} for t in tiers}
-            print("  " + "6 pieces".ljust(12) + "".join("/".join(str(v[k]) for k in STATS).rjust(16) for v in tot.values()))
+            tot = {t: {k: sum(expected(table, s, w, t)[k] for s in slots) for k in keys} for t in tiers}
+            print("  " + "6 pieces".ljust(12) + "".join("/".join(str(v[k]) for k in keys).rjust(16) for v in tot.values()))
         return 0
 
     diffs = []
@@ -111,10 +125,10 @@ def main():
                 weight, tier = piece["weight"], tier_of(piece, brackets)
             want = expected(table, slot, weight, tier)
             bs = piece.setdefault("base_stats", {})
-            for s in [k for k in bs if k not in STATS]:
+            for s in [k for k in bs if k not in want]:
                 diffs.append((piece["id"], s, bs[s], None))
                 del bs[s]
-            for s in STATS:
+            for s in want:
                 if bs.get(s) != want[s]:
                     diffs.append((piece["id"], s, bs.get(s), want[s]))
                     bs[s] = want[s]
