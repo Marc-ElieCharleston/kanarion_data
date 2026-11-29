@@ -309,7 +309,14 @@ def check_capture(r, ctx):
             r.add("B03", f"{mid} : growth_tier '{tier}' absent de capture_rate_by_rarity")
             continue
         dc = cap.get("drop_chance")
-        if dc is not None and dc != rates[tier] and not cap.get("_override_reason"):
+        # server-combat content_loader.cpp lit drop_chance avec 0.0 par defaut : une capture
+        # active SANS drop_chance ne tombe jamais, sans erreur au chargement. Tant que le
+        # serveur ne derive pas le taux de capture_rate_by_rarity, la valeur est obligatoire.
+        if not isinstance(dc, (int, float)) or isinstance(dc, bool) or dc <= 0:
+            r.add("B03", f"{mid} : drop_chance absent ou <= 0 ({dc!r}) : le serveur lirait 0, "
+                         f"la capture ne tomberait jamais (attendu {rates[tier]})")
+            continue
+        if dc != rates[tier] and not cap.get("_override_reason"):
             r.add("B04", f"{mid} : drop_chance {dc} != capture_rate_by_rarity['{tier}'] = {rates[tier]} "
                          "(corriger, ou justifier par `_override_reason`)")
 
