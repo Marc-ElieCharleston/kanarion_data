@@ -2,7 +2,7 @@
 """Textes joueur « rang I a V » ecrits en TRANCHE DE NIVEAU (0.21.3, decision Charleston).
 
 Les rangs I..V des failles et des objets ne s'affichent plus en chiffres romains :
-le joueur lit la tranche de niveau. Forme courte « niv. 41-60 » dans les titres et
+le joueur lit la tranche de niveau. Forme courte « Niv. 41-60 » dans les titres et
 les noms, forme longue « niveau 41 a 60 » dans les phrases (descriptions).
 
 SOURCE DES TRANCHES
@@ -25,7 +25,7 @@ est garde tel quel)
       description_en « ... while sealing a level <min> to <max> rift. »
       source         « ... interieur de faille de niveau <min> a <max> »
   - world/zones.json zones[] type rift_interior (rift_rank N) :
-      name_fr « Interieur de faille (niv. <min>-<max>) »
+      name_fr « Interieur de faille (Niv. <min>-<max>) »
       name_en « Rift Interior (Lv. <min>-<max>) »
 
 Le rang d'une faille est ceil(niveau max de l'aire / 20) (world/rift_events.json),
@@ -149,7 +149,7 @@ def expected():
             continue
         lo, hi = b[int(z["rift_rank"])]
         where = "world/zones.json %s" % z["id"]
-        out.append(("world/zones.json", z["name_fr"], "Intérieur de faille (niv. %d-%d)" % (lo, hi), where))
+        out.append(("world/zones.json", z["name_fr"], "Intérieur de faille (Niv. %d-%d)" % (lo, hi), where))
         out.append(("world/zones.json", z["name_en"], "Rift Interior (Lv. %d-%d)" % (lo, hi), where))
     return out
 
