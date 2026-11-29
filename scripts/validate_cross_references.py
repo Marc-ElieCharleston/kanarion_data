@@ -205,6 +205,10 @@ def validate_loot_table_refs(db: Path, all_item_ids: set) -> list:
         return []
 
     data = load_json(path)
+    # Les objets des metiers (Cendre de Souffle, 29/11) vivent dans profession_recipes.json new_items.
+    pr = db / "items" / "profession_recipes.json"
+    if pr.exists():
+        all_item_ids = set(all_item_ids) | {i["id"] for i in load_json(pr).get("new_items", []) if "id" in i}
 
     def check_refs(obj, context):
         if isinstance(obj, dict):
@@ -2281,6 +2285,15 @@ def validate_resource_rarity(db: Path) -> list:
     for g in rr.get("applies_to", {}).get("gathered_by", []):
         if g not in pd["gathering"]:
             errors.append(f"[professions.json] resource_rarity.applies_to : '{g}' n'est pas un metier de recolte")
+    # Ids de base explicites (29/11, Cendre de Souffle) : chacun existe dans new_items et n'a pas de
+    # producteur (sinon il aurait deja ses variantes par gathered_by / category).
+    for iid in rr.get("applies_to", {}).get("item_ids", []):
+        if iid not in pd["new_items"]:
+            errors.append(f"[professions.json] resource_rarity.applies_to.item_ids : '{iid}' absent de "
+                          f"items/profession_recipes.json new_items")
+        elif iid in pd["producer"]:
+            errors.append(f"[professions.json] resource_rarity.applies_to.item_ids : '{iid}' a deja un "
+                          f"producteur ({pd['producer'][iid]}), il n'a rien a faire dans cette liste")
     # Aucune variante ecrite a la main : un id qui finit par un suffixe de rarete est refuse.
     # Les ids de base ne doivent pas finir par un suffixe (sinon collision avec une variante generee).
     for iid in pd["new_items"]:

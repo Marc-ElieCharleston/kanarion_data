@@ -71,16 +71,17 @@
       "S": 0.18,
       "SS": 0.3
     },
-    "_material_rarity_shift": "Remplace l'ancien rare_material_shift (0.05, un seul palier). Decalage de la recette = moyenne, ponderee par les quantites, du decalage de rarete de chaque ressource recoltee ou intermediaire consommee (les materiaux de monstre comptent pour 0). Toutes en legendaire = +0.25.",
+    "_material_rarity_shift": "Remplace l'ancien rare_material_shift (0.05, un seul palier). Decalage de la recette = moyenne, ponderee par les quantites, du decalage de rarete de chaque ressource recoltee ou intermediaire consommee (les materiaux de monstre comptent pour 0). Toutes en legendaire = +0.25. EXCEPTION (29/11) : la Cendre de Souffle (mat_breath_ash_r1..r5, resource_rarity.applies_to.item_ids), bien que tombee des monstres, pese comme une ressource recoltee selon sa rarete (C 0,0 / B 0,04 / A 0,1 / S 0,18 / SS 0,3) : le serveur compte toute base qui a des variantes de rarete.",
     "rank_effect": "Le rang multiplie les statistiques ou la puissance de l'objet selon items/equipment_scaling.json (equipement) ; pour un consommable, il multiplie son effet (duree ou valeur).",
     "_shift_rule": "Decalage total d = per_10_levels_above_recipe_shift x floor((niveau du metier - niveau de la recette) / 10) + decalage de rarete des materiaux. Application : en partant du rang SS vers C, chaque rang cede d x son poids au rang du dessus (SS garde le sien), puis on tire ; un resultat au-dessus de quality_cap est ramene a quality_cap. d est borne a max_shift. Aucun plancher par rang de metier (proprietaire, 2026-10-16) : un metier de haut niveau peut encore sortir du C.",
     "consumable_multipliers": {
       "C": 1.0,
-      "B": 1.08,
-      "A": 1.16,
-      "S": 1.24,
-      "SS": 1.32
+      "B": 1.1,
+      "A": 1.2,
+      "S": 1.35,
+      "SS": 1.5
     },
+    "_consumable_multipliers": "SOURCE UNIQUE du multiplicateur de qualite d'un consommable fabrique (29/11, brief potions, decision Charleston) : C (affiche D) x1,00, B (C) x1,10, A (B) x1,20, S (A) x1,35, SS (S) x1,50 ; avant : 1,08 / 1,16 / 1,24 / 1,32. Le serveur (economy ItemTemplateRegistry, etape 3) et le client (ItemDatabase) construisent au chargement la variante de qualite (id + suffixe _b/_a/_s/_ss) dont la valeur d'effet vaut la valeur de base x ce multiplicateur, arrondie a l'entier (une potion en pourcentage : pourcentage du max, ex. Potion de Vie V au rang S = 20 x 1,5 = 30 %). Un objet sans variante (boutique, butin, ancien stock) reste a x1,00. Aucune potion n'est utilisable en combat (effet monde hors combat) : sans danger pour le combat. Le meme multiplicateur s'applique au prix de vente de la variante. items/profession_recipes.json _meta.consumable_quality ne fait que pointer ici.",
     "_superseded": {
       "_note": "Un seul systeme de rarete de fabrication depuis le 2026-10-16 (proprietaire) : ce bloc quality est lu par TOUT lieu de fabrication (ateliers de metier aujourd hui, tout autre demain), par un seul module serveur (economy crafting/crafted_rarity). L ancien modele de la Forge (items/equipment_scaling.json crafting, 2026-10-04) definissait les memes parametres avec d autres valeurs ; les valeurs des metiers (validees le 2026-10-01) restent actives, celles de la Forge sont gardees ici pour comparaison, AUCUN code ne les lit.",
       "rarity_weights": {
@@ -1857,8 +1858,16 @@
       ],
       "category": [
         "intermediate"
+      ],
+      "item_ids": [
+        "mat_breath_ash_r1",
+        "mat_breath_ash_r2",
+        "mat_breath_ash_r3",
+        "mat_breath_ash_r4",
+        "mat_breath_ash_r5"
       ]
     },
+    "_applies_to_item_ids": "29/11 (brief potions, Cendre de Souffle) : ids de BASE (items/profession_recipes.json new_items) qui ont des variantes de rarete sans etre recoltes par un metier ni intermediaires. Mecanisme explicite, pas un faux metier : la Cendre tombe sur les monstres (items/loot_tables.json base_drops.universal_material tire aussi sa rarete). Le serveur (economy ProfessionRules) et le client (ProfessionCatalog.variant_bases) lisent cette liste ; le validateur verifie que chaque id existe dans new_items.",
     "tiers": [
       {
         "id": "C",
