@@ -4,7 +4,7 @@
     "version": "2.0",
     "last_updated": "2026-03-04",
     "description": "SystÃ¨me de loot global avec multiplicateurs. Inclut drops de matÃ©riaux, Ã©quipements, panoplies et uniques.",
-    "formula_overview": "PAR MONSTRE : chance = base_chance x PRODUIT(familles drop_chance de config/rewards.json : monster_state, encounter_stars, dungeon_difficulty, group_size, events), plafond 0.95. PAR COMBAT : chance = base_chance_per_fight x config/rewards.json fight_loot (etoiles x presence elite/boss) x dungeon_difficulty x group_size x events, plafond 0.95. Aucune penalite d ecart de niveau sur le loot."
+    "formula_overview": "PAR MONSTRE : chance = base_chance x PRODUIT(familles drop_chance de config/rewards.json : monster_state, encounter_stars, dungeon_difficulty, group_size, events), plafond 0.95. PAR COMBAT (2026-11-29, simplifie) : chance = base_chance_par_combat x config/rewards.json fight_loot.stars x fight_loot.dungeon x events x guild x failles, plafond 0.95. DEUX dials, les etoiles et le lieu. Retires le 2026-11-29 : fight_loot.presence (les etoiles fabriquent deja les elites), group_size (chaque joueur tire deja separement) et la lecture de multiplier_families.dungeon_difficulty (le rare a sa propre courbe, plus douce ; le butin PAR MONSTRE garde la courbe generale). Aucune penalite d ecart de niveau sur le loot."
   },
   "drop_chances_by_rarity": {
     "_comment": "Chances de base par raretÃ© de matÃ©riau (utilisÃ© si l'item n'a pas de chance explicite)",
@@ -4139,32 +4139,27 @@
       "normal": {
         "gold": 1.0,
         "xp": 1.0,
-        "drop_chance": 1.0,
-        "rarity_boost": 0
+        "drop_chance": 1.0
       },
       "elite": {
         "gold": 3.0,
         "xp": 2.5,
-        "drop_chance": 2.0,
-        "rarity_boost": 1
+        "drop_chance": 2.0
       },
       "mini_boss": {
         "gold": 5.0,
         "xp": 4.0,
-        "drop_chance": 3.0,
-        "rarity_boost": 1
+        "drop_chance": 3.0
       },
       "boss": {
         "gold": 10.0,
         "xp": 8.0,
-        "drop_chance": 5.0,
-        "rarity_boost": 2
+        "drop_chance": 5.0
       },
       "world_boss": {
         "gold": 25.0,
         "xp": 15.0,
-        "drop_chance": 8.0,
-        "rarity_boost": 3
+        "drop_chance": 8.0
       }
     },
     "encounter_stars": {
@@ -4173,39 +4168,32 @@
       "0": {
         "gold": 1.0,
         "xp": 1.0,
-        "drop_chance": 1.0,
-        "rarity_boost": 0
+        "drop_chance": 1.0
       },
       "1": {
         "gold": 1.1,
         "xp": 1.1,
-        "drop_chance": 1.15,
-        "rarity_boost": 0
+        "drop_chance": 1.15
       },
       "2": {
         "gold": 1.2,
         "xp": 1.3,
-        "drop_chance": 1.4,
-        "rarity_boost": 0
+        "drop_chance": 1.4
       },
       "3": {
         "gold": 1.4,
         "xp": 1.8,
-        "drop_chance": 1.8,
-        "rarity_boost": 1
+        "drop_chance": 1.8
       },
       "4": {
         "gold": 1.8,
         "xp": 2.5,
-        "drop_chance": 2.5,
-        "rarity_boost": 1
+        "drop_chance": 2.5
       },
       "5": {
         "gold": 2.5,
         "xp": 3.5,
-        "drop_chance": 3.5,
-        "rarity_boost": 2,
-        "guaranteed_loot": true
+        "drop_chance": 3.5
       }
     },
     "dungeon_difficulty": {
@@ -4213,65 +4201,27 @@
       "open_world": {
         "gold": 1.0,
         "xp": 1.0,
-        "drop_chance": 1.0,
-        "rarity_boost": 0
+        "drop_chance": 1.0
       },
       "dungeon_normal": {
         "gold": 1.5,
         "xp": 1.3,
-        "drop_chance": 1.5,
-        "rarity_boost": 0
+        "drop_chance": 1.5
       },
       "dungeon_hard": {
         "gold": 2.5,
         "xp": 2.0,
-        "drop_chance": 2.5,
-        "rarity_boost": 1
+        "drop_chance": 2.5
       },
       "dungeon_nightmare": {
         "gold": 4.0,
         "xp": 3.0,
-        "drop_chance": 4.0,
-        "rarity_boost": 2
+        "drop_chance": 4.0
       },
       "dungeon_inferno": {
         "gold": 6.0,
         "xp": 4.0,
-        "drop_chance": 6.0,
-        "rarity_boost": 3
-      }
-    },
-    "act_progression": {
-      "description": "Multiplicateur selon l'acte du jeu",
-      "act_1": {
-        "gold": 1.0,
-        "base_item_level": 1,
-        "max_rarity": "3_star"
-      },
-      "act_2": {
-        "gold": 1.2,
-        "base_item_level": 15,
-        "max_rarity": "4_star"
-      },
-      "act_3": {
-        "gold": 1.5,
-        "base_item_level": 30,
-        "max_rarity": "4_star"
-      },
-      "act_4": {
-        "gold": 2.0,
-        "base_item_level": 45,
-        "max_rarity": "5_star"
-      },
-      "act_5": {
-        "gold": 2.5,
-        "base_item_level": 55,
-        "max_rarity": "5_star"
-      },
-      "endgame": {
-        "gold": 3.0,
-        "base_item_level": 60,
-        "max_rarity": "5_star"
+        "drop_chance": 6.0
       }
     },
     "group_size": {
@@ -4403,8 +4353,7 @@
         "bonuses": {
           "gold": 3.0,
           "xp": 1.0,
-          "drop_chance": 1.5,
-          "rarity_boost": 1
+          "drop_chance": 1.5
         }
       },
       "festival": {
@@ -4424,84 +4373,60 @@
     "stacking": "Les events ne stack PAS entre eux, seul le meilleur bonus s'applique",
     "_deprecated_moved_to": "config/rewards.json (multiplier_families.events)"
   },
-  "final_calculation": {
-    "description": "Formule finale pour calculer un drop",
-    "steps": [
-      "1. RÃ©cupÃ©rer base_chance de l'item",
-      "2. Appliquer monster_state.drop_chance",
-      "3. Appliquer dungeon_difficulty.drop_chance",
-      "4. Appliquer group_size multiplier",
-      "6. Appliquer event multiplier (si actif)",
-      "7. Appliquer level_difference penalty",
-      "8. Roll random [0, 1] et comparer"
-    ],
-    "formula": "final_chance = base_chance Ã— state_mult Ã— dungeon_mult Ã— group_mult Ã— event_mult Ã— (1 - level_penalty)",
-    "rarity_roll": {
-      "description": "Pour les items avec raretÃ© variable",
-      "steps": [
-        "1. Calculer rarity_boost total (state + dungeon + event)",
-        "2. Ajuster les weights: weight[tier] = base_weight Ã— (tier <= boosted_tier ? boost_factor : 1)",
-        "3. Roll weighted random pour dÃ©terminer la raretÃ©"
-      ]
-    },
-    "example": {
-      "scenario": "Joueur lvl 25, mob elite lvl 22 en donjon hard, groupe de 3, 50 luck, parchemin +25%, weekend event",
-      "base_chance": 0.1,
-      "state_mult": 2.0,
-      "dungeon_mult": 2.5,
-      "group_mult": 1.2,
-      "luck_mult": "1 + (0.10 + 0.25) = 1.35",
-      "event_mult": 1.0,
-      "level_penalty": 0,
-      "final_chance": "0.10 Ã— 2.0 Ã— 2.5 Ã— 1.20 Ã— 1.35 Ã— 1.0 Ã— 1.0 = 0.81 (81%)"
-    },
-    "_superseded_by": "config/rewards.json formula. La formule ecrite ici avait perdu son etape 5 (les etoiles) que le code applique pourtant â€” c'est exactement le genre de derive que le proprietaire unique supprime."
-  },
   "equipment_drops": {
-    "_comment": "Equipement de base (armure, accessoires, armes). UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : un tirage par monstre, avec l etat du monstre compte deux fois : chance de base par etat PUIS multiplicateur d etat). Chance = base_chance_per_fight x config/rewards.json fight_loot x fight_loot.equipment_by_tier (palier de niveau du combat), plafond 0.95. Niveau de la piece = monstre le plus haut du combat ; rarete tiree sur rarity_weights_by_tier au palier de ce niveau, un palier plus haut si un elite ou un boss est dans le combat (rarity_tier_bonus_if_elite_or_boss). Depuis le 2026-10-26 (Charleston) ; avant, la rarete suivait le danger le plus haut du combat.",
-    "base_chance_per_fight": 0.12,
+    "_comment": "Equipement de base (armure, accessoires, armes). UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : un tirage par monstre, avec l etat du monstre compte deux fois : chance de base par etat PUIS multiplicateur d etat). Chance = base_chance_per_fight_by_tier[palier du combat] x config/rewards.json fight_loot.stars x fight_loot.dungeon, plafond 0.95. Niveau de la piece = monstre le plus haut du combat ; rarete tiree sur rarity_weights_by_tier au palier de ce niveau, SANS condition : le bonus de palier sur elite ou boss est desactive depuis le 2026-11-29 (il payait une troisieme fois la difficulte que les etoiles portent deja). Depuis le 2026-10-26 (Charleston) ; avant, la rarete suivait le danger le plus haut du combat.",
+    "base_chance_per_fight_by_tier": {
+      "_decision": "Charleston 2026-11-29 : replie ici le x2 / x1.5 qui vivait dans config/rewards.json fight_loot.equipment_by_tier. La chance de base de l equipement etait coupee en deux fichiers (0.12 ici, x2 la-bas) ; elle est maintenant d un seul tenant avec les autres chances de base, et rewards.json ne garde que des multiplicateurs. LES VALEURS NE CHANGENT PAS : T1 0.24 (= 0.12 x 2, decision du 2026-10-21 puis 2026-10-26, plus d equipement au rang I), T2 0.18 (= 0.12 x 1.5, rang II), T3 a T5 0.12.",
+      "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp, loot_roller.cpp roll_equipment). OBLIGATOIRE : une entree par palier de items/equipment_scaling.json tier_system.tiers, nombre > 0 ; palier manquant ou en trop = le combat refuse de demarrer (LootRoller::validate_equipment_tiers). L ancienne clef base_chance_per_fight est refusee au chargement.",
+      "T1": 0.24,
+      "T2": 0.18,
+      "T3": 0.12,
+      "T4": 0.12,
+      "T5": 0.12
+    },
     "_base_chance_note": "0.06 -> 0.12 (Charleston 2026-10-21, playtest : trop peu d equipement en debut de jeu). Mesure : server-combat LootSimulation (report-only).",
     "rarity_weights_by_tier": {
       "_decision": "Charleston 2026-10-26 : la rarete d un equipement depend du RANG du combat, plus de son danger. Rang = palier de niveau du combat (monstre le plus haut, comme avant), paliers de items/equipment_scaling.json tier_system.tiers : T1 niv 1-20, T2 21-40, T3 41-60, T4 61-80, T5 81-100. Total 100 par ligne. La meme table sert aux pieces de panoplie (panoplie_drops). Remplace rarity_weights_by_danger (supprime le 2026-10-26 : 2 % de legendaire au danger 1, 10 % au danger 6).",
       "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp, loot_roller.cpp roll_rarity_for_tier). OBLIGATOIRE : une ligne par palier de tier_system.tiers et rien d autre ; ligne manquante ou en trop = le combat refuse de demarrer (comme config/rewards.json fight_loot.equipment_by_tier). L ancienne cle rarity_weights_by_danger est refusee au chargement.",
+      "_echelle": "Charleston 2026-11-29 : lignes passees de 100 a 1000 pour avoir le dixieme de pourcent (le parseur accepte tout total > 0, drop_config_parser.cpp : entiers de 0 a 1000000). Le legendaire est divise par 2.5 et le poids retire va a l EPIQUE, pas au commun : on garde autant d equipement interessant, on rend le legendaire rare. Avant : legendaire 2 / 3 / 4 / 6 / 8 pour cent.",
       "T1": {
-        "common": 45,
-        "uncommon": 30,
-        "rare": 17,
-        "epic": 6,
-        "legendary": 2
+        "common": 450,
+        "uncommon": 300,
+        "rare": 170,
+        "epic": 72,
+        "legendary": 8
       },
       "T2": {
-        "common": 40,
-        "uncommon": 30,
-        "rare": 19,
-        "epic": 8,
-        "legendary": 3
+        "common": 400,
+        "uncommon": 300,
+        "rare": 190,
+        "epic": 98,
+        "legendary": 12
       },
       "T3": {
-        "common": 35,
-        "uncommon": 30,
-        "rare": 21,
-        "epic": 10,
-        "legendary": 4
+        "common": 350,
+        "uncommon": 300,
+        "rare": 210,
+        "epic": 124,
+        "legendary": 16
       },
       "T4": {
-        "common": 30,
-        "uncommon": 29,
-        "rare": 23,
-        "epic": 12,
-        "legendary": 6
+        "common": 300,
+        "uncommon": 290,
+        "rare": 230,
+        "epic": 156,
+        "legendary": 24
       },
       "T5": {
-        "common": 25,
-        "uncommon": 28,
-        "rare": 25,
-        "epic": 14,
-        "legendary": 8
+        "common": 250,
+        "uncommon": 280,
+        "rare": 250,
+        "epic": 188,
+        "legendary": 32
       }
     },
-    "rarity_tier_bonus_if_elite_or_boss": 1,
-    "_rarity_tier_bonus_a_valider": "Proposition du 2026-10-26, a valider par Charleston (0 = desactive) : si le combat contient un elite, un mini-boss, un boss ou un boss de monde, la rarete est tiree sur la ligne du palier SUIVANT (T1 -> T2 ... T5 reste T5). Ni la chance ni le niveau de la piece ne changent. Equipement ET pieces de panoplie.",
+    "rarity_tier_bonus_if_elite_or_boss": 0,
+    "_rarity_tier_bonus_a_valider": "DESACTIVE le 2026-11-29 par Charleston (il n avait jamais ete valide, et il tournait a 1 en prod depuis le 2026-10-26). Motif : les etoiles FABRIQUENT les elites (systems/encounter_stars.json : elite_chance 0 % de 0 a 2 etoiles, 10 % a 3, 20 % a 4, 100 % a 5 ; boss_chance 100 % a 5), donc ce bonus payait une TROISIEME fois la meme difficulte, apres fight_loot.stars et apres l ancien fight_loot.presence. A 5 etoiles ce n etait meme plus une variable : +1 palier de rarete dans tous les combats. La rarete suit maintenant le rang du combat, point, et un joueur sait ce que son rang peut sortir. Proposition d origine du 2026-10-26 (0 = desactive) : si le combat contient un elite, un mini-boss, un boss ou un boss de monde, la rarete est tiree sur la ligne du palier SUIVANT (T1 -> T2 ... T5 reste T5). Ni la chance ni le niveau de la piece ne changent. Equipement ET pieces de panoplie.",
     "slot_weights": {
       "_comment": "Poids pour dÃ©terminer quel slot l'Ã©quipement occupe",
       "weapon": 12,
@@ -4516,7 +4441,7 @@
     }
   },
   "panoplie_drops": {
-    "_comment": "Pieces de panoplie. UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : 10% par monstre normal, etat compte deux fois, sans plafond : un boss donnait 100%). Chance = base_chance_per_fight x config/rewards.json fight_loot, plafond 0.95. Set uniforme parmi les sets lootables (no_loot/tournament exclus), piece uniforme dans le set. Rang = bande de niveau du monstre le plus haut du combat (_meta.rank_system de panoplies.json). RARETE (Charleston 2026-10-26) : la piece tire sa rarete sur la MEME table que l equipement, a toutes les bandes (equipment_drops.rarity_weights_by_tier au palier de niveau du combat, un palier plus haut avec un elite ou un boss). Avant : toujours legendaire a partir de la bande B (piece_rarity), rarete au danger en bande C (piece_rarity_by_band) ; ces deux cles sont supprimees et refusees au chargement. Ses stats tirees restent x piece_stat_scale (0.85 : stat principale, substats, affixes et bornes affichees ; la base du modele n est pas touchee), sur le poids d armure de SA panoplie (panoplies.json armor_type, ou pieces.<slot>.weight pour les sets mixed) et, pour l arme, sur pieces.weapon.weapon_type ; la force vient du set complet (bonus x3.5 / x5). Chance 0.015 (passe 2 du 2026-09-28).",
+    "_comment": "Pieces de panoplie. UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : 10% par monstre normal, etat compte deux fois, sans plafond : un boss donnait 100%). Chance = base_chance_per_fight x config/rewards.json fight_loot, plafond 0.95. Set uniforme parmi les sets lootables (no_loot/tournament exclus), piece uniforme dans le set. Rang = bande de niveau du monstre le plus haut du combat (_meta.rank_system de panoplies.json). RARETE (Charleston 2026-10-26, revu le 2026-11-29) : la piece tire sa rarete sur la MEME table que l equipement, a toutes les bandes (equipment_drops.rarity_weights_by_tier au palier de niveau du combat). Le bonus d un palier avec un elite ou un boss est desactive depuis le 2026-11-29. Avant : toujours legendaire a partir de la bande B (piece_rarity), rarete au danger en bande C (piece_rarity_by_band) ; ces deux cles sont supprimees et refusees au chargement. Ses stats tirees restent x piece_stat_scale (0.85 : stat principale, substats, affixes et bornes affichees ; la base du modele n est pas touchee), sur le poids d armure de SA panoplie (panoplies.json armor_type, ou pieces.<slot>.weight pour les sets mixed) et, pour l arme, sur pieces.weapon.weapon_type ; la force vient du set complet (bonus x3.5 / x5). Chance 0.015 (passe 2 du 2026-09-28).",
     "base_chance_per_fight": 0.015,
     "piece_stat_scale": 0.85,
     "notes": [
@@ -4526,12 +4451,14 @@
     ]
   },
   "unique_drops": {
-    "_comment": "Objets uniques. UN tirage PAR COMBAT et par joueur dans un POOL GLOBAL (tous les uniques de items/uniques.json, quelle que soit leur source d'origine) depuis le 2026-09-28. Avant : 2% par kill du SEUL monstre source, x tout le drop_mult, plafond 0.95, un unique max PAR MONSTRE ; et ce bloc etait charge mais jamais lu. Chance = base_chance_per_fight x config/rewards.json fight_loot (etoiles unique_chance x presence) x donjon x groupe x evenement, plafonnee a max_drop_chance. Si le tirage touche : candidats = uniques du pool dont level_req <= niveau du combat (monstre le plus haut, JAMAIS le joueur) ; tirage pondere (poids 1, voir _signature_monsters) ; rang C-SS = bande de niveau du combat (uniques.json _meta.rank_system). Aucun lien au drop : echangeable. BUDGET DE PUISSANCE (2026-09-28) : un unique = stats modestes + effet qui definit un build. Ses stats tirent en stat_rarity (legendaire) x stat_scale (0.80 : stat principale, substats, affixes et bornes affichees), sur son poids d armure (uniques.json armor_weight) ; il reste affiche legendaire. stat_rarity absent = legendaire, stat_scale absent = x1.",
+    "_comment": "Objets uniques. UN tirage PAR COMBAT et par joueur dans un POOL GLOBAL (tous les uniques de items/uniques.json, quelle que soit leur source d'origine) depuis le 2026-09-28. Avant : 2% par kill du SEUL monstre source, x tout le drop_mult, plafond 0.95, un unique max PAR MONSTRE ; et ce bloc etait charge mais jamais lu. Chance = base_chance_per_fight x config/rewards.json fight_loot.stars[unique_chance] x fight_loot.dungeon x evenement, plafonnee a max_drop_chance (0.004 depuis le 2026-11-29). Ni presence ni groupe depuis le 2026-11-29. Si le tirage touche : candidats = uniques du pool dont level_req <= niveau du combat (monstre le plus haut, JAMAIS le joueur) ; tirage pondere (poids 1, voir _signature_monsters) ; rang C-SS = bande de niveau du combat (uniques.json _meta.rank_system). Aucun lien au drop : echangeable. BUDGET DE PUISSANCE (2026-09-28) : un unique = stats modestes + effet qui definit un build. Ses stats tirent en stat_rarity (legendaire) x stat_scale (0.80 : stat principale, substats, affixes et bornes affichees), sur son poids d armure (uniques.json armor_weight) ; il reste affiche legendaire. stat_rarity absent = legendaire, stat_scale absent = x1.",
     "_decision_2026_11_13": "Charleston, a valider : base unique 0.0005 -> 0.01 (x20). Zero unique en prod du 28/09 au 13/11 sur ~1366 combats PvE.",
-    "base_chance_per_fight": 0.01,
+    "_decision_2026_11_29": "Charleston et TewP : 0.01 -> 0.0005 (0.05 % par combat), « 1000 combats c est coherent ». Le x20 du 13/11 a sur-corrige : avec les multiplicateurs il donnait 1 % en solo a 0 etoile et JUSQU AU PLAFOND DE 25 % en groupe de 6 a 5 etoiles en donjon hard, soit un unique tous les 4 combats. ATTENTION si tu relis le 13/11 : 0.0005 est exactement la valeur qui avait donne ZERO unique en ~1366 combats. La difference, cette fois, c est que le plafond passe de 0.25 a 0.004 : le haut de la courbe est borne, mais le bas ne descend plus a cause d un plafond lointain. Cibles de fight_loot._why pour reference (Casual 1 par mois, Regular 1 par semaine, Hardcore 1 tous les 2 jours) : avec group_size retire du butin rare, 0.0005 les manque d environ 1.5 fois ; 0.0008 les atteindrait. A regarder sur deux semaines de mesure avant de rebouger.",
+    "base_chance_per_fight": 0.0005,
     "stat_rarity": "legendary",
     "stat_scale": 0.8,
-    "max_drop_chance": 0.25,
+    "_max_drop_chance_note": "0.25 -> 0.004 (Charleston 2026-11-29). A 0.25 rien ne retenait l unique : les multiplicateurs atteignaient x29 (etoiles x6, presence x1.5, donjon x2.5, groupe x1.5) et le plafond ne mordait qu a 25 %. C est LUI, et pas la chance de base, qui produisait l unique tous les 4 combats en groupe. A 0.004 le contenu le plus dur du jeu plafonne a 0.4 % par combat, soit 1 sur 250.",
+    "max_drop_chance": 0.004,
     "max_unique_per_combat": 1,
     "pool_exclusions": {
       "_comment": "Uniques retires du pool global. Un unique retire ne tombe NULLE PART. Chaque entree dit pourquoi.",
@@ -4637,7 +4564,7 @@
     "caps": {
       "drop_chance": "Max 95% pour Ã©viter le 100% garanti sauf items spÃ©cifiques",
       "gold_mult": "Pas de cap mais attention Ã  l'inflation",
-      "rarity_boost": "Max +3 tiers (un mob normal ne peut pas drop lÃ©gendaire facilement)"
+      "rarity_boost": "RETIRE le 2026-11-29 : le champ rarity_boost n a jamais ete lu par server-combat. La rarete d une piece vient UNIQUEMENT de equipment_drops.rarity_weights_by_tier, au palier de niveau du combat."
     },
     "anti_exploit": [
       "Level penalty empÃªche le farm de mobs bas niveau",
@@ -4722,7 +4649,7 @@
       "ks_util_interference"
     ],
     "formula": "chance = base_chance_per_fight x fight_loot (config/rewards.json); si drop: rank = weighted_random(rank_weights_by_level_band[niveau maximal des monstres]); famille uniforme",
-    "_removed_2026_09_28": "tier_chance_multiplier (remplace par le bonus de presence elite/boss de fight_loot), star_multiplier et max_per_combat (jamais lus ; le tirage par combat donne 1 max).",
+    "_removed_2026_09_28": "tier_chance_multiplier (remplace en 2026-09 par le bonus de presence de fight_loot, lui-meme supprime le 2026-11-29 : la difficulte passe par fight_loot.stars), star_multiplier et max_per_combat (jamais lus ; le tirage par combat donne 1 max).",
     "rank_weights_by_level_band": {
       "_comment": "Integer relative weights, each row totals 1000. Conditional on a keystone drop, not on a kill. Initial balancing proposal; higher monster levels improve rare-rank odds without guaranteeing them.",
       "1-20": {
