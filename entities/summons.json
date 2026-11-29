@@ -1668,6 +1668,669 @@
           "max_per_owner": 4
         }
       }
+    },
+    {
+      "id": "familiar_runic_sentinel",
+      "client_visual": {
+        "_doc": "Lu par le CLIENT seul (2026-11-26). Corps dessine a partir des planches spec_runeknight_v1 (tools/art/build_maneuver_lots_vfx_parts.py, art valide runeknight_summon_v1, lot 2 Mage, images non retouchees) : summon_cast a la pose, summon_idle en boucle, summon_repel a chaque repousse.",
+        "vfx_set": "runeknight",
+        "body_from_vfx": true
+      },
+      "name_fr": "Sentinelle runique",
+      "name_en": "Runic Sentinel",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "runeknight_summon_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 10,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Copie de runic_sentinel (manoeuvre Runeknight) pour le Golem runique, meme visuel (decision Charleston du 2026-11-26) : PV 15% du compagnon, 30% MAG, repousse 2 cases, 1 fois par seconde et par ennemi, 10 s. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "summon_cast",
+          "idle": "summon_idle",
+          "trigger": "summon_repel"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 15,
+          "blocks_line_of_sight": true,
+          "occupies_cell": true
+        },
+        "placement": {
+          "mode": "adjacent_to_caster",
+          "range": 1
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "enemy_enters_adjacent",
+          "radius": 1,
+          "per_target_cooldown_sec": 1
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "magical",
+            "base_power": 0,
+            "scaling_percent": 30
+          },
+          "forced_move": {
+            "direction": "away_from_invocation",
+            "distance": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "familiar_void_eye",
+      "client_visual": {
+        "_doc": "Lu par le CLIENT seul (2026-11-26). Corps dessine a partir des planches spec_sorcerer_v1 (tools/art/build_maneuver_lots_vfx_parts.py, art valide sorcerer_maneuver_v1, lot 1 Mage, images non retouchees) : cast a la pose, orb_idle en boucle, orb_shot a chaque tir, orb_break a la destruction ; orb_fade (non dessine) garde le remplacant commun.",
+        "vfx_set": "sorcerer",
+        "body_from_vfx": true
+      },
+      "name_fr": "Orbe du Néant",
+      "name_en": "Void Orb",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "sorcerer_summon_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 8,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Copie de energy_orb (manoeuvre Sorcerer) pour l'Invocateur du Neant, meme visuel (decision Charleston du 2026-11-26). Seul ecart : placement adjacent_to_caster (energy_orb est en movement_origin, reserve aux deplacements). 8% des PV max du compagnon, un tir par seconde sur l'ennemi le plus proche a 3 cases, 15% MAG, 8 s. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "cast",
+          "idle": "orb_idle",
+          "trigger": "orb_shot",
+          "destroyed": "orb_break",
+          "end": "orb_fade"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 8,
+          "blocks_line_of_sight": false,
+          "occupies_cell": true
+        },
+        "placement": {
+          "mode": "adjacent_to_caster",
+          "range": 1
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 3,
+          "interval_sec": 1,
+          "on_spawn": false,
+          "selection": "nearest"
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "magical",
+            "base_power": 0,
+            "scaling_percent": 15
+          }
+        }
+      }
+    },
+    {
+      "id": "familiar_abyss_larva_egg",
+      "name_fr": "Œuf maudit",
+      "name_en": "Cursed Egg",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_abyss_larva_egg_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 3,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Oeuf de la Larve de l'Abime (base cutthroat_powder_keg) : 5% des PV max du compagnon, case libre a 3 cases au plus, une seule eclosion au premier coup recu ou au bout de 3 s : 80% ATK physiques, Poison 2 charges et Toxine 1 charge 6 s aux ennemis des 8 cases autour (chebyshev 1). Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "summon_cast",
+          "idle": "summon_idle",
+          "trigger": "burst",
+          "hit": "summon_hit",
+          "destroyed": "summon_break",
+          "end": "summon_fade"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 5,
+          "blocks_line_of_sight": false,
+          "occupies_cell": true
+        },
+        "placement": {
+          "mode": "cell_in_range",
+          "range": 3
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 1,
+          "distance": "chebyshev",
+          "interval_sec": 3,
+          "on_spawn": false,
+          "max_activations": 1,
+          "fires_when_struck": true
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "physical",
+            "base_power": 0,
+            "scaling_percent": 80
+          },
+          "statuses": [
+            {
+              "effect_id": "poison",
+              "stacks": 2,
+              "duration_sec": 6
+            },
+            {
+              "effect_id": "toxin",
+              "stacks": 1,
+              "duration_sec": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "familiar_void_altar",
+      "name_fr": "Autel du vide",
+      "name_en": "Void Altar",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_void_altar_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 6,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Autel du Pretre du Vide (base druidic_life_seed / simmering_pot) : 10% des PV max du compagnon, stats du compagnon a la pose, case libre a 3 cases au plus ; a la pose puis toutes les 2 s, soin 30% MAG et retire 1 effet nefaste (liste effect_ids : le serveur exige une liste) aux allies adjacents. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "summon_cast",
+          "idle": "summon_idle",
+          "trigger": "heal_pulse",
+          "hit": "summon_hit",
+          "destroyed": "summon_break",
+          "end": "summon_fade"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 10,
+          "blocks_line_of_sight": false,
+          "occupies_cell": true,
+          "inherit_owner_stats": true
+        },
+        "placement": {
+          "mode": "cell_in_range",
+          "range": 3
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 1,
+          "interval_sec": 2,
+          "on_spawn": true
+        },
+        "effect": {
+          "targets": "allies",
+          "heal": {
+            "base_heal": 0,
+            "heal_scaling_percent": 30
+          },
+          "cleanse": {
+            "effect_ids": [
+              "poison",
+              "bleed",
+              "burn",
+              "chill",
+              "toxin",
+              "corruption",
+              "curse_dot",
+              "slow",
+              "heal_reduction",
+              "armor_down",
+              "magic_resist_down",
+              "vulnerable",
+              "exposed"
+            ],
+            "max_effects": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "familiar_bastion_bell",
+      "name_fr": "Cloche du bastion",
+      "name_en": "Bastion Bell",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_bastion_bell_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 6,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Cloche du Gardien de la Cloche (base sentinel_aegis + guitarist_amp) : 20% des PV max du compagnon, stats du compagnon a la pose, case libre a 2 cases au plus ; aura damage_reduction_aura (-20% de degats subis) aux allies adjacents ; a la pose puis toutes les 2 s, recul d'1 case des ennemis adjacents. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "summon_cast",
+          "idle": "summon_idle",
+          "trigger": "ring",
+          "hit": "summon_hit",
+          "destroyed": "summon_break",
+          "end": "summon_fade"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 20,
+          "blocks_line_of_sight": false,
+          "occupies_cell": true,
+          "inherit_owner_stats": true
+        },
+        "placement": {
+          "mode": "cell_in_range",
+          "range": 2
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 1,
+          "interval_sec": 2,
+          "on_spawn": true
+        },
+        "effect": {
+          "targets": "enemies",
+          "forced_move": {
+            "direction": "away_from_invocation",
+            "distance": 1,
+            "animation": "push"
+          }
+        },
+        "aura": {
+          "status": "damage_reduction_aura",
+          "radius": 1,
+          "distance": "manhattan"
+        }
+      }
+    },
+    {
+      "id": "familiar_bone_rampart",
+      "name_fr": "Rempart d'ossements",
+      "name_en": "Bone Rampart",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_bone_rampart_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 6,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Mur du Colosse d'Os (base frost_wall) : 3 blocs, 10% des PV max du compagnon par bloc, centre a 3 cases au plus, bloque la ligne de vue du camp adverse. A la pose seulement (extra_pulses on_spawn, intervalle 10 s au-dela de la duree de 6 s), Provocation 3 s vers le Colosse aux ennemis a 2 cases d'un bloc. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "wall_rise",
+          "idle": "wall_idle",
+          "destroyed": "wall_break",
+          "end": "wall_fade"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 10,
+          "blocks_line_of_sight": true,
+          "occupies_cell": true
+        },
+        "placement": {
+          "mode": "wall_perpendicular",
+          "range": 3,
+          "length": 3
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "none",
+          "radius": 0
+        },
+        "extra_pulses": [
+          {
+            "interval_sec": 10,
+            "radius": 2,
+            "on_spawn": true,
+            "requires_target": true,
+            "statuses": [
+              {
+                "effect_id": "taunt",
+                "stacks": 1,
+                "duration_sec": 3
+              }
+            ],
+            "status_source": "owner",
+            "animation": "taunt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "familiar_bone_hand",
+      "name_fr": "Main d'os",
+      "name_en": "Bone Hand",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_bone_hand_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 1,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Main du Necromancien Squelette (base reactionist_propulsion_blast) : objet sans PV, case a 4 cases au plus, une seule activation dans le tic de la pose : 60% MAG magiques, Entrave 2 s et Malediction 6 s aux ennemis a 1 case. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "",
+          "idle": "",
+          "trigger": "grasp"
+        },
+        "body": {
+          "has_hp": false,
+          "owner_max_hp_percent": 0,
+          "blocks_line_of_sight": false,
+          "occupies_cell": false
+        },
+        "placement": {
+          "mode": "cell_in_range",
+          "range": 4
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 1,
+          "interval_sec": 1,
+          "on_spawn": true,
+          "max_activations": 1
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "magical",
+            "base_power": 0,
+            "scaling_percent": 60
+          },
+          "statuses": [
+            {
+              "effect_id": "root",
+              "stacks": 1,
+              "duration_sec": 2
+            },
+            {
+              "effect_id": "curse_dot",
+              "stacks": 1,
+              "duration_sec": 6
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "familiar_lava_rift",
+      "name_fr": "Faille de lave",
+      "name_en": "Lava Rift",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_lava_rift_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 4,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Faille du Demon Mineur (base plague_brewer_pestilent_puddle) : carre de 2x2 cases sans PV, case a 4 cases au plus, 4 s ; a la pose puis chaque seconde, 30% ATK physiques et Brulure 1 charge 6 s a chaque ennemi sur une case de la faille. Etourdissement 1 s a l'ouverture par extra_pulses on_spawn (intervalle 10 s au-dela de la duree) : le serveur exige un rayon d'au moins 1, l'etourdissement touche donc aussi les ennemis colles a la faille (ecart avec la proposition, rayon 0). Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "summon_cast",
+          "idle": "summon_idle",
+          "trigger": "tick"
+        },
+        "body": {
+          "has_hp": false,
+          "owner_max_hp_percent": 0,
+          "blocks_line_of_sight": false,
+          "occupies_cell": false
+        },
+        "placement": {
+          "mode": "cell_in_range",
+          "range": 4,
+          "footprint": {
+            "shape": "square",
+            "size": 2
+          }
+        },
+        "motion": {
+          "mode": "static"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 0,
+          "interval_sec": 1,
+          "on_spawn": true,
+          "selection": "nearest"
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "physical",
+            "base_power": 0,
+            "scaling_percent": 30
+          },
+          "statuses": [
+            {
+              "effect_id": "burn",
+              "stacks": 1,
+              "duration_sec": 6
+            }
+          ]
+        },
+        "extra_pulses": [
+          {
+            "interval_sec": 10,
+            "radius": 1,
+            "on_spawn": true,
+            "requires_target": true,
+            "statuses": [
+              {
+                "effect_id": "stun",
+                "stacks": 1,
+                "duration_sec": 1
+              }
+            ],
+            "status_source": "owner",
+            "animation": "eruption"
+          }
+        ]
+      }
+    },
+    {
+      "id": "familiar_sewer_wave",
+      "name_fr": "Déferlante",
+      "name_en": "Sewer Surge",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_sewer_wave_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 5,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Vague du Rongeur (base wind_tornado) : objet sans PV, part de la case voisine du compagnon dans l'axe qui compte le plus d'ennemis, avance d'une case toutes les 0,5 s et traverse les ennemis ; chaque ennemi traverse prend 45% MAG magiques, Ralentissement 2 charges 6 s et un recul d'1 case sur le cote. S'arrete au premier obstacle. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "summon_cast",
+          "idle": "summon_idle",
+          "trigger": "summon_pass"
+        },
+        "body": {
+          "has_hp": false,
+          "owner_max_hp_percent": 0,
+          "blocks_line_of_sight": false,
+          "occupies_cell": false
+        },
+        "placement": {
+          "mode": "line_from_caster",
+          "range": 1
+        },
+        "motion": {
+          "mode": "line",
+          "step_interval_sec": 0.5,
+          "passes_through": "enemies",
+          "on_blocked": "end"
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "on_pass",
+          "radius": 0
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "magical",
+            "base_power": 0,
+            "scaling_percent": 45
+          },
+          "statuses": [
+            {
+              "effect_id": "slow",
+              "stacks": 2,
+              "duration_sec": 6
+            }
+          ],
+          "forced_move": {
+            "direction": "sideways_of_travel",
+            "distance": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "familiar_alpha_pack_wolf",
+      "name_fr": "Loup de meute",
+      "name_en": "Pack Wolf",
+      "ai_role": "invocation",
+      "visual_kind": "invocation",
+      "visual_id": "familiar_alpha_pack_wolf_v1",
+      "skill_ids": [],
+      "passive_ids": [],
+      "limits": {
+        "max_per_owner": 1,
+        "duration_sec": 8,
+        "counts_in_team_limit": false
+      },
+      "invocation": {
+        "_a_valider": "Loup de meute du Loup Alpha (base summoner_echo_wolf) : 20% des PV max du compagnon, stats du compagnon a la pose ; case libre a 5 cases au plus la plus proche de l'ennemi Marque par l'Alpha, sinon du plus proche. A l'arrivee, Expose 2 charges 6 s aux ennemis des 8 cases autour. Court une case toutes les 0,5 s et mord toutes les 1,5 s au contact : 40% ATK physiques. Invocation de compagnon (decision Charleston du 2026-11-26) : ne compte pas dans la limite de 6 invocations du camp (limits.counts_in_team_limit false), une seule par compagnon (max_per_owner 1). Valeurs A VALIDER.",
+        "animations": {
+          "spawn": "leap",
+          "idle": "idle",
+          "move": "run",
+          "trigger": "bite",
+          "hit": "hit",
+          "destroyed": "death",
+          "end": "death"
+        },
+        "body": {
+          "has_hp": true,
+          "owner_max_hp_percent": 20,
+          "blocks_line_of_sight": false,
+          "occupies_cell": true,
+          "inherit_owner_stats": true
+        },
+        "placement": {
+          "mode": "near_priority_enemy",
+          "range": 5
+        },
+        "motion": {
+          "mode": "chase",
+          "target": "nearest_enemy",
+          "step_interval_sec": 0.5
+        },
+        "ends_with_owner": true,
+        "trigger": {
+          "mode": "pulse",
+          "radius": 1,
+          "interval_sec": 1.5,
+          "on_spawn": false,
+          "selection": "nearest",
+          "priority_status": "marked",
+          "requires_target": true
+        },
+        "effect": {
+          "targets": "enemies",
+          "damage": {
+            "damage_type": "physical",
+            "scaling_stat": "atk",
+            "base_power": 0,
+            "scaling_percent": 40
+          }
+        },
+        "on_spawn": {
+          "statuses": {
+            "radius": 1,
+            "distance": "chebyshev",
+            "targets": "enemies",
+            "statuses": [
+              {
+                "effect_id": "exposed",
+                "stacks": 2,
+                "duration_sec": 6
+              }
+            ],
+            "animation": "howl"
+          }
+        }
+      }
     }
   ]
 }
