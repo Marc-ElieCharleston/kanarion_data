@@ -178,6 +178,13 @@ jobs:
           for skill in ms_data.get("basic_skills", []):
               if isinstance(skill, dict) and "id" in skill:
                   monster_skill_ids.add(skill["id"])
+          # role_basic_skills: {role: [skill, ...]} (plus a "_note" string). The combat server
+          # loads this section too (server-combat content_loader.cpp, load_monster_skills).
+          for role_skills in ms_data.get("role_basic_skills", {}).values():
+              if isinstance(role_skills, list):
+                  for skill in role_skills:
+                      if isinstance(skill, dict) and "id" in skill:
+                          monster_skill_ids.add(skill["id"])
           for arch_data in ms_data.get("archetype_skills", {}).values():
               if isinstance(arch_data, dict):
                   for skill in arch_data.get("pool", []):
@@ -196,10 +203,11 @@ jobs:
                   if sid not in all_skill_ids:
                       errors.append(f"monsters.json: monster '{mid}' references unknown skill '{sid}'")
 
-          # Validate: every monster has at least 1 skill
+          # Validate: every monster has at least 1 skill. An inert target ("inert": true,
+          # the training dummy) has no AI and no attack: an empty kit is its contract.
           for m in monsters.get("monsters", []):
               mid = m.get("id", "?")
-              if not m.get("skills"):
+              if not m.get("skills") and m.get("inert") is not True:
                   errors.append(f"monsters.json: monster '{mid}' has no skills assigned")
 
           # ===== NEW: ai_role must exist in monster_ai.json =====
