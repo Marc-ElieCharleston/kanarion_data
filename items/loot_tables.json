@@ -4789,7 +4789,35 @@
   },
   "tower_chest": {
     "_comment": "Coffre de palier de la Tour de la Faille (Tour v1, decision Charleston du 13/11/2026). UN coffre par joueur apres chaque gardien (etages 5, 10, 15...), ouvert une seule fois. A l'ouverture le serveur tire (services/dungeon/src/tower/tower_chest.cpp) : la rarete du coffre sur la ligne de rarity_weights_by_palier dont from_floor est le plus grand <= l'etage du palier ; le nombre d'objets entre items_min et items_max de cette rarete, plus items_bonus (+per_step tous les every_floors etages, plafond max) ; chaque objet dans pools.<rarete>, pondere par weight, quantite entre min et max ; puis key_chance d'une cle de l'etage du palier (si elle existe) et la chance ultra_rare (interpolee de l'etage 5 a l'etage 100, plafonnee a cap). L'or et les jetons d'arene viennent de systems/tower.json rewards.palier_chest. Rien n'est lie au personnage.",
-    "_a_valider": "Toutes les valeurs ci-dessous sont des propositions du 16/11, a valider par Charleston (poids de rarete par palier, nombre d'objets, chance de cle 5 %, chance ultra rare 1 % a 5 %). Les familiers sortent en Empreinte de Souffle a deposer en incubation (l'oeuf), jamais en familier tout fait, pour ne pas tuer la capture. L'equipement et les uniques ne sont PAS encore dans le coffre : ils sont tires avec leurs stats par le combat (server-combat loot_roller) et aucun service ne sait encore en creer un hors combat (a proposer).",
+    "_a_valider": "Toutes les valeurs ci-dessous sont des propositions du 16/11, a valider par Charleston (poids de rarete par palier, nombre d'objets, chance de cle 5 %, chance ultra rare 1 % a 5 %). Les familiers sortent en Empreinte de Souffle a deposer en incubation (l'oeuf), jamais en familier tout fait, pour ne pas tuer la capture. Depuis le 30/11 (bloc gear) le coffre donne AUSSI de l'equipement, des pieces de panoplie, des uniques et des keystones.",
+    "gear": {
+      "_decision": "Charleston 2026-11-30 (A VALIDER) : « les coffres devraient tout proposer, ils peuvent donner des supers items aussi, quitte a etre plus genereux, car bientot les boss d'etage seront de vrais boss ». Le coffre tire son equipement avec le MEME generateur que le butin rare par combat (server-combat loot_roller.cpp roll_tower_chest_gear, appele par le service dungeon a l'ouverture via kanarion.internal.combat.tower_chest_gear) : niveau des objets = config/rewards.json fight_loot.tower_item_level (61 + 1 par etage, plafond 100), rarete des pieces = equipment_drops.rarity_weights_by_tier du palier de ce niveau (T4 jusqu'au niveau 80, T5 au-dela), panoplies de la tranche de ce niveau, uniques du pool global (level_req <= ce niveau), keystones de la tranche. Aucun second systeme.",
+      "_comment": "Par coffre : guaranteed_equipment[rarete du coffre] pieces d'equipement TOUJOURS donnees (rarete de la piece tiree sur rarity_weights_by_tier), puis passes[rarete du coffre] + passes_bonus (+per_step tous les every_floors etages, plafond max) passes ; chaque passe tire chaque categorie de categories une fois avec la chance de base par combat de loot_tables.json (equipment_drops.base_chance_per_fight_by_tier, panoplie_drops, unique_drops plafonnee par max_drop_chance, keystone_drops) multipliee par config/rewards.json fight_loot.tower_chest (seul endroit des multiplicateurs). Categories connues : equipment, panoplie, unique, keystone, stones, pet_book, koro. Bloc absent = coffre sans equipement, comme avant le 30/11. Si le combat ne repond pas, l'ouverture est refusee (le joueur reessaie) ; seule l'ouverture automatique en quittant le palier paie le coffre sans son equipement (journalise).",
+      "_a_valider": "Valeurs proposees le 30/11, a valider par Charleston. Moyennes par coffre (etage 10 / 50 / 100) : equipement 1,5 / 2,5 / 2,9 pieces (toujours au moins une), panoplie 6 % / 18 % / 21 %, unique 0,4 % / 1,2 % / 1,4 % (volontairement rares : un combat de gardien plafonne a 0,4 %), keystone 1,6 % / 4,7 % / 5,6 %.",
+      "guaranteed_equipment": {
+        "uncommon": 1,
+        "rare": 1,
+        "epic": 1,
+        "legendary": 2
+      },
+      "passes": {
+        "uncommon": 1,
+        "rare": 2,
+        "epic": 3,
+        "legendary": 4
+      },
+      "passes_bonus": {
+        "every_floors": 25,
+        "per_step": 1,
+        "max": 2
+      },
+      "categories": [
+        "equipment",
+        "panoplie",
+        "unique",
+        "keystone"
+      ]
+    },
     "rarity_weights_by_palier": [
       {
         "from_floor": 5,
@@ -4861,7 +4889,7 @@
     "key_previous_share": 0.5,
     "_key_chance": "Charleston 19/11 (valide) : 10 % par coffre de palier de contenir une cle ; la moitie des fois la cle du palier courant, sinon celle du palier precedent (etage P - 5). Jamais en dessous de l'etage 5 : au palier 5 la cle est toujours celle de l'etage 5. La cle de SORTIE (portail ou arret) ne revient qu'au CHEF.",
     "ultra_rare": {
-      "_comment": "Ultra rare plafonne : sinon les uniques a 1 % et les donjons perdent leur interet. En v1 : la Pierre d'etoile maximale et l'Empreinte de Souffle LEGENDAIRE des familles des gardiens (absentes du pool legendaire). Les uniques y entreront quand un service saura en creer un hors combat.",
+      "_comment": "Ultra rare plafonne : sinon les uniques a 1 % et les donjons perdent leur interet. En v1 : la Pierre d'etoile maximale et l'Empreinte de Souffle LEGENDAIRE des familles des gardiens (absentes du pool legendaire). Les uniques et l'equipement sortent depuis le 30/11 par le bloc gear (meme generateur que le combat), pas par cette liste.",
       "chance_at_floor_5": 0.01,
       "chance_at_floor_100": 0.05,
       "cap": 0.05,

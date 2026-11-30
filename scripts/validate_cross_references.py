@@ -2830,6 +2830,8 @@ def validate_dungeon_key_refs(db: Path, all_item_ids: set) -> list:
 
 
 TOWER_CHEST_RARITIES = ("uncommon", "rare", "epic", "legendary")
+# Categories que server-combat loot_roller.cpp roll_tower_chest_gear sait tirer (30/11).
+TOWER_CHEST_GEAR_CATEGORIES = {"equipment", "panoplie", "unique", "keystone", "stones", "pet_book", "koro"}
 
 
 def validate_tower_chest(db: Path, table_id, all_item_ids: set, keys: dict) -> list:
@@ -2897,6 +2899,32 @@ def validate_tower_chest(db: Path, table_id, all_item_ids: set, keys: dict) -> l
     check_entries("ultra_rare.items", ur.get("items", []))
     if not ur.get("items"):
         errors.append(f"{tag} ultra_rare.items : liste non vide attendue")
+    # gear (30/11, optionnel) : memes refus que tower_chest.cpp parse_gear.
+    gear = t.get("gear")
+    if gear is not None:
+        if not isinstance(gear, dict):
+            errors.append(f"{tag} gear : objet attendu")
+        else:
+            for blk in ("guaranteed_equipment", "passes"):
+                b = gear.get(blk, {})
+                for r in TOWER_CHEST_RARITIES:
+                    v = b.get(r) if isinstance(b, dict) else None
+                    if not isinstance(v, int) or not 0 <= v <= 20:
+                        errors.append(f"{tag} gear.{blk}.{r} : entier entre 0 et 20 attendu")
+            pb = gear.get("passes_bonus", {})
+            if any(not isinstance(pb.get(k), int) or pb[k] < 0 for k in ("every_floors", "per_step", "max")) \
+                    or pb.get("every_floors", 0) < 1 or pb.get("max", 0) > 20:
+                errors.append(f"{tag} gear.passes_bonus : every_floors >= 1, per_step >= 0, 0 <= max <= 20")
+            cats = gear.get("categories")
+            if not isinstance(cats, list) or not cats or len(set(cats)) != len(cats) \
+                    or any(c not in TOWER_CHEST_GEAR_CATEGORIES for c in cats):
+                errors.append(f"{tag} gear.categories : liste non vide, sans doublon, parmi "
+                              f"{sorted(TOWER_CHEST_GEAR_CATEGORIES)}")
+            tc = load_json(db / "config" / "rewards.json").get("fight_loot", {}).get("tower_chest")
+            if not isinstance(tc, dict) or any(not isinstance(tc.get(k), (int, float)) or not 0 < tc[k] <= 100
+                                               for k in ("drop_chance", "unique_chance")):
+                errors.append(f"{tag} gear : config/rewards.json fight_loot.tower_chest.drop_chance et "
+                              "unique_chance requis, dans ]0, 100]")
     return errors
 
 
