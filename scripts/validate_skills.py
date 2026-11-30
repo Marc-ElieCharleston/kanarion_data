@@ -41,6 +41,9 @@ ALLOWED_STANDARD_FIELDS = {
     "description_fr", "description_en",
     # Tags & meta
     "tags", "vfx_type", "is_signature",
+    # Display metadata read by the client, no combat mechanic (server-combat
+    # skill_schema_keys.hpp skill_display_keys). Carried by the learnable familiar skills.
+    "icon",
     # Required weapon
     "required_weapon", "required_class",
 }
@@ -69,6 +72,7 @@ ALLOWED_METADATA_FIELDS = {
     # Charges/momentum
     "generates_charges", "consumes_charges", "max_charges_consumed",
     "generates_momentum",
+    "consumes_momentum",  # READ: content_loader.cpp parse_skill, room.cpp (momentum cleared after the hit)
     "bonus_per_charge", "bonus_per_charge_per_level",
     "bonus_damage_per_charge", "bonus_damage_per_momentum",
     "bonus_stacks_per_charge", "bonus_lifesteal_per_charge",
@@ -159,6 +163,7 @@ ALLOWED_METADATA_FIELDS = {
     # `role` et mappe meme les valeurs FR ("attaque" -> "dps", "utilitaire" -> "utility").
     # Sans ces entrees la CI echouait sur 38 faux positifs.
     "role",                  # attaque | tank | heal | utilitaire — pilote le tirage de loadout
+    "off_role_exempt",       # READ: content_loader.cpp parse_skill (no off-role reduction, starter heal)
     "filler_variant_group",  # regroupe les fillers interchangeables d'un meme role
     # core_skill (ajoute par 7d061c8, "roll garanti" sur les skills-identite par role).
     # PAS ENCORE LU par services/familiar ni server-combat : c'est de la data EN AVANCE
@@ -441,6 +446,9 @@ def validate_effects_array(skill, file_path, valid_effect_ids, canonical_grid, e
             # Confirme lu par content_loader.cpp:937 (bonus.applies_to) — restreint un
             # bonus conditionnel a une cible/situation donnee.
             "applies_to",
+            # READ: content_loader.cpp (ae.strongest_only) and status_manager.cpp: the
+            # strongest application wins instead of adding stacks (Cantor hymns).
+            "strongest_only",
         }
         for field in effect.keys():
             if field not in allowed_effect_fields:
