@@ -3,8 +3,8 @@
     "version": "1.0",
     "last_updated": "2026-09-28",
     "description": "Objets uniques avec effets spéciaux fixes. Nommés en hébreu. Chaque unique a un effet fixe qui scale avec le rang + des substats aléatoires comme tout équipement.",
-    "total_uniques": 47,
-    "droppable_uniques": 43,
+    "total_uniques": 57,
+    "droppable_uniques": 53,
     "legacy_uniques": 4,
     "naming_convention": "Hébreu — cohérent avec les panoplies et l'univers de Kanarion",
     "rank_system": {
@@ -3472,10 +3472,866 @@
         "description_en": "Global unique pool: any fight whose level reaches the required level."
       },
       "level_req": 75
+    },
+    {
+      "id": "unique_chomah",
+      "name_fr": "Chomah",
+      "name_en": "Chomah",
+      "meaning": "Rempart / Rampart",
+      "slot": "belt",
+      "armor_weight": "heavy",
+      "role": "defensive",
+      "band": "C",
+      "payoff_family": "ks_tank_fortress",
+      "archetype": "shield_tank",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Une ceinture de bronze cabossée, ramassée dans les Égouts. Elle a arrêté plus de coups qu'elle n'en a reçu.",
+      "description_en": "A dented bronze belt found in the Sewers. It has stopped more blows than it ever took.",
+      "effect": {
+        "description_fr": "+[R]4 % de chance de blocage. Bloquer une attaque donne à l'allié le plus proche un bouclier de [R]5 % de tes PV max pendant 4 s (à toi si tu es seul). Recharge 6 s.",
+        "description_en": "+[R]4% block chance. Blocking an attack gives the nearest ally a shield worth [R]5% of your max HP for 4 s (to you if you are alone). 6 s cooldown.",
+        "type": "combat_proc",
+        "effects": [
+          {
+            "stat": "block_chance",
+            "value": 4,
+            "duration": -1,
+            "scalable": true
+          }
+        ],
+        "triggers": [
+          {
+            "trigger": "on_block",
+            "cooldown": 6.0,
+            "effects": [
+              {
+                "apply_shield_percent_max_hp": 5,
+                "target_rule": "nearest_ally",
+                "duration": 4.0,
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "block_chance": 3,
+          "ally_shield_pct": 4
+        },
+        "rang_2": {
+          "block_chance": 4,
+          "ally_shield_pct": 5
+        },
+        "rang_3": {
+          "block_chance": 5,
+          "ally_shield_pct": 6
+        },
+        "rang_4": {
+          "block_chance": 5,
+          "ally_shield_pct": 7
+        },
+        "rang_5": {
+          "block_chance": 6,
+          "ally_shield_pct": 8
+        }
+      },
+      "rank_scaling_map": {
+        "/effects/0/value": "block_chance",
+        "/triggers/0/effects/0/apply_shield_percent_max_hp": "ally_shield_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Plus probable quand le boss des Égouts de Havreden (le Rongeur) fait partie du combat.",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. More likely when the Havreden Sewers (the Gnawer) boss is in the fight.",
+        "signature_monsters": {
+          "monster_ids": [
+            "mob_rat_rongeur"
+          ],
+          "weight_multiplier": 15
+        }
+      },
+      "lore_note": "Les égoutiers de Havreden la portaient pour tenir les galeries quand les rats montaient. Celui qui la boucle pense d'abord au voisin.",
+      "level_req": 8
+    },
+    {
+      "id": "unique_zeev_afor",
+      "name_fr": "Ze'ev Afor",
+      "name_en": "Ze'ev Afor",
+      "meaning": "Loup Gris / Grey Wolf",
+      "slot": "ring",
+      "role": "offensive",
+      "band": "C",
+      "payoff_family": "generic_crit",
+      "archetype": "crit_dps",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Un anneau d'os gris, poli par la gueule d'un loup. Chaque morsure en appelle une autre.",
+      "description_en": "A ring of grey bone, polished by a wolf's jaws. Every bite calls for the next.",
+      "effect": {
+        "description_fr": "Un coup critique te donne +[R]10 dégâts critiques pendant 6 s (jusqu'à +30) et te rend [R]3 % de ton Souffle max. Recharge 2 s.",
+        "description_en": "A critical hit grants you +[R]10 critical damage for 6 s (up to +30) and restores [R]3% of your max Breath. 2 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_critical_hit",
+            "cooldown": 2.0,
+            "effects": [
+              {
+                "apply_status": "crit_damage_up",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 6.0,
+                "scalable": true
+              },
+              {
+                "restore_souffle_pct": 3,
+                "target_rule": "self",
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "critdmg_charges": 1,
+          "critdmg_shown": 10,
+          "souffle_pct": 2
+        },
+        "rang_2": {
+          "critdmg_charges": 1,
+          "critdmg_shown": 10,
+          "souffle_pct": 3
+        },
+        "rang_3": {
+          "critdmg_charges": 2,
+          "critdmg_shown": 20,
+          "souffle_pct": 3
+        },
+        "rang_4": {
+          "critdmg_charges": 2,
+          "critdmg_shown": 20,
+          "souffle_pct": 4
+        },
+        "rang_5": {
+          "critdmg_charges": 3,
+          "critdmg_shown": 30,
+          "souffle_pct": 4
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/stacks_to_apply": "critdmg_charges",
+        "/triggers/0/effects/1/restore_souffle_pct": "souffle_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Plus probable quand le boss de la Tanière des Loups (le Loup Alpha) fait partie du combat.",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. More likely when the Wolf Den (the Alpha Wolf) boss is in the fight.",
+        "signature_monsters": {
+          "monster_ids": [
+            "boss_alpha_wolf"
+          ],
+          "weight_multiplier": 15
+        }
+      },
+      "lore_note": "Les chasseurs de la Tanière disent qu'un loup gris ne lâche jamais une proie qu'il a déjà blessée.",
+      "level_req": 15
+    },
+    {
+      "id": "unique_tzori",
+      "name_fr": "Tzori",
+      "name_en": "Tzori",
+      "meaning": "Baume / Balm",
+      "slot": "necklace",
+      "role": "support",
+      "band": "B",
+      "payoff_family": "ks_support_life_link",
+      "archetype": "healer",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Une fiole de résine ambrée, cueillie sur un arbre sain du Bois Flétri. Elle sent encore la sève.",
+      "description_en": "A vial of amber resin, gathered from a healthy tree in the Withered Wood. It still smells of sap.",
+      "effect": {
+        "description_fr": "Un soin qui rend des PV donne à sa cible +[R]5 % de réduction des dégâts et un soin sur la durée de [R]6 % de ta MAG par seconde, pendant 4 s. Recharge 8 s.",
+        "description_en": "A heal that restores HP grants its target +[R]5% damage reduction and a heal over time of [R]6% of your MAG per second, for 4 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_heal_cast",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "ally",
+                "stacks_to_apply": 1,
+                "duration": 4.0,
+                "require_effective_heal": true,
+                "scalable": true
+              },
+              {
+                "apply_status": "heal_over_time_mag",
+                "target_rule": "ally",
+                "percent": 6,
+                "duration": 4.0,
+                "require_effective_heal": true,
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "ward_charges": 1,
+          "ward_shown": 5,
+          "hot_mag_pct": 5
+        },
+        "rang_2": {
+          "ward_charges": 1,
+          "ward_shown": 5,
+          "hot_mag_pct": 6
+        },
+        "rang_3": {
+          "ward_charges": 2,
+          "ward_shown": 10,
+          "hot_mag_pct": 8
+        },
+        "rang_4": {
+          "ward_charges": 2,
+          "ward_shown": 10,
+          "hot_mag_pct": 9
+        },
+        "rang_5": {
+          "ward_charges": 3,
+          "ward_shown": 15,
+          "hot_mag_pct": 10
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/stacks_to_apply": "ward_charges",
+        "/triggers/0/effects/1/percent": "hot_mag_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Plus probable quand le boss des Racines du Bois Flétri (le Gardien) fait partie du combat.",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. More likely when the Withered Wood Roots (the Guardian) boss is in the fight.",
+        "signature_monsters": {
+          "monster_ids": [
+            "boss_gardien_bois_fletri"
+          ],
+          "weight_multiplier": 15
+        }
+      },
+      "lore_note": "Là où la Fissure boit la sève, il reste toujours un arbre qui donne la sienne.",
+      "level_req": 26
+    },
+    {
+      "id": "unique_gannav",
+      "name_fr": "Gannav",
+      "name_en": "Gannav",
+      "meaning": "Voleur / Thief",
+      "slot": "boots",
+      "armor_weight": "medium",
+      "role": "offensive",
+      "band": "A",
+      "payoff_family": "generic_opener",
+      "archetype": "assassin",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Des bottes à semelle de feutre, prises à un coupe-route qui ne les entendra plus marcher.",
+      "description_en": "Felt-soled boots, taken from a highwayman who will never hear them walk again.",
+      "effect": {
+        "description_fr": "Au début du combat, tu es invisible pendant 3 s (sans effet en duel, en arène et en tournoi). Ton premier sort te donne +[R]5 % de chance critique et +[R]10 dégâts critiques pendant 8 s.",
+        "description_en": "At the start of combat, you are invisible for 3 s (no effect in duels, arenas and tournaments). Your first skill grants you +[R]5% critical chance and +[R]10 critical damage for 8 s.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "combat_start",
+            "effects": [
+              {
+                "apply_status": "invisible",
+                "target_rule": "self",
+                "duration": 3.0,
+                "pve_only": true
+              }
+            ]
+          },
+          {
+            "trigger": "first_skill_cast",
+            "effects": [
+              {
+                "apply_status": "crit_chance_up",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "scalable": true
+              },
+              {
+                "apply_status": "crit_damage_up",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "crit_charges": 1,
+          "crit_shown": 5,
+          "critdmg_charges": 1,
+          "critdmg_shown": 10
+        },
+        "rang_2": {
+          "crit_charges": 1,
+          "crit_shown": 5,
+          "critdmg_charges": 1,
+          "critdmg_shown": 10
+        },
+        "rang_3": {
+          "crit_charges": 2,
+          "crit_shown": 10,
+          "critdmg_charges": 2,
+          "critdmg_shown": 20
+        },
+        "rang_4": {
+          "crit_charges": 2,
+          "crit_shown": 10,
+          "critdmg_charges": 2,
+          "critdmg_shown": 20
+        },
+        "rang_5": {
+          "crit_charges": 3,
+          "crit_shown": 15,
+          "critdmg_charges": 3,
+          "critdmg_shown": 30
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/1/effects/0/stacks_to_apply": "crit_charges",
+        "/triggers/1/effects/1/stacks_to_apply": "critdmg_charges"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Relais des Coupe-Routes (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Highwaymen's Relay (not in the game yet)."
+      },
+      "lore_note": "Au relais, on raconte qu'un voleur n'a qu'un seul coup à jouer : le premier.",
+      "level_req": 44
+    },
+    {
+      "id": "unique_degel",
+      "name_fr": "Degel",
+      "name_en": "Degel",
+      "meaning": "Bannière / Banner",
+      "slot": "cape",
+      "armor_weight": "light",
+      "role": "support",
+      "band": "A",
+      "payoff_family": "ks_util_tactical",
+      "archetype": "buffer_utility",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Une cape taillée dans une bannière déchirée. Quand elle claque, ceux qui la suivent relèvent la tête.",
+      "description_en": "A cape cut from a torn banner. When it snaps in the wind, those who follow it raise their heads.",
+      "effect": {
+        "description_fr": "Après ton ultime, tes alliés et toi gagnez +[R]5 % d'ATK et de MAG et +[R]10 % de soins reçus pendant 8 s. Recharge 45 s.",
+        "description_en": "After your ultimate, you and your allies gain +[R]5% ATK and MAG and +[R]10% healing received for 8 s. 45 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_ultimate_use",
+            "cooldown": 45.0,
+            "effects": [
+              {
+                "apply_status": "atk_up",
+                "target_rule": "all_allies",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "scalable": true
+              },
+              {
+                "apply_status": "mag_up",
+                "target_rule": "all_allies",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "scalable": true
+              },
+              {
+                "apply_status": "heal_received_up",
+                "target_rule": "all_allies",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "rally_charges": 1,
+          "rally_shown": 5,
+          "heal_recv_charges": 1,
+          "heal_recv_shown": 10
+        },
+        "rang_2": {
+          "rally_charges": 1,
+          "rally_shown": 5,
+          "heal_recv_charges": 1,
+          "heal_recv_shown": 10
+        },
+        "rang_3": {
+          "rally_charges": 2,
+          "rally_shown": 10,
+          "heal_recv_charges": 2,
+          "heal_recv_shown": 20
+        },
+        "rang_4": {
+          "rally_charges": 2,
+          "rally_shown": 10,
+          "heal_recv_charges": 2,
+          "heal_recv_shown": 20
+        },
+        "rang_5": {
+          "rally_charges": 3,
+          "rally_shown": 15,
+          "heal_recv_charges": 3,
+          "heal_recv_shown": 30
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/stacks_to_apply": "rally_charges",
+        "/triggers/0/effects/1/stacks_to_apply": "rally_charges",
+        "/triggers/0/effects/2/stacks_to_apply": "heal_recv_charges"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Relais des Coupe-Routes (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Highwaymen's Relay (not in the game yet)."
+      },
+      "lore_note": "Le chef de la bande la plantait au milieu de la cour avant chaque coup. Ses hommes ne reculaient jamais tant qu'elle tenait debout.",
+      "level_req": 46
+    },
+    {
+      "id": "unique_kerach",
+      "name_fr": "Kerach",
+      "name_en": "Kerach",
+      "meaning": "Glace / Ice",
+      "slot": "ring",
+      "role": "utility",
+      "band": "S",
+      "payoff_family": "ks_util_mastery",
+      "archetype": "control_mage",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc. Fort en PvP au rang S (+30 % de dégâts subis) : a surveiller, pve_only possible.",
+      "description_fr": "Un anneau de glace qui ne fond pas, remonté du fond du Lac Gelé.",
+      "description_en": "A ring of ice that never melts, brought up from the bottom of the Frozen Lake.",
+      "effect": {
+        "description_fr": "Toucher une cible Gelée ou Entravée la rend Exposée (+[R]10 % de dégâts subis) pendant 4 s et te rend [R]4 % de ton Souffle max. Recharge 8 s.",
+        "description_en": "Hitting a Frozen or Rooted target makes it Exposed (+[R]10% damage taken) for 4 s and restores [R]4% of your max Breath. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hit",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_status": "exposed",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 4.0,
+                "required_target_status": "freeze",
+                "scalable": true
+              },
+              {
+                "restore_souffle_pct": 4,
+                "target_rule": "self",
+                "required_target_status": "freeze",
+                "scalable": true
+              }
+            ]
+          },
+          {
+            "trigger": "on_hit",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_status": "exposed",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 4.0,
+                "required_target_status": "root",
+                "scalable": true
+              },
+              {
+                "restore_souffle_pct": 4,
+                "target_rule": "self",
+                "required_target_status": "root",
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "expose_charges": 1,
+          "expose_shown": 10,
+          "souffle_pct": 3
+        },
+        "rang_2": {
+          "expose_charges": 1,
+          "expose_shown": 10,
+          "souffle_pct": 4
+        },
+        "rang_3": {
+          "expose_charges": 2,
+          "expose_shown": 20,
+          "souffle_pct": 5
+        },
+        "rang_4": {
+          "expose_charges": 2,
+          "expose_shown": 20,
+          "souffle_pct": 5
+        },
+        "rang_5": {
+          "expose_charges": 3,
+          "expose_shown": 30,
+          "souffle_pct": 6
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/stacks_to_apply": "expose_charges",
+        "/triggers/0/effects/1/restore_souffle_pct": "souffle_pct",
+        "/triggers/1/effects/0/stacks_to_apply": "expose_charges",
+        "/triggers/1/effects/1/restore_souffle_pct": "souffle_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Grotte du Lac Gelé (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Frozen Lake Cave (not in the game yet)."
+      },
+      "lore_note": "Sous le Lac Gelé, le Souffle s'est figé en cristal. Ce qu'il retient ne bouge plus, et ce qui ne bouge plus se brise.",
+      "level_req": 62
+    },
+    {
+      "id": "unique_efer",
+      "name_fr": "Efer",
+      "name_en": "Efer",
+      "meaning": "Cendre / Ash",
+      "slot": "cape",
+      "armor_weight": "light",
+      "role": "offensive",
+      "band": "S",
+      "payoff_family": "ks_dps_embers",
+      "archetype": "dot_mage",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Une cape grise de cendre tissée, encore tiède. Elle tache tout ce qu'elle frôle.",
+      "description_en": "A grey cape of woven ash, still warm. It stains everything it brushes against.",
+      "effect": {
+        "description_fr": "+[R]6 % de pénétration magique. Toucher une cible en Brûlure lui applique Corruption pendant 6 s : 1 charge, 2 aux rangs B et A, 3 au rang S. Recharge 4 s.",
+        "description_en": "+[R]6% magic penetration. Hitting a Burning target applies Corruption for 6 s: 1 stack, 2 at ranks B and A, 3 at rank S. 4 s cooldown.",
+        "type": "combat_proc",
+        "effects": [
+          {
+            "stat": "magic_pen",
+            "value": 6,
+            "duration": -1,
+            "scalable": true
+          }
+        ],
+        "triggers": [
+          {
+            "trigger": "on_hit",
+            "cooldown": 4.0,
+            "effects": [
+              {
+                "apply_status": "corruption",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 6.0,
+                "required_target_status": "burn",
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "magic_pen": 5,
+          "corruption_charges": 1
+        },
+        "rang_2": {
+          "magic_pen": 6,
+          "corruption_charges": 1
+        },
+        "rang_3": {
+          "magic_pen": 8,
+          "corruption_charges": 2
+        },
+        "rang_4": {
+          "magic_pen": 9,
+          "corruption_charges": 2
+        },
+        "rang_5": {
+          "magic_pen": 10,
+          "corruption_charges": 3
+        }
+      },
+      "rank_scaling_map": {
+        "/effects/0/value": "magic_pen",
+        "/triggers/0/effects/0/stacks_to_apply": "corruption_charges"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Caldeira de Braise (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Ember Caldera (not in the game yet)."
+      },
+      "lore_note": "Dans la Caldeira, le Souffle brûle au lieu de geler. La cendre qui en retombe garde le goût du feu.",
+      "level_req": 68
+    },
+    {
+      "id": "unique_keren",
+      "name_fr": "Keren",
+      "name_en": "Keren",
+      "meaning": "Corne / Horn",
+      "slot": "legs",
+      "armor_weight": "heavy",
+      "role": "offensive",
+      "band": "S",
+      "payoff_family": "generic_bruiser",
+      "archetype": "bruiser",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Des jambières renforcées de corne de taureau. Plus on les frappe, plus elles poussent.",
+      "description_en": "Legguards reinforced with bull horn. The harder they are hit, the harder they push.",
+      "effect": {
+        "description_fr": "Quand tu perds 15 % de tes PV max en 4 s : +[R]5 % d'ATK et +5 % de vol de vie pendant 8 s, et soin de [R]4 % de tes PV max. Recharge 12 s.",
+        "description_en": "When you lose 15% of your max HP within 4 s: +[R]5% ATK and +5% lifesteal for 8 s, and a heal worth [R]4% of your max HP. 12 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_damage_threshold",
+            "cooldown": 12.0,
+            "effects": [
+              {
+                "apply_status": "atk_up",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "threshold_percent_max_hp": 15,
+                "window": 4.0,
+                "scalable": true
+              },
+              {
+                "apply_status": "lifesteal",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 8.0
+              },
+              {
+                "heal_percent_max_hp": 4,
+                "target_rule": "self",
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "rage_charges": 1,
+          "rage_shown": 5,
+          "heal_pct": 3
+        },
+        "rang_2": {
+          "rage_charges": 1,
+          "rage_shown": 5,
+          "heal_pct": 4
+        },
+        "rang_3": {
+          "rage_charges": 2,
+          "rage_shown": 10,
+          "heal_pct": 5
+        },
+        "rang_4": {
+          "rage_charges": 2,
+          "rage_shown": 10,
+          "heal_pct": 5
+        },
+        "rang_5": {
+          "rage_charges": 3,
+          "rage_shown": 15,
+          "heal_pct": 6
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/stacks_to_apply": "rage_charges",
+        "/triggers/0/effects/2/heal_percent_max_hp": "heal_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Caldeira de Braise (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Ember Caldera (not in the game yet)."
+      },
+      "lore_note": "Le Taureau de Braise ne recule jamais. Il baisse la tête et charge plus fort.",
+      "level_req": 70
+    },
+    {
+      "id": "unique_matzevah",
+      "name_fr": "Matzevah",
+      "name_en": "Matzevah",
+      "meaning": "Stèle / Standing Stone",
+      "slot": "helmet",
+      "armor_weight": "heavy",
+      "role": "defensive",
+      "band": "S",
+      "payoff_family": "generic_main_tank",
+      "archetype": "main_tank",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc.",
+      "description_fr": "Un heaume taillé dans une stèle de la Crypte des Ossuaires. Les morts qui la gardaient n'ont jamais cédé.",
+      "description_en": "A helm carved from a standing stone of the Ossuary Crypt. The dead who guarded it never gave way.",
+      "effect": {
+        "description_fr": "Quand tes PV passent sous 50 % : tu provoques ton attaquant pendant 4 s, gagnes +[R]5 % de réduction des dégâts pendant 8 s et te soignes de [R]8 % de tes PV max. Recharge 30 s.",
+        "description_en": "When your HP drops below 50%: you taunt your attacker for 4 s, gain +[R]5% damage reduction for 8 s and heal for [R]8% of your max HP. 30 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hp_threshold",
+            "threshold": 0.5,
+            "cooldown": 30.0,
+            "effects": [
+              {
+                "apply_status": "taunt",
+                "target_rule": "enemy",
+                "duration": 4.0
+              },
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 8.0,
+                "scalable": true
+              },
+              {
+                "heal_percent_max_hp": 8,
+                "target_rule": "self",
+                "scalable": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "vigil_charges": 1,
+          "vigil_shown": 5,
+          "heal_pct": 6
+        },
+        "rang_2": {
+          "vigil_charges": 1,
+          "vigil_shown": 5,
+          "heal_pct": 8
+        },
+        "rang_3": {
+          "vigil_charges": 2,
+          "vigil_shown": 10,
+          "heal_pct": 9
+        },
+        "rang_4": {
+          "vigil_charges": 2,
+          "vigil_shown": 10,
+          "heal_pct": 11
+        },
+        "rang_5": {
+          "vigil_charges": 3,
+          "vigil_shown": 15,
+          "heal_pct": 12
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/1/stacks_to_apply": "vigil_charges",
+        "/triggers/0/effects/2/heal_percent_max_hp": "heal_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Crypte des Ossuaires (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Ossuary Crypt (not in the game yet)."
+      },
+      "lore_note": "On posait une stèle là où la ligne avait tenu. Celle-ci marque un endroit que personne n'a jamais franchi.",
+      "level_req": 74
+    },
+    {
+      "id": "unique_nachal",
+      "name_fr": "Nachal",
+      "name_en": "Nachal",
+      "meaning": "Ruisseau / Stream",
+      "slot": "chest",
+      "armor_weight": "light",
+      "role": "support",
+      "band": "SS",
+      "payoff_family": "ks_support_rescue",
+      "archetype": "support_sustain",
+      "_a_valider": "A VALIDER (Charleston 2026-11-30, lot des 10 uniques d'archetype de panoplie) : valeurs, recharges et poids de donjon proposes, pas encore mesures au banc. Bande SS : ne tombe qu'au rang S affiche.",
+      "description_fr": "Une robe d'un bleu d'eau vive, trouvée au fond de l'Abîme, là où rien ne devrait plus couler.",
+      "description_en": "A robe the blue of running water, found at the bottom of the Abyss, where nothing should flow anymore.",
+      "effect": {
+        "description_fr": "Quand un allié passe sous 50 % de PV : il régénère [R]3 % de ses PV max par seconde pendant 5 s et reçoit +10 % de soins. Recharge 15 s.",
+        "description_en": "When an ally drops below 50% HP: they regenerate [R]3% of their max HP per second for 5 s and receive +10% healing. 15 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "ally_hp_below_pct",
+            "threshold": 0.5,
+            "cooldown": 15.0,
+            "effects": [
+              {
+                "apply_status": "heal_over_time_max_hp",
+                "target_rule": "ally",
+                "percent": 3,
+                "duration": 5.0,
+                "scalable": true
+              },
+              {
+                "apply_status": "heal_received_up",
+                "target_rule": "ally",
+                "stacks_to_apply": 1,
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "hot_maxhp_pct": 2
+        },
+        "rang_2": {
+          "hot_maxhp_pct": 3
+        },
+        "rang_3": {
+          "hot_maxhp_pct": 3
+        },
+        "rang_4": {
+          "hot_maxhp_pct": 4
+        },
+        "rang_5": {
+          "hot_maxhp_pct": 4
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/percent": "hot_maxhp_pct"
+      },
+      "source": {
+        "type": "global_pool",
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Gouffre de l'Abîme (pas encore en jeu).",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Abyss Chasm (not in the game yet)."
+      },
+      "lore_note": "Au fond de l'Abîme coule encore un filet d'eau claire. Ceux qui s'y sont abreuvés disent qu'il ne tarit jamais pour qui a soif.",
+      "level_req": 94
     }
   ],
   "_summary": {
-    "_comment": "Genere depuis la liste des uniques (Phase C lot 1 + lot moteur N1-N5, 2026-09-28). Ne pas editer a la main sans mettre la liste a jour.",
+    "_comment": "Genere depuis la liste des uniques (Phase C lot 1 + lot moteur N1-N5, 2026-09-28). Ne pas editer a la main sans mettre la liste a jour ; lot des 10 uniques d'archetype de panoplie, 2026-11-30.",
     "by_role": {
       "offensive": [
         "unique_dam_rishon",
@@ -3489,7 +4345,11 @@
         "unique_gachelet",
         "unique_shalshelet",
         "unique_beer",
-        "unique_dam_zorem"
+        "unique_dam_zorem",
+        "unique_zeev_afor",
+        "unique_gannav",
+        "unique_efer",
+        "unique_keren"
       ],
       "defensive": [
         "unique_shoresh_oz",
@@ -3503,7 +4363,9 @@
         "unique_shiryon_or",
         "unique_omed",
         "unique_chevel_hatzala",
-        "unique_kesher_nefesh"
+        "unique_kesher_nefesh",
+        "unique_chomah",
+        "unique_matzevah"
       ],
       "support": [
         "unique_seter_halayla",
@@ -3517,7 +4379,10 @@
         "unique_maayan",
         "unique_avir",
         "unique_tehiya",
-        "unique_chaver_neeman"
+        "unique_chaver_neeman",
+        "unique_tzori",
+        "unique_degel",
+        "unique_nachal"
       ],
       "utility": [
         "unique_tzel_hamidbar",
@@ -3526,7 +4391,8 @@
         "unique_hafraa",
         "unique_kova_hazman",
         "unique_mehirut",
-        "unique_eres"
+        "unique_eres",
+        "unique_kerach"
       ]
     },
     "by_slot": {
@@ -3535,7 +4401,9 @@
         "unique_etzem_hatzayad",
         "unique_ein_hatzofeh",
         "unique_tzama_dam",
-        "unique_zera_chaim"
+        "unique_zera_chaim",
+        "unique_zeev_afor",
+        "unique_kerach"
       ],
       "weapon": [
         "unique_patish_edric"
@@ -3545,14 +4413,16 @@
         "unique_neshimat_chayim",
         "unique_shen_hatzama",
         "unique_beer",
-        "unique_hafraa"
+        "unique_hafraa",
+        "unique_tzori"
       ],
       "belt": [
         "unique_shoresh_oz",
         "unique_korban_acharon",
         "unique_ometz_lev",
         "unique_chevel_hatzala",
-        "unique_eres"
+        "unique_eres",
+        "unique_chomah"
       ],
       "helmet": [
         "unique_magen_hasela",
@@ -3560,14 +4430,17 @@
         "unique_tachbulot",
         "unique_kvalim",
         "unique_kova_hazman",
-        "unique_chaver_neeman"
+        "unique_chaver_neeman",
+        "unique_matzevah"
       ],
       "cape": [
         "unique_or_hashomer",
         "unique_seter_halayla",
         "unique_tzinat_refleks",
         "unique_gachelet",
-        "unique_hed"
+        "unique_hed",
+        "unique_degel",
+        "unique_efer"
       ],
       "legs": [
         "unique_ruach_harefuah",
@@ -3575,28 +4448,33 @@
         "unique_maayan",
         "unique_mehirut",
         "unique_dam_zorem",
-        "unique_kesher_nefesh"
+        "unique_kesher_nefesh",
+        "unique_keren"
       ],
       "boots": [
         "unique_tzel_hamidbar",
         "unique_tekuma",
         "unique_brit",
         "unique_omed",
-        "unique_avir"
+        "unique_avir",
+        "unique_gannav"
       ],
       "chest": [
         "unique_lev_anak",
         "unique_makhela",
         "unique_chosen",
         "unique_shiryon_or",
-        "unique_tehiya"
+        "unique_tehiya",
+        "unique_nachal"
       ]
     },
     "by_band": {
       "C": [
         "unique_tzel_hamidbar",
         "unique_shiryon_or",
-        "unique_chaver_neeman"
+        "unique_chaver_neeman",
+        "unique_chomah",
+        "unique_zeev_afor"
       ],
       "B": [
         "unique_dam_rishon",
@@ -3609,7 +4487,8 @@
         "unique_neshimat_chayim",
         "unique_ruach_harefuah",
         "unique_zera_chaim",
-        "unique_lev_anak"
+        "unique_lev_anak",
+        "unique_tzori"
       ],
       "A": [
         "unique_ein_hatzofeh",
@@ -3621,7 +4500,9 @@
         "unique_shalshelet",
         "unique_makhela",
         "unique_kvalim",
-        "unique_maayan"
+        "unique_maayan",
+        "unique_gannav",
+        "unique_degel"
       ],
       "S": [
         "unique_etzem_hatzayad",
@@ -3634,7 +4515,11 @@
         "unique_kova_hazman",
         "unique_dam_zorem",
         "unique_eres",
-        "unique_kesher_nefesh"
+        "unique_kesher_nefesh",
+        "unique_kerach",
+        "unique_efer",
+        "unique_keren",
+        "unique_matzevah"
       ],
       "SS": [
         "unique_ometz_lev",
@@ -3644,7 +4529,8 @@
         "unique_mehirut",
         "unique_avir",
         "unique_chevel_hatzala",
-        "unique_tehiya"
+        "unique_tehiya",
+        "unique_nachal"
       ]
     },
     "by_payoff_family": {
@@ -3668,7 +4554,8 @@
       ],
       "ks_tank_fortress": [
         "unique_magen_hasela",
-        "unique_tzinat_refleks"
+        "unique_tzinat_refleks",
+        "unique_chomah"
       ],
       "ks_tank_sacrifice": [
         "unique_or_hashomer"
@@ -3694,10 +4581,12 @@
         "unique_tzama_dam"
       ],
       "ks_support_rescue": [
-        "unique_korban_acharon"
+        "unique_korban_acharon",
+        "unique_nachal"
       ],
       "ks_support_life_link": [
-        "unique_zera_chaim"
+        "unique_zera_chaim",
+        "unique_tzori"
       ],
       "ks_tank_bastion": [
         "unique_lev_anak"
@@ -3712,10 +4601,12 @@
         "unique_tekuma"
       ],
       "ks_util_tactical": [
-        "unique_tachbulot"
+        "unique_tachbulot",
+        "unique_degel"
       ],
       "ks_dps_embers": [
-        "unique_gachelet"
+        "unique_gachelet",
+        "unique_efer"
       ],
       "ks_util_synergy": [
         "unique_shalshelet"
@@ -3733,7 +4624,8 @@
         "unique_hed"
       ],
       "ks_util_mastery": [
-        "unique_kvalim"
+        "unique_kvalim",
+        "unique_kerach"
       ],
       "ks_util_adaptation": [
         "unique_chosen"
@@ -3760,6 +4652,18 @@
       "generic_familiar": [
         "unique_chaver_neeman",
         "unique_kesher_nefesh"
+      ],
+      "generic_crit": [
+        "unique_zeev_afor"
+      ],
+      "generic_opener": [
+        "unique_gannav"
+      ],
+      "generic_bruiser": [
+        "unique_keren"
+      ],
+      "generic_main_tank": [
+        "unique_matzevah"
       ]
     },
     "legacy": [
