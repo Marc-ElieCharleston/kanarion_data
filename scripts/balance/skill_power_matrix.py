@@ -489,7 +489,10 @@ def build():
             for key in SOUFFLE_KEYS:
                 comp[sp["souffle_component"][key.rsplit("_", 1)[1]]] += \
                     comp.pop(key) * pts_per_souffle * sp["souffle_value_factor"]
-            powers.append(sum(comp.values()))
+            # math.fsum, not sum(): since Python 3.12 the builtin sum() of floats is compensated,
+            # so a total sitting on a rounding boundary came out 0.1 apart between 3.11 (CI) and
+            # 3.12+ and --check failed on one of them. fsum is exact on every version.
+            powers.append(math.fsum(comp.values()))
             comp1 = comp1 or comp
         dom = dominant(comp1)
         rl = role(s, palier, dom)
