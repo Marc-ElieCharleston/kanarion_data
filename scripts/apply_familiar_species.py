@@ -13,6 +13,12 @@
    to hp / mp / atk / mag / armor / magic_resist: the only stats the combat host applies from a
    familiar passive today.
 
+3. Body type (owner 2026-11-15, families and family passives dropped 2026-11-18: each animal
+   has its own skill, its species signature): config/familiar_families.json is the single source
+   of a family's BODY TYPE and gestures. The same pass checks the body_types field of
+   classes/familiar/skills.json against that file. No family passive: every species keeps the
+   stat passive of SPECIES_PASSIVE below.
+
 Usage:  python scripts/apply_familiar_species.py [--check]
 """
 import argparse
@@ -137,6 +143,40 @@ TIERS = [(1, 4.0), (20, 8.0), (50, 12.0), (100, 18.0)]  # (min familiar level, %
 STAT_FR = {"hp": "PV max", "atk": "attaque", "mag": "magie", "armor": "armure", "magic_resist": "résistance magique"}
 STAT_EN = {"hp": "max HP", "atk": "attack", "mag": "magic", "armor": "armor", "magic_resist": "magic resist"}
 STATS = ["hp", "mp", "atk", "mag", "armor", "magic_resist"]
+ROLES = {"attaque", "tank", "heal", "utilitaire"}
+
+
+def check_family_identity(families_doc, fams, skills, errors):
+    """config/familiar_families.json (body types) <-> entities/familiars.json <-> skills.json body_types."""
+    body_types = set(families_doc["_meta"]["body_types"])
+    families = families_doc["families"]
+    used = {f["monster_species"] for f in fams if f.get("monster_species")}
+    for fam in sorted(used - set(families)):
+        errors.append(f"famille sans entree dans config/familiar_families.json : {fam}")
+    for fam in sorted(set(families) - used):
+        errors.append(f"famille inconnue dans config/familiar_families.json : {fam}")
+    species_family = {f["species"]: f["monster_species"] for f in fams}
+    for fam, e in families.items():
+        if e.get("body") not in body_types:
+            errors.append(f"famille {fam} : corps inconnu {e.get('body')!r}")
+        for gone in ("family_passive", "wave"):
+            if gone in e:
+                errors.append(f"famille {fam} : champ {gone} retire (pas de passif de famille, 2026-11-18)")
+    for sp, body in families_doc.get("species_body", {}).items():
+        if sp not in species_family:
+            errors.append(f"species_body : espece inconnue {sp}")
+        if body not in body_types:
+            errors.append(f"species_body : corps inconnu {body!r} ({sp})")
+    for s in skills:
+        sid = s["id"]
+        if "family" in s:
+            errors.append(f"{sid} : champ family retire (pas de sort de famille, 2026-11-18)")
+        if "body_types" in s:
+            if s.get("role") not in ROLES:
+                errors.append(f"{sid} : body_types sur un sort hors du pool de role")
+            for b in s["body_types"]:
+                if b not in body_types:
+                    errors.append(f"{sid} : corps inconnu {b!r}")
 
 
 def load(rel):
@@ -156,7 +196,10 @@ def main():
     fams = load("entities/familiars.json")
     balance = load("config/familiar_balance.json")
     passives = load("classes/familiar/passives.json")
+    families_doc = load("config/familiar_families.json")
+    skills = load("classes/familiar/skills.json")["base_skills"]
     errors = []
+    check_family_identity(families_doc, fams["familiars"], skills, errors)
 
     # Role profiles: written once from the current data (identical inside a role), then source.
     if "role_profiles" not in balance:

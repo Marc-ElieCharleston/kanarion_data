@@ -352,6 +352,13 @@ def extract_all_skills(data):
 #   icon               -> icone de la signature cote client (sig_<template>)
 FAMILIAR_SIGNATURE_FIELDS = {"signature_template", "icon"}
 
+# Type de corps des compagnons (2026-11-15), champ des sorts de familier, autorise sur eux seuls
+# (source_scope FAMILIAR). Lu par services/familiar LoadoutRoller, jamais par le combat
+# (server-combat skill_schema_keys.hpp le classe en metadonnee) :
+#   body_types -> sort reserve a ces types de corps (bete, oiseau...) ; absent = sort neutre
+# Pas de sort de famille (Charleston 2026-11-18 : chaque animal a son propre sort).
+FAMILIAR_IDENTITY_FIELDS = {"body_types"}
+
 
 def validate_skill_fields(skill, file_path, errors, warnings):
     """Check that every field in a skill is in an allowed whitelist."""
@@ -370,6 +377,8 @@ def validate_skill_fields(skill, file_path, errors, warnings):
         if field in ALLOWED_METADATA_FIELDS:
             continue
         if skill.get("is_signature") and field in FAMILIAR_SIGNATURE_FIELDS:
+            continue
+        if skill.get("source_scope") == "FAMILIAR" and field in FAMILIAR_IDENTITY_FIELDS:
             continue
         if field in LEGACY_FIELDS_BLOCKED:
             errors.append(f"{file_path}: skill '{sid}' uses LEGACY field '{field}' — must be migrated to effects[]")
