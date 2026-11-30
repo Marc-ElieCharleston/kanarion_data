@@ -2714,6 +2714,20 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
         if not all(isinstance(entry.get(k), (int, float)) for k in ("x", "y")) \
                 or not isinstance(entry.get("range_px"), int) or entry["range_px"] < 1:
             errors.append("[tower.json] access.entry : x, y numeriques et range_px entier >= 1 attendus")
+    # Autres points d'entree (porte de la Tour d'Asher, 2026-11-30), facultatifs : le
+    # service dungeon refuse de demarrer sur les memes defauts.
+    others = rules["access"].get("other_entries", [])
+    if not isinstance(others, list):
+        errors.append("[tower.json] access.other_entries : liste attendue")
+        others = []
+    zones_text_o = (db / "world" / "zones.json").read_text(encoding="utf-8") if others else ""
+    for i, o in enumerate(others):
+        if not isinstance(o, dict) or not o.get("zone_id") \
+                or not all(isinstance(o.get(k), (int, float)) for k in ("x", "y")) \
+                or not isinstance(o.get("range_px"), int) or o["range_px"] < 1:
+            errors.append(f"[tower.json] access.other_entries[{i}] : zone_id, x, y numeriques et range_px entier >= 1 attendus")
+        elif f'"{o["zone_id"]}"' not in zones_text_o:
+            errors.append(f"[tower.json] access.other_entries[{i}].zone_id '{o['zone_id']}' : zone inconnue")
     rk = rules.get("ranking")
     if rk is not None:
         mh = rk.get("min_humans")
