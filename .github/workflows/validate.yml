@@ -350,6 +350,16 @@ jobs:
       - name: Verify rank-as-level texts are up to date
         run: python3 scripts/gen_rank_level_texts.py --check
 
+      # Report-only lints (added 2026-11-30). Without --strict both scripts always exit 0:
+      # these steps print their findings in the log and never fail the job. On the day they
+      # were added, --strict would have failed with 2415 hits (lint_descriptions) and 53 hits
+      # (lint_useless_level). Add --strict once the baseline is clean to make them gating.
+      - name: Lint skill descriptions (report only)
+        run: python3 scripts/lint_descriptions.py
+
+      - name: Lint useless skill levels (report only)
+        run: python3 scripts/lint_useless_level.py
+
       # 4. Schema version present
       - name: Verify schema_version exists
         run: |
