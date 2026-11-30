@@ -7946,6 +7946,229 @@
       },
       "_a_valider": "Niveau minimal 21 a valider : l'histoire s'arrete a la Taniere (15-20) ; l'aire de monstres du Bois Fletri est 25-35 en data (mz_bois_fletri_25_35) alors que le plan du 30/10 parle d'une zone 21-30. Recompense a valider : meme part d'un niveau que le lot 1 de l'acte II (850 XP / 60 or au niveau 13, plancher de l'aire des loups), recalee au niveau minimal 21 : XP x 2580/1020 (systems/progression.json, niveau 21->22 contre 13->14) = 2150 ; or x 5,81/3,34 (config/rewards.json base_gold, niveau 21 contre 13) = 105. Aucune regle de calibrage par tranche n'est en vigueur dans la data (la matrice du 17/10, 25 % de l'XP de la bande 20-40 par les quetes, reste une proposition). Relations Yselle / Milo / fournisseur : hypotheses narratives du document, a confirmer.",
       "_note": "Acte II lot 2, quete 08 (halte du Bois Fletri). Document V2 du proprietaire (30/10, Kanarion_Acte_II_Bois_Fletri_Quetes_06_08_FR_EN_V2.md), textes FR/EN tels quels. Prerequis q_act2_withered_woods (la replique de rendu d'Edran envoie vers Yselle), en parallele de q_act2_green_trees. Rendu a Yselle (donneuse). Le fournisseur n'est ni retrouve ni declare mort ; pas de bandits ici. Ne conditionne ni la quete d'Ezra ni le hameau."
+    },
+    {
+      "id": "q_act2_hamlet_01",
+      "type": "side",
+      "zone": "village",
+      "min_level": 25,
+      "title_fr": "Un chemin de traverse",
+      "title_en": "Off the Beaten Path",
+      "summary_fr": "Au détour d'un sentier de la forêt, Teren t'arrête à l'entrée d'un hameau. Il t'envoie te présenter à Maëlys.",
+      "summary_en": "Off a forest trail, Teren stops you at the edge of a hamlet. He sends you to introduce yourself to Maëlys.",
+      "dialogue_give_fr": "Hé, attends ! On voit pas souvent des gens ici.\nTu viens de Havreden ? Tu t'es perdu, ou tu cherchais le hameau ?\nVa voir Maëlys avant de t'installer. Elle aime savoir qui passe.",
+      "dialogue_give_en": "Hey, hold on! We don't get many visitors.\nFrom Havreden? Did you get lost, or were you looking for us?\nGo see Maëlys before settling in. She likes to know who comes through.",
+      "dialogue_progress_fr": "Maëlys est devant la maison commune.\nEt évite le jardin, les petits y jouent.",
+      "dialogue_progress_en": "Maëlys is outside the common house.\nAnd stay out of the garden. The little ones play there.",
+      "dialogue_complete_fr": "Alors, Maëlys t'a parlé ? Bon.\nDésolé pour l'accueil. On fait attention, ici.",
+      "dialogue_complete_en": "So, Maëlys spoke to you? Good.\nSorry about the welcome. We're careful out here.",
+      "npc_giver": "npc_hamlet_teren",
+      "objectives": [
+        {
+          "template": "talk_to_npc",
+          "npc_id": "npc_hamlet_maelys",
+          "count": 1,
+          "description_fr": "Parler à Teren puis à Maëlys.",
+          "description_en": "Speak to Teren, then Maëlys.",
+          "_note": "Maelys n'a pas de replique propre a cette etape dans le document. Pendant la 01, « Parler » a Maelys lui fait dire l'offre de q_act2_hamlet_02 (disponible des l'acceptation de la 01, drapeau hamlet_met_teren), et la fin de ce dialogue credite l'etape (main.gd _open_npc_dialogue notifie seulement si le PNJ a une ligne a dire). Rendu a Teren (donneur), qui dit la conclusion."
+        }
+      ],
+      "flags": [
+        "no_party_share"
+      ],
+      "sets_flags_on_accept": [
+        "hamlet_met_teren"
+      ],
+      "rewards": {
+        "xp": 900,
+        "gold": 65
+      },
+      "_a_valider": "Recompense a valider : methode des lots 1 et 2 de l'acte II (850 XP / 60 or au niveau 13), recalee au niveau minimal 25 = 3000 XP / 130 or pour une quete principale (xp_table 26 / xp_table 14, base_gold 25 / base_gold 13). Chaine annexe facultative : 900 XP / 65 or par quete de dialogue (un quart de niveau, moitie de l'or), 1800 XP / 130 or pour la recolte (03), soit 5400 XP sur la chaine (1,5 niveau au 25). Niveau minimal 25 a valider : plancher de mz_foret_sud_25_35, la foret de l'est que le carnet nomme « Foret Sud, hameau de Mournelle » ; si le hameau est pose en Foret Nord (12-26), descendre vers 20. Aucun prerequis : rencontre facultative, rien n'en depend (ni l'histoire principale ni Rochebourg).",
+      "_note": "Acte II, hameau cache, quete 01 (chaine annexe facultative, 5 quetes). Document du proprietaire Kanarion_Acte_II_Hameau_Cache_FR_EN.md (02/11), textes FR/EN tels quels (apostrophes typographiques remplacees par des droites, comme le reste de la data). Drapeau no_party_share : le document veut des quetes de dialogue non partageables. EFFET SEULEMENT quand le service quest l'a dans party_quest_excluded_flags (services/quest/config/quest.yaml, aujourd'hui tutorial,onboarding,tournament) : ligne back a ajouter. Drapeau d'histoire hamlet_met_teren pose a l'ACCEPTATION (sets_flags_on_accept) : ouvre la 02 chez Maelys sans attendre le rendu de la 01."
+    },
+    {
+      "id": "q_act2_hamlet_02",
+      "type": "side",
+      "zone": "village",
+      "min_level": 25,
+      "requires_flags": [
+        "hamlet_met_teren"
+      ],
+      "title_fr": "Une place au feu",
+      "title_en": "A Place by the Fire",
+      "summary_fr": "Maëlys veille sur le hameau. Ses habitants viennent de Havreden ou de Rochebourg ; elle te demande d'aller saluer les familles près des maisons.",
+      "summary_en": "Maëlys looks after the hamlet. Its people came from Havreden or Rochebourg; she asks you to say hello to the families by the houses.",
+      "dialogue_give_fr": "Teren t'a fait son numéro ? Bah, il fait ça avec tout le monde.\nCertains viennent de Havreden, d'autres de Rochebourg. On a fini par se retrouver ici.\nVa donc saluer les familles près des maisons. Dis-leur que je t'envoie.",
+      "dialogue_give_en": "Did Teren give you his usual speech? He does that to everyone.\nSome came from Havreden, others from Rochebourg. We ended up here together.\nGo say hello to the families by the houses. Tell them I sent you.",
+      "dialogue_progress_fr": "Tu as parlé aux familles ?\nÉcoute-les, c'est tout ce que je te demande.",
+      "dialogue_progress_en": "Have you spoken to the families?\nJust listen to them. That's all I ask.",
+      "dialogue_complete_fr": "Alors, tu as fait le tour ?\nTu vois, on n'est pas si sauvages que ça.",
+      "dialogue_complete_en": "So, met everyone?\nSee? We're not that unfriendly.",
+      "npc_giver": "npc_hamlet_maelys",
+      "objectives": [
+        {
+          "template": "talk_to_npc",
+          "npc_id": "npc_hamlet_father",
+          "count": 1,
+          "description_fr": "Parler aux deux parents du hameau puis revenir voir Maëlys.",
+          "description_en": "Speak to the two parents, then return to Maëlys.",
+          "_note": "Pere de famille. Sa bulle d'ambiance du document lui sert aussi d'accueil (greeting) : « Parler » dit une ligne et credite l'etape."
+        },
+        {
+          "template": "talk_to_npc",
+          "npc_id": "npc_hamlet_mother",
+          "count": 1,
+          "_description_a_fournir": "Le document ne donne qu'une phrase d'objectif pour les deux parents (portee par la premiere ligne). Sans description, le suivi affiche le libelle generique QUEST_OBJ_GENERIC (« Objectif en cours » / « Objective in progress »). Libelle court FR/EN a fournir si besoin.",
+          "_note": "Mere de famille, meme principe (bulle = accueil)."
+        }
+      ],
+      "objective_mode": "parallel",
+      "flags": [
+        "no_party_share"
+      ],
+      "rewards": {
+        "xp": 900,
+        "gold": 65
+      },
+      "_a_valider": "Recompense a valider : methode des lots 1 et 2 de l'acte II (850 XP / 60 or au niveau 13), recalee au niveau minimal 25 = 3000 XP / 130 or pour une quete principale (xp_table 26 / xp_table 14, base_gold 25 / base_gold 13). Chaine annexe facultative : 900 XP / 65 or par quete de dialogue (un quart de niveau, moitie de l'or), 1800 XP / 130 or pour la recolte (03), soit 5400 XP sur la chaine (1,5 niveau au 25). Niveau minimal 25 a valider : plancher de mz_foret_sud_25_35, la foret de l'est que le carnet nomme « Foret Sud, hameau de Mournelle » ; si le hameau est pose en Foret Nord (12-26), descendre vers 20. Ouverture par drapeau (requires_flags hamlet_met_teren, pose a l'acceptation de la 01) plutot que par la 01 rendue : la premiere conversation avec Maelys est cette offre, et elle credite l'etape de la 01.",
+      "_note": "Acte II, hameau cache, quete 02. Document du proprietaire Kanarion_Acte_II_Hameau_Cache_FR_EN.md (02/11), textes FR/EN tels quels (apostrophes typographiques remplacees par des droites, comme le reste de la data). Parents dans l'ordre libre (objective_mode parallel). Rendu a Maelys (donneuse). Drapeau no_party_share : le document veut des quetes de dialogue non partageables. EFFET SEULEMENT quand le service quest l'a dans party_quest_excluded_flags (services/quest/config/quest.yaml, aujourd'hui tutorial,onboarding,tournament) : ligne back a ajouter."
+    },
+    {
+      "id": "q_act2_hamlet_03",
+      "type": "side",
+      "zone": "village",
+      "min_level": 25,
+      "prerequisites": [
+        "q_act2_hamlet_02"
+      ],
+      "title_fr": "Les paniers de Liora",
+      "title_en": "Liora's Baskets",
+      "summary_fr": "Liora prépare les remèdes du hameau, pour les égratignures des enfants comme des adultes. Elle manque de plantes et te demande de lui en rapporter.",
+      "summary_en": "Liora makes the hamlet's remedies, for the children's scratches and the adults' too. She is running low on herbs and asks you to bring her some.",
+      "dialogue_give_fr": "Ah, tu tombes bien ! Je manque de plantes pour mes préparations.\nLes enfants reviennent couverts d'égratignures. Les adultes aussi, mais eux font semblant que non.\nTu peux m'en ramener quelques-unes ? Je t'indiquerai où chercher.",
+      "dialogue_give_en": "Oh, good timing! I'm running low on herbs.\nThe kids come back covered in scratches. So do the adults, but they pretend otherwise.\nCould you gather a few for me? I'll show you where to look.",
+      "dialogue_progress_fr": "Il m'en manque encore un peu.\nReste sur les sentiers, ça suffira.",
+      "dialogue_progress_en": "I'm still short a few.\nStick to the paths. That'll do.",
+      "dialogue_complete_fr": "Parfait, merci !\nTu veux rire ? Teren vient chercher une pommade deux fois par semaine, mais il veut que ça reste entre nous.",
+      "dialogue_complete_en": "Perfect, thanks!\nWant to hear something funny? Teren comes for ointment twice a week, but wants it kept between us.",
+      "npc_giver": "npc_hamlet_liora",
+      "objectives": [
+        {
+          "template": "deliver_item",
+          "npc_id": "npc_hamlet_liora",
+          "item_id": "mat_herb_sauge",
+          "count": 5,
+          "description_fr": "Rapporter des plantes à Liora.",
+          "description_en": "Bring herbs to Liora.",
+          "_note": "Plantes REELLEMENT recoltables, rien d'invente : Sauge de Havreden (items/profession_recipes.json, herbe de rang 1, gather_level 0), carres d'herbes (herb_patch) poses par le serveur dans les aires dont le niveau max est <= 20 (world/gather_nodes.json, rang = plafond(max / 20)). Herboriste niveau 0 + faucille de rang I (maitresse herboriste a Havreden) ; materiau echangeable. Pres du hameau (aires 12-26 ou 25-35) les points sont de RANG 2 (Clair-de-pre, metier niveau 20 et faucille de rang II vendue seulement a Rochebourg) : les exiger bloquerait presque tous les joueurs. deliver_item : au « Parler » chez Liora, le serveur retire les 5 herbes en une transaction (sinon QUEST_ITEMS_MISSING)."
+        }
+      ],
+      "rewards": {
+        "xp": 1800,
+        "gold": 130
+      },
+      "_a_valider": "Recompense a valider : methode des lots 1 et 2 de l'acte II (850 XP / 60 or au niveau 13), recalee au niveau minimal 25 = 3000 XP / 130 or pour une quete principale (xp_table 26 / xp_table 14, base_gold 25 / base_gold 13). Chaine annexe facultative : 900 XP / 65 or par quete de dialogue (un quart de niveau, moitie de l'or), 1800 XP / 130 or pour la recolte (03), soit 5400 XP sur la chaine (1,5 niveau au 25). Niveau minimal 25 a valider : plancher de mz_foret_sud_25_35, la foret de l'est que le carnet nomme « Foret Sud, hameau de Mournelle » ; si le hameau est pose en Foret Nord (12-26), descendre vers 20. Objet (mat_herb_sauge) et quantite (5 pour « quelques-unes ») a valider ; « Je t'indiquerai ou chercher » : aucun indice de carte ajoute.",
+      "_note": "Acte II, hameau cache, quete 03. Document du proprietaire Kanarion_Acte_II_Hameau_Cache_FR_EN.md (02/11), textes FR/EN tels quels (apostrophes typographiques remplacees par des droites, comme le reste de la data). Prerequis : la 02. Ne conditionne PAS la suite (04 et 05 dependent de la 02 et de la 04) : un joueur sans faucille ne bloque pas la chaine. Rendu a Liora (donneuse). Partage au groupe laisse ouvert (quete de recolte, pas de dialogue)."
+    },
+    {
+      "id": "q_act2_hamlet_04",
+      "type": "side",
+      "zone": "village",
+      "min_level": 25,
+      "prerequisites": [
+        "q_act2_hamlet_02"
+      ],
+      "title_fr": "Quelqu'un sur le sentier",
+      "title_en": "Someone on the Path",
+      "summary_fr": "Liora a aperçu un voyageur blessé près du vieux chemin. Teren se méfie des inconnus et veut savoir exactement ce qu'elle a vu.",
+      "summary_en": "Liora spotted an injured traveler near the old path. Teren is wary of strangers and wants to know exactly what she saw.",
+      "dialogue_give_fr": "Liora a vu un voyageur blessé près du vieux chemin.\nJe sais, ça paraît dur, mais on ne peut pas ouvrir à n'importe qui. Il y a des enfants ici.\nVa lui parler. J'aimerais savoir ce qu'elle a vu exactement.",
+      "dialogue_give_en": "Liora spotted an injured traveler near the old path.\nI know it sounds harsh, but we can't let just anyone in. There are children here.\nTalk to her. I want to know exactly what she saw.",
+      "dialogue_progress_fr": "Liora est près du jardin.\nJe veux juste être sûr qu'on ne prend pas de risque inutile.",
+      "dialogue_progress_en": "Liora is by the garden.\nI just want to make sure we're not taking unnecessary risks.",
+      "dialogue_complete_fr": "Bon. Liora lui portera de quoi tenir.\nMoi, je garderai un œil sur le sentier. Ça me paraît raisonnable.",
+      "dialogue_complete_en": "Right. Liora will bring them some supplies.\nI'll keep an eye on the path. Seems fair to me.",
+      "npc_giver": "npc_hamlet_teren",
+      "objectives": [
+        {
+          "template": "talk_to_npc",
+          "npc_id": "npc_hamlet_liora",
+          "count": 1,
+          "description_fr": "Parler à Liora puis à Teren.",
+          "description_en": "Speak to Liora, then Teren.",
+          "_note": "Replique d'etape : entities/npcs.json npc_hamlet_liora dialogues.q_act2_hamlet_04_obj_0, BROUILLON (le document ne dit pas ce que Liora a vu). Sans ligne, l'etape ne se validerait pas une fois la 03 rendue."
+        }
+      ],
+      "flags": [
+        "no_party_share"
+      ],
+      "rewards": {
+        "xp": 900,
+        "gold": 65
+      },
+      "_a_valider": "Recompense a valider : methode des lots 1 et 2 de l'acte II (850 XP / 60 or au niveau 13), recalee au niveau minimal 25 = 3000 XP / 130 or pour une quete principale (xp_table 26 / xp_table 14, base_gold 25 / base_gold 13). Chaine annexe facultative : 900 XP / 65 or par quete de dialogue (un quart de niveau, moitie de l'or), 1800 XP / 130 or pour la recolte (03), soit 5400 XP sur la chaine (1,5 niveau au 25). Niveau minimal 25 a valider : plancher de mz_foret_sud_25_35, la foret de l'est que le carnet nomme « Foret Sud, hameau de Mournelle » ; si le hameau est pose en Foret Nord (12-26), descendre vers 20. Prerequis la 02 et non la 03, pour que la recolte ne bloque jamais la suite. Replique de Liora a l'etape : brouillon a remplacer.",
+      "_note": "Acte II, hameau cache, quete 04. Document du proprietaire Kanarion_Acte_II_Hameau_Cache_FR_EN.md (02/11), textes FR/EN tels quels (apostrophes typographiques remplacees par des droites, comme le reste de la data). Donneur Teren (le dialogue d'offre et la conclusion sont les siens), rendu a Teren. Le voyageur blesse est seulement evoque : ni PNJ, ni scene, ni escorte. Drapeau no_party_share : le document veut des quetes de dialogue non partageables. EFFET SEULEMENT quand le service quest l'a dans party_quest_excluded_flags (services/quest/config/quest.yaml, aujourd'hui tutorial,onboarding,tournament) : ligne back a ajouter."
+    },
+    {
+      "id": "q_act2_hamlet_05",
+      "type": "side",
+      "zone": "village",
+      "min_level": 25,
+      "prerequisites": [
+        "q_act2_hamlet_04"
+      ],
+      "title_fr": "La porte entrouverte",
+      "title_en": "The Door Left Open",
+      "summary_fr": "Teren voudrait fermer le passage, Liora veut aider le voyageur. Maëlys écoute les deux et te demande ce que tu ferais à leur place.",
+      "summary_en": "Teren wants to close the path, Liora wants to help the traveler. Maëlys listens to both and asks what you would do.",
+      "dialogue_give_fr": "Teren voudrait fermer le passage. Liora veut aider ce voyageur.\nLes deux ont leurs raisons... On a quitté les villes pour avoir la paix, pas pour se disputer tous les jours.\nEt toi, tu ferais quoi ?",
+      "dialogue_give_en": "Teren wants to close the path. Liora wants to help the traveler.\nThey both have their reasons... We left the towns for some peace, not to argue every day.\nWhat would you do?",
+      "dialogue_progress_fr": "Alors, tu en penses quoi ?\nJe ne te demande pas de décider pour nous.",
+      "dialogue_progress_en": "So, what do you think?\nI'm not asking you to decide for us.",
+      "dialogue_complete_fr": "Merci. Je vais en reparler avec eux.\nSi tu repasses, viens manger un morceau. On cuisine toujours trop.",
+      "dialogue_complete_en": "Thanks. I'll talk it over with them.\nIf you come back, stay for a bite. We always cook too much.",
+      "npc_giver": "npc_hamlet_maelys",
+      "objectives": [
+        {
+          "template": "talk_to_npc",
+          "npc_id": "npc_hamlet_maelys",
+          "count": 1,
+          "description_fr": "Donner ton avis à Maëlys.",
+          "description_en": "Tell Maëlys what you think.",
+          "_note": "Etape sur la donneuse elle-meme (comme q_havreden_arrivee chez Tobin) : la conversation suivante la credite, la reponse se donne au rendu (moral_choice)."
+        }
+      ],
+      "flags": [
+        "no_party_share"
+      ],
+      "moral_choice": {
+        "moment": "on_completion",
+        "description_fr": "Et toi, tu ferais quoi ?",
+        "description_en": "What would you do?",
+        "choice_a": {
+          "label_fr": "On peut l'aider sans le faire entrer.",
+          "label_en": "We can help without letting them in.",
+          "outcome_fr": "Hmm... Oui. Ça peut être un début.",
+          "outcome_en": "Hmm... Yes. That could be a start.",
+          "stat": "compassion",
+          "value": 1
+        },
+        "choice_b": {
+          "label_fr": "On devrait au moins écouter ce qu'il a à dire.",
+          "label_en": "We should at least hear what they have to say.",
+          "outcome_fr": "Tu as peut-être raison. J'irai lui parler.",
+          "outcome_en": "You may be right. I'll go speak to them.",
+          "stat": "compassion",
+          "value": 1
+        },
+        "_note": "Choix purement narratif du document : deux reponses, une seule validation, meme recompense, aucun drapeau d'histoire (pas de sets_flags), aucun changement du monde. Le serveur exige une stat et value >= 1 par reponse (moral_rules.hpp) : la MEME (compassion +1) aux deux, compteur cache character_moral_counters qu'aucun systeme ne lit aujourd'hui. Mise en situation = derniere ligne de l'offre de Maelys. Ordre d'affichage du client : dialogue_complete puis le bouton Rendre, qui ouvre ce choix, donc Maelys remercie avant la reponse (a verifier en jeu)."
+      },
+      "rewards": {
+        "xp": 900,
+        "gold": 65
+      },
+      "_a_valider": "Recompense a valider : methode des lots 1 et 2 de l'acte II (850 XP / 60 or au niveau 13), recalee au niveau minimal 25 = 3000 XP / 130 or pour une quete principale (xp_table 26 / xp_table 14, base_gold 25 / base_gold 13). Chaine annexe facultative : 900 XP / 65 or par quete de dialogue (un quart de niveau, moitie de l'or), 1800 XP / 130 or pour la recolte (03), soit 5400 XP sur la chaine (1,5 niveau au 25). Niveau minimal 25 a valider : plancher de mz_foret_sud_25_35, la foret de l'est que le carnet nomme « Foret Sud, hameau de Mournelle » ; si le hameau est pose en Foret Nord (12-26), descendre vers 20. Compteur moral identique aux deux reponses (contrainte serveur).",
+      "_note": "Acte II, hameau cache, quete 05, fin de la chaine. Document du proprietaire Kanarion_Acte_II_Hameau_Cache_FR_EN.md (02/11), textes FR/EN tels quels (apostrophes typographiques remplacees par des droites, comme le reste de la data). Rendu a Maelys (donneuse). Le joueur ne tranche pas le destin du hameau. Apres le hameau, l'acte II reprend sur la route des bandits sans dependre de cette chaine. Drapeau no_party_share : le document veut des quetes de dialogue non partageables. EFFET SEULEMENT quand le service quest l'a dans party_quest_excluded_flags (services/quest/config/quest.yaml, aujourd'hui tutorial,onboarding,tournament) : ligne back a ajouter."
     }
   ],
   "_summary": {
