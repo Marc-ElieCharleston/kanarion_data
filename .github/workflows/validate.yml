@@ -178,6 +178,13 @@ jobs:
           for skill in ms_data.get("basic_skills", []):
               if isinstance(skill, dict) and "id" in skill:
                   monster_skill_ids.add(skill["id"])
+          # role_basic_skills: {role: [skill, ...]} (plus a "_note" string). The combat server
+          # loads this section too (server-combat content_loader.cpp, load_monster_skills).
+          for role_skills in ms_data.get("role_basic_skills", {}).values():
+              if isinstance(role_skills, list):
+                  for skill in role_skills:
+                      if isinstance(skill, dict) and "id" in skill:
+                          monster_skill_ids.add(skill["id"])
           for arch_data in ms_data.get("archetype_skills", {}).values():
               if isinstance(arch_data, dict):
                   for skill in arch_data.get("pool", []):
@@ -196,10 +203,11 @@ jobs:
                   if sid not in all_skill_ids:
                       errors.append(f"monsters.json: monster '{mid}' references unknown skill '{sid}'")
 
-          # Validate: every monster has at least 1 skill
+          # Validate: every monster has at least 1 skill. An inert target ("inert": true,
+          # the training dummy) has no AI and no attack: an empty kit is its contract.
           for m in monsters.get("monsters", []):
               mid = m.get("id", "?")
-              if not m.get("skills"):
+              if not m.get("skills") and m.get("inert") is not True:
                   errors.append(f"monsters.json: monster '{mid}' has no skills assigned")
 
           # ===== NEW: ai_role must exist in monster_ai.json =====
@@ -341,6 +349,16 @@ jobs:
       # tranche (ou de nouveau un rang romain) fait echouer le controle.
       - name: Verify rank-as-level texts are up to date
         run: python3 scripts/gen_rank_level_texts.py --check
+
+      # Report-only lints (added 2026-11-30). Without --strict both scripts always exit 0:
+      # these steps print their findings in the log and never fail the job. On the day they
+      # were added, --strict would have failed with 2415 hits (lint_descriptions) and 53 hits
+      # (lint_useless_level). Add --strict once the baseline is clean to make them gating.
+      - name: Lint skill descriptions (report only)
+        run: python3 scripts/lint_descriptions.py
+
+      - name: Lint useless skill levels (report only)
+        run: python3 scripts/lint_useless_level.py
 
       # 4. Schema version present
       - name: Verify schema_version exists
