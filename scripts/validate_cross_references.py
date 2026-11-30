@@ -4148,6 +4148,67 @@ def validate_rank_milestones(db: Path) -> list:
     return errors
 
 
+def validate_world_bosses(db: Path) -> list:
+    """world/world_bosses.json (boss de monde a barre commune, 2026-11-30).
+
+    Meme contrat que le lecteur serveur shared/gameplay/world_boss_rules.hpp (presence et
+    combat refusent la meme chose) + les renvois : zone dans world/zones.json, monstre
+    d'instance dans entities/monsters.json. Fichier absent = aucun boss de monde.
+    """
+    path = db / "world" / "world_bosses.json"
+    if not path.exists():
+        return []
+    errors = []
+    data = load_json(path)
+    bosses = data.get("bosses")
+    if not isinstance(bosses, list):
+        return ["world_bosses.json: 'bosses' must be a list"]
+    zones = {z.get("id") for z in load_json(db / "world" / "zones.json").get("zones", [])}
+    monsters_doc = load_json(db / "entities" / "monsters.json")
+    monsters = monsters_doc.get("monsters", monsters_doc) if isinstance(monsters_doc, dict) else monsters_doc
+    monster_ids = {m.get("id") for m in monsters if isinstance(m, dict)}
+    seen = set()
+
+    def num(o, k, lo, hi, integer, where):
+        v = o.get(k) if isinstance(o, dict) else None
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or (integer and not isinstance(v, int)):
+            errors.append(f"{where}.{k}: {'integer' if integer else 'number'} expected")
+        elif not (lo <= v <= hi):
+            errors.append(f"{where}.{k}: {v} outside [{lo}, {hi}]")
+
+    for b in bosses:
+        bid = b.get("id", "") if isinstance(b, dict) else ""
+        w = f"world_bosses[{bid or '?'}]"
+        if not isinstance(b, dict) or not bid.startswith("wb_"):
+            errors.append(f"{w}: id must start with wb_")
+            continue
+        if bid in seen:
+            errors.append(f"{w}: duplicate id")
+        seen.add(bid)
+        for k in ("name_fr", "name_en"):
+            if not isinstance(b.get(k), str) or not b.get(k):
+                errors.append(f"{w}.{k}: non-empty text expected")
+        world = b.get("world", {})
+        if world.get("zone_id") not in zones:
+            errors.append(f"{w}.world.zone_id: '{world.get('zone_id')}' not in world/zones.json")
+        pos = world.get("position")
+        if not (isinstance(pos, list) and len(pos) == 2 and all(isinstance(p, (int, float)) for p in pos)):
+            errors.append(f"{w}.world.position: [x, y] expected")
+        num(world, "display_scale", 1, 8, True, f"{w}.world")
+        inst = b.get("instance", {})
+        if inst.get("monster_id") not in monster_ids:
+            errors.append(f"{w}.instance.monster_id: '{inst.get('monster_id')}' not in entities/monsters.json")
+        num(inst, "level", 1, 100, True, f"{w}.instance")
+        num(inst, "star_level", 0, 5, True, f"{w}.instance")
+        num(inst, "hp_multiplier", 0.1, 50, False, f"{w}.instance")
+        num(inst, "atk_multiplier", 0.1, 50, False, f"{w}.instance")
+        num(b, "shared_hp", 1, 10 ** 12, True, w)
+        num(b, "max_duration_hours", 1, 24 * 30, True, w)
+        if b.get("conditions") != {}:
+            errors.append(f"{w}.conditions: must be {{}} (admin launch only) until spawn conditions are coded")
+    return errors
+
+
 def main():
     # Find database root
     db_root = os.environ.get("DB_ROOT", "")
@@ -4349,6 +4410,11 @@ def main():
 
     print("[12d/12] Validating the Rift Tower (pools, guardians, keys, floors)...")
     errs = validate_tower(db, all_item_ids)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12wb/12] Validating world bosses (world/world_bosses.json)...")
+    errs = validate_world_bosses(db)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
