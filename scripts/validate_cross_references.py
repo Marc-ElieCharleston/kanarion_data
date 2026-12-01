@@ -3791,6 +3791,71 @@ def validate_build_pages(db: Path) -> list:
     return errors
 
 
+def validate_daily_rewards(db: Path, all_item_ids: set) -> list:
+    """systems/daily_rewards.json (cadeaux quotidiens, economy) : cases 1..28, paliers croissants,
+    objets connus, raretes d'empreinte existantes, grants de types connus."""
+    path = db / "systems" / "daily_rewards.json"
+    if not path.exists():
+        return []  # absent = cadeaux fermes (economy repond SERVICE_UNAVAILABLE)
+    d = load_json(path)
+    errors = []
+    traces = load_json(db / "items" / "consumables.json").get("familiar_traces", [])
+    rarities = {t.get("trace_rarity") for t in traces if not t.get("quest_step_only")}
+    known = {"gold", "item", "item_choice", "diamonds", "familiar_imprint"}
+
+    def check_grants(where, grants):
+        if not isinstance(grants, list) or not grants:
+            errors.append(f"[daily_rewards.json] {where} : grants vide ou absent")
+            return
+        for g in grants:
+            t = g.get("type")
+            if t not in known:
+                errors.append(f"[daily_rewards.json] {where} : type inconnu {t!r}")
+            elif t in ("gold", "diamonds"):
+                if not (isinstance(g.get("amount"), int) and g["amount"] > 0):
+                    errors.append(f"[daily_rewards.json] {where} : {t}.amount doit etre un entier > 0")
+            elif t == "item":
+                if g.get("item_id") not in all_item_ids:
+                    errors.append(f"[daily_rewards.json] {where} : objet inconnu {g.get('item_id')!r}")
+                if not (isinstance(g.get("quantity"), int) and g["quantity"] > 0):
+                    errors.append(f"[daily_rewards.json] {where} : quantity doit etre un entier > 0")
+            elif t == "item_choice":
+                ids = g.get("item_ids")
+                if not isinstance(ids, list) or not ids:
+                    errors.append(f"[daily_rewards.json] {where} : item_ids vide")
+                else:
+                    for i in ids:
+                        if i not in all_item_ids:
+                            errors.append(f"[daily_rewards.json] {where} : objet inconnu {i!r}")
+                if not (isinstance(g.get("quantity"), int) and g["quantity"] > 0):
+                    errors.append(f"[daily_rewards.json] {where} : quantity doit etre un entier > 0")
+            elif t == "familiar_imprint":
+                if g.get("rarity") not in rarities:
+                    errors.append(f"[daily_rewards.json] {where} : aucune empreinte de rarete {g.get('rarity')!r}")
+
+    cal = d.get("calendar", {})
+    n = cal.get("days")
+    if n != 28:
+        errors.append(f"[daily_rewards.json] calendar.days doit valoir 28 ({n!r})")
+    tables = [("default", cal.get("default", []))] + [(k, v) for k, v in (cal.get("overrides") or {}).items()]
+    for name, table in tables:
+        days = [e.get("day") for e in table]
+        if days != list(range(1, 29)):
+            errors.append(f"[daily_rewards.json] calendar.{name} : les cases doivent etre 1..28 dans l'ordre")
+        for e in table:
+            check_grants(f"calendar.{name} case {e.get('day')}", e.get("grants"))
+    prev = 0
+    for i, t in enumerate(d.get("playtime", {}).get("tiers", []), start=1):
+        if t.get("tier") != i or not (isinstance(t.get("minutes"), int) and t["minutes"] > prev):
+            errors.append(f"[daily_rewards.json] playtime.tiers[{i}] : tier {i} et minutes croissantes attendus")
+        prev = t.get("minutes") if isinstance(t.get("minutes"), int) else prev
+        check_grants(f"playtime palier {t.get('tier')}", t.get("grants"))
+    r = d.get("reset", {})
+    if not (isinstance(r.get("hour"), int) and 0 <= r["hour"] <= 23) or not r.get("timezone"):
+        errors.append("[daily_rewards.json] reset.hour (0..23) et reset.timezone requis")
+    return errors
+
+
 def validate_koro_equipment(db: Path) -> list:
     """systems/koro.json equipment owns the number of Koro cards and their unlock levels."""
     eq = load_json(db / "systems" / "koro.json").get("equipment")
@@ -4604,6 +4669,11 @@ def main():
 
     print("[12z/12] Validating build pages (prices, cooldown, page bounds)...")
     errs = validate_build_pages(db)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12zz/12] Validating daily rewards (calendar 1..28, playtime tiers, item ids, imprint rarities)...")
+    errs = validate_daily_rewards(db, all_item_ids)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
