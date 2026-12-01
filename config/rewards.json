@@ -532,7 +532,20 @@
       "_fissure_2026_11_29": "Paliers des donjons ouverts (fissure_1 Histoire, fissure_2 Normal, fissure_3 Difficile), decision Charleston du 2026-11-29 : x2 constant sur Normal et Difficile, Histoire neutre. Sans ces clefs ils retombaient a 1.0 (perte de x2,2 et x2,8 de dungeon_difficulty, oubli de la refonte du butin).",
       "fissure_1": 1.0,
       "fissure_2": 2.0,
-      "fissure_3": 2.0
+      "fissure_3": 2.0,
+      "_tower_2026_11_30": "Tour (Charleston 2026-11-30, A VALIDER, reglable ici). Les salles de la Tour n ont ni dungeon_id ni palier de donjon : elles payaient open_world 1.0, alors que les donjons ont x1.2 a x2.2. Apres la refonte du 29/11 (presence x1.5 et group_size retires, rarity_tier_bonus 1 -> 0), la part des combats de gardien (etage 25+) avec au moins une piece d equipement est tombee de 44 % a 19 %. tower = tout etage sans gardien, tower_guardian = etage de gardien de palier (tous les guardian_every etages, systems/tower.json), alignes sur le haut des donjons. Lu par server-combat (tower_room.cpp fight_loot_place -> LootContext.place_tier -> loot_roller.cpp fight_dungeon_mult). Clef absente = 1.0. Ne touche ni l XP, ni l or, ni le butin par monstre, ni le coffre de palier (items/loot_tables.json tower_chest, multiplie par fight_loot.tower_chest depuis le 30/11).",
+      "tower": 1.8,
+      "tower_guardian": 2.2
+    },
+    "tower_item_level": {
+      "_decision": "Charleston 2026-11-30 (A VALIDER) : niveau du butin rare par combat dans la Tour = base + per_floor x etage, plafonne au niveau d objet maximal (items/equipment_scaling.json, dernier palier : 100). Regle : la Tour commence au niveau 60 et l etage 20 et au-dela donne des objets de niveau 81 et plus (palier le plus haut, _b5). base 61 : etage 0 = 61, 10 = 71, 20 = 81, 25 = 86, 40 et plus = 100. Avant, le niveau des objets etait celui du monstre le plus haut (systems/tower.json difficulty : 61 + 5 par palier de 5 etages, donc 76 a l etage 20, 81 seulement a partir de l etage 21). Le combat garde le MAXIMUM des deux : la regle ne baisse jamais un niveau. Concerne equipement, panoplie, uniques, pierres et keystones par combat (rang, rarete, niveau de la piece) ; ni l XP, ni l or, ni le butin par monstre. Bloc absent = niveau du monstre, comme avant. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp tower_item_level).",
+      "base": 61,
+      "per_floor": 1
+    },
+    "tower_chest": {
+      "_decision": "Charleston 2026-11-30 (A VALIDER) : le coffre de palier de la Tour donne tout le butin du jeu (items/loot_tables.json tower_chest.gear). Multiplicateurs des chances de base par combat (items/loot_tables.json) pour chaque passe du coffre, a la place des etoiles et du palier de donjon d un combat : drop_chance pour equipement, panoplie, keystone, pierres, grimoires et cartes Koro, unique_chance pour les uniques (toujours plafonnes par unique_drops.max_drop_chance, 0,4 % par passe). Valeurs proposees : x3 et x6, soit pour une passe au niveau 81-100 : equipement 36 %, panoplie 4,5 %, keystone 1,2 %, unique 0,3 %. Plafonnes par global_cap. Bloc absent = le coffre ne donne aucun equipement (le combat refuse la demande). Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_tower_chest_gear).",
+      "drop_chance": 3.0,
+      "unique_chance": 6.0
     },
     "_supprime_2026_11_29": {
       "presence": "SUPPRIME (Charleston 2026-11-29). Les etoiles FABRIQUENT les elites : systems/encounter_stars.json donne elite_chance 0 % de 0 a 2 etoiles, 10 % a 3, 20 % a 4 et 100 % a 5, et boss_chance 100 % a 5. La presence d un elite n etait donc pas une information de plus, c etait la meme difficulte payee une deuxieme fois apres stars.drop_chance, et une troisieme via equipment_drops.rarity_tier_bonus_if_elite_or_boss. A 5 etoiles ce n etait meme plus une variable : un x1.5 et un +1 palier de rarete caches dans tous les combats. Les etoiles portent seules la difficulte, et ce sont elles que le joueur voit avant d engager.",
