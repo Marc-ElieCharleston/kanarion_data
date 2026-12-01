@@ -184,3 +184,65 @@ Ce qu'un joueur encaisse selon sa RM (penetration 25, donc RM utile = RM x 0,75)
   a revoir si on ouvre l'allocation directe ;
 - une stat plate anti-grignotage, seulement avec un plancher, et seulement apres les trois points
   ci-dessus.
+
+## 8. Les invocations, audit du 2026-12-01 : le Golem de forge est hors echelle
+
+Une invocation frappe avec le `StatsComponent` de son proprietaire
+(`room_invocations.cpp` `apply_invocation_effect`) : son coup passe par la chaine offensive
+COMPLETE du lanceur, crit, `crit_dmg` et `damage_percent` compris, et ses degats sont credites au
+lanceur. `overrides.is_aoe` ne reduit QUE le vol de vie (x0,33), jamais les degats. Il n'y a donc
+aucune penalite de zone sur une invocation.
+
+Coefficient total de chaque invocation sur sa duree de vie (coefficient par coup x nombre de coups) :
+
+| invocation | par coup | coups | total | recharge |
+|---|---|---|---|---|
+| **Golem de forge** (Forgemaster) | **600 %** | 15 | **9 000 %** | 180 s, 0 Souffle |
+| Gelee d'ectoplasme (Summoner, rang 10) | 60 % | 10 | 600 % | 30 s |
+| Loup d'echo (Summoner, rang 10) | 80 % | 6 | 480 % | 30 s |
+| Gardien de l'Abysse (Summoner, rang 10) | 70 % | 6 | 420 % | 45 s |
+| Loup de la meute (familier) | 40 % | 5 | 200 % | 18 s |
+| Tornade de glace | 18 % | 8 | 144 % | sort de boss |
+| Baril de poudre, Marmite, Orbe, Faucon | 15 a 120 % | 1 a 8 | 120 % | 240 s |
+
+Pour comparaison, le plus gros coefficient de SORT du jeu est 714 % (Tir d'execution au rang 10),
+une fois. Le golem en fait **douze fois plus en un seul lancer**, gratuitement.
+
+**Pourquoi : les 600 % sont un INSTANTANE, pas une formule** (decision du 2026-11-30, note
+`_pourquoi` du gabarit). Charleston voulait que la frappe du golem vaille l'ARMURE du Forgemaster.
+Les deux clefs necessaires n'existent pas (`effect.damage.scaling_stat: "armor"` et
+`body.owner_armor_percent`), donc les chiffres ont ete cales sur le build mesure de Smither
+(atk 0 / def 198, donc ATK 78) : 600 % x 78 = 468, soit son armure de 466. Mais le gabarit lit
+l'**ATK**, et le coefficient reste a 600 % pour tout le monde :
+
+| ATK du Forgemaster | par coup | sur crit x1,5 | total 15 coups |
+|---|---|---|---|
+| 78 (Smither, le point de calage) | 468 | 702 | 7 020 |
+| 200 | 1 200 | 1 800 | 18 000 |
+| 400 | 2 400 | 3 600 | 36 000 |
+| 700 | 4 200 | 6 300 | 63 000 |
+| 1 000 | 6 000 | 9 000 | 90 000 |
+
+Avec la chaine offensive complete (crit x3 et `damage_percent` x3), **un seul coup de golem
+atteint 54 000** a 1 000 ATQ. Un coup de golem peut donc a lui seul expliquer une capture de crit a
+31 500 (ATQ 700 x 600 % x crit 3,0 x dp 2,5 = 31 500).
+
+Rapporte au temps : 9 000 % sur les 30 s de vie du golem, soit 300 % d'ATQ par seconde, quand le
+lanceur lui-meme fait environ 50 % par seconde en attaque de base. **Le golem vaut six fois son
+proprietaire**, et il est quasiment intuable (169 % des PV max du lanceur derriere l'armure heritee).
+
+**Le correctif est celui que la note du 30/11 annoncait deja**, et il n'est PAS un nerf de degats au
+sens de la regle : il rend au golem l'intention d'origine et supprime une mise a l'echelle que
+personne n'a decidee.
+
+1. poser `effect.damage.scaling_stat: "armor"` (environ 3 lignes ; `room_invocations.cpp` fait deja
+   la meme substitution pour le Loup d'echo) et `scaling_percent: 100` : la frappe vaut l'armure du
+   Forgemaster, pour tout build, comme voulu ;
+2. poser `body.owner_armor_percent` (environ 5 lignes) a 500 et retirer les 169 % de PV max.
+
+En attendant, tout point mis en ATK par un Forgemaster multiplie son golem par six.
+
+**Deuxieme point, plus petit mais reel :** `body.inherit_owner_stats` copie le `StatsComponent`
+du lanceur **fige a la pose**. Un joueur qui empile ses buffs puis pose son invocation garde un
+corps buffe pendant toute sa duree, meme apres l'expiration des buffs. Concerne l'Egide, le Golem,
+la Gelee, le Loup et le Gardien de l'Abysse.
