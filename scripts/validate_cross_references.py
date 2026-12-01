@@ -2779,6 +2779,47 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
         for it in t.get("items", []):
             if it.get("id") not in all_item_ids or not isinstance(it.get("qty"), int) or it["qty"] < 1:
                 errors.append(f"[tower.json] weekly.chest seuil {fl} : objet inconnu ou quantite invalide {it}")
+    # Bonus du classement de la semaine (Charleston 01/12), lu par le service dungeon
+    # (TowerRules::parse_infinite, memes refus).
+    rr = wk.get("ranking_rewards")
+    if rr is not None:
+        tag = "[tower.json] weekly.ranking_rewards"
+        if not isinstance(rr.get("enabled"), bool):
+            errors.append(f"{tag}.enabled : booleen attendu")
+        ph = rr.get("payout_hour")
+        if not isinstance(ph, int) or not reset.get("hour", 0) < ph <= 23 or ph == 2:
+            errors.append(f"{tag}.payout_hour={ph!r} : entier apres weekly.reset.hour, <= 23, hors 2 h")
+        if not re.fullmatch(r"\d{4}-W(0[1-9]|[1-4]\d|5[0-3])", str(rr.get("from_week", ""))):
+            errors.append(f"{tag}.from_week : 'YYYY-Www' attendu")
+        mf = rr.get("min_floors_climbed")
+        if not isinstance(mf, int) or mf < 1:
+            errors.append(f"{tag}.min_floors_climbed : entier >= 1 attendu")
+        prev_rank = 0
+        for b in rr.get("bands", []):
+            rm = b.get("rank_max")
+            if not isinstance(rm, int) or rm <= prev_rank:
+                errors.append(f"{tag}.bands : rank_max strictement croissants attendus ({rm!r})")
+            prev_rank = rm if isinstance(rm, int) else prev_rank
+            for k in ("tower_tokens", "gold"):
+                if not isinstance(b.get(k, 0), int) or b.get(k, 0) < 0:
+                    errors.append(f"{tag}.bands rang {rm} : {k} entier >= 0 attendu")
+        if not rr.get("bands"):
+            errors.append(f"{tag}.bands : au moins une tranche attendue")
+        prev_floor = 0
+        for line in rr.get("items_by_floor", []):
+            mfl = line.get("min_floor")
+            if not isinstance(mfl, int) or mfl <= prev_floor:
+                errors.append(f"{tag}.items_by_floor : min_floor strictement croissants attendus ({mfl!r})")
+            prev_floor = mfl if isinstance(mfl, int) else prev_floor
+            for it in line.get("items", []):
+                if it.get("id") not in all_item_ids or not isinstance(it.get("qty"), int) or it["qty"] < 1:
+                    errors.append(f"{tag}.items_by_floor {mfl} : objet inconnu ou quantite invalide {it}")
+        mail = rr.get("mail", {})
+        for k in ("subject_fr", "subject_en", "body_fr", "body_en"):
+            if not isinstance(mail.get(k), str) or not mail.get(k).strip():
+                errors.append(f"{tag}.mail.{k} : texte attendu")
+        if any(len(str(mail.get(k, ""))) > 128 for k in ("subject_fr", "subject_en")):
+            errors.append(f"{tag}.mail : sujet de 128 caracteres au plus (mail_campaigns.subject_fr)")
     return errors
 
 
