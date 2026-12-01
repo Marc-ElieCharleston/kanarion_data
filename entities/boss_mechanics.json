@@ -158,6 +158,239 @@
         }
       },
       "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11."
+    },
+    "salve_de_poudre_gaspard": {
+      "type": "telegraphed_zones",
+      "name_fr": "Salve de poudre",
+      "name_en": "Powder Volley",
+      "boss_of_origin": "boss_gaspard_haute_meche",
+      "skill_id": "skill_mob_gaspard_salve_de_poudre",
+      "_comment": "Sort 3 de Gaspard (decision Charleston du 30/11) : la brique telegraphed_zones du Gardien, telle quelle. Toutes les valeurs A VALIDER : memes ordres de grandeur que le Gardien, un peu plus espacees parce que les bombes occupent deja le joueur.",
+      "params": {
+        "first_delay_seconds": {
+          "_comment": "Secondes de combat avant la premiere Salve (apres la premiere bombe).",
+          "story": 14.0,
+          "normal": 12.0,
+          "hard": 12.0,
+          "tower_1": 12.0,
+          "tower_2": 12.0,
+          "tower_3": 10.0,
+          "tower_4": 10.0
+        },
+        "interval_seconds": {
+          "_comment": "Secondes entre un embrasement et la Salve suivante.",
+          "story": 14.0,
+          "normal": 12.0,
+          "hard": 10.0,
+          "tower_1": 12.0,
+          "tower_2": 10.0,
+          "tower_3": 9.0,
+          "tower_4": 8.0
+        },
+        "warning_seconds": {
+          "_comment": "Duree de l annonce (poudre semee au sol) avant l embrasement.",
+          "story": 4.0,
+          "normal": 3.5,
+          "hard": 3.0,
+          "tower_1": 3.5,
+          "tower_2": 3.0,
+          "tower_3": 3.0,
+          "tower_4": 2.5
+        },
+        "zones_min": {
+          "_comment": "Zones minimum par Salve.",
+          "story": 1,
+          "normal": 1,
+          "hard": 2,
+          "tower_1": 1,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "zones_max": {
+          "_comment": "Zones maximum par Salve.",
+          "story": 1,
+          "normal": 2,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 3
+        },
+        "hit_hp_fraction": {
+          "_comment": "Puissance du coup en part des PV de reference (hit_reference), avant defense.",
+          "story": 0.4,
+          "normal": 0.6,
+          "hard": 0.75,
+          "tower_1": 0.6,
+          "tower_2": 0.75,
+          "tower_3": 0.8,
+          "tower_4": 0.85
+        },
+        "shapes": {
+          "_comment": "Formes des zones (combat/targeting.json).",
+          "story": [
+            "rect_3x3",
+            "cross",
+            "col_all"
+          ],
+          "normal": [
+            "rect_3x3",
+            "cross",
+            "col_all"
+          ],
+          "hard": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ],
+          "tower_1": [
+            "rect_3x3",
+            "cross",
+            "col_all"
+          ],
+          "tower_2": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ],
+          "tower_3": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ],
+          "tower_4": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ]
+        },
+        "enrage_after_seconds": {
+          "_comment": "Enrage (Salves plus rapprochees), null = aucun.",
+          "story": null,
+          "normal": null,
+          "hard": 150.0,
+          "tower_1": null,
+          "tower_2": 150.0,
+          "tower_3": 120.0,
+          "tower_4": 100.0
+        },
+        "enrage_interval_multiplier": {
+          "_comment": "Multiplicateur de l intervalle une fois enrage.",
+          "story": null,
+          "normal": null,
+          "hard": 0.6,
+          "tower_1": null,
+          "tower_2": 0.6,
+          "tower_3": 0.5,
+          "tower_4": 0.5
+        }
+      }
+    },
+    "pluie_de_poudre_gaspard": {
+      "type": "powder_bombs",
+      "name_fr": "Pluie de poudre",
+      "name_en": "Powder Rain",
+      "boss_of_origin": "boss_gaspard_haute_meche",
+      "skill_id": "skill_mob_gaspard_pluie_de_poudre",
+      "kick_skill_id": "skill_action_kick_bomb",
+      "_comment": "Brique « bombes » (decisions Charleston du 30/11, fiche Gaspard, sort 1). Le boss lance bombs_per_throw bombes : une ombre est annoncee (AOE_TELEGRAPH) sur une case LIBRE de la moitie adverse, de preference a cote d un joueur, puis la bombe (gabarit du summon_template_id du sort skill_id) se pose et reste fuse_seconds. A la fin de la meche, ou aussitot si une poussee l arrete contre un corps, elle explose sur la forme blast_shape centree sur elle : TOUS ceux qui sont dans la zone, des deux camps, perdent tous leurs boucliers puis sont etourdis stun_seconds ; les degats (hit_hp_fraction x PV de reference, reduits par la defense comme un coup de monstre) touchent le camp adverse et le boss lui-meme, JAMAIS ses allies. Regle de la case sure (C10) : une case n est jamais choisie si un joueur de la future zone n a pas de case voisine libre hors de toutes les zones a venir, ou s il est etourdi ou entrave. Recharge : interval_seconds apres l explosion de la derniere bombe du lancer (cycle Histoire = 2 + 10 + 20 s). Frapper du pied (kick_skill_id) : un joueur sur une case voisine, non etourdi, une fois par kick_cooldown_seconds. Le levier de palier est le NOMBRE de bombes (1/2/3). Toutes les valeurs A VALIDER.",
+      "params": {
+        "first_delay_seconds": {
+          "_comment": "Secondes de combat avant le premier lancer.",
+          "story": 6.0,
+          "normal": 5.0,
+          "hard": 5.0,
+          "tower_1": 5.0,
+          "tower_2": 5.0,
+          "tower_3": 5.0,
+          "tower_4": 5.0
+        },
+        "interval_seconds": {
+          "_comment": "Recharge : secondes entre l explosion de la derniere bombe d un lancer et le lancer suivant (fiche : 20 / 15 / 15 s).",
+          "story": 20.0,
+          "normal": 15.0,
+          "hard": 15.0,
+          "tower_1": 15.0,
+          "tower_2": 15.0,
+          "tower_3": 15.0,
+          "tower_4": 15.0
+        },
+        "warning_seconds": {
+          "_comment": "Ombre au sol (telegraphe court) avant que la bombe se pose.",
+          "story": 2.0,
+          "normal": 1.5,
+          "hard": 1.5,
+          "tower_1": 1.5,
+          "tower_2": 1.5,
+          "tower_3": 1.2,
+          "tower_4": 1.2
+        },
+        "bombs_per_throw": {
+          "_comment": "Bombes par lancer : LE levier du palier (fiche : 1 / 2 / 3).",
+          "story": 1,
+          "normal": 2,
+          "hard": 3,
+          "tower_1": 2,
+          "tower_2": 3,
+          "tower_3": 3,
+          "tower_4": 3
+        },
+        "fuse_seconds": {
+          "_comment": "Meche : secondes entre la pose et l explosion. Envoye au client (INVOCATION_SPAWNED.value, en ticks) pour le compte a rebours.",
+          "story": 10.0,
+          "normal": 10.0,
+          "hard": 10.0,
+          "tower_1": 10.0,
+          "tower_2": 10.0,
+          "tower_3": 10.0,
+          "tower_4": 10.0
+        },
+        "blast_shape": {
+          "_comment": "Forme de l explosion (combat/targeting.json) : circle2 = losange rayon 2 (13 cases), circle3 = rayon 3 (25 cases).",
+          "story": "circle2",
+          "normal": "circle2",
+          "hard": "circle3",
+          "tower_1": "circle2",
+          "tower_2": "circle3",
+          "tower_3": "circle3",
+          "tower_4": "circle3"
+        },
+        "hit_hp_fraction": {
+          "_comment": "Degats en part des PV de reference (hit_reference), avant defense (fiche : 25 / 50 / 80 %).",
+          "story": 0.25,
+          "normal": 0.5,
+          "hard": 0.8,
+          "tower_1": 0.5,
+          "tower_2": 0.8,
+          "tower_3": 0.8,
+          "tower_4": 0.85
+        },
+        "stun_seconds": {
+          "_comment": "Etourdissement de TOUT ce qui est dans la zone, deux camps (fiche : 6 s).",
+          "story": 6.0,
+          "normal": 6.0,
+          "hard": 6.0,
+          "tower_1": 6.0,
+          "tower_2": 6.0,
+          "tower_3": 6.0,
+          "tower_4": 6.0
+        },
+        "kick_cooldown_seconds": {
+          "_comment": "Recharge de Frapper du pied, par joueur (fiche : courte, A VALIDER).",
+          "story": 2.0,
+          "normal": 2.0,
+          "hard": 2.0,
+          "tower_1": 2.0,
+          "tower_2": 2.0,
+          "tower_3": 2.0,
+          "tower_4": 2.0
+        }
+      }
     }
   }
 }

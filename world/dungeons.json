@@ -2995,6 +2995,635 @@
       "_comment_post_boss": "Salle apres le boss, sans monstres (comme les deux premiers donjons). Pas encore de PNJ : la marque de la Fissure et le PNJ de sortie (service dungeon_exit, comme npc_wolf_den_exit) sont a creer avec la scene cote client et dans entities/npcs.json.",
       "_comment_layout": "Salles du 2026-11-17 (agent decors, D:/r9950/front) : scenes res://scenes/world/donjons/bois_fletri/dungeon_bois_fletri_f1..f5.tscn, fonds de combat bois_fletri_roots_f1..f5, contours (zones.json area_limit), point d'arrivee et positions des groupes tires de kanarion_front/tools/combat_backdrops/fit_dungeon_backdrops.py --json (le bas du contour est commun aux 5 etages, seul le haut change). La salle d'apres le boss n'a encore ni scene ni image.",
       "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11."
+    },
+    {
+      "id": "dungeon_relais_coupe_routes",
+      "zone_prefix": "dungeon_relais_coupe_routes",
+      "zone_id_pattern": "{zone_prefix}_f{floor}_{difficulty}",
+      "name": "The Cutthroat Relay",
+      "name_fr": "Le Relais des Coupe-Routes",
+      "name_en": "The Cutthroat Relay",
+      "description_fr": "Au bord de la Route de Rochebourg, l'ancien relais de diligence est tombé aux mains d'une bande qui fait payer un péage à tout ce qui passe. Les caravanes disparues s'arrêtent ici. Entre dans le relais et fais tomber son chef, Gaspard Haute-Mèche.",
+      "description_en": "On the side of the Rochebourg Road, the old coaching inn has fallen to a gang that makes everyone pay a toll. The missing caravans end their journey here. Enter the relay and bring down its leader, Gaspard Highfuse.",
+      "recommended_level": 42,
+      "level_range": [
+        40,
+        45
+      ],
+      "min_level": 1,
+      "_comment_niveaux": "Decision Charleston du 30/11 : contenu 40-45 en mode Histoire (aire mz_route_de_rochebourg_40_50), Normal +15, Heroique +20 (regle du 25/11). Entree libre (min_level 1) comme les trois premiers donjons. Rang de cle III.",
+      "recommended_party_size": [
+        3,
+        5
+      ],
+      "_comment_party_size": "Affichage seulement (fiche : 3 a 5 joueurs).",
+      "type": "open_instance",
+      "lockout_type": "",
+      "_comment_lockout": "Chaine VIDE volontaire (voir dungeon_rat_den).",
+      "entry_location": "village",
+      "duration_estimate_minutes": [
+        15,
+        25
+      ],
+      "structure": {
+        "floor_count": 6,
+        "groups_needed_to_advance": 1,
+        "boss_floor_index": 5,
+        "spawn_model": "fixed_groups",
+        "star_weights": {
+          "3": 30,
+          "4": 40,
+          "5": 30
+        },
+        "_comment": "Modele des Egouts, de la Taniere et du Bois Fletri : groupes fixes de 8, etoiles tirees 30/40/30 %, groupe du boss a 5 etoiles fixes. Monstres = ceux de l aire mz_route_de_rochebourg_40_50 (Bandit, Archer Hors-la-loi, Arbaletrier, Mercenaire, Chef de Gang), plus les 3 neufs : Brise-Herse, l Artificiere, Gaspard (decision du 30/11). Tableau des salles : section 2.A.1 de 04_relais_PROMPT_AGENT.md (la section 3 de la fiche du donjon est perimee).",
+        "_comment_tirage": "Salle 4, « Brise-Herse OU l Artificiere tire au hasard » : le modele fixed_groups ne tire pas un membre (la composition d un groupe est fixe, seule son etoile est tiree). Deux variantes de groupe par mob neuf (f4_*_herse, f4_*_artificiere), meme regle que le Bois Fletri ; un vrai tirage demanderait du code presence."
+      },
+      "difficulties": {
+        "fissure_1": {
+          "story_mode": true,
+          "mechanic_scale": "story",
+          "key_required": null,
+          "extra_skills": {
+            "boss_gaspard_haute_meche": [
+              "skill_mob_gaspard_coup_de_fusil_1",
+              "skill_mob_gaspard_bouclier_equipe_1"
+            ]
+          },
+          "_extra_skills_note": "Gaspard recoit ses sorts de palier (Coup de fusil et Bouclier d equipe a 10 %) par extra_skills, comme les autres paliers.",
+          "description_fr": "Entre dans le relais, affronte la bande et apprends à retourner les bombes de Gaspard contre lui.",
+          "description_en": "Enter the relay, face the gang and learn to turn Gaspard's bombs against him."
+        },
+        "fissure_2": {
+          "key_required": "key_relais_coupe_routes",
+          "requires_cleared": "fissure_1",
+          "mechanic_scale": "normal",
+          "level_range": [
+            55,
+            60
+          ],
+          "mob_level_offset": 15,
+          "hp_multiplier": 1.3,
+          "atk_multiplier": 1.1,
+          "star_weights": {
+            "4": 50,
+            "5": 50
+          },
+          "extra_skills": {
+            "mob_bandit": [
+              "skill_mob_assassin_quick_strike"
+            ],
+            "mob_outlaw_archer": [
+              "skill_mob_archer_volley"
+            ],
+            "mob_crossbowman": [
+              "skill_mob_controller_slow"
+            ],
+            "mob_mercenary": [
+              "skill_mob_tank_taunt_roar"
+            ],
+            "mob_gang_leader": [
+              "skill_mob_brute_cleave"
+            ],
+            "mob_brise_herse": [
+              "skill_mob_tank_taunt_roar"
+            ],
+            "mob_artificiere": [
+              "skill_mob_artillery_fireball"
+            ],
+            "boss_gaspard_haute_meche": [
+              "skill_mob_gaspard_coup_de_fusil_2",
+              "skill_mob_gaspard_bouclier_equipe_2"
+            ]
+          },
+          "floor_overrides": {
+            "6": {
+              "tier_multipliers": false,
+              "_raison": "Exception documentee (regle du 25/11, comme le Bois Fletri) : la salle du boss ne prend PAS les multiplicateurs de PV et d attaque du palier, seulement son decalage de niveau, ses etoiles et ses competences. La difficulte du boss vient de sa mecanique (le NOMBRE de bombes, 1/2/3)."
+            }
+          },
+          "description_fr": "La bande est plus aguerrie, et Gaspard lance deux bombes à la fois.",
+          "description_en": "The gang is tougher, and Gaspard throws two bombs at a time.",
+          "_palier_25_11": "Regle unique du palier Normal du 25/11 : +15 niveaux, PV x1,3, attaque x1,1. A MESURER."
+        },
+        "fissure_3": {
+          "key_required": "key_relais_coupe_routes",
+          "requires_cleared": "fissure_2",
+          "mechanic_scale": "hard",
+          "level_range": [
+            60,
+            65
+          ],
+          "mob_level_offset": 20,
+          "hp_multiplier": 1.5,
+          "atk_multiplier": 1.2,
+          "star_weights": {
+            "4": 30,
+            "5": 70
+          },
+          "extra_skills": {
+            "mob_bandit": [
+              "skill_mob_assassin_quick_strike",
+              "skill_mob_assassin_poison_blade"
+            ],
+            "mob_outlaw_archer": [
+              "skill_mob_archer_volley",
+              "skill_mob_controller_slow"
+            ],
+            "mob_crossbowman": [
+              "skill_mob_controller_slow",
+              "skill_mob_controller_shackle"
+            ],
+            "mob_mercenary": [
+              "skill_mob_tank_taunt_roar",
+              "skill_mob_tank_shield_wall"
+            ],
+            "mob_gang_leader": [
+              "skill_mob_brute_cleave",
+              "skill_mob_berserker_rend"
+            ],
+            "mob_brise_herse": [
+              "skill_mob_tank_taunt_roar",
+              "skill_mob_tank_shield_wall"
+            ],
+            "mob_artificiere": [
+              "skill_mob_artillery_fireball",
+              "skill_mob_controller_slow"
+            ],
+            "boss_gaspard_haute_meche": [
+              "skill_mob_gaspard_coup_de_fusil_3",
+              "skill_mob_gaspard_bouclier_equipe_3"
+            ]
+          },
+          "floor_overrides": {
+            "6": {
+              "tier_multipliers": false,
+              "_raison": "Exception documentee (regle du 25/11, comme le Bois Fletri) : la salle du boss ne prend PAS les multiplicateurs de PV et d attaque du palier, seulement son decalage de niveau, ses etoiles et ses competences. La difficulte du boss vient de sa mecanique (le NOMBRE de bombes, 1/2/3)."
+            }
+          },
+          "description_fr": "Trois bombes à la fois, des explosions plus larges : chaque coup de pied compte.",
+          "description_en": "Three bombs at a time and wider blasts: every kick counts.",
+          "_palier_25_11": "Regle unique du palier Heroique du 25/11 : +20 niveaux, PV x1,5, attaque x1,2. A MESURER."
+        }
+      },
+      "_comment_difficulties": "Trois paliers : fissure_1 = Histoire (entree libre), fissure_2 = Normal, fissure_3 = Heroique, avec la cle. mechanic_scale = echelle des mecaniques du boss (entities/boss_mechanics.json). Recompenses : config/rewards.json multiplier_families.dungeon_difficulty.<palier>, commun a tous les donjons.",
+      "_comment_keys": "Cle unique key_relais_coupe_routes pour fissure_2 et fissure_3. Sources : items/loot_tables.json dungeon_key_drops (rang III, 1 % ; 20 % sur Gaspard, un tirage par joueur) et la recette Runiste recipe_rune_key_relais_coupe_routes. Valeurs reprises des trois premiers donjons, A VALIDER.",
+      "boss": {
+        "id": "boss_gaspard_haute_meche",
+        "name_fr": "Gaspard Haute-Mèche",
+        "name_en": "Gaspard Highfuse",
+        "mechanic_ids": [
+          "pluie_de_poudre_gaspard",
+          "salve_de_poudre_gaspard"
+        ],
+        "_comment_mechanic": "Deux mecaniques de boss (entities/boss_mechanics.json) : les bombes (powder_bombs) et la Salve de poudre (telegraphed_zones). mechanic_ids = la liste quand un boss en porte plusieurs (au plus une par type) ; mechanic_id reste la forme d une seule. Server-combat les attache a Gaspard dans la zone d etage du boss (dungeon_relais_coupe_routes_f6_<palier>), a l echelle du palier."
+      },
+      "exit_zone": "village",
+      "exit_position": [
+        -1566,
+        4844
+      ],
+      "_comment_exit_position": "PROVISOIRE (2026-12-01) : point de sortie repris du Bois Fletri. L emplacement de l entree du relais sur la carte est fait par Charleston : recopier ici le point devant la porte (DungeonDoor) quand il sera pose.",
+      "post_boss_zone": "dungeon_relais_coupe_routes_fissure_room",
+      "post_boss_position": [
+        -444,
+        226
+      ],
+      "_comment_post_boss": "Salle apres le boss, sans monstres (comme les trois premiers donjons), zone distincte dungeon_relais_coupe_routes_fissure_room (C13). Sortie par npc_relais_coupe_routes_exit (service dungeon_exit). Scene client a creer.",
+      "_comment_layout": "PROVISOIRE : contours (zones.json area_limit), points d arrivee et positions des groupes tires des 5 scenes EXISTANTES scenes/world/donjons/relais_coupe_routes/dungeon_relais_coupe_routes_f1..f5.tscn (fonds exterieurs du 17/11) ; l etage 6 reprend l etage 5. Les 6 salles interieures du 30/11 (artifacts/donjon_relais_style_taverne_20261130) remplacent ces scenes : regenerer contours et positions avec kanarion_front/tools/combat_backdrops/fit_dungeon_backdrops.py --json quand les scenes seront faites (contrat client).",
+      "floors": [
+        {
+          "floor": 1,
+          "name_fr": "Le Hall du relais",
+          "name_en": "The Relay Hall",
+          "mob_level_range": [
+            40,
+            41
+          ],
+          "entry_position": [
+            -440,
+            219
+          ],
+          "monster_groups": [
+            {
+              "id": "f1_comptoir",
+              "position": [
+                528,
+                11
+              ],
+              "members": [
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f1_ecurie",
+              "position": [
+                8,
+                -69
+              ],
+              "members": [
+                "mob_crossbowman",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f1_bagages",
+              "position": [
+                208,
+                251
+              ],
+              "members": [
+                "mob_outlaw_archer",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f1_guet",
+              "position": [
+                -112,
+                251
+              ],
+              "members": [
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_bandit"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "name_fr": "La Salle commune",
+          "name_en": "The Common Room",
+          "mob_level_range": [
+            41,
+            42
+          ],
+          "entry_position": [
+            -440,
+            221
+          ],
+          "monster_groups": [
+            {
+              "id": "f2_tablees",
+              "position": [
+                528,
+                11
+              ],
+              "members": [
+                "mob_mercenary",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f2_cheminee",
+              "position": [
+                8,
+                -69
+              ],
+              "members": [
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f2_des",
+              "position": [
+                208,
+                251
+              ],
+              "members": [
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_outlaw_archer"
+              ]
+            },
+            {
+              "id": "f2_tonneaux",
+              "position": [
+                -112,
+                251
+              ],
+              "members": [
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_outlaw_archer",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 3,
+          "name_fr": "Les Cuisines et la réserve",
+          "name_en": "The Kitchens and Pantry",
+          "mob_level_range": [
+            42,
+            43
+          ],
+          "entry_position": [
+            -451,
+            238
+          ],
+          "monster_groups": [
+            {
+              "id": "f3_fourneaux",
+              "position": [
+                528,
+                -2
+              ],
+              "members": [
+                "mob_gang_leader",
+                "mob_mercenary",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f3_garde_manger",
+              "position": [
+                -32,
+                -82
+              ],
+              "members": [
+                "mob_gang_leader",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_crossbowman",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f3_saloirs",
+              "position": [
+                208,
+                278
+              ],
+              "members": [
+                "mob_gang_leader",
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f3_cave_a_vin",
+              "position": [
+                -392,
+                -82
+              ],
+              "members": [
+                "mob_gang_leader",
+                "mob_mercenary",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_bandit",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 4,
+          "name_fr": "Le Dortoir des voyageurs",
+          "name_en": "The Travellers' Dormitory",
+          "mob_level_range": [
+            43,
+            44
+          ],
+          "entry_position": [
+            -473,
+            240
+          ],
+          "monster_groups": [
+            {
+              "id": "f4_lits_herse",
+              "position": [
+                528,
+                16
+              ],
+              "members": [
+                "mob_brise_herse",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f4_lits_artificiere",
+              "position": [
+                8,
+                -24
+              ],
+              "members": [
+                "mob_artificiere",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f4_coffres_herse",
+              "position": [
+                248,
+                256
+              ],
+              "members": [
+                "mob_brise_herse",
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f4_coffres_artificiere",
+              "position": [
+                -152,
+                256
+              ],
+              "members": [
+                "mob_artificiere",
+                "mob_bandit",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_outlaw_archer",
+                "mob_crossbowman"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 5,
+          "name_fr": "Les Caves à poudre",
+          "name_en": "The Powder Cellars",
+          "mob_level_range": [
+            44,
+            45
+          ],
+          "entry_position": [
+            -444,
+            226
+          ],
+          "monster_groups": [
+            {
+              "id": "f5_barils",
+              "position": [
+                528,
+                11
+              ],
+              "members": [
+                "mob_brise_herse",
+                "mob_artificiere",
+                "mob_gang_leader",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f5_mines",
+              "position": [
+                8,
+                -69
+              ],
+              "members": [
+                "mob_gang_leader",
+                "mob_brise_herse",
+                "mob_artificiere",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            },
+            {
+              "id": "f5_meches",
+              "position": [
+                208,
+                251
+              ],
+              "members": [
+                "mob_artificiere",
+                "mob_brise_herse",
+                "mob_gang_leader",
+                "mob_mercenary",
+                "mob_bandit",
+                "mob_outlaw_archer",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 6,
+          "name_fr": "La Salle du Péage",
+          "name_en": "The Toll Hall",
+          "mob_level_range": [
+            45,
+            45
+          ],
+          "is_boss_room": true,
+          "entry_position": [
+            -444,
+            226
+          ],
+          "monster_groups": [
+            {
+              "id": "f6_boss_gaspard",
+              "stars": 5,
+              "is_boss": true,
+              "position": [
+                528,
+                11
+              ],
+              "members": [
+                "boss_gaspard_haute_meche",
+                "mob_brise_herse",
+                "mob_artificiere",
+                "mob_gang_leader",
+                "mob_crossbowman",
+                "mob_crossbowman"
+              ],
+              "_note": "Salle du boss (decisions Charleston du 30/11) : Gaspard (boss.id, chef du groupe), Brise-Herse, l Artificiere, Chef de Gang et deux Arbaletriers, 6 au depart. Les bombes ne comptent pas dans le plafond de 10 du camp (entities/summons.json gaspard_powder_bomb, C4)."
+            }
+          ]
+        }
+      ]
     }
   ],
   "dungeon_systems": {
