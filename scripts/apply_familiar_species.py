@@ -237,6 +237,16 @@ def main():
                 errors.append(f"boss_stat_multiplier hors de [1, 3] : {f['id']} ({bsm})")
                 continue
             mult = {s: (v if s == "mp" else v * bsm) for s, v in mult.items()}
+        # Profil propre d'un compagnon de donjon (2026-12-01, Brise-Herse « super gros tank ») :
+        # stat_multipliers {stat: x} par archetype, applique apres boss_stat_multiplier, Souffle exclu.
+        smul = f.get("stat_multipliers")
+        if smul is not None:
+            bad = [k for k, v in smul.items() if not k.startswith("_") and
+                   (k not in STATS or k == "mp" or not isinstance(v, (int, float)) or not (0.3 <= v <= 3.0))]
+            if bad:
+                errors.append(f"stat_multipliers invalide(s) {bad} : {f['id']} (stats hors Souffle, dans [0.3, 3])")
+                continue
+            mult = {s: (v * smul.get(s, 1.0) if s != "mp" else v) for s, v in mult.items()}
         prof = roles[f["role"]]
         if f.get("species") in CASTER_SPECIES and f["role"] in CASTER_ROLES:
             def swap(d):
