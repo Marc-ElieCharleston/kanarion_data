@@ -361,7 +361,7 @@ def validate_floor_overrides(root, dungeon):
 # here would only surface as a combat service that refuses to start.
 MECHANIC_KEYS = {'type', 'name_fr', 'name_en', 'boss_of_origin', 'skill_id', 'params'}
 # Keys a brick adds on top of MECHANIC_KEYS (powder_bombs: the name of the kick action, 2026-12-01).
-MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id'}}
+MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'}}
 MECHANIC_PARAMS = {
     'telegraphed_zones': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'zones_min',
                           'zones_max', 'hit_hp_fraction', 'shapes',
@@ -426,6 +426,8 @@ def validate_boss_mechanics(root, dungeons):
             continue
         if m.get('skill_id') not in skills:
             errors.append(f'{where}: skill_id {m.get("skill_id")!r} is not in skills/monster_skills.json')
+        if m.get('type') == 'powder_bombs' and not isinstance(m.get('stun_guaranteed'), bool):
+            errors.append(f'{where}: stun_guaranteed must be true or false')
         for k in sorted(MECHANIC_EXTRA_KEYS.get(m.get('type'), ())):
             if k.endswith('skill_id') and m.get(k) not in skills:
                 errors.append(f'{where}: {k} {m.get(k)!r} is not in skills/monster_skills.json')
