@@ -2577,6 +2577,9 @@ def _monster_skill_ids(db: Path) -> set:
 # Decors de combat qu'aucune zone n'utilise parce qu'ils sont propres a la Tour (le client
 # les connait : kanarion_front scripts/combat/visuals/combat_backdrop.gd PATHS).
 TOWER_ONLY_BACKDROPS = {"tower_corrupted"}
+# Fonds par bloc de 5 etages de la Tour infinie (livraison du 2026-12-01) :
+# presentation.combat_backdrops_by_floor, tower_floor_05 ... tower_floor_100.
+TOWER_ONLY_BACKDROPS |= {f"tower_floor_{n:02d}" for n in range(5, 101, 5)}
 
 
 # Decors de combat propres au PvP (aucune zone ne les porte), connus du client
@@ -2667,6 +2670,25 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
             errors.append(f"[tower.json] presentation.combat_backdrop '{backdrop}' : decor inconnu "
                           "(aucune zone de world/zones.json ne l'utilise, et ce n'est pas un decor "
                           "propre a la Tour de TOWER_ONLY_BACKDROPS)")
+        # Fonds par etage (2026-12-01). Memes refus que tower_rules.cpp parse_infinite.
+        by_floor = pres.get("combat_backdrops_by_floor")
+        if by_floor is not None:
+            if not isinstance(by_floor, list):
+                errors.append("[tower.json] presentation.combat_backdrops_by_floor : liste attendue")
+                by_floor = []
+            prev = 0
+            for i, row in enumerate(by_floor):
+                tf = row.get("to_floor") if isinstance(row, dict) else None
+                bd = row.get("backdrop") if isinstance(row, dict) else None
+                if not isinstance(tf, int) or isinstance(tf, bool) or tf <= prev:
+                    errors.append(f"[tower.json] presentation.combat_backdrops_by_floor[{i}].to_floor={tf!r} : "
+                                  "entier >= 1, strictement croissant")
+                else:
+                    prev = tf
+                known = bd in TOWER_ONLY_BACKDROPS or f'"combat_backdrop": "{bd}"' in zones_text
+                if not isinstance(bd, str) or not bd or not known:
+                    errors.append(f"[tower.json] presentation.combat_backdrops_by_floor[{i}].backdrop={bd!r} : "
+                                  "decor inconnu (ni zone de world/zones.json, ni TOWER_ONLY_BACKDROPS)")
     steps = diff.get("stat_steps")
     if not isinstance(steps, dict):
         errors.append("[tower.json] difficulty.stat_steps : objet attendu (Tour v1, remplace stat_growth_segments)")
