@@ -6856,6 +6856,308 @@
           "_palier": "Version du palier 3 (decision Charleston du 30/11 au soir) : shield_max_hp, pct 30 = % des PV max du LANCEUR (Gaspard), jamais shield_target_max_hp. Sort normal avec recharge, aucune phase. Recharge 40.0 s A VALIDER : contrainte dure de la fiche, nettement au-dessus du cycle de bombe du palier (recharge des bombes + ombre + meche, 31,5 s en Histoire, 26,5 s en Normal et Heroique), pour laisser une fenetre sans bouclier apres une explosion. Duree 10 s A VALIDER. Donne par difficulties.fissure_3.extra_skills."
         }
       ]
+    },
+    "tour_asher": {
+      "_comment": "Donjon 6, Tour d'Asher (dungeon_asher_tower, decisions Charleston du 01/12). Coup tranchant circulaire, Bond de l Airain et Percee de l Aube = kit des hommes-faucons. Melange, Onde, Confusion, Repli et Fuite = NOMS des actions de Sevik que le serveur declenche (mecanique marionnettiste_sevik, escape_on_defeat), dans aucun kit.",
+      "pool": [
+        {
+          "id": "skill_mob_faucon_coup_circulaire",
+          "source_scope": "MONSTER",
+          "name_fr": "Coup tranchant circulaire",
+          "name_en": "Sweeping Cleave",
+          "tier": "advanced",
+          "target": "self_and_enemies",
+          "pattern": "ring_1_center",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 160,
+          "mana_cost": 0,
+          "cooldown": 14.0,
+          "cast_time": 1.2,
+          "range": 0,
+          "vfx_type": "whirlwind",
+          "description_fr": "Après 1,2 s d'incantation, l'homme-faucon fait un grand tour sur lui-même, arme à hauteur de taille : 160% ATQ dégâts physiques à tous les ennemis autour de lui. Recharge 14 s.",
+          "description_en": "After a 1.2 s cast, the hawk-man spins around with his weapon at waist height: 160% ATK physical damage to every enemy around him. 14 s cooldown.",
+          "tags": [
+            "damage",
+            "aoe",
+            "melee",
+            "boss"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "ring_1_center"
+          },
+          "_note": "Fiche du 01/12 (4e passe) : « gros coup tranchant en zone tout autour d eux », commun aux deux faucons. Zone centree sur le lanceur (self_and_enemies, comme le Tourbillon du Berserker, que l IA des monstres sait viser). Valeurs A VALIDER au banc."
+        },
+        {
+          "id": "skill_mob_serre_bond_airain",
+          "source_scope": "MONSTER",
+          "name_fr": "Bond de l'Airain",
+          "name_en": "Bronze Leap",
+          "tier": "ultimate",
+          "target": "enemy",
+          "pattern": "rect_3x3",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 150,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 2.0,
+          "range": 4,
+          "vfx_type": "falling",
+          "description_fr": "Serre d'Airain s'accroupit (2 s, l'arrivée est annoncée au sol), bondit au contact de sa cible et retombe : 150% ATQ dégâts physiques et Étourdissement (2 s) sur le carré de 3x3 autour de la cible. Sortir de la zone annoncée pendant l'incantation évite le coup. Recharge 20 s.",
+          "description_en": "Bronze Talon crouches (2 s, the landing is marked on the ground), leaps next to his target and crashes down: 150% ATK physical damage and Stun (2 s) on the 3x3 square around the target. Leaving the marked area during the cast avoids the hit. 20 s cooldown.",
+          "tags": [
+            "damage",
+            "aoe",
+            "melee",
+            "stun",
+            "cc",
+            "leap",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "stun",
+              "duration": 2.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "rect_3x3"
+          },
+          "movement": {
+            "type": "teleport_adjacent",
+            "range": 4
+          },
+          "_note": "Fiche du 01/12 (4e passe) : saut avec temps d incantation pour esquiver, retombee qui frappe autour et etourdit. Incantation = annonce au sol (AOE_TELEGRAPH des cases du carre 3x3 autour de la cible), puis deplacement au contact (movement teleport_adjacent) et coup de zone. La zone est centree sur la CIBLE (la retombee est a son contact). Valeurs A VALIDER."
+        },
+        {
+          "id": "skill_mob_bec_percee_aube",
+          "source_scope": "MONSTER",
+          "name_fr": "Percée de l'Aube",
+          "name_en": "Dawn Pierce",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "col_4",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 170,
+          "mana_cost": 0,
+          "cooldown": 16.0,
+          "cast_time": 1.5,
+          "range": 2,
+          "vfx_type": "beam",
+          "description_fr": "Après 1,5 s d'incantation (la ligne est annoncée au sol), Bec de l'Aube transperce 4 cases en ligne droite vers sa cible : 170% ATQ dégâts physiques à chaque ennemi de la ligne. Recharge 16 s.",
+          "description_en": "After a 1.5 s cast (the line is marked on the ground), Dawnbeak pierces 4 tiles in a straight line toward his target: 170% ATK physical damage to every enemy on the line. 16 s cooldown.",
+          "tags": [
+            "damage",
+            "aoe",
+            "melee",
+            "line",
+            "boss"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": true,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "col_4"
+          },
+          "_note": "Fiche du 01/12 (4e passe) : percee de 4 cases en ligne droite dans la direction ou il regarde. Motif col_4 (4 cases dans la colonne de la cible, de la case devant le faucon vers le camp adverse quand la cible est a 2 cases). Limite connue : une cible sur la MEME rangee donne aussi une colonne (aucun motif de ligne orientee vers la cible n existe aujourd hui). Valeurs A VALIDER."
+        },
+        {
+          "id": "skill_mob_sevik_melange",
+          "source_scope": "MONSTER",
+          "name_fr": "Mélange",
+          "name_en": "Scramble",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "all",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 1.0,
+          "vfx_type": "buff_aura",
+          "description_fr": "Sevik lève les mains et une ombre chuchote derrière lui (2,5 s). Puis toutes les unités du plateau, sauf Sevik et Edric, sont déplacées au hasard sur des cases libres de tout le plateau.",
+          "description_en": "Sevik raises his hands and a shadow whispers behind him (2.5 s). Then every unit on the board, except Sevik and Edric, is moved at random onto free tiles anywhere on the board.",
+          "tags": [
+            "utility",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "all"
+          },
+          "range": "board",
+          "_note": "NOM (barre d incantation, journal, animation) d une action de la mecanique marionnettiste_sevik (entities/boss_mechanics.json). Dans AUCUN kit : le serveur la declenche lui-meme. Chiffres = la mecanique, par echelle. scaling_percent, cast_time, pattern = contrat du parseur, jamais appliques. Melange : scramble_cast_seconds, scramble_interval_seconds."
+        },
+        {
+          "id": "skill_mob_sevik_onde",
+          "source_scope": "MONSTER",
+          "name_fr": "Onde",
+          "name_en": "Wave",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "ring_1",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 1.0,
+          "vfx_type": "wave",
+          "description_fr": "Sevik frappe le sol : tout ce qui l'entoure est repoussé de 5 cases, et s'arrête plus tôt contre le bord du plateau ou un corps. En Héroïque, l'onde étourdit aussi.",
+          "description_en": "Sevik strikes the ground: everything around him is pushed back 5 tiles, stopping earlier against the edge of the board or a body. In Heroic, the wave also stuns.",
+          "tags": [
+            "utility",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "ring_1"
+          },
+          "range": "board",
+          "_note": "NOM (barre d incantation, journal, animation) d une action de la mecanique marionnettiste_sevik (entities/boss_mechanics.json). Dans AUCUN kit : le serveur la declenche lui-meme. Chiffres = la mecanique, par echelle. scaling_percent, cast_time, pattern = contrat du parseur, jamais appliques. Onde : wave_push_cells, wave_stun_seconds, wave_cooldown_seconds."
+        },
+        {
+          "id": "skill_mob_sevik_confusion",
+          "source_scope": "MONSTER",
+          "name_fr": "Confusion",
+          "name_en": "Confusion",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 1.0,
+          "vfx_type": "projectile",
+          "description_fr": "Sevik pointe un joueur et lui murmure : pendant 3 s, ses sorts offensifs à cible unique partent sur un allié tiré au hasard.",
+          "description_en": "Sevik points at a player and whispers: for 3 s, their single-target offensive spells hit a random ally instead.",
+          "tags": [
+            "utility",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_note": "NOM (barre d incantation, journal, animation) d une action de la mecanique marionnettiste_sevik (entities/boss_mechanics.json). Dans AUCUN kit : le serveur la declenche lui-meme. Chiffres = la mecanique, par echelle. scaling_percent, cast_time, pattern = contrat du parseur, jamais appliques. Confusion : confusion_targets, confusion_seconds, confusion_interval_seconds."
+        },
+        {
+          "id": "skill_mob_sevik_teleport",
+          "source_scope": "MONSTER",
+          "name_fr": "Repli",
+          "name_en": "Retreat",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 1.0,
+          "vfx_type": "dash_trail",
+          "description_fr": "Quand deux ennemis sont à son contact, Sevik disparaît et réapparaît dans l'autre coin.",
+          "description_en": "When two enemies are next to him, Sevik vanishes and reappears in the other corner.",
+          "tags": [
+            "utility",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_note": "NOM (barre d incantation, journal, animation) d une action de la mecanique marionnettiste_sevik (entities/boss_mechanics.json). Dans AUCUN kit : le serveur la declenche lui-meme. Chiffres = la mecanique, par echelle. scaling_percent, cast_time, pattern = contrat du parseur, jamais appliques. Teleportation : teleport_trigger_adjacent, teleport_cooldown_seconds."
+        },
+        {
+          "id": "skill_mob_sevik_fuite",
+          "source_scope": "MONSTER",
+          "name_fr": "Fuite",
+          "name_en": "Flight",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 1.0,
+          "vfx_type": "dash_trail",
+          "description_fr": "À bout de forces, Sevik tombe à genoux, se relève et s'enfuit en courant : une fissure l'avale au bord du plateau. Sa fuite met fin au combat.",
+          "description_en": "Spent, Sevik falls to his knees, gets back up and runs away: a rift swallows him at the edge of the board. His flight ends the fight.",
+          "tags": [
+            "utility",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_note": "NOM de la fuite de Sevik (entities/monsters.json boss_sevik.escape_on_defeat.skill_id). Dans aucun kit. Duree : escape_on_defeat.seconds."
+        }
+      ]
     }
   }
 }

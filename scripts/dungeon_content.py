@@ -374,7 +374,11 @@ def validate_floor_overrides(root, dungeon):
 # here would only surface as a combat service that refuses to start.
 MECHANIC_KEYS = {'type', 'name_fr', 'name_en', 'boss_of_origin', 'skill_id', 'params'}
 # Keys a brick adds on top of MECHANIC_KEYS (powder_bombs: the name of the kick action, 2026-12-01).
-MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'}}
+MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'},
+                       # Sevik's puppeteer (Tour d'Asher, 2026-12-01): names and monster lists, no scale.
+                       'puppeteer': {'wave_skill_id', 'confusion_skill_id', 'confusion_status', 'teleport_skill_id',
+                                     'scramble_exempt_monster_ids', 'bond_monster_ids'}}
+PUPPETEER_BOND_MODES = ('none', 'fury', 'revive_then_fury')
 MECHANIC_PARAMS = {
     'telegraphed_zones': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'zones_min',
                           'zones_max', 'hit_hp_fraction', 'shapes',
@@ -383,6 +387,12 @@ MECHANIC_PARAMS = {
     # Gaspard's bombs (Relais des Coupe-Routes, decisions Charleston 2026-11-30).
     'powder_bombs': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'bombs_per_throw',
                      'fuse_seconds', 'blast_shape', 'hit_hp_fraction', 'stun_seconds', 'kick_cooldown_seconds'),
+    # Sevik, the puppeteer (Tour d'Asher, prompt du 01/12) : coin et teleportation, Melange, Onde,
+    # Confusion, duo lie des faucons. Same contract as the combat server's loader.
+    'puppeteer': ('first_delay_seconds', 'scramble_interval_seconds', 'scramble_cast_seconds',
+                  'wave_cooldown_seconds', 'wave_push_cells', 'wave_stun_seconds', 'confusion_targets',
+                  'confusion_seconds', 'confusion_interval_seconds', 'teleport_cooldown_seconds',
+                  'teleport_trigger_adjacent', 'bond_mode', 'bond_revive_hp_ratio', 'bond_revive_delay_seconds'),
 }
 
 
@@ -535,6 +545,16 @@ def validate_boss_mechanics(root, dungeons):
         for k in sorted(MECHANIC_EXTRA_KEYS.get(m.get('type'), ())):
             if k.endswith('skill_id') and m.get(k) not in skills:
                 errors.append(f'{where}: {k} {m.get(k)!r} is not in skills/monster_skills.json')
+        if m.get('type') == 'puppeteer':
+            known = {x['id'] for x in load(root, 'entities/monsters.json')['monsters']}
+            for k in ('scramble_exempt_monster_ids', 'bond_monster_ids'):
+                ids = m.get(k)
+                if not (isinstance(ids, list) and all(isinstance(x, str) and x in known for x in ids)):
+                    errors.append(f'{where}: {k} must be a list of entities/monsters.json ids')
+            if not (isinstance(m.get('bond_monster_ids'), list) and len(m['bond_monster_ids']) in (0, 2)):
+                errors.append(f'{where}: bond_monster_ids names 0 or 2 monsters')
+            if not isinstance(m.get('confusion_status'), str) or not m.get('confusion_status'):
+                errors.append(f'{where}: confusion_status must be a status id')
         params = m.get('params', {})
         got = {k for k in params if not k.startswith('_')}
         if got != set(names):
@@ -548,6 +568,24 @@ def validate_boss_mechanics(root, dungeons):
         for s in scales:
             v = {p: params[p].get(s) for p in names}
             w = f'{where} [{s}]'
+            if m.get('type') == 'puppeteer':
+                for p in ('first_delay_seconds', 'scramble_interval_seconds', 'scramble_cast_seconds',
+                          'wave_cooldown_seconds', 'confusion_seconds', 'confusion_interval_seconds',
+                          'teleport_cooldown_seconds'):
+                    if not (_is_num(v[p]) and v[p] > 0):
+                        errors.append(f'{w}: {p} must be > 0')
+                if not (_is_num(v['wave_stun_seconds']) and v['wave_stun_seconds'] >= 0):
+                    errors.append(f'{w}: wave_stun_seconds must be >= 0 (0 = no stun)')
+                for p, lo, hi in (('wave_push_cells', 1, 11), ('confusion_targets', 0, 5), ('teleport_trigger_adjacent', 1, 4)):
+                    if not (isinstance(v[p], int) and not isinstance(v[p], bool) and lo <= v[p] <= hi):
+                        errors.append(f'{w}: {p} must be an integer {lo}..{hi}')
+                if v['bond_mode'] not in PUPPETEER_BOND_MODES:
+                    errors.append(f'{w}: bond_mode must be one of {PUPPETEER_BOND_MODES}')
+                if not (_is_num(v['bond_revive_hp_ratio']) and 0 < v['bond_revive_hp_ratio'] <= 1):
+                    errors.append(f'{w}: bond_revive_hp_ratio must be in ]0, 1]')
+                if not (_is_num(v['bond_revive_delay_seconds']) and v['bond_revive_delay_seconds'] >= 0):
+                    errors.append(f'{w}: bond_revive_delay_seconds must be >= 0')
+                continue
             if m.get('type') == 'powder_bombs':
                 for p in ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'fuse_seconds',
                           'stun_seconds', 'kick_cooldown_seconds'):
