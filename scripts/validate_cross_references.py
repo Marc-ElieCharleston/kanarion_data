@@ -2577,6 +2577,9 @@ def _monster_skill_ids(db: Path) -> set:
 # Decors de combat qu'aucune zone n'utilise parce qu'ils sont propres a la Tour (le client
 # les connait : kanarion_front scripts/combat/visuals/combat_backdrop.gd PATHS).
 TOWER_ONLY_BACKDROPS = {"tower_corrupted"}
+# Fonds par bloc de 10 etages de la Tour infinie (livraison du 2026-12-01) :
+# presentation.combat_backdrops_by_floor, tower_floor_10 ... tower_floor_100.
+TOWER_ONLY_BACKDROPS |= {f"tower_floor_{n:02d}" for n in range(10, 101, 10)}
 
 
 # Decors de combat propres au PvP (aucune zone ne les porte), connus du client
@@ -2667,6 +2670,25 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
             errors.append(f"[tower.json] presentation.combat_backdrop '{backdrop}' : decor inconnu "
                           "(aucune zone de world/zones.json ne l'utilise, et ce n'est pas un decor "
                           "propre a la Tour de TOWER_ONLY_BACKDROPS)")
+        # Fonds par etage (2026-12-01). Memes refus que tower_rules.cpp parse_infinite.
+        by_floor = pres.get("combat_backdrops_by_floor")
+        if by_floor is not None:
+            if not isinstance(by_floor, list):
+                errors.append("[tower.json] presentation.combat_backdrops_by_floor : liste attendue")
+                by_floor = []
+            prev = 0
+            for i, row in enumerate(by_floor):
+                tf = row.get("to_floor") if isinstance(row, dict) else None
+                bd = row.get("backdrop") if isinstance(row, dict) else None
+                if not isinstance(tf, int) or isinstance(tf, bool) or tf <= prev:
+                    errors.append(f"[tower.json] presentation.combat_backdrops_by_floor[{i}].to_floor={tf!r} : "
+                                  "entier >= 1, strictement croissant")
+                else:
+                    prev = tf
+                known = bd in TOWER_ONLY_BACKDROPS or f'"combat_backdrop": "{bd}"' in zones_text
+                if not isinstance(bd, str) or not bd or not known:
+                    errors.append(f"[tower.json] presentation.combat_backdrops_by_floor[{i}].backdrop={bd!r} : "
+                                  "decor inconnu (ni zone de world/zones.json, ni TOWER_ONLY_BACKDROPS)")
     steps = diff.get("stat_steps")
     if not isinstance(steps, dict):
         errors.append("[tower.json] difficulty.stat_steps : objet attendu (Tour v1, remplace stat_growth_segments)")
@@ -4230,6 +4252,112 @@ def validate_rank_milestones(db: Path) -> list:
     return errors
 
 
+def validate_world_bosses(db: Path) -> list:
+    """world/world_bosses.json (boss de monde a barre commune, 2026-11-30).
+
+    Meme contrat que le lecteur serveur shared/gameplay/world_boss_rules.hpp (presence et
+    combat refusent la meme chose) + les renvois : zone dans world/zones.json, monstre
+    d'instance dans entities/monsters.json. Fichier absent = aucun boss de monde.
+    """
+    path = db / "world" / "world_bosses.json"
+    if not path.exists():
+        return []
+    errors = []
+    data = load_json(path)
+    bosses = data.get("bosses")
+    if not isinstance(bosses, list):
+        return ["world_bosses.json: 'bosses' must be a list"]
+    zones = {z.get("id") for z in load_json(db / "world" / "zones.json").get("zones", [])}
+    monsters_doc = load_json(db / "entities" / "monsters.json")
+    monsters = monsters_doc.get("monsters", monsters_doc) if isinstance(monsters_doc, dict) else monsters_doc
+    monster_ids = {m.get("id") for m in monsters if isinstance(m, dict)}
+    seen = set()
+
+    def num(o, k, lo, hi, integer, where):
+        v = o.get(k) if isinstance(o, dict) else None
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or (integer and not isinstance(v, int)):
+            errors.append(f"{where}.{k}: {'integer' if integer else 'number'} expected")
+        elif not (lo <= v <= hi):
+            errors.append(f"{where}.{k}: {v} outside [{lo}, {hi}]")
+
+    for b in bosses:
+        bid = b.get("id", "") if isinstance(b, dict) else ""
+        w = f"world_bosses[{bid or '?'}]"
+        if not isinstance(b, dict) or not bid.startswith("wb_"):
+            errors.append(f"{w}: id must start with wb_")
+            continue
+        if bid in seen:
+            errors.append(f"{w}: duplicate id")
+        seen.add(bid)
+        for k in ("name_fr", "name_en"):
+            if not isinstance(b.get(k), str) or not b.get(k):
+                errors.append(f"{w}.{k}: non-empty text expected")
+        world = b.get("world", {})
+        if world.get("zone_id") not in zones:
+            errors.append(f"{w}.world.zone_id: '{world.get('zone_id')}' not in world/zones.json")
+        pos = world.get("position")
+        if not (isinstance(pos, list) and len(pos) == 2 and all(isinstance(p, (int, float)) for p in pos)):
+            errors.append(f"{w}.world.position: [x, y] expected")
+        num(world, "display_scale", 1, 8, True, f"{w}.world")
+        inst = b.get("instance", {})
+        if inst.get("monster_id") not in monster_ids:
+            errors.append(f"{w}.instance.monster_id: '{inst.get('monster_id')}' not in entities/monsters.json")
+        num(inst, "level", 1, 100, True, f"{w}.instance")
+        num(inst, "star_level", 0, 5, True, f"{w}.instance")
+        num(inst, "hp_multiplier", 0.1, 50, False, f"{w}.instance")
+        num(inst, "atk_multiplier", 0.1, 50, False, f"{w}.instance")
+        num(b, "shared_hp", 1, 10 ** 12, True, w)
+        num(b, "max_duration_hours", 1, 24 * 30, True, w)
+        rw = b.get("rewards")
+        if not isinstance(rw, dict):
+            errors.append(f"{w}.rewards: object expected (world boss chests)")
+        else:
+            num(rw, "base_chests", 1, 20, True, f"{w}.rewards")
+            num(rw, "top_teams", 0, 20, True, f"{w}.rewards")
+            num(rw, "top_team_bonus_chests", 0, 20, True, f"{w}.rewards")
+            num(rw, "item_level", 1, 100, True, f"{w}.rewards")
+            tiers = rw.get("tiers")
+            if not isinstance(tiers, list) or not tiers or tiers[0].get("min_share") != 0:
+                errors.append(f"{w}.rewards.tiers: non-empty list starting at min_share 0 expected")
+            else:
+                prev = -1
+                for t in tiers:
+                    num(t, "min_share", 0, 1, False, f"{w}.rewards.tiers[]")
+                    if isinstance(t.get("min_share"), (int, float)) and t["min_share"] <= prev:
+                        errors.append(f"{w}.rewards.tiers: min_share must strictly increase")
+                    prev = t.get("min_share", prev)
+                    for c in t.get("categories", []):
+                        if c not in ("equipment", "panoplie", "unique", "keystone", "stones", "pet_book", "koro"):
+                            errors.append(f"{w}.rewards.tiers[].categories: unknown '{c}'")
+            fam = rw.get("familiar") or {}
+            consumables = load_json(db / "items" / "consumables.json")
+            trace_ids = set()
+
+            def walk(o):
+                if isinstance(o, dict):
+                    if o.get("item_type") == "familiar_trace":
+                        trace_ids.add(o.get("id"))
+                    for v in o.values():
+                        walk(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        walk(v)
+            walk(consumables)
+            archetypes = {a.get("id") for a in load_json(db / "entities" / "familiars.json").get("familiars", [])}
+            for role in fam.get("roles") or []:
+                if f"familiar_{fam.get('family')}_{role}" not in archetypes:
+                    errors.append(f"{w}.rewards.familiar: archetype familiar_{fam.get('family')}_{role} missing")
+                for rr in ("legendary", fam.get("rarity_otherwise")):
+                    tid = f"empreinte_souffle_{fam.get('family')}_{role}_{rr}"
+                    if tid not in trace_ids:
+                        errors.append(f"{w}.rewards.familiar: imprint {tid} missing from items/consumables.json")
+            num(fam, "imprint_chance", 0, 1, False, f"{w}.rewards.familiar")
+            num(fam, "legendary_chance", 0, 1, False, f"{w}.rewards.familiar")
+        if b.get("conditions") != {}:
+            errors.append(f"{w}.conditions: must be {{}} (admin launch only) until spawn conditions are coded")
+    return errors
+
+
 def main():
     # Find database root
     db_root = os.environ.get("DB_ROOT", "")
@@ -4431,6 +4559,11 @@ def main():
 
     print("[12d/12] Validating the Rift Tower (pools, guardians, keys, floors)...")
     errs = validate_tower(db, all_item_ids)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12wb/12] Validating world bosses (world/world_bosses.json)...")
+    errs = validate_world_bosses(db)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 

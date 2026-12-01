@@ -64,6 +64,7 @@ FAMILIAR_TO_MONSTER = {
     "guerrier_squelette": "squelette",
     # Variantes : leur propre famille, identité de l'espèce du monstre (comme loup_cristal -> cristal).
     "ours_fissure": "ours", "grande_ourse": "ours", "ours_givre": "cristal", "cerf_givre": "cristal",
+    "wyverne_givre": "cristal",  # familier Dragon du boss de monde (2026-12-01, A VALIDER)
     "sanglier_braise": "braise", "taureau_braise": "braise", "chacal_faille": "hyene",
     # Boss de donjon capturables (2026-10-29) : famille a part (sprite du boss), espece du monstre.
     "rat_rongeur": "rat", "loup_alpha": "loup", "louve_matriarche": "loup",
@@ -78,7 +79,8 @@ FAMILIAR_TO_MONSTER = {
     "gardien_bois_fletri": "cervide", "cerf_gardien": "cervide",
     # Gobelins capturables (2026-11-20, Charleston : « au moins les gobelins ») : une famille par sprite.
     "gobelin": "gobelin", "gobelin_guerrier": "gobelin", "gobelin_artificier": "gobelin", "gobelin_chaman": "gobelin",
-    # Boss de monde du Lac Gele (2026-11-26) : famille a part (sprite du boss), espece cristal.
+    "brise_herse": "hors_la_loi", "artificiere": "hors_la_loi", "gaspard_haute_meche": "hors_la_loi",
+    # Boss de monde du Lac Gele (2026-11-26), devenue boss du donjon 5 : famille a part (sprite du boss), espece cristal.
     "dame_du_lac": "cristal",
     # Fee bleue du Chateau englouti du Lac Gele (2026-12-01), compagnon : espece cristal.
     "fee_bleue": "cristal",
@@ -111,6 +113,7 @@ SPECIES_PASSIVE = {
     "blaireau": ("Ténacité", "Tenacity", {"armor": 0.5, "hp": 0.5}),
     "loup_garou": ("Sang maudit", "Cursed Blood", {"atk": 0.5, "hp": 0.5}),
     "gobelin": ("Débrouillard", "Resourceful", {"atk": 0.5, "mag": 0.5}),
+    "hors_la_loi": ("Poudre et plomb", "Powder and Shot", {"atk": 0.5, "armor": 0.5}),
     "homme_lezard": ("Écailles", "Scales", {"armor": 0.5, "magic_resist": 0.5}),
     "squelette": ("Os durs", "Hard Bones", {"armor": 1.0}),
     "spectre": ("Intangible", "Intangible", {"magic_resist": 1.0}),
@@ -239,6 +242,16 @@ def main():
                 errors.append(f"boss_stat_multiplier hors de [1, 3] : {f['id']} ({bsm})")
                 continue
             mult = {s: (v if s == "mp" else v * bsm) for s, v in mult.items()}
+        # Profil propre d'un compagnon de donjon (2026-12-01, Brise-Herse « super gros tank ») :
+        # stat_multipliers {stat: x} par archetype, applique apres boss_stat_multiplier, Souffle exclu.
+        smul = f.get("stat_multipliers")
+        if smul is not None:
+            bad = [k for k, v in smul.items() if not k.startswith("_") and
+                   (k not in STATS or k == "mp" or not isinstance(v, (int, float)) or not (0.3 <= v <= 3.0))]
+            if bad:
+                errors.append(f"stat_multipliers invalide(s) {bad} : {f['id']} (stats hors Souffle, dans [0.3, 3])")
+                continue
+            mult = {s: (v * smul.get(s, 1.0) if s != "mp" else v) for s, v in mult.items()}
         prof = roles[f["role"]]
         if f.get("species") in CASTER_SPECIES and f["role"] in CASTER_ROLES:
             def swap(d):

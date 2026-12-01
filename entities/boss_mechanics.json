@@ -6,7 +6,8 @@
     "_qui_dit_quoi": "world/dungeons.json dit seulement QUELLE mecanique porte le boss (boss.mechanic_id) et QUELLE echelle s'applique a chaque palier (difficulties.<palier>.mechanic_scale). systems/tower.json dira de meme, pour chaque gardien de palier, quel monstre, quelle mecanique et quelle echelle (pas encore branche : la Tour v1 est assemblee a part). Un donjon ne porte AUCUN nombre de mecanique.",
     "_echelles": "story = mode Histoire (fissure_1), normal = Normal (fissure_2), hard = Difficile (fissure_3), tower_1 a tower_4 = paliers de gardien de la Tour (proposition du catalogue du 2026-11-16 : tower_1 paliers 1-5 ~ Normal, tower_2 paliers 6-10 ~ Difficile, tower_3 11-15 Difficile renforce, tower_4 16-20). Chaque parametre d'une mecanique porte une valeur pour CHAQUE echelle de `scales`.",
     "_historique": "Versions 1 a 3 (2026-01, modele Reine Araignee, mise a l'echelle par nombre de joueurs) : jamais lues par aucun service ni aucun outil, remplacees le 2026-11-17 par ce catalogue (voir l'historique git du fichier).",
-    "_garde_ci": "scripts/dungeon_content.py verifie que chaque boss.mechanic_id existe, que chaque palier d'un donjon a mecanique declare une echelle connue, et que chaque mecanique est complete (memes regles que le serveur)."
+    "_garde_ci": "scripts/dungeon_content.py verifie que chaque boss.mechanic_id existe, que chaque palier d'un donjon a mecanique declare une echelle connue, et que chaque mecanique est complete (memes regles que le serveur).",
+    "_skill_rotation": "Type skill_rotation (etape E du boss de monde, 01/12/2026) : un boss qui enchaine les sorts de son kit dans un ordre fixe. Ses parametres n'ont PAS d'echelle (une seule valeur) : le boss de monde n'a ni mode de donjon ni palier de Tour. Il est porte par world/world_bosses.json instance.mechanic_id (jamais par un donjon). Les nombres de chaque sort (puissance, recharge, annonce) vivent dans skills/monster_skills.json ; ici seulement l'ordre, le placement et l'escalade."
   },
   "scales": [
     "story",
@@ -158,6 +159,304 @@
         }
       },
       "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11."
+    },
+    "kit_wyverne_givre": {
+      "type": "skill_rotation",
+      "name_fr": "Colère du givre",
+      "name_en": "Wrath of the Frost",
+      "boss_of_origin": "boss_wyverne_givre",
+      "_comment": "Kit du boss de monde Wyverne de givre (decisions Charleston du 01/12/2026). Rotation : Glacons -> Tornade de glace -> Envol + Rayon de givre -> Pique de glace sur la cible principale, puis on recommence. Chaque etape attend que le boss ait fini ce qu'il fait, que gap_seconds se soient ecoulees depuis la fin de l'etape precedente ET que la recharge de son sort (skills/monster_skills.json cooldown x multiplicateur d'escalade) soit passee depuis son dernier lancer. Entre deux etapes le boss joue son attaque de base. A VALIDER (etape E du boss de monde, 01/12/2026) : proposition mesuree au banc (server-combat WorldLowLevelSimulation.WyverneGivreKitBench), a confirmer par Charleston.",
+      "params": {
+        "first_delay_seconds": 5.0,
+        "gap_seconds": 2.0,
+        "steps": [
+          {
+            "brick": "telegraphed_cells",
+            "skill_id": "skill_mob_wyverne_glacons",
+            "cells": 5,
+            "cells_max": 8,
+            "_comment": "cells cases annoncees (+ extra_cells du palier d'escalade, plafond cells_max), sous ou a cote des joueurs ; un joueur garde toujours une case voisine libre hors zone (meme regle que les zones annoncees du Gardien). Annonce = cast_time du sort, puis degats + Bloc de glace sur chaque unite restee sur une case."
+          },
+          {
+            "brick": "summon",
+            "skill_id": "skill_mob_wyverne_tornade",
+            "_comment": "La bourrasque retombe sur la case d'un joueur tire au sort a la fin de l'incantation (cast_time) ; l'invocation est entities/summons.json ice_tornado."
+          },
+          {
+            "brick": "relocate_beams",
+            "skill_id": "skill_mob_wyverne_rayon_givre",
+            "flight_skill_id": "skill_mob_wyverne_envol",
+            "_comment": "Envol : le boss se pose sur la case LIBRE d'ou la ou les lignes (de sa case au bord) touchent le plus de joueurs, egalite = la plus proche ; vol = cast_time de flight_skill_id. Puis annonce des lignes (cast_time du rayon) depuis la case du boss jusqu'au bord ; beams du palier d'escalade : 1 = l'axe de grille, 3 = l'axe + les deux diagonales de grille de part et d'autre."
+          },
+          {
+            "brick": "cast_on_primary",
+            "skill_id": "skill_mob_wyverne_pique",
+            "_comment": "Incantation (cast_time) sur la cible principale du boss (celle que vise son IA, normalement le tank), visible, non interrompable."
+          }
+        ],
+        "escalation": [
+          {
+            "after_seconds": 0.0,
+            "cooldown_multiplier": 1.0,
+            "extra_cells": 0,
+            "beams": 1
+          },
+          {
+            "after_seconds": 60.0,
+            "cooldown_multiplier": 0.85,
+            "extra_cells": 1,
+            "beams": 1
+          },
+          {
+            "after_seconds": 120.0,
+            "cooldown_multiplier": 0.7,
+            "extra_cells": 2,
+            "beams": 1
+          },
+          {
+            "after_seconds": 180.0,
+            "cooldown_multiplier": 0.6,
+            "extra_cells": 3,
+            "beams": 3
+          }
+        ],
+        "_escalation": "Paliers par secondes de combat du round (le premier a after_seconds 0) : recharges des sorts du kit x cooldown_multiplier, glacons + extra_cells (plafond cells_max), nombre de rayons. Passage a 3 rayons apres 3 min de round (fichier du 01/12)."
+      }
+    },
+    "salve_de_poudre_gaspard": {
+      "type": "telegraphed_zones",
+      "name_fr": "Salve de poudre",
+      "name_en": "Powder Volley",
+      "boss_of_origin": "boss_gaspard_haute_meche",
+      "skill_id": "skill_mob_gaspard_salve_de_poudre",
+      "_comment": "Sort 3 de Gaspard (decision Charleston du 30/11) : la brique telegraphed_zones du Gardien, telle quelle. Toutes les valeurs A VALIDER : memes ordres de grandeur que le Gardien, un peu plus espacees parce que les bombes occupent deja le joueur.",
+      "params": {
+        "first_delay_seconds": {
+          "_comment": "Secondes de combat avant la premiere Salve (apres la premiere bombe).",
+          "story": 14.0,
+          "normal": 12.0,
+          "hard": 12.0,
+          "tower_1": 12.0,
+          "tower_2": 12.0,
+          "tower_3": 10.0,
+          "tower_4": 10.0
+        },
+        "interval_seconds": {
+          "_comment": "Secondes entre un embrasement et la Salve suivante.",
+          "story": 14.0,
+          "normal": 12.0,
+          "hard": 10.0,
+          "tower_1": 12.0,
+          "tower_2": 10.0,
+          "tower_3": 9.0,
+          "tower_4": 8.0
+        },
+        "warning_seconds": {
+          "_comment": "Duree de l annonce (poudre semee au sol) avant l embrasement.",
+          "story": 4.0,
+          "normal": 3.5,
+          "hard": 3.0,
+          "tower_1": 3.5,
+          "tower_2": 3.0,
+          "tower_3": 3.0,
+          "tower_4": 2.5
+        },
+        "zones_min": {
+          "_comment": "Zones minimum par Salve.",
+          "story": 1,
+          "normal": 1,
+          "hard": 2,
+          "tower_1": 1,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "zones_max": {
+          "_comment": "Zones maximum par Salve.",
+          "story": 1,
+          "normal": 2,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 3
+        },
+        "hit_hp_fraction": {
+          "_comment": "Puissance du coup en part des PV de reference (hit_reference), avant defense.",
+          "story": 0.4,
+          "normal": 0.6,
+          "hard": 0.75,
+          "tower_1": 0.6,
+          "tower_2": 0.75,
+          "tower_3": 0.8,
+          "tower_4": 0.85
+        },
+        "shapes": {
+          "_comment": "Formes des zones (combat/targeting.json).",
+          "story": [
+            "rect_3x3",
+            "cross",
+            "col_all"
+          ],
+          "normal": [
+            "rect_3x3",
+            "cross",
+            "col_all"
+          ],
+          "hard": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ],
+          "tower_1": [
+            "rect_3x3",
+            "cross",
+            "col_all"
+          ],
+          "tower_2": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ],
+          "tower_3": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ],
+          "tower_4": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
+          ]
+        },
+        "enrage_after_seconds": {
+          "_comment": "Enrage (Salves plus rapprochees), null = aucun.",
+          "story": null,
+          "normal": null,
+          "hard": 150.0,
+          "tower_1": null,
+          "tower_2": 150.0,
+          "tower_3": 120.0,
+          "tower_4": 100.0
+        },
+        "enrage_interval_multiplier": {
+          "_comment": "Multiplicateur de l intervalle une fois enrage.",
+          "story": null,
+          "normal": null,
+          "hard": 0.6,
+          "tower_1": null,
+          "tower_2": 0.6,
+          "tower_3": 0.5,
+          "tower_4": 0.5
+        }
+      }
+    },
+    "pluie_de_poudre_gaspard": {
+      "type": "powder_bombs",
+      "name_fr": "Pluie de poudre",
+      "name_en": "Powder Rain",
+      "boss_of_origin": "boss_gaspard_haute_meche",
+      "skill_id": "skill_mob_gaspard_pluie_de_poudre",
+      "kick_skill_id": "skill_action_kick_bomb",
+      "stun_guaranteed": true,
+      "_stun_guaranteed": "Decision Charleston du 01/12 : l etourdissement de l explosion est GARANTI, stun_seconds pour tous, sans jet de resistance ni tenacite (exception a la regle commune, portee par ce drapeau et par cette brique seulement). L immunite aux controles (cc_immune) reste respectee.",
+      "_comment": "Brique « bombes » (decisions Charleston du 30/11, fiche Gaspard, sort 1). Le boss lance bombs_per_throw bombes : une ombre est annoncee (AOE_TELEGRAPH) sur une case LIBRE de la moitie adverse, de preference a cote d un joueur, puis la bombe (gabarit du summon_template_id du sort skill_id) se pose et reste fuse_seconds. A la fin de la meche, ou aussitot si une poussee l arrete contre un corps, elle explose sur la forme blast_shape centree sur elle : TOUS ceux qui sont dans la zone, des deux camps, perdent tous leurs boucliers puis sont etourdis stun_seconds ; les degats (hit_hp_fraction x PV de reference, reduits par la defense comme un coup de monstre) touchent le camp adverse et le boss lui-meme, JAMAIS ses allies. Regle de la case sure (C10) : une case n est jamais choisie si un joueur de la future zone n a pas de case voisine libre hors de toutes les zones a venir, ou s il est etourdi ou entrave. Recharge : interval_seconds apres l explosion de la derniere bombe du lancer (cycle Histoire = 2 + 10 + 20 s). Frapper du pied (kick_skill_id) : un joueur sur une case voisine, non etourdi, une fois par kick_cooldown_seconds. Le levier de palier est le NOMBRE de bombes (1/2/3). Toutes les valeurs A VALIDER.",
+      "params": {
+        "first_delay_seconds": {
+          "_comment": "Secondes de combat avant le premier lancer.",
+          "story": 6.0,
+          "normal": 5.0,
+          "hard": 5.0,
+          "tower_1": 5.0,
+          "tower_2": 5.0,
+          "tower_3": 5.0,
+          "tower_4": 5.0
+        },
+        "interval_seconds": {
+          "_comment": "Recharge : secondes entre l explosion de la derniere bombe d un lancer et le lancer suivant (fiche : 20 / 15 / 15 s).",
+          "story": 20.0,
+          "normal": 15.0,
+          "hard": 15.0,
+          "tower_1": 15.0,
+          "tower_2": 15.0,
+          "tower_3": 15.0,
+          "tower_4": 15.0
+        },
+        "warning_seconds": {
+          "_comment": "Ombre au sol (telegraphe court) avant que la bombe se pose.",
+          "story": 2.0,
+          "normal": 1.5,
+          "hard": 1.5,
+          "tower_1": 1.5,
+          "tower_2": 1.5,
+          "tower_3": 1.2,
+          "tower_4": 1.2
+        },
+        "bombs_per_throw": {
+          "_comment": "Bombes par lancer : LE levier du palier (fiche : 1 / 2 / 3).",
+          "story": 1,
+          "normal": 2,
+          "hard": 3,
+          "tower_1": 2,
+          "tower_2": 3,
+          "tower_3": 3,
+          "tower_4": 3
+        },
+        "fuse_seconds": {
+          "_comment": "Meche : secondes entre la pose et l explosion. Envoye au client (INVOCATION_SPAWNED.value, en ticks) pour le compte a rebours.",
+          "story": 10.0,
+          "normal": 10.0,
+          "hard": 10.0,
+          "tower_1": 10.0,
+          "tower_2": 10.0,
+          "tower_3": 10.0,
+          "tower_4": 10.0
+        },
+        "blast_shape": {
+          "_comment": "Forme de l explosion (combat/targeting.json) : circle2 = losange rayon 2 (13 cases), circle3 = rayon 3 (25 cases).",
+          "story": "circle2",
+          "normal": "circle2",
+          "hard": "circle3",
+          "tower_1": "circle2",
+          "tower_2": "circle3",
+          "tower_3": "circle3",
+          "tower_4": "circle3"
+        },
+        "hit_hp_fraction": {
+          "_comment": "Degats en part des PV de reference (hit_reference), avant defense (fiche : 25 / 50 / 80 %).",
+          "story": 0.25,
+          "normal": 0.5,
+          "hard": 0.8,
+          "tower_1": 0.5,
+          "tower_2": 0.8,
+          "tower_3": 0.8,
+          "tower_4": 0.85
+        },
+        "stun_seconds": {
+          "_comment": "Etourdissement de TOUT ce qui est dans la zone, deux camps (fiche : 6 s).",
+          "story": 6.0,
+          "normal": 6.0,
+          "hard": 6.0,
+          "tower_1": 6.0,
+          "tower_2": 6.0,
+          "tower_3": 6.0,
+          "tower_4": 6.0
+        },
+        "kick_cooldown_seconds": {
+          "_comment": "Recharge de Frapper du pied, par joueur (fiche : courte, A VALIDER).",
+          "story": 2.0,
+          "normal": 2.0,
+          "hard": 2.0,
+          "tower_1": 2.0,
+          "tower_2": 2.0,
+          "tower_3": 2.0,
+          "tower_4": 2.0
+        }
+      }
     },
     "glace_qui_craque_dame": {
       "type": "telegraphed_zones",

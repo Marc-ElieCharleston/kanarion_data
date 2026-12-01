@@ -6272,6 +6272,591 @@
         }
       ]
     },
+    "wyverne_givre": {
+      "_comment": "Kit du boss de monde Wyverne de givre (boss_wyverne_givre, etape E, decisions Charleston du 01/12/2026). Aucun de ces sorts n'est dans un kit de monstre : c'est la mecanique de boss kit_wyverne_givre (entities/boss_mechanics.json, type skill_rotation) qui les lance, dans l'ordre de sa rotation. Les nombres de chaque sort vivent ICI et nulle part ailleurs : scaling_percent = % de la MAG du boss en degats MAGIQUES (formule commune des sorts de monstre, skill_power ; aucun multiplicateur de degats, aucun % des PV des joueurs), cooldown = recharge (raccourcie par l'escalade de la mecanique), cast_time = annonce (Glacons, Rayon), incantation (Pique, Tornade) ou duree du vol (Envol). Les Glacons enferment dans un Bloc de glace (stats/status_effects.json ice_block) ; la Tornade est l'invocation ice_tornado (entities/summons.json). range board / 20 : la mecanique choisit les cases, a toute distance. A VALIDER (etape E du boss de monde, 01/12/2026) : proposition mesuree au banc (server-combat WorldLowLevelSimulation.WyverneGivreKitBench), a confirmer par Charleston. pattern (rect_2x2, pierce_column) : seulement pour que le serveur les classe en sorts de zone ; les cases touchees sont TOUJOURS celles que la mecanique annonce (AOE_TELEGRAPH), jamais le motif deplie.",
+      "pool": [
+        {
+          "id": "skill_mob_wyverne_glacons",
+          "source_scope": "MONSTER",
+          "name_fr": "Glaçons",
+          "name_en": "Icicles",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 110,
+          "mana_cost": 0,
+          "cooldown": 18.0,
+          "cast_time": 2.5,
+          "vfx_type": "wave",
+          "description_fr": "Des glaçons géants tombent sur les cases rouges. Une unité restée dessus subit des dégâts magiques et se retrouve enfermée dans un Bloc de glace.",
+          "description_en": "Giant icicles crash down on the red tiles. A unit still standing there takes magic damage and is locked in an Ice Block.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "ice_block",
+              "duration": 8.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board"
+        },
+        {
+          "id": "skill_mob_wyverne_tornade",
+          "source_scope": "MONSTER",
+          "name_fr": "Tornade de glace",
+          "name_en": "Ice Tornado",
+          "tier": "ultimate",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 1.0,
+          "vfx_type": "wave",
+          "description_fr": "La Wyverne souffle un tourbillon : une tornade de glace retombe sur le plateau, poursuit les joueurs, les attire et les gèle chaque seconde.",
+          "description_en": "The Wyvern breathes a whirlwind: an ice tornado lands on the board, chases the players, pulls them in and chills them every second.",
+          "tags": [
+            "summon",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "tile",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "range": 20,
+          "summon_template_id": "ice_tornado"
+        },
+        {
+          "id": "skill_mob_wyverne_envol",
+          "source_scope": "MONSTER",
+          "name_fr": "Envol",
+          "name_en": "Take Off",
+          "tier": "ultimate",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 22.0,
+          "cast_time": 1.5,
+          "vfx_type": "wave",
+          "description_fr": "La Wyverne s'envole et va se poser sur une autre case du plateau.",
+          "description_en": "The Wyvern takes off and lands on another tile of the board.",
+          "tags": [
+            "movement",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "cc_immune",
+              "duration": 2.0,
+              "target": "self"
+            }
+          ],
+          "targeting": {
+            "selection_mode": "self",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "range": 0,
+          "_effects_note": "Insensible aux controles 2 s a l'atterrissage (fin de l'incantation de vol) : le vol ne fait aucun degat, et le serveur exige qu'un sort ait un effet observable (shared/gameplay/content_validation.cpp)."
+        },
+        {
+          "id": "skill_mob_wyverne_rayon_givre",
+          "source_scope": "MONSTER",
+          "name_fr": "Rayon de givre",
+          "name_en": "Frost Beam",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "pierce_column",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 175,
+          "mana_cost": 0,
+          "cooldown": 22.0,
+          "cast_time": 2.0,
+          "vfx_type": "wave",
+          "description_fr": "Depuis sa case, la Wyverne tire un rayon de givre jusqu'au bord du plateau (trois rayons en éventail quand le combat s'éternise) : dégâts magiques et Froid sur tout ce qui est dans la ligne.",
+          "description_en": "From its tile, the Wyvern fires a frost beam to the edge of the board (three fanned beams when the fight drags on): magic damage and Chill on everything in the line.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 2,
+              "duration": 4.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "pierce_column"
+          },
+          "range": "board"
+        },
+        {
+          "id": "skill_mob_wyverne_pique",
+          "source_scope": "MONSTER",
+          "name_fr": "Pique de glace",
+          "name_en": "Ice Spike",
+          "tier": "ultimate",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 340,
+          "mana_cost": 0,
+          "cooldown": 15.0,
+          "cast_time": 1.5,
+          "vfx_type": "wave",
+          "description_fr": "La Wyverne forme une énorme pique de glace et la lance sur sa cible principale. Sans tank pour l'encaisser, elle tue.",
+          "description_en": "The Wyvern forms a huge ice spike and hurls it at its main target. Without a tank to take it, it kills.",
+          "tags": [
+            "damage",
+            "single_target",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board"
+        }
+      ]
+    },
+    "relais_coupe_routes": {
+      "_comment": "Donjon Relais des Coupe-Routes (dungeon_relais_coupe_routes, decisions Charleston du 30/11, fiche _conception_donjons/04_relais_boss_gaspard_pour_agent.md). Pluie de poudre et Salve de poudre = NOMS des mecaniques de boss de Gaspard (entities/boss_mechanics.json), dans aucun kit. Frapper du pied = nom de l action commune qui pousse une bombe. Coup de fusil et Bouclier d equipe = sorts du kit de Gaspard, une version par palier (extra_skills). Les bandits du donjon gardent des competences existantes.",
+      "pool": [
+        {
+          "id": "skill_mob_gaspard_pluie_de_poudre",
+          "source_scope": "MONSTER",
+          "name_fr": "Pluie de poudre",
+          "name_en": "Powder Rain",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "circle2",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_pulse",
+          "description_fr": "Gaspard lance des bombes qui tombent du ciel sur la moitié du plateau adverse. Chaque bombe reste posée, puis explose au bout de sa mèche : tous ceux qui sont dans l'explosion, des deux camps, perdent leurs boucliers et sont étourdis. Une bombe se pousse d'un coup de pied.",
+          "description_en": "Gaspard throws bombs that fall from the sky onto the opposing half of the board. Each bomb stays put, then explodes when its fuse runs out: everyone caught in the blast, on both sides, loses their shields and is stunned. A bomb can be kicked away.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic",
+            "bomb"
+          ],
+          "effects": [],
+          "summon_template_id": "gaspard_powder_bomb",
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "circle2"
+          },
+          "range": "board",
+          "_note": "Nom (barre de combat, journal) de la mecanique de boss pluie_de_poudre_gaspard (entities/boss_mechanics.json). Dans AUCUN kit : le serveur la lance lui-meme. summon_template_id = gabarit de la bombe (entities/summons.json gaspard_powder_bomb). Puissance, forme, meche, etourdissement : la mecanique, par echelle. scaling_percent 100 = contrat du parseur (garde AllSkillsBootValidation), jamais applique. Textes provisoires."
+        },
+        {
+          "id": "skill_mob_gaspard_salve_de_poudre",
+          "source_scope": "MONSTER",
+          "name_fr": "Salve de poudre",
+          "name_en": "Powder Volley",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_3x3",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 3.0,
+          "vfx_type": "wave",
+          "description_fr": "Gaspard sème de la poudre noire sur des cases annoncées au sol. À la fin de l'incantation, elles s'embrasent : les unités qui s'y trouvent encore subissent de lourds dégâts.",
+          "description_en": "Gaspard scatters black powder over marked cells. When the cast ends they go up in flames: units still standing there take heavy damage.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_3x3"
+          },
+          "range": "board",
+          "_note": "Nom de la mecanique salve_de_poudre_gaspard (brique telegraphed_zones, la meme que la Colere des racines du Gardien). Dans AUCUN kit. Valeurs : la mecanique. Textes provisoires."
+        },
+        {
+          "id": "skill_action_kick_bomb",
+          "source_scope": "MONSTER",
+          "name_fr": "Frapper du pied",
+          "name_en": "Kick",
+          "tier": "basic",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "none",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 2.0,
+          "cast_time": 0.0,
+          "vfx_type": "melee",
+          "description_fr": "Action commune à toutes les classes : frappe du pied une bombe voisine. Elle glisse en ligne droite, à l'opposé, jusqu'au premier corps ou au bord du plateau. Si elle s'arrête contre un corps, elle explose aussitôt.",
+          "description_en": "Action shared by every class: kick an adjacent bomb. It slides in a straight line, away from you, until it meets a body or the edge of the board. If it stops against a body, it explodes at once.",
+          "tags": [
+            "utility",
+            "boss_mechanic",
+            "bomb"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 1,
+          "mechanic_action": "kick_bomb",
+          "_note": "NOM de l action « Frapper du pied » (journal, evenement SKILL_USED / FORCED_MOVE). Le client l envoie en ActionType INTERACT (4) sur la case de la bombe, sans Souffle ni temps de recharge global ; la portee (case voisine) et la recharge viennent de la mecanique pluie_de_poudre_gaspard (kick_cooldown_seconds). Dans AUCUN kit : un joueur ne la lance jamais en USE_SKILL (source_scope MONSTER = refus). cooldown ici = contrat du parseur."
+        },
+        {
+          "id": "skill_mob_gaspard_coup_de_fusil_1",
+          "source_scope": "MONSTER",
+          "name_fr": "Coup de fusil",
+          "name_en": "Musket Shot",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 140,
+          "mana_cost": 0,
+          "cooldown": 25.0,
+          "cast_time": 2.0,
+          "vfx_type": "projectile",
+          "ai_target": "farthest_enemy",
+          "description_fr": "Après 2 s d'incantation, Gaspard tire au fusil sur l'ennemi le plus éloigné de lui, quelle que soit la distance : 140% ATQ et Étourdissement (6 s).",
+          "description_en": "After a 2 s cast, Gaspard fires his musket at the enemy farthest from him, at any distance: 140% ATK and Stun (6 s).",
+          "tags": [
+            "damage",
+            "stun",
+            "ranged",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "stun",
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_palier": "Version du palier 1 (1 Histoire, 2 Normal, 3 Heroique), donnee a Gaspard par world/dungeons.json difficulties.fissure_1.extra_skills. Recharge 25.0 s, incantation 2.0 s, etourdissement 6 s : fiche du 30/11. Degats 140 % ATQ : la fiche parle de 15/25/35 % des PV d un non-tank, A VALIDER au banc. ai_target farthest_enemy = l IA vise l ennemi vivant le plus eloigne (egalite : le moins de PV, puis le plus petit id ; C3, code serveur kit_behavior). Portee board, sans ligne de vue : il punit qui se cache au fond."
+        },
+        {
+          "id": "skill_mob_gaspard_coup_de_fusil_2",
+          "source_scope": "MONSTER",
+          "name_fr": "Coup de fusil",
+          "name_en": "Musket Shot",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 200,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 1.5,
+          "vfx_type": "projectile",
+          "ai_target": "farthest_enemy",
+          "description_fr": "Après 1,5 s d'incantation, Gaspard tire au fusil sur l'ennemi le plus éloigné de lui, quelle que soit la distance : 200% ATQ et Étourdissement (6 s).",
+          "description_en": "After a 1.5 s cast, Gaspard fires his musket at the enemy farthest from him, at any distance: 200% ATK and Stun (6 s).",
+          "tags": [
+            "damage",
+            "stun",
+            "ranged",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "stun",
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_palier": "Version du palier 2 (1 Histoire, 2 Normal, 3 Heroique), donnee a Gaspard par world/dungeons.json difficulties.fissure_2.extra_skills. Recharge 20.0 s, incantation 1.5 s, etourdissement 6 s : fiche du 30/11. Degats 200 % ATQ : la fiche parle de 15/25/35 % des PV d un non-tank, A VALIDER au banc. ai_target farthest_enemy = l IA vise l ennemi vivant le plus eloigne (egalite : le moins de PV, puis le plus petit id ; C3, code serveur kit_behavior). Portee board, sans ligne de vue : il punit qui se cache au fond."
+        },
+        {
+          "id": "skill_mob_gaspard_coup_de_fusil_3",
+          "source_scope": "MONSTER",
+          "name_fr": "Coup de fusil",
+          "name_en": "Musket Shot",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 260,
+          "mana_cost": 0,
+          "cooldown": 18.0,
+          "cast_time": 1.0,
+          "vfx_type": "projectile",
+          "ai_target": "farthest_enemy",
+          "description_fr": "Après 1 s d'incantation, Gaspard tire au fusil sur l'ennemi le plus éloigné de lui, quelle que soit la distance : 260% ATQ et Étourdissement (6 s).",
+          "description_en": "After a 1 s cast, Gaspard fires his musket at the enemy farthest from him, at any distance: 260% ATK and Stun (6 s).",
+          "tags": [
+            "damage",
+            "stun",
+            "ranged",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "stun",
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_palier": "Version du palier 3 (1 Histoire, 2 Normal, 3 Heroique), donnee a Gaspard par world/dungeons.json difficulties.fissure_3.extra_skills. Recharge 18.0 s, incantation 1.0 s, etourdissement 6 s : fiche du 30/11. Degats 260 % ATQ : la fiche parle de 15/25/35 % des PV d un non-tank, A VALIDER au banc. ai_target farthest_enemy = l IA vise l ennemi vivant le plus eloigne (egalite : le moins de PV, puis le plus petit id ; C3, code serveur kit_behavior). Portee board, sans ligne de vue : il punit qui se cache au fond."
+        },
+        {
+          "id": "skill_mob_gaspard_bouclier_equipe_1",
+          "source_scope": "MONSTER",
+          "name_fr": "Bouclier d'équipe",
+          "name_en": "Crew Shield",
+          "tier": "advanced",
+          "target": "allies",
+          "pattern": "all",
+          "damage_type": "none",
+          "scaling_stat": "max_hp",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 45.0,
+          "cast_time": 1.5,
+          "vfx_type": "shield",
+          "description_fr": "Après 1,5 s d'incantation, Gaspard protège toute son équipe, lui compris : chacun reçoit un Bouclier égal à 10% des PV max de Gaspard pendant 10 s. L'explosion d'une bombe brise tous les boucliers de sa zone.",
+          "description_en": "After a 1.5 s cast, Gaspard shields his whole crew, himself included: each gains a Shield equal to 10% of Gaspard's max HP for 10 s. A bomb blast breaks every shield in its area.",
+          "tags": [
+            "buff",
+            "shield",
+            "aoe",
+            "support",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "shield_max_hp",
+              "value": 0,
+              "pct": 10,
+              "duration": 10.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "ally",
+            "requires_line_of_sight": false,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "all"
+          },
+          "range": 6,
+          "_palier": "Version du palier 1 (decision Charleston du 30/11 au soir) : shield_max_hp, pct 10 = % des PV max du LANCEUR (Gaspard), jamais shield_target_max_hp. Sort normal avec recharge, aucune phase. Recharge 45.0 s A VALIDER : contrainte dure de la fiche, nettement au-dessus du cycle de bombe du palier (recharge des bombes + ombre + meche, 31,5 s en Histoire, 26,5 s en Normal et Heroique), pour laisser une fenetre sans bouclier apres une explosion. Duree 10 s A VALIDER. Donne par difficulties.fissure_1.extra_skills."
+        },
+        {
+          "id": "skill_mob_gaspard_bouclier_equipe_2",
+          "source_scope": "MONSTER",
+          "name_fr": "Bouclier d'équipe",
+          "name_en": "Crew Shield",
+          "tier": "advanced",
+          "target": "allies",
+          "pattern": "all",
+          "damage_type": "none",
+          "scaling_stat": "max_hp",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 40.0,
+          "cast_time": 1.5,
+          "vfx_type": "shield",
+          "description_fr": "Après 1,5 s d'incantation, Gaspard protège toute son équipe, lui compris : chacun reçoit un Bouclier égal à 20% des PV max de Gaspard pendant 10 s. L'explosion d'une bombe brise tous les boucliers de sa zone.",
+          "description_en": "After a 1.5 s cast, Gaspard shields his whole crew, himself included: each gains a Shield equal to 20% of Gaspard's max HP for 10 s. A bomb blast breaks every shield in its area.",
+          "tags": [
+            "buff",
+            "shield",
+            "aoe",
+            "support",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "shield_max_hp",
+              "value": 0,
+              "pct": 20,
+              "duration": 10.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "ally",
+            "requires_line_of_sight": false,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "all"
+          },
+          "range": 6,
+          "_palier": "Version du palier 2 (decision Charleston du 30/11 au soir) : shield_max_hp, pct 20 = % des PV max du LANCEUR (Gaspard), jamais shield_target_max_hp. Sort normal avec recharge, aucune phase. Recharge 40.0 s A VALIDER : contrainte dure de la fiche, nettement au-dessus du cycle de bombe du palier (recharge des bombes + ombre + meche, 31,5 s en Histoire, 26,5 s en Normal et Heroique), pour laisser une fenetre sans bouclier apres une explosion. Duree 10 s A VALIDER. Donne par difficulties.fissure_2.extra_skills."
+        },
+        {
+          "id": "skill_mob_gaspard_bouclier_equipe_3",
+          "source_scope": "MONSTER",
+          "name_fr": "Bouclier d'équipe",
+          "name_en": "Crew Shield",
+          "tier": "advanced",
+          "target": "allies",
+          "pattern": "all",
+          "damage_type": "none",
+          "scaling_stat": "max_hp",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 40.0,
+          "cast_time": 1.5,
+          "vfx_type": "shield",
+          "description_fr": "Après 1,5 s d'incantation, Gaspard protège toute son équipe, lui compris : chacun reçoit un Bouclier égal à 30% des PV max de Gaspard pendant 10 s. L'explosion d'une bombe brise tous les boucliers de sa zone.",
+          "description_en": "After a 1.5 s cast, Gaspard shields his whole crew, himself included: each gains a Shield equal to 30% of Gaspard's max HP for 10 s. A bomb blast breaks every shield in its area.",
+          "tags": [
+            "buff",
+            "shield",
+            "aoe",
+            "support",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "shield_max_hp",
+              "value": 0,
+              "pct": 30,
+              "duration": 10.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "ally",
+            "requires_line_of_sight": false,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "all"
+          },
+          "range": 6,
+          "_palier": "Version du palier 3 (decision Charleston du 30/11 au soir) : shield_max_hp, pct 30 = % des PV max du LANCEUR (Gaspard), jamais shield_target_max_hp. Sort normal avec recharge, aucune phase. Recharge 40.0 s A VALIDER : contrainte dure de la fiche, nettement au-dessus du cycle de bombe du palier (recharge des bombes + ombre + meche, 31,5 s en Histoire, 26,5 s en Normal et Heroique), pour laisser une fenetre sans bouclier apres une explosion. Duree 10 s A VALIDER. Donne par difficulties.fissure_3.extra_skills."
+        }
+      ]
+    },
     "lac_gele": {
       "_comment": "Donjon 5, Chateau englouti du Lac Gele (dungeon_lac_gele, decisions Charleston du 30/11). La glace craque = NOM de la mecanique de boss de la Dame (entities/boss_mechanics.json), Chant de regel = NOM du chant des fees que la mecanique declenche ; tous deux dans aucun kit. Trait de givre = sort du kit de la Dame.",
       "pool": [
