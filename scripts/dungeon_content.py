@@ -43,6 +43,19 @@ def point_in_polygon(x, y, poly):
     return inside
 
 
+def edge_distance(x, y, poly):
+    """Distance from (x, y) to the nearest edge of the polygon (presence area_polygon_clearance)."""
+    best = None
+    for i in range(len(poly)):
+        (ax, ay), (bx, by) = poly[i - 1], poly[i]
+        dx, dy = bx - ax, by - ay
+        l2 = dx * dx + dy * dy
+        t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / l2))
+        d = ((x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2) ** 0.5
+        best = d if best is None else min(best, d)
+    return best
+
+
 def open_dungeons(content):
     return [d for d in content['dungeons']
             if d.get('type') == 'open_instance'
@@ -360,12 +373,25 @@ def validate_floor_overrides(root, dungeon):
 # combat server's strict loader (server-combat/src/content/boss_mechanic_catalog.cpp): a gap
 # here would only surface as a combat service that refuses to start.
 MECHANIC_KEYS = {'type', 'name_fr', 'name_en', 'boss_of_origin', 'skill_id', 'params'}
+# Keys a brick adds on top of MECHANIC_KEYS (powder_bombs: the name of the kick action, 2026-12-01).
+MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'}}
 MECHANIC_PARAMS = {
     'telegraphed_zones': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'zones_min',
                           'zones_max', 'hit_hp_fraction', 'shapes',
                           'enrage_after_seconds',
                           'enrage_interval_multiplier'),
+    # Gaspard's bombs (Relais des Coupe-Routes, decisions Charleston 2026-11-30).
+    'powder_bombs': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'bombs_per_throw',
+                     'fuse_seconds', 'blast_shape', 'hit_hp_fraction', 'stun_seconds', 'kick_cooldown_seconds'),
 }
+
+
+def boss_mechanic_ids(boss):
+    """boss.mechanic_id (one mechanic) or boss.mechanic_ids (several, one per type), never both."""
+    if 'mechanic_ids' in boss:
+        ids = boss['mechanic_ids']
+        return ids if isinstance(ids, list) else [ids]
+    return [boss['mechanic_id']] if 'mechanic_id' in boss else []
 
 
 def _monster_skill_ids(root):
@@ -404,7 +430,7 @@ def validate_boss_mechanics(root, dungeons):
         if mid.startswith('_'):
             continue
         where = f'boss_mechanics.json {mid}'
-        extra = {k for k in m if not k.startswith('_')} - MECHANIC_KEYS
+        extra = {k for k in m if not k.startswith('_')} - MECHANIC_KEYS - MECHANIC_EXTRA_KEYS.get(m.get('type'), set())
         if extra:
             errors.append(f'{where}: unknown key(s) {sorted(extra)}')
         names = MECHANIC_PARAMS.get(m.get('type'))
@@ -413,6 +439,11 @@ def validate_boss_mechanics(root, dungeons):
             continue
         if m.get('skill_id') not in skills:
             errors.append(f'{where}: skill_id {m.get("skill_id")!r} is not in skills/monster_skills.json')
+        if m.get('type') == 'powder_bombs' and not isinstance(m.get('stun_guaranteed'), bool):
+            errors.append(f'{where}: stun_guaranteed must be true or false')
+        for k in sorted(MECHANIC_EXTRA_KEYS.get(m.get('type'), ())):
+            if k.endswith('skill_id') and m.get(k) not in skills:
+                errors.append(f'{where}: {k} {m.get(k)!r} is not in skills/monster_skills.json')
         params = m.get('params', {})
         got = {k for k in params if not k.startswith('_')}
         if got != set(names):
@@ -426,6 +457,18 @@ def validate_boss_mechanics(root, dungeons):
         for s in scales:
             v = {p: params[p].get(s) for p in names}
             w = f'{where} [{s}]'
+            if m.get('type') == 'powder_bombs':
+                for p in ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'fuse_seconds',
+                          'stun_seconds', 'kick_cooldown_seconds'):
+                    if not (_is_num(v[p]) and v[p] > 0):
+                        errors.append(f'{w}: {p} must be > 0')
+                if not (isinstance(v['bombs_per_throw'], int) and 1 <= v['bombs_per_throw'] <= 6):
+                    errors.append(f'{w}: bombs_per_throw must be an integer 1..6')
+                if not (_is_num(v['hit_hp_fraction']) and 0 < v['hit_hp_fraction'] <= 1):
+                    errors.append(f'{w}: hit_hp_fraction must be in ]0, 1]')
+                if v['blast_shape'] not in patterns:
+                    errors.append(f'{w}: blast_shape {v["blast_shape"]!r} is not a combat/targeting.json pattern')
+                continue
             for p in ('first_delay_seconds', 'interval_seconds', 'warning_seconds'):
                 if not (_is_num(v[p]) and v[p] > 0):
                     errors.append(f'{w}: {p} must be > 0')
@@ -445,15 +488,24 @@ def validate_boss_mechanics(root, dungeons):
                 errors.append(f'{w}: enrage needs enrage_after_seconds > 0 and a multiplier in ]0, 1]')
     for d in dungeons:
         did = d['id']
-        mech = d.get('boss', {}).get('mechanic_id')
+        boss = d.get('boss', {})
+        mechs = boss_mechanic_ids(boss)
         tiers = d.get('difficulties', {})
-        if mech is None:
+        if 'mechanic_id' in boss and 'mechanic_ids' in boss:
+            errors.append(f'{did}: boss.mechanic_id and boss.mechanic_ids are exclusive')
+        if not mechs:
             for tier, spec in tiers.items():
                 if isinstance(spec, dict) and 'mechanic_scale' in spec:
                     errors.append(f'{did} {tier}: mechanic_scale without boss.mechanic_id')
             continue
-        if mech not in mechanics or mech.startswith('_'):
-            errors.append(f'{did}: boss.mechanic_id {mech!r} is not in entities/boss_mechanics.json')
+        types = []
+        for mech in mechs:
+            if not isinstance(mech, str) or mech not in mechanics or mech.startswith('_'):
+                errors.append(f'{did}: boss mechanic {mech!r} is not in entities/boss_mechanics.json')
+                continue
+            types.append(mechanics[mech].get('type'))
+        if len(set(types)) != len(types):
+            errors.append(f'{did}: boss.mechanic_ids carries two mechanics of the same type {types}')
         for tier, spec in tiers.items():
             if not isinstance(spec, dict):
                 continue
@@ -559,6 +611,7 @@ def validate(root, dungeon, front=None):
             if not zone.get('combat_backdrop'):
                 errors.append(f'{zid}: combat_backdrop required')
             poly = zone.get('area_limit') or []
+            margin = load(root, 'config/monster_walkability.json').get('spawn', {}).get('dungeon_floor_margin_px', 0)
             if len(poly) < 3:
                 errors.append(f'{zid}: area_limit (floor outline) required')
             else:
@@ -569,6 +622,11 @@ def validate(root, dungeon, front=None):
                     p = g.get('position')
                     if isinstance(p, list) and len(p) == 2 and not point_in_polygon(p[0], p[1], poly):
                         errors.append(f'{zid}: group {g.get("id")} position {p} is outside area_limit')
+                    elif isinstance(p, list) and len(p) == 2 and edge_distance(p[0], p[1], poly) < margin + 1:
+                        errors.append(f'{zid}: group {g.get("id")} position {p} is {edge_distance(p[0], p[1], poly):.0f} px '
+                                      f'from the room outline, under the monster margin {margin} + 1 px '
+                                      f'(config/monster_walkability.json spawn.dungeon_floor_margin_px): '
+                                      f'its monsters would wander onto the black background')
             if front is not None:
                 scene = front / zone.get('map_path', '').removeprefix('res://')
                 if not scene.is_file():
