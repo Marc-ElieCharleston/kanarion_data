@@ -43,6 +43,19 @@ def point_in_polygon(x, y, poly):
     return inside
 
 
+def edge_distance(x, y, poly):
+    """Distance from (x, y) to the nearest edge of the polygon (presence area_polygon_clearance)."""
+    best = None
+    for i in range(len(poly)):
+        (ax, ay), (bx, by) = poly[i - 1], poly[i]
+        dx, dy = bx - ax, by - ay
+        l2 = dx * dx + dy * dy
+        t = 0.0 if l2 == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / l2))
+        d = ((x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2) ** 0.5
+        best = d if best is None else min(best, d)
+    return best
+
+
 def open_dungeons(content):
     return [d for d in content['dungeons']
             if d.get('type') == 'open_instance'
@@ -598,6 +611,7 @@ def validate(root, dungeon, front=None):
             if not zone.get('combat_backdrop'):
                 errors.append(f'{zid}: combat_backdrop required')
             poly = zone.get('area_limit') or []
+            margin = load(root, 'config/monster_walkability.json').get('spawn', {}).get('dungeon_floor_margin_px', 0)
             if len(poly) < 3:
                 errors.append(f'{zid}: area_limit (floor outline) required')
             else:
@@ -608,6 +622,11 @@ def validate(root, dungeon, front=None):
                     p = g.get('position')
                     if isinstance(p, list) and len(p) == 2 and not point_in_polygon(p[0], p[1], poly):
                         errors.append(f'{zid}: group {g.get("id")} position {p} is outside area_limit')
+                    elif isinstance(p, list) and len(p) == 2 and edge_distance(p[0], p[1], poly) < margin + 1:
+                        errors.append(f'{zid}: group {g.get("id")} position {p} is {edge_distance(p[0], p[1], poly):.0f} px '
+                                      f'from the room outline, under the monster margin {margin} + 1 px '
+                                      f'(config/monster_walkability.json spawn.dungeon_floor_margin_px): '
+                                      f'its monsters would wander onto the black background')
             if front is not None:
                 scene = front / zone.get('map_path', '').removeprefix('res://')
                 if not scene.is_file():
