@@ -31,6 +31,22 @@ Va avec, le meme jour : 1 point de PV alloue = 20 PV (etait 10) et 1 point de DE
 3 RM (etait 1 et 1), dans config/game.json.
 Echelle : l'armure reduit les degats par 100/(100+armure), un monstre de niveau 90 a 100 porte 150
 a 290 d'armure, et avant cette refonte TOUT le bras Defense a plein rang n'en donnait que 21.
+
+Deuxieme passe du 2026-12-01, soir (decision Charleston) : BLOCAGE et PARADE distribues. Les deux
+etages existent dans le moteur, sont multiplicatifs, portent sur le physique ET le magique depuis le
+2026-11-26, et sont plafonnes a 75 et 30. Or l'arbre n'en donnait que 14 et 12, aucune classe n'en a
+en base ni par niveau (stats/class_base_stats.json et class_growth.json : 0 partout), et aucun
+equipement ne pouvait en tirer. Son argument : un joueur qui met tout dans le blocage est un tank,
+il ne peut pas avoir beaucoup de degats puisqu'il a focalise cette stat. Trois noeuds du bras
+Defense, et eux seuls :
+  - n30a  Garde : parade   parade 8 -> 12, blocage 8 -> 12
+  - side50 Mur vivant      blocage 6 -> 12, parade 4 -> 8
+  - megaa Forteresse       + 15 de blocage (le mega paie deja -25 % de degats infliges)
+Total du bras a plein rang : blocage 14 -> 39, parade 12 -> 20. Va avec, le meme jour : blocage et
+parade deviennent des sous-stats d'armure (items/equipment_stats.json), ponderees vers le lourd.
+RESTE A FAIRE cote back : block_reduction (les 50 % que retire un blocage) est en dur dans
+server-combat/src/entities/components.hpp:314 et n'existe nulle part en data, donc aucune
+construction ne peut l'ameliorer.
 """
 import json
 import math
@@ -271,7 +287,7 @@ ARMS["defense"] = ("def", {
     "ra2": N("robust", "Robustesse", "Robustness", [flat("hp", 55)]),
     "rb1": N("bastion", "Bastion", "Bastion", [pct("hp", 2)]),
     "rb2": N("plating", "Carapace", "Plating", [pct("armor", 2), pct("magic_resist", 2)]),
-    "n30a": N("guard", "Garde : parade", "Guard: Parry", [once("parry_chance", 8), once("block_chance", 8)]),
+    "n30a": N("guard", "Garde : parade", "Guard: Parry", [once("parry_chance", 12), once("block_chance", 12)]),
     "n30b": N("retaliation", "Représailles : épines", "Retaliation: Thorns", [once("thorns", 15)]),
     "n30c": N("vampire", "Endurance : vampirisme", "Endurance: Vampirism", [once("lifesteal", 6), once("spell_vamp", 6)]),
     "rc1": N("endurance", "Endurance", "Endurance", [flat("damage_reduction", 1)]),
@@ -286,13 +302,14 @@ ARMS["defense"] = ("def", {
                     "Below 30% HP: a shield equal to 20% of your max HP. Once every 45 s.")),
     "n50b": N("last_stand", "Dernier rempart", "Last Stand", [once("damage_reduction", 6)],
               to_validate=SUB, v2_planned="damage_taken_reduction_conditional hp_below : sous 30 % de PV, -20 % de degats subis"),
-    "side50": N("living_wall", "Mur vivant", "Living Wall", [once("block_chance", 6), once("parry_chance", 4)],
+    "side50": N("living_wall", "Mur vivant", "Living Wall", [once("block_chance", 12), once("parry_chance", 8)],
                 to_validate=SUB, v2_planned="stat_window_after_event block_or_parry : -20 % de degats subis pendant 3 s"),
     "m1": N("m_bastion", "Maîtrise : bastion", "Mastery: Bastion", [pct("hp", 2)]),
     "m2": N("m_armor", "Maîtrise : cuirasse", "Mastery: Cuirass", [pct("armor", 2), pct("magic_resist", 2)]),
     "m3": N("m_endurance", "Maîtrise : endurance", "Mastery: Endurance", [flat("damage_reduction", 1)]),
     "megaa": N("mega_fortress", "Forteresse", "Fortress",
-               [once("hp", 30, "add_percent"), once("damage_reduction", 15), once("damage_percent", -25)], malus=(2,)),
+               [once("hp", 30, "add_percent"), once("damage_reduction", 15), once("block_chance", 15),
+                once("damage_percent", -25)], malus=(3,)),
     "megab": N("mega_titan", "Colère du titan", "Titan's Wrath",
                [once("thorns", 30), once("lifesteal", 10), once("damage_reduction", -15), once("healing_received", -25)],
                malus=(2, 3)),

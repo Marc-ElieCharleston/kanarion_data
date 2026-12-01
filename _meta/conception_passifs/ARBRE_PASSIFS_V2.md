@@ -106,11 +106,11 @@ naturellement (méga au plus tôt vers le niveau 75).
 | 0 → 12 | Peau dure (+10 armure par rang), Constitution (+45 PV max et +5 Souffle max par rang), Esprit calme (+10 résistance magique par rang), Pas léger (+1 esquive par rang) |
 | **15** | *Peau de fer* (-15 % de dégâts reçus des attaques de zone) **ou** *Position tenue* (Si tu ne t'es pas déplacé depuis 3 s : -10 % de dégâts reçus). Détour à 20 : *Sang-froid* (-12 % de dégâts reçus des ennemis à plus de 3 cases) |
 | 15 → 30 | Rempart (+15 armure et +15 résistance magique par rang), Robustesse (+55 PV max et +5 Souffle max par rang) ; ou Bastion (+2 % de PV max par rang), Carapace (+2 % d'armure et +2 % de résistance magique par rang) |
-| **30** | 1 sur 3 : *Garde : parade* (+8 % de chance de parade et +8 % de chance de blocage), *Représailles : épines* (Renvoie 15 % des dégâts subis à l'attaquant), *Endurance : vampirisme* (+6 % de vol de vie et +6 % de vol de sort) |
+| **30** | 1 sur 3 : *Garde : parade* (+12 % de chance de parade et +12 % de chance de blocage), *Représailles : épines* (Renvoie 15 % des dégâts subis à l'attaquant), *Endurance : vampirisme* (+6 % de vol de vie et +6 % de vol de sort) |
 | 30 → 50 | Endurance (+1 % de réduction des dégâts subis par rang), Résilience (+2 résistance aux effets par rang), Ancrage (+2 ténacité par rang) ; ou Écailles (+2 % d'armure et +2 % de résistance magique par rang), Colosse (+2 % de PV max par rang), Régénération (+5 % de régénération de PV par rang) |
-| **50** | *Inébranlable* (Sous 30 % de PV : bouclier égal à 20 % de tes PV max. Une fois toutes les 45 s) **ou** *Dernier rempart* (+6 % de réduction des dégâts subis) ⚠ à valider. Détour à 55 : *Mur vivant* (+6 % de chance de blocage et +4 % de chance de parade) ⚠ à valider |
+| **50** | *Inébranlable* (Sous 30 % de PV : bouclier égal à 20 % de tes PV max. Une fois toutes les 45 s) **ou** *Dernier rempart* (+6 % de réduction des dégâts subis) ⚠ à valider. Détour à 55 : *Mur vivant* (+12 % de chance de blocage et +8 % de chance de parade) ⚠ à valider |
 | 50 → 75 | Maîtrise : bastion (+2 % de PV max par rang), Maîtrise : cuirasse (+2 % d'armure et +2 % de résistance magique par rang), Maîtrise : endurance (+1 % de réduction des dégâts subis par rang) |
-| **75 méga** | *Forteresse* (+30 % de PV max et +15 % de réduction des dégâts subis. Contrepartie : -25 % de dégâts infligés) **ou** *Colère du titan* (Renvoie 30 % des dégâts subis à l'attaquant et +10 % de vol de vie. Contrepartie : +15 % de dégâts subis et -25 % de soins reçus) |
+| **75 méga** | *Forteresse* (+30 % de PV max, +15 % de réduction des dégâts subis et +15 % de chance de blocage. Contrepartie : -25 % de dégâts infligés) **ou** *Colère du titan* (Renvoie 30 % des dégâts subis à l'attaquant et +10 % de vol de vie. Contrepartie : +15 % de dégâts subis et -25 % de soins reçus) |
 ## Bras Soin
 
 | Distance | Contenu |
