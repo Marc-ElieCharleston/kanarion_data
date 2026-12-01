@@ -80,6 +80,8 @@ FAMILIAR_TO_MONSTER = {
     "gobelin": "gobelin", "gobelin_guerrier": "gobelin", "gobelin_artificier": "gobelin", "gobelin_chaman": "gobelin",
     # Boss de monde du Lac Gele (2026-11-26) : famille a part (sprite du boss), espece cristal.
     "dame_du_lac": "cristal",
+    # Fee bleue du Chateau englouti du Lac Gele (2026-12-01), compagnon : espece cristal.
+    "fee_bleue": "cristal",
 }
 
 # Species passive per MONSTER species: (name_fr, name_en, {stat: weight}). Tier values below are

@@ -6271,6 +6271,126 @@
           "_nouveau_sort": "SEUL sort de monstre cree pour les adds (2026-11-17) : aucun sort de monstre existant ne posait Transfert de Degats, l'effet que demande Charleston (« redirige ou partage sur elle les degats subis par ses allies »). Effet deja gere par le serveur (stats/status_effects.json damage_transfer, Room::apply_guardian_redirect), meme forme que le Don de Soi de la Sentinelle (skill_warrior_sentinel_selfless_vow, 35 %). Valeurs A VALIDER."
         }
       ]
+    },
+    "lac_gele": {
+      "_comment": "Donjon 5, Chateau englouti du Lac Gele (dungeon_lac_gele, decisions Charleston du 30/11). La glace craque = NOM de la mecanique de boss de la Dame (entities/boss_mechanics.json), Chant de regel = NOM du chant des fees que la mecanique declenche ; tous deux dans aucun kit. Trait de givre = sort du kit de la Dame.",
+      "pool": [
+        {
+          "id": "skill_mob_dame_glace_craque",
+          "source_scope": "MONSTER",
+          "name_fr": "La glace craque",
+          "name_en": "Cracking Ice",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 3.0,
+          "vfx_type": "wave",
+          "description_fr": "La glace se fissure sous les pieds de ses ennemis, et aussi près de la Dame. Qui reste sur une fissure à la fin de l'incantation tombe à l'eau : lourds dégâts et Gel. Si la Dame se tient elle-même sur une fissure de son camp, c'est elle qui tombe : étourdie et Vulnérable.",
+          "description_en": "The ice cracks under her enemies' feet, and near the Lady too. Whoever still stands on a crack when the cast ends falls into the water: heavy damage and Freeze. If the Lady stands on a crack on her own side, she is the one who falls: stunned and Vulnerable.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_note": "NOM (barre d incantation, journal) de la mecanique de boss glace_qui_craque_dame (entities/boss_mechanics.json, brique telegraphed_zones etendue). Dans AUCUN kit : le serveur la lance lui-meme. Puissance, nombre de fissures, Gel, chute de la Dame : la mecanique, par echelle. scaling_percent 100 = contrat du parseur, jamais applique."
+        },
+        {
+          "id": "skill_mob_fee_regel",
+          "source_scope": "MONSTER",
+          "name_fr": "Chant de regel",
+          "name_en": "Refreezing Song",
+          "tier": "advanced",
+          "target": "enemies",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 2.0,
+          "vfx_type": "buff_aura",
+          "description_fr": "Une fée chante pour regeler une fissure sous la Dame du Lac. Si le chant va au bout, la fissure se referme et la Dame ne tombe pas. Tuer la fée ou interrompre son chant laisse la fissure ouverte.",
+          "description_en": "A fairy sings to refreeze a crack under the Lady of the Lake. If the song completes, the crack closes and the Lady does not fall. Killing the fairy or interrupting her song leaves the crack open.",
+          "tags": [
+            "utility",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_note": "NOM du chant de reparation des fees (mecanique glace_qui_craque_dame, repair_skill_id). Dans AUCUN kit : le serveur fait chanter une fee vivante pendant l annonce, duree repair_cast_seconds de la mecanique. Le chant est INTERRUPTIBLE (etourdissement, Gel, silence, interruption). scaling_percent 100 et cast_time = contrat du parseur, jamais appliques."
+        },
+        {
+          "id": "skill_mob_dame_trait_de_givre",
+          "source_scope": "MONSTER",
+          "name_fr": "Trait de givre",
+          "name_en": "Frost Bolt",
+          "tier": "filler",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 110,
+          "mana_cost": 10,
+          "cooldown": 6.0,
+          "cast_time": 1.5,
+          "vfx_type": "projectile",
+          "description_fr": "Inflige 110% MAG dégâts magiques à une cible et applique Froid (1 charge, 6s).",
+          "description_en": "Deals 110% MAG magical damage to one target and applies Chill (1 stack, 6s).",
+          "tags": [
+            "damage",
+            "ranged",
+            "magic",
+            "frost",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 1,
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": true,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 7,
+          "_note": "Sort de base de la Dame du Lac (fiche : « Trait de givre : une cible, applique Froid »). Repris du Toucher glacial (meme Froid) avec la portee d un mage (7). Valeurs A VALIDER."
+        }
+      ]
     }
   }
 }

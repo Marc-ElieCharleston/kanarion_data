@@ -366,6 +366,38 @@ MECHANIC_PARAMS = {
                           'enrage_after_seconds',
                           'enrage_interval_multiplier'),
 }
+# Optional groups of the telegraphed_zones brick (the Lady of the Lake, 2026-12-01). A group is all
+# or nothing: its mechanic keys AND its per-scale params, the same rule as the combat server
+# (content/boss_mechanic_catalog.cpp). 'repair' needs 'boss_side'.
+ZONE_GROUPS = {
+    'hit_status': ({'hit_status_id'}, ('hit_status_seconds',)),
+    'boss_side': ({'boss_fall_stun_status', 'boss_fall_vulnerable_status'},
+                  ('boss_zones', 'boss_zone_max_distance', 'glide_step_seconds', 'boss_fall_stun_seconds',
+                   'boss_fall_vulnerable_stacks', 'boss_fall_vulnerable_seconds')),
+    'repair': ({'repair_skill_id', 'repairer_monster_ids'}, ('repair_cast_seconds',)),
+    'phase': (set(), ('phase_hp_fraction', 'phase_interval_multiplier', 'phase_extra_zones')),
+}
+ZONE_GROUP_KEYS = set().union(*(k for k, _ in ZONE_GROUPS.values())) | {'statuses_guaranteed'}
+
+
+def zone_groups(m, params):
+    """(groups present, errors) for a telegraphed_zones mechanic."""
+    present, errors = set(), []
+    for g, (keys, ps) in ZONE_GROUPS.items():
+        have_k = {k for k in keys if k in m}
+        have_p = {x for x in ps if x in params}
+        if not have_k and not have_p:
+            continue
+        if have_k != keys or have_p != set(ps):
+            errors.append(f'group {g}: needs all of keys {sorted(keys)} and params {sorted(ps)}')
+            continue
+        present.add(g)
+    if 'repair' in present and 'boss_side' not in present:
+        errors.append('group repair needs group boss_side')
+    needs_flag = bool(present & {'hit_status', 'boss_side'})
+    if needs_flag != ('statuses_guaranteed' in m) or ('statuses_guaranteed' in m and not isinstance(m['statuses_guaranteed'], bool)):
+        errors.append('statuses_guaranteed (true/false) is required exactly with hit_status or boss_side')
+    return present, errors
 
 
 def _monster_skill_ids(root):
@@ -404,7 +436,7 @@ def validate_boss_mechanics(root, dungeons):
         if mid.startswith('_'):
             continue
         where = f'boss_mechanics.json {mid}'
-        extra = {k for k in m if not k.startswith('_')} - MECHANIC_KEYS
+        extra = {k for k in m if not k.startswith('_')} - MECHANIC_KEYS - (ZONE_GROUP_KEYS if m.get('type') == 'telegraphed_zones' else set())
         if extra:
             errors.append(f'{where}: unknown key(s) {sorted(extra)}')
         names = MECHANIC_PARAMS.get(m.get('type'))
@@ -415,6 +447,25 @@ def validate_boss_mechanics(root, dungeons):
             errors.append(f'{where}: skill_id {m.get("skill_id")!r} is not in skills/monster_skills.json')
         params = m.get('params', {})
         got = {k for k in params if not k.startswith('_')}
+        groups = set()
+        if m.get('type') == 'telegraphed_zones':
+            groups, gerr = zone_groups(m, params)
+            errors.extend(f'{where}: {e}' for e in gerr)
+            names = tuple(names) + tuple(x for g in sorted(groups) for x in ZONE_GROUPS[g][1])
+            if 'repair' in groups:
+                if m['repair_skill_id'] not in skills:
+                    errors.append(f'{where}: repair_skill_id {m["repair_skill_id"]!r} is not in skills/monster_skills.json')
+                monsters = {x['id'] for x in load(root, 'entities/monsters.json')['monsters']}
+                rep_ids = m['repairer_monster_ids']
+                if not (isinstance(rep_ids, list) and rep_ids and all(x in monsters for x in rep_ids)):
+                    errors.append(f'{where}: repairer_monster_ids must be a non-empty list of entities/monsters.json ids')
+            statuses = set()
+            for cat in load(root, 'stats/status_effects.json').get('effects', {}).values():
+                if isinstance(cat, dict):
+                    statuses.update(cat)
+            for k in ('hit_status_id', 'boss_fall_stun_status', 'boss_fall_vulnerable_status'):
+                if k in m and m[k] not in statuses:
+                    errors.append(f'{where}: {k} {m[k]!r} is not in stats/status_effects.json')
         if got != set(names):
             errors.append(f'{where}: params {sorted(got)} != {sorted(names)}')
             continue
@@ -437,6 +488,27 @@ def validate_boss_mechanics(root, dungeons):
             sh = v['shapes']
             if not (isinstance(sh, list) and sh and all(x in patterns for x in sh)):
                 errors.append(f'{w}: shapes must be a non-empty list of combat/targeting.json patterns, got {sh!r}')
+            if 'hit_status' in groups and not (_is_num(v['hit_status_seconds']) and v['hit_status_seconds'] > 0):
+                errors.append(f'{w}: hit_status_seconds must be > 0')
+            if 'boss_side' in groups:
+                for p in ('glide_step_seconds', 'boss_fall_stun_seconds', 'boss_fall_vulnerable_seconds'):
+                    if not (_is_num(v[p]) and v[p] > 0):
+                        errors.append(f'{w}: {p} must be > 0')
+                for p, lo, hi in (('boss_zones', 1, 6), ('boss_zone_max_distance', 1, 5), ('boss_fall_vulnerable_stacks', 1, 10)):
+                    if not (isinstance(v[p], int) and not isinstance(v[p], bool) and lo <= v[p] <= hi):
+                        errors.append(f'{w}: {p} must be an integer {lo}..{hi}')
+            if 'repair' in groups and not (_is_num(v['repair_cast_seconds']) and 0 < v['repair_cast_seconds']
+                                           and _is_num(v['warning_seconds']) and v['repair_cast_seconds'] < v['warning_seconds']):
+                errors.append(f'{w}: repair_cast_seconds must be > 0 and < warning_seconds')
+            if 'phase' in groups:
+                if not (_is_num(v['phase_hp_fraction']) and 0 < v['phase_hp_fraction'] < 1):
+                    errors.append(f'{w}: phase_hp_fraction must be in ]0, 1[')
+                if not (_is_num(v['phase_interval_multiplier']) and 0 < v['phase_interval_multiplier'] <= 1):
+                    errors.append(f'{w}: phase_interval_multiplier must be in ]0, 1]')
+                pe = v['phase_extra_zones']
+                if not (isinstance(pe, int) and not isinstance(pe, bool) and 0 <= pe
+                        and isinstance(v['zones_max'], int) and v['zones_max'] + pe <= 6):
+                    errors.append(f'{w}: phase_extra_zones must be an integer >= 0 with zones_max + extra <= 6')
             ea, em = v['enrage_after_seconds'], v['enrage_interval_multiplier']
             if ea is None:
                 if em is not None:

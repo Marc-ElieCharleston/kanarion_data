@@ -158,6 +158,238 @@
         }
       },
       "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11."
+    },
+    "glace_qui_craque_dame": {
+      "type": "telegraphed_zones",
+      "name_fr": "La glace craque",
+      "name_en": "Cracking Ice",
+      "boss_of_origin": "boss_dame_du_lac",
+      "skill_id": "skill_mob_dame_glace_craque",
+      "hit_status_id": "freeze",
+      "boss_fall_stun_status": "stun",
+      "boss_fall_vulnerable_status": "vulnerable",
+      "repair_skill_id": "skill_mob_fee_regel",
+      "repairer_monster_ids": [
+        "mob_fee_bleue"
+      ],
+      "statuses_guaranteed": true,
+      "_comment": "Mecanique de la Dame du Lac (decisions Charleston du 30/11, fiche 05_grotte_lac_gele.md section 4) : la brique telegraphed_zones du Gardien, ETENDUE (C9), pas une brique parallele. (1) Cote joueurs : a chaque vague, des fissures (une case chacune, centree sur un joueur) sont annoncees ; qui y reste a l impact prend le coup ET le statut hit_status_id (Gel) pendant hit_status_seconds. Regle de la case sure du Gardien (C10). (2) Cote Dame : boss_zones cases LIBRES de SA rangee, a au plus boss_zone_max_distance colonnes d elle (jamais sa propre case), sont annoncees aussi ; pendant l annonce elle GLISSE sur sa rangee vers la colonne de sa cible (provocateur, sinon cible de son IA, sinon plus forte menace), d une case toutes les glide_step_seconds. Si elle est sur une fissure restante a l impact, elle tombe : boss_fall_stun_status pendant boss_fall_stun_seconds puis boss_fall_vulnerable_status (boss_fall_vulnerable_stacks charges, boss_fall_vulnerable_seconds). (3) Les fees (repairer_monster_ids) : a l annonce, une fee vivante, ni etourdie ni gelee ni reduite au silence, par fissure du camp de la Dame, chante repair_skill_id pendant repair_cast_seconds (interruptible) ; si le chant va au bout, la fissure est retiree. (4) Sous phase_hp_fraction des PV de la Dame : intervalle x phase_interval_multiplier et phase_extra_zones fissures de plus cote joueurs (C11, code de la mecanique, pas BossPhaseComponent). L enrage remplace ce multiplicateur. statuses_guaranteed : Gel et chute ne passent ni par la resistance ni par la tenacite (c est une chute dans l eau, pas un sort), l immunite aux controles tient toujours. interval_seconds = de l impact a l annonce suivante : la fiche donne le cycle complet (14 / 12 / 10 s) = interval_seconds + warning_seconds. Toutes les valeurs A VALIDER.",
+      "params": {
+        "first_delay_seconds": {
+          "_comment": "Secondes de combat avant la premiere vague.",
+          "story": 8.0,
+          "normal": 6.0,
+          "hard": 6.0,
+          "tower_1": 6.0,
+          "tower_2": 6.0,
+          "tower_3": 5.0,
+          "tower_4": 5.0
+        },
+        "interval_seconds": {
+          "_comment": "De l impact a l annonce suivante (fiche : vague toutes les 14 / 12 / 10 s, annonce comprise).",
+          "story": 10.0,
+          "normal": 9.0,
+          "hard": 7.5,
+          "tower_1": 9.0,
+          "tower_2": 7.5,
+          "tower_3": 7.0,
+          "tower_4": 6.5
+        },
+        "warning_seconds": {
+          "_comment": "Annonce (fiche : 4 / 3 / 2,5 s).",
+          "story": 4.0,
+          "normal": 3.0,
+          "hard": 2.5,
+          "tower_1": 3.0,
+          "tower_2": 2.5,
+          "tower_3": 2.5,
+          "tower_4": 2.5
+        },
+        "zones_min": {
+          "_comment": "Fissures cote joueurs (fiche : 2 / 3 / 4). Une fissure = une case (shapes single).",
+          "story": 2,
+          "normal": 3,
+          "hard": 4,
+          "tower_1": 3,
+          "tower_2": 4,
+          "tower_3": 4,
+          "tower_4": 4
+        },
+        "zones_max": {
+          "_comment": "Idem (nombre fixe).",
+          "story": 2,
+          "normal": 3,
+          "hard": 4,
+          "tower_1": 3,
+          "tower_2": 4,
+          "tower_3": 4,
+          "tower_4": 4
+        },
+        "hit_hp_fraction": {
+          "_comment": "Coup de qui tombe a l eau, en part des PV de reference (hit_reference), avant defense. A VALIDER au banc.",
+          "story": 0.35,
+          "normal": 0.5,
+          "hard": 0.65,
+          "tower_1": 0.5,
+          "tower_2": 0.65,
+          "tower_3": 0.7,
+          "tower_4": 0.75
+        },
+        "shapes": {
+          "_comment": "Une fissure = une case.",
+          "story": [
+            "single"
+          ],
+          "normal": [
+            "single"
+          ],
+          "hard": [
+            "single"
+          ],
+          "tower_1": [
+            "single"
+          ],
+          "tower_2": [
+            "single"
+          ],
+          "tower_3": [
+            "single"
+          ],
+          "tower_4": [
+            "single"
+          ]
+        },
+        "enrage_after_seconds": {
+          "_comment": "Enrage (fiche : Heroique apres 7 min).",
+          "story": null,
+          "normal": null,
+          "hard": 420.0,
+          "tower_1": null,
+          "tower_2": 420.0,
+          "tower_3": 360.0,
+          "tower_4": 300.0
+        },
+        "enrage_interval_multiplier": {
+          "_comment": "Une fois enragee : 7,5 s x 0,333 = 2,5 s + 2,5 s d annonce = une vague toutes les 5 s (fiche).",
+          "story": null,
+          "normal": null,
+          "hard": 0.333,
+          "tower_1": null,
+          "tower_2": 0.333,
+          "tower_3": 0.333,
+          "tower_4": 0.333
+        },
+        "hit_status_seconds": {
+          "_comment": "Gel des joueurs tombes a l eau (fiche : 3 s).",
+          "story": 3.0,
+          "normal": 3.0,
+          "hard": 3.0,
+          "tower_1": 3.0,
+          "tower_2": 3.0,
+          "tower_3": 3.0,
+          "tower_4": 3.0
+        },
+        "boss_zones": {
+          "_comment": "Fissures cote Dame (fiche : 2 / 1 / 1).",
+          "story": 2,
+          "normal": 1,
+          "hard": 1,
+          "tower_1": 1,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        },
+        "boss_zone_max_distance": {
+          "_comment": "Distance maximale (en colonnes, sur sa rangee) entre la Dame et une fissure de son camp. A VALIDER.",
+          "story": 2,
+          "normal": 2,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "glide_step_seconds": {
+          "_comment": "Glissade : une case toutes les N secondes vers la colonne de sa cible, pendant l annonce. A VALIDER.",
+          "story": 0.8,
+          "normal": 0.7,
+          "hard": 0.6,
+          "tower_1": 0.7,
+          "tower_2": 0.6,
+          "tower_3": 0.6,
+          "tower_4": 0.6
+        },
+        "boss_fall_stun_seconds": {
+          "_comment": "Dame tombee : etourdissement (fiche : 6 / 5 / 4 s ; la borne 2-4 s ne vaut que pour les sorts de joueur).",
+          "story": 6.0,
+          "normal": 5.0,
+          "hard": 4.0,
+          "tower_1": 5.0,
+          "tower_2": 4.0,
+          "tower_3": 4.0,
+          "tower_4": 4.0
+        },
+        "boss_fall_vulnerable_stacks": {
+          "_comment": "Dame tombee : charges de Vulnerable (fiche : 5, soit +25 % de degats subis).",
+          "story": 5,
+          "normal": 5,
+          "hard": 5,
+          "tower_1": 5,
+          "tower_2": 5,
+          "tower_3": 5,
+          "tower_4": 5
+        },
+        "boss_fall_vulnerable_seconds": {
+          "_comment": "Dame tombee : duree de Vulnerable (fiche : 8 / 8 / 6 s).",
+          "story": 8.0,
+          "normal": 8.0,
+          "hard": 6.0,
+          "tower_1": 8.0,
+          "tower_2": 6.0,
+          "tower_3": 6.0,
+          "tower_4": 6.0
+        },
+        "repair_cast_seconds": {
+          "_comment": "Chant de regel d une fee, toujours plus court que l annonce. A VALIDER.",
+          "story": 3.0,
+          "normal": 2.2,
+          "hard": 1.8,
+          "tower_1": 2.2,
+          "tower_2": 1.8,
+          "tower_3": 1.8,
+          "tower_4": 1.8
+        },
+        "phase_hp_fraction": {
+          "_comment": "Seuil de la phase (fiche : sous 50 % de ses PV).",
+          "story": 0.5,
+          "normal": 0.5,
+          "hard": 0.5,
+          "tower_1": 0.5,
+          "tower_2": 0.5,
+          "tower_3": 0.5,
+          "tower_4": 0.5
+        },
+        "phase_interval_multiplier": {
+          "_comment": "Intervalle sous le seuil (fiche : rien / x0,8 / x0,7).",
+          "story": 1.0,
+          "normal": 0.8,
+          "hard": 0.7,
+          "tower_1": 0.8,
+          "tower_2": 0.7,
+          "tower_3": 0.7,
+          "tower_4": 0.7
+        },
+        "phase_extra_zones": {
+          "_comment": "Fissures de plus cote joueurs sous le seuil (fiche : Heroique +1).",
+          "story": 0,
+          "normal": 0,
+          "hard": 1,
+          "tower_1": 0,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        }
+      }
     }
   }
 }
