@@ -372,6 +372,92 @@ def _monster_skill_ids(root):
     return set(_walk_ids(load(root, 'skills/monster_skills.json'), {}))
 
 
+# Type skill_rotation (boss de monde, etape E, 2026-12-01) : parametres SANS echelle, une rotation
+# de briques (meme contrat que BossMechanicCatalog::load_from_json cote serveur).
+ROTATION_PARAMS = {'first_delay_seconds', 'gap_seconds', 'steps', 'escalation'}
+ROTATION_BRICKS = {
+    'telegraphed_cells': {'brick', 'skill_id', 'cells', 'cells_max'},
+    'summon': {'brick', 'skill_id'},
+    'relocate_beams': {'brick', 'skill_id', 'flight_skill_id'},
+    'cast_on_primary': {'brick', 'skill_id'},
+}
+ESCALATION_KEYS = {'after_seconds', 'cooldown_multiplier', 'extra_cells', 'beams'}
+
+
+def _monster_skills_by_id(root):
+    out = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            if isinstance(node.get('id'), str) and node['id'].startswith('skill_'):
+                out[node['id']] = node
+            for k, v in node.items():
+                if not k.startswith('_'):
+                    walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    walk(load(root, 'skills/monster_skills.json'))
+    return out
+
+
+def validate_skill_rotation(root, where, params):
+    errors = []
+    skills = _monster_skills_by_id(root)
+    got = {k for k in params if not k.startswith('_')}
+    if got != ROTATION_PARAMS:
+        return [f'{where}: params {sorted(got)} != {sorted(ROTATION_PARAMS)}']
+    if not (_is_num(params['first_delay_seconds']) and params['first_delay_seconds'] > 0):
+        errors.append(f'{where}: first_delay_seconds must be > 0')
+    if not (_is_num(params['gap_seconds']) and params['gap_seconds'] >= 0):
+        errors.append(f'{where}: gap_seconds must be >= 0')
+    steps = params['steps']
+    if not (isinstance(steps, list) and steps):
+        return errors + [f'{where}: steps must be a non-empty list']
+    for i, st in enumerate(steps):
+        w = f'{where}.steps[{i}]'
+        brick = st.get('brick') if isinstance(st, dict) else None
+        keys = ROTATION_BRICKS.get(brick)
+        if keys is None:
+            errors.append(f'{w}: unknown brick {brick!r} (known: {sorted(ROTATION_BRICKS)})')
+            continue
+        have = {k for k in st if not k.startswith('_')}
+        if have != keys:
+            errors.append(f'{w}: keys {sorted(have)} != {sorted(keys)}')
+            continue
+        for k in ('skill_id', 'flight_skill_id'):
+            if k in st and st[k] not in skills:
+                errors.append(f'{w}: {k} {st[k]!r} is not in skills/monster_skills.json')
+        sk = skills.get(st['skill_id'], {})
+        if brick == 'summon' and not sk.get('summon_template_id'):
+            errors.append(f'{w}: a summon step needs a skill with summon_template_id')
+        if brick == 'telegraphed_cells':
+            c, cm = st['cells'], st['cells_max']
+            if not (isinstance(c, int) and isinstance(cm, int) and 1 <= c <= cm <= 16):
+                errors.append(f'{w}: need integers 1 <= cells <= cells_max <= 16')
+    esc = params['escalation']
+    if not (isinstance(esc, list) and esc):
+        return errors + [f'{where}: escalation must be a non-empty list']
+    last = None
+    for i, e in enumerate(esc):
+        w = f'{where}.escalation[{i}]'
+        have = {k for k in e if not k.startswith('_')} if isinstance(e, dict) else set()
+        if have != ESCALATION_KEYS:
+            errors.append(f'{w}: keys {sorted(have)} != {sorted(ESCALATION_KEYS)}')
+            continue
+        a = e['after_seconds']
+        if not _is_num(a) or a < 0 or (i == 0 and a != 0) or (last is not None and a <= last):
+            errors.append(f'{w}: after_seconds must start at 0 and strictly increase')
+        last = a if _is_num(a) else last
+        if not (_is_num(e['cooldown_multiplier']) and 0 < e['cooldown_multiplier'] <= 1):
+            errors.append(f'{w}: cooldown_multiplier must be in ]0, 1]')
+        if not (isinstance(e['extra_cells'], int) and e['extra_cells'] >= 0):
+            errors.append(f'{w}: extra_cells must be an integer >= 0')
+        if e['beams'] not in (1, 3):
+            errors.append(f'{w}: beams must be 1 or 3')
+    return errors
+
+
 def _is_num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
@@ -407,9 +493,14 @@ def validate_boss_mechanics(root, dungeons):
         extra = {k for k in m if not k.startswith('_')} - MECHANIC_KEYS
         if extra:
             errors.append(f'{where}: unknown key(s) {sorted(extra)}')
+        if m.get('type') == 'skill_rotation':
+            if 'skill_id' in m:
+                errors.append(f'{where}: skill_rotation names its skills per step, no top-level skill_id')
+            errors += validate_skill_rotation(root, where, m.get('params', {}))
+            continue
         names = MECHANIC_PARAMS.get(m.get('type'))
         if names is None:
-            errors.append(f'{where}: unknown type {m.get("type")!r} (known: {sorted(MECHANIC_PARAMS)})')
+            errors.append(f'{where}: unknown type {m.get("type")!r} (known: {sorted(MECHANIC_PARAMS) + ["skill_rotation"]})')
             continue
         if m.get('skill_id') not in skills:
             errors.append(f'{where}: skill_id {m.get("skill_id")!r} is not in skills/monster_skills.json')
@@ -454,11 +545,22 @@ def validate_boss_mechanics(root, dungeons):
             continue
         if mech not in mechanics or mech.startswith('_'):
             errors.append(f'{did}: boss.mechanic_id {mech!r} is not in entities/boss_mechanics.json')
+        elif mechanics[mech].get('type') == 'skill_rotation':
+            errors.append(f'{did}: boss.mechanic_id {mech!r} is a skill_rotation (no scale): world bosses only')
         for tier, spec in tiers.items():
             if not isinstance(spec, dict):
                 continue
             if spec.get('mechanic_scale') not in scales:
                 errors.append(f'{did} {tier}: mechanic_scale {spec.get("mechanic_scale")!r} must be one of {scales}')
+    # Boss de monde (etape E, 2026-12-01) : instance.mechanic_id facultatif, un skill_rotation.
+    wb = load(root, 'world/world_bosses.json') if (root / 'world/world_bosses.json').exists() else {}
+    for b in wb.get('bosses', []):
+        mid = b.get('instance', {}).get('mechanic_id')
+        if mid is None:
+            continue
+        if mid not in mechanics or mid.startswith('_') or mechanics[mid].get('type') != 'skill_rotation':
+            errors.append(f"world_bosses.json {b.get('id')}: instance.mechanic_id {mid!r} must be a "
+                          f"skill_rotation of entities/boss_mechanics.json")
     return errors
 
 

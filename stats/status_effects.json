@@ -2000,6 +2000,36 @@
           "action": "cancel_cast",
           "vfx_type": "interrupt_spark"
         }
+      },
+      "ice_block": {
+        "name_fr": "Bloc de glace",
+        "name_en": "Ice Block",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "impl": "done",
+        "formula": "Bloc de runtime.barrier.max_hp_percent % des PV max de l'unite enfermee",
+        "tooltip_fr": "Enfermé dans la glace : ni action ni déplacement. Les alliés peuvent briser le bloc.",
+        "tooltip_en": "Locked in ice: no action, no movement. Allies can break the block.",
+        "description_fr": "Un gros bloc de glace enferme l'unité : elle ne peut ni agir, ni bouger, ni être déplacée, et ne subit aucun dégât. Les coups de ses alliés frappent le bloc et non l'unité ; le bloc se brise quand ses PV tombent à 0. Un effet qui retire un statut néfaste le fait fondre. Sinon il fond à la fin de sa durée.",
+        "description_en": "A huge block of ice encases the unit: it cannot act, move or be moved, and takes no damage. Its allies' hits strike the block, not the unit; the block shatters when its HP reaches 0. An effect that removes a harmful status melts it. Otherwise it melts when its duration ends.",
+        "sources": [
+          "Wyverne de givre (boss de monde, Glaçons)"
+        ],
+        "_a_valider": "Etape E du boss de monde (01/12/2026) : duree 8 s (posee par le sort skill_mob_wyverne_glacons), PV du bloc 15 % des PV max de l'unite enfermee, protection contre les degats ennemis (proposition du fichier de kit). A VALIDER (etape E du boss de monde, 01/12/2026) : proposition du fichier de kit, mesuree au banc, a confirmer par Charleston.",
+        "runtime": {
+          "blocks_movement": true,
+          "blocks_skills": true,
+          "cc_type": "stun",
+          "is_hard_cc": true,
+          "interrupts_cast": true,
+          "blocks_forced_movement": true,
+          "resist_animation": "iceblock_hit",
+          "barrier": {
+            "max_hp_percent": 15,
+            "_comment": "Lu par server-combat (StatusManager, Room::hit_status_barrier) : a la pose, un bloc de max_hp_percent % des PV max de l'unite. Tant qu'il tient, l'unite est invulnerable ; un sort offensif de son propre camp peut la viser et frappe le bloc (evenement STATUS_BARRIER_CHANGED, type 34 : value = PV restants, position_x = PV max). A 0 le statut est retire (STATUS_REMOVED message shattered). Un cleanse le retire (message cleansed)."
+          },
+          "vfx_type": "freeze_effect"
+        }
       }
     },
     "defensive": {
