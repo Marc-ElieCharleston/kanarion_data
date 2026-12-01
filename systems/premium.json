@@ -1,17 +1,17 @@
 {
   "_meta": {
     "version": "2.0",
-    "last_updated": "2026-11-27",
+    "last_updated": "2026-12-01",
     "description": "Pass Premium a deux niveaux (Premium, Premium+), confort et gain de temps, jamais de puissance en combat. Remplace le pass unique du 2026-10-13 (_meta/carnet/pass_premium.md). Source unique : niveaux, prix en diamants, duree, avantages. Le serveur lit ce fichier et n'envoie au client que les avantages qu'il applique. Prix de reference : 100 diamants = 1 euro (items/currencies.json) ; aucun prix en euros ici (data publique). Toutes les valeurs du 2026-10-17 sont A VALIDER par Charleston.",
     "rule": "aucune stat, aucun bonus en combat, aucun contenu ferme aux non-abonnes",
     "readers": {
       "benefits": "Avantages du niveau Premium (rang 1). Premium+ les reprend et remplace les cles de tiers.premium_plus.benefits (PremiumPass::parse, gameplay/premium_pass.hpp ; economy et familiar lisent benefits_for_rank du rang actif). Cle obligatoire (economy refuse de demarrer sans benefits.out_of_combat_regen_multiplier). craft_away_from_station_in_safe_zone et auction_trade_away_from_npc_in_safe_zone restent exiges par le code mais n'apportent plus rien aux abonnes tant que la fabrication et l'hotel des ventes a distance sont ouverts a tous (world/craft_stations.json rules.remote_craft_for_all depuis la 0.22.2, systems/economy.json auction_house.remote_trade_for_all depuis la 0.23.10) : retires des descriptions et de la fenetre du pass le 2026-11-26.",
-      "benefits.out_of_combat_regen_multiplier": "economy, EconomyService::do_regen_tick puis HealthCoordinator::apply_regen_tick : multiplie la regen hors combat de PV et de Souffle, valeur du rang actif (x3 en Premium et en Premium+, decisions Charleston du 2026-11-26 puis du 2026-11-28 pour Premium).",
-      "benefits.familiar_out_of_combat_regen_multiplier": "familiar, FamiliarService::do_regen_tick : multiplie la regen hors combat du familier actif, valeur du rang actif du proprietaire (x3 en Premium et en Premium+, decisions Charleston du 2026-11-26 puis du 2026-11-28 pour Premium).",
-      "benefits.potion_chain_max_per_use": "economy, handle_use_item (UseItemRequest.until_full, 0x0407) et la boisson apres combat (reglage du personnage post_combat_potion_threshold_pct) : hors combat, boit les potions de soin ou de Souffle l'une apres l'autre jusqu'a la ressource pleine, au stock epuise ou a ce plafond, en une seule ecriture et une seule reponse. 0 ou absent = une potion par appui. Decision Charleston du 2026-11-28, plafond 20 a valider. Envoye au client dans PremiumTierOffer champ 14 (0x0486).",
-      "xp_bonus": "PAS dans ce fichier : le bonus d'XP des abonnes (+5 % Premium et Premium+, decision Charleston du 2026-11-26) vit dans config/rewards.json subscriber_xp_bonus, proprietaire unique des multiplicateurs de recompense. Les descriptions ci-dessous le citent ; le message d'etat 0x0486 ne le porte pas.",
+      "benefits.out_of_combat_regen_multiplier": "economy, EconomyService::do_regen_tick puis HealthCoordinator::apply_regen_tick : multiplie la regen hors combat de PV et de Souffle, valeur du rang actif (x2 en Premium, x3 en Premium+, decision Charleston du 2026-12-01, a valider ; avant : x3 pour les deux, decisions du 2026-11-26 et du 2026-11-28).",
+      "benefits.familiar_out_of_combat_regen_multiplier": "familiar, FamiliarService::do_regen_tick : multiplie la regen hors combat (PV et Souffle) du familier actif, valeur du rang actif du proprietaire (x2 en Premium, x3 en Premium+, decision Charleston du 2026-12-01, a valider ; avant : x3 pour les deux).",
+      "benefits.potion_chain_max_per_use": "RETIRE du Pass le 2026-12-01 (decision Charleston) : cle absente = 0 pour tous les niveaux. Lecteurs inchanges : economy, handle_use_item (UseItemRequest.until_full, 0x0407) refuse la serie (PREMIUM_REQUIRED) et la boisson apres combat (post_combat_auto_drink, reglage du personnage post_combat_potion_threshold_pct) ne boit plus rien ; le reglage garde en base n'est ni lu pour boire ni efface. PremiumTierOffer champ 14 (0x0486) vaut 0 : le client n'affiche plus la ligne. Le bloc potion_chain (seuils du reglage) est retire avec : POTION_AUTO_SETTING 0x04A8 n'accepte plus que 0 (jamais). Historique : decision du 2026-11-28, plafond 20.",
+      "xp_bonus": "PAS dans ce fichier : le bonus d'XP des abonnes (+5 % Premium et Premium+, decision Charleston du 2026-11-26) vit dans config/rewards.json subscriber_xp_bonus, proprietaire unique des multiplicateurs de recompense. Les descriptions ci-dessous le citent (depuis le 2026-12-01) ; le message d'etat 0x0486 ne le porte pas.",
       "benefits.auction_trade_anywhere": "economy, check_auction_trade -> crafting::may_craft_here (exemption.anywhere, raison premium_anywhere) : acheter et vendre a l'hotel des ventes a distance PARTOUT, hors ville comprise, jamais en combat (decision Charleston du 2026-11-27). Sans abonnement : seulement en ville / zone sure (auction_house.remote_trade_for_all). Facultatif dans le code (absent = false), envoye au client dans PremiumTierOffer champ 13 (0x0486).",
-      "benefits.contract_extra_rerolls_per_day": "quest, reply_contract_board (db/contract_bonus_reroll.hpp, migration 157) : relances du tableau de contrats EN PLUS par jour de jeu (05:00 Europe/Paris, comme les coffres de contrats), utilisables pendant la recharge normale (world/quests.json contract_limits.reroll_cooldown_seconds, qui reste la meme pour tous et passe toujours en premier). Un compteur par personnage, partage par toutes les planches, consomme atomiquement ; une requete rejouee (meme correlation_id) ne consomme rien. Rang lu en base. Facultative (0 si absente). Decision Charleston du 2026-11-26.",
+      "benefits.contract_rerolls_per_cooldown": "quest, reply_contract_board (db/contract_bonus_reroll.hpp, table contract_bonus_rerolls de la migration 157, sans nouvelle migration) : relances du tableau de contrats PAR RECHARGE, stock total par planche. Sans abonnement : 1 (la relance normale, world/quests.json contract_limits.reroll_cooldown_seconds). La fenetre s'ouvre a la relance normale et dure cette recharge, la meme pour tous ; la relance normale passe toujours en premier, puis (stock - 1) relances immediates ; a la fin de la recharge le stock entier revient. Compteur par planche et par fenetre, consomme atomiquement ; une requete rejouee (meme correlation_id) ne consomme rien. Rang lu en base. Facultative dans benefits (absente = 1), bornes 1 a 20. Valeur du rang actif : 2 en Premium, 3 en Premium+ (tiers.premium_plus.benefits), decision Charleston du 2026-12-01, a valider. Remplace benefits.contract_extra_rerolls_per_day (2 relances EN PLUS par jour de jeu, decision du 2026-11-26), cle desormais refusee par le serveur.",
       "benefits.teleport_free": "economy, handle_teleport : le passeur ne preleve pas d'or.",
       "benefits.npc_buy_discount_percent": "economy, handle_buy_item : remise sur le TOTAL d'un achat chez un marchand PNJ, arrondi au superieur, jamais sous 1 or. Pas sur la revente, l'HDV, la forge, les plans de metier.",
       "benefits.bag_bonus_slots / bank_bonus_slots": "economy, InventoryManager::capacity : places de sac / banque en plus tant que le niveau est actif (Premium+ seulement, 0 si absent). A l'expiration rien n'est perdu : les objets restent, on peut les retirer, on ne peut plus en ajouter tant que le total depasse la capacite ; le seuil de surcharge garde le bonus, l'ancien abonne n'est jamais bloque. Valeurs du 2026-10-17 a valider (une extension de sac = 10 places).",
@@ -27,24 +27,23 @@
     "period_days": 30
   },
   "benefits": {
-    "out_of_combat_regen_multiplier": 3,
-    "familiar_out_of_combat_regen_multiplier": 3,
+    "out_of_combat_regen_multiplier": 2,
+    "familiar_out_of_combat_regen_multiplier": 2,
     "teleport_free": true,
     "npc_buy_discount_percent": 10,
     "craft_away_from_station_in_safe_zone": true,
     "auction_trade_away_from_npc_in_safe_zone": true,
     "auction_trade_anywhere": true,
-    "contract_extra_rerolls_per_day": 2,
-    "potion_chain_max_per_use": 20
+    "contract_rerolls_per_cooldown": 2
   },
   "tiers": {
     "premium": {
       "rank": 1,
       "name_fr": "Premium",
       "name_en": "Premium",
-      "description_fr": "Récupère plus vite tes PV et ton Souffle, ainsi que les PV de ton familier, hors combat. Téléporte-toi gratuitement et bénéficie de réductions chez les marchands. En ville ou en zone sûre, fabrique et achète ou vends à l’hôtel des ventes sans te déplacer jusqu’aux ateliers ou à Silas. Bois plusieurs potions d’un coup hors combat.",
-      "description_en": "Recover your HP and Breath and your companion’s HP faster outside combat. Teleport for free and enjoy merchant discounts. In towns or safe zones, craft and buy or sell at the auction house without visiting a workstation or Silas. Drink several potions at once outside combat.",
-      "_description_note": "Revu le 2026-11-26 : fabrication et hotel des ventes a distance retires (ouverts a tous depuis la 0.22.2 et la 0.23.10), recuperation chiffree (x2 ici, x3 en Premium+). Premium+ reprend ce niveau (Tout Premium). 2026-11-27 : ajout de l'hotel des ventes a distance PARTOUT, hors ville comprise, hors combat (benefits.auction_trade_anywhere). 2026-11-28 : ajout des 2 relances de contrats en plus par jour (benefits.contract_extra_rerolls_per_day). 2026-11-28 : textes relus par Charleston (planche Boutique Premium V2), recuperation x3 aussi en Premium, potions en serie hors combat (benefits.potion_chain_max_per_use). Les nouveaux textes ne citent plus le +5 % d'XP, les relances de contrats ni l'HDV partout, et citent encore la fabrication a distance, ouverte a tous depuis la 0.22.2 : a revoir avec Charleston.",
+      "description_fr": "Récupère deux fois plus vite tes PV et ton Souffle hors combat, et ton familier aussi. Gagne 5 % d’expérience en plus pour ton personnage. Téléporte-toi gratuitement et profite de 10 % de réduction sur tes achats chez les marchands. Achète et vends à l’hôtel des ventes depuis n’importe où, même hors de la ville, en dehors des combats. Relance le tableau de contrats 2 fois par recharge au lieu d’une.",
+      "description_en": "Recover your HP and Breath twice as fast outside combat, and your companion does too. Earn 5% more experience for your character. Teleport for free and get 10% off your purchases from merchants. Buy and sell at the auction house from anywhere, even outside town, when you are not in combat. Reroll the contract board 2 times per recharge instead of once.",
+      "_description_note": "Revu le 2026-11-26 : fabrication et hotel des ventes a distance retires (ouverts a tous depuis la 0.22.2 et la 0.23.10), recuperation chiffree (x2 ici, x3 en Premium+). Premium+ reprend ce niveau (Tout Premium). 2026-11-27 : ajout de l'hotel des ventes a distance PARTOUT, hors ville comprise, hors combat (benefits.auction_trade_anywhere). 2026-11-28 : ajout des 2 relances de contrats en plus par jour (benefits.contract_extra_rerolls_per_day). 2026-11-28 : textes relus par Charleston (planche Boutique Premium V2), recuperation x3 aussi en Premium, potions en serie hors combat (benefits.potion_chain_max_per_use). Les nouveaux textes ne citent plus le +5 % d'XP, les relances de contrats ni l'HDV partout, et citent encore la fabrication a distance, ouverte a tous depuis la 0.22.2 : a revoir avec Charleston. 2026-12-01 (decision Charleston) : textes reecrits sur les avantages reels : recuperation x2 (x3 en Premium+), +5 % d'XP (config/rewards.json subscriber_xp_bonus), teleportation gratuite, -10 % marchands, HDV partout hors combat, 2 relances de contrats par recharge au lieu d'une (3 en Premium+, benefits.contract_rerolls_per_cooldown). Retires : potions en serie (retirees du pass) et fabrication a distance (ouverte a tous). Chiffres a garder alignes sur benefits, tiers.premium_plus.benefits et subscriber_xp_bonus.",
       "price_diamonds": 1000,
       "period_days": 30,
       "bonus_diamonds": 0
@@ -53,8 +52,9 @@
       "rank": 2,
       "name_fr": "Premium+",
       "name_en": "Premium+",
-      "description_fr": "Tous les avantages de Premium, avec plus de places dans ton sac et ta banque, une réduction plus importante chez les marchands et des diamants reversés à chaque achat du pass.",
-      "description_en": "All Premium benefits, with extra bag and bank slots, a larger merchant discount and diamonds back with each pass purchase.",
+      "description_fr": "Tous les avantages de Premium, dont les 5 % d’expérience en plus, en mieux : récupération trois fois plus rapide hors combat pour toi et ton familier, 15 % de réduction chez les marchands et 3 relances du tableau de contrats par recharge. Tu as aussi 10 places de sac et 20 places de banque en plus, et 300 diamants te sont reversés à chaque achat du pass.",
+      "description_en": "All Premium benefits, including 5% more experience, upgraded: recovery three times as fast outside combat for you and your companion, 15% off at merchants and 3 contract board rerolls per recharge. You also get 10 more bag slots and 20 more bank slots, and 300 diamonds back with each pass purchase.",
+      "_description_note": "2026-12-01 : reecrit sur les avantages reels (voir tiers.premium._description_note). 15 %, 3 relances, 10 et 20 places, 300 diamants = valeurs de ce bloc.",
       "price_diamonds": 1600,
       "period_days": 30,
       "bonus_diamonds": 300,
@@ -62,14 +62,11 @@
         "out_of_combat_regen_multiplier": 3,
         "familiar_out_of_combat_regen_multiplier": 3,
         "npc_buy_discount_percent": 15,
+        "contract_rerolls_per_cooldown": 3,
         "bag_bonus_slots": 10,
         "bank_bonus_slots": 20
       }
     }
-  },
-  "potion_chain": {
-    "_comment": "Potions en serie (Premium, decision Charleston du 2026-11-28). Le plafond par appui est benefits.potion_chain_max_per_use. Reglage du joueur « boire apres un combat » : jamais (0), sous 30 %, sous 50 % des PV ou du Souffle, stocke par personnage (characters.post_combat_potion_threshold_pct, migration 160), message POTION_AUTO_SETTING 0x04A8. La boisson est faite par le serveur a la fin d'un combat gagne, abonnes seulement, potions du sac du plus petit effet au plus grand (regle a valider).",
-    "post_combat_thresholds_pct": [0, 30, 50]
   },
   "offer": {
     "enabled": true,
