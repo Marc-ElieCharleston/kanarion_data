@@ -2577,9 +2577,9 @@ def _monster_skill_ids(db: Path) -> set:
 # Decors de combat qu'aucune zone n'utilise parce qu'ils sont propres a la Tour (le client
 # les connait : kanarion_front scripts/combat/visuals/combat_backdrop.gd PATHS).
 TOWER_ONLY_BACKDROPS = {"tower_corrupted"}
-# Fonds par bloc de 5 etages de la Tour infinie (livraison du 2026-12-01) :
-# presentation.combat_backdrops_by_floor, tower_floor_05 ... tower_floor_100.
-TOWER_ONLY_BACKDROPS |= {f"tower_floor_{n:02d}" for n in range(5, 101, 5)}
+# Fonds par bloc de 10 etages de la Tour infinie (livraison du 2026-12-01) :
+# presentation.combat_backdrops_by_floor, tower_floor_10 ... tower_floor_100.
+TOWER_ONLY_BACKDROPS |= {f"tower_floor_{n:02d}" for n in range(10, 101, 10)}
 
 
 # Decors de combat propres au PvP (aucune zone ne les porte), connus du client
