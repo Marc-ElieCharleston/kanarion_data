@@ -274,7 +274,7 @@
     "_why": "Classement de groupe par saison mensuelle. Seul le classement repart a zero ; les cles ET les jetons de la Tour (accounts.tower_tokens) restent.",
     "length": "calendar_month_utc",
     "ranking": "highest_floor_desc_then_time_asc",
-    "_time_fairness": "Le temps n'est compare qu'entre montees parties du MEME palier : une montee lancee a l'etage 41 avec une cle ne bat pas au temps une montee partie de l'etage 1.",
+    "_time_fairness": "Charleston 01/12 : UN SEUL classement, tous paliers d'entree confondus (cle comprise). Seul compte l'etage le plus haut atteint ; a etage egal, la duree du DERNIER combat (la salle de cet etage, de son ouverture a la victoire), puis la date d'atteinte (le premier arrive). Le temps total de la montee ne sert plus : il ne compare pas un depart a l'etage 1 et un depart par cle. Avant le 01/12 : un classement par palier d'entree, departage au temps total.",
     "rewards": [
       {
         "rank_max": 1,
@@ -308,7 +308,7 @@
     }
   },
   "ranking": {
-    "_decision_2026_12_01": "Charleston 01/12 : on assouplit. Toute montee compte, en solo comme en groupe (min_humans 1). Le classement reste un classement par palier d'entree (un onglet par palier, comme l'ecran l'affiche) : etage le plus haut atteint d'abord, puis le temps mis pour l'atteindre (le plus court d'abord), puis la date a laquelle il a ete atteint (le premier arrive). Une IP partagee (famille, colocation) ne refuse plus rien (distinct_ips false, l'IP n'est plus lue). Garde-fou garde : deux personnages du MEME compte dans une montee = montee non classee (distinct_accounts). La composition n'est plus figee (roster_frozen false) : un membre qui part ne fait plus perdre le classement aux autres, il n'apparait simplement pas sur l'etage atteint sans lui. Les montees jouees sous un reglage de test ne sont jamais classees (test_knobs, code). Avant le 01/12 : min_humans 3, distinct_ips true, roster_frozen true (44 montees de novembre toutes refusees).",
+    "_decision_2026_12_01": "Charleston 01/12 : on assouplit. Toute montee compte, en solo comme en groupe (min_humans 1). Ordre du classement : voir season._time_fairness (un seul classement, etage puis duree du dernier combat puis date d'atteinte). Une IP partagee (famille, colocation) ne refuse plus rien (distinct_ips false, l'IP n'est plus lue). Garde-fou garde : deux personnages du MEME compte dans une montee = montee non classee (distinct_accounts). La composition n'est plus figee (roster_frozen false) : un membre qui part ne fait plus perdre le classement aux autres, il n'apparait simplement pas sur l'etage atteint sans lui. Les montees jouees sous un reglage de test ne sont jamais classees (test_knobs, code). Avant le 01/12 : min_humans 3, distinct_ips true, roster_frozen true (44 montees de novembre toutes refusees).",
     "min_humans": 1,
     "distinct_accounts": true,
     "distinct_ips": false,
@@ -517,11 +517,10 @@
       ]
     },
     "ranking_rewards": {
-      "_a_valider": "Charleston 01/12 : en plus du coffre de la semaine, un bonus pour les meilleurs du CLASSEMENT DE LA SEMAINE, meme regle que le classement mensuel (etage le plus haut, puis temps, puis date d'atteinte), un tableau par palier d'entree comme l'ecran. Verse le lundi a payout_hour heure de Paris (meme jour que weekly.reset, apres lui) pour la semaine qui vient de finir, une seule fois (tower_weeks_closed, migration 171), rattrape au demarrage si le service etait arrete. Une montee encore en cours au moment du versement le retarde, au plus 24 h. Jetons de la Tour au compte ; or et objets au COURRIER du personnage (une campagne de courrier de portee personnage). Une entree n'est recompensee que si sa montee a gagne au moins min_floors_climbed etages (pas de bonus pour un etage gagne seul sur un palier vide). items_by_floor : la ligne dont min_floor est le plus grand <= l'etage de l'entree. Semaines payees a partir de from_week. Toutes les valeurs sont A VALIDER.",
+      "_a_valider": "Charleston 01/12 : en plus du coffre de la semaine, un bonus pour les meilleurs du CLASSEMENT DE LA SEMAINE, meme regle que le classement mensuel (UN seul classement : etage le plus haut, puis duree du dernier combat, puis date d'atteinte), donc un seul top par semaine. Verse le lundi a payout_hour heure de Paris (meme jour que weekly.reset, apres lui) pour la semaine qui vient de finir, une seule fois (tower_weeks_closed, migration 171), rattrape au demarrage si le service etait arrete. Une montee encore en cours au moment du versement le retarde, au plus 24 h. Jetons de la Tour au compte ; or et objets au COURRIER du personnage (une campagne de courrier de portee personnage). Toute entree classee dans une tranche est payee, quel que soit l'etage de depart (une montee commencee avec une cle est classee comme les autres ; decision de Charleston du 01/12, pas de minimum d'etages gagnes). items_by_floor : la ligne dont min_floor est le plus grand <= l'etage de l'entree. Semaines payees a partir de from_week. Toutes les valeurs sont A VALIDER.",
       "enabled": true,
       "payout_hour": 6,
       "from_week": "2026-W49",
-      "min_floors_climbed": 10,
       "bands": [
         {
           "rank_max": 1,
@@ -566,8 +565,8 @@
       "mail": {
         "subject_fr": "Classement de la Tour : semaine {week}",
         "subject_en": "Tower ranking: week {week}",
-        "body_fr": "Bravo ! Ton groupe finit à la place {rank} du classement de la semaine (palier {tier}, étage {floor}). Ta récompense est jointe ; les jetons de la Tour sont déjà sur ton compte ({tokens}).",
-        "body_en": "Well done! Your group finished #{rank} in this week's ranking (tier {tier}, floor {floor}). Your reward is attached; the Tower tokens are already on your account ({tokens})."
+        "body_fr": "Bravo ! Ton groupe finit à la place {rank} du classement de la semaine (étage {floor}). Ta récompense est jointe ; les jetons de la Tour sont déjà sur ton compte ({tokens}).",
+        "body_en": "Well done! Your group finished #{rank} in this week's ranking (floor {floor}). Your reward is attached; the Tower tokens are already on your account ({tokens})."
       }
     }
   },

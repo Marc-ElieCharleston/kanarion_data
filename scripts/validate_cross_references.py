@@ -2791,9 +2791,8 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
             errors.append(f"{tag}.payout_hour={ph!r} : entier apres weekly.reset.hour, <= 23, hors 2 h")
         if not re.fullmatch(r"\d{4}-W(0[1-9]|[1-4]\d|5[0-3])", str(rr.get("from_week", ""))):
             errors.append(f"{tag}.from_week : 'YYYY-Www' attendu")
-        mf = rr.get("min_floors_climbed")
-        if not isinstance(mf, int) or mf < 1:
-            errors.append(f"{tag}.min_floors_climbed : entier >= 1 attendu")
+        if "min_floors_climbed" in rr:
+            errors.append(f"{tag}.min_floors_climbed : retire le 01/12 (Charleston), le classement est qui monte le plus haut")
         prev_rank = 0
         for b in rr.get("bands", []):
             rm = b.get("rank_max")
