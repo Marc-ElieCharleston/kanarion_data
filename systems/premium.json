@@ -17,7 +17,11 @@
       "benefits.bag_bonus_slots / bank_bonus_slots": "economy, InventoryManager::capacity : places de sac / banque en plus tant que le niveau est actif (Premium+ seulement, 0 si absent). A l'expiration rien n'est perdu : les objets restent, on peut les retirer, on ne peut plus en ajouter tant que le total depasse la capacite ; le seuil de surcharge garde le bonus, l'ancien abonne n'est jamais bloque. Valeurs du 2026-10-17 a valider (une extension de sac = 10 places).",
       "tiers": "economy, premium/premium_pass.hpp : prix (price_diamonds), duree (period_days), diamants reverses (bonus_diamonds), ordre (rank). Achat aux diamants uniquement, 0x0487.",
       "offer": "economy : enabled ferme l'achat sans toucher aux abonnes en cours ; max_banked_days plafonne la reserve de jours. Ouvert a tous le 2026-11-21 (decision Charleston) : achat aux diamants (0x0487) sur toutes les plateformes, et bouton Google Play (premium_30d / premium_plus_30d, systems/store_products.json) sur Android.",
-      "planned": "Avantages decides mais PAS branches. Le serveur ne les lit pas, le client ne les affiche pas tant qu'ils ne marchent pas."
+      "planned": "Avantages decides mais PAS branches. Le serveur ne les lit pas, le client ne les affiche pas tant qu'ils ne marchent pas. 2026-12-01 : cle de donjon et reinitialisation des passifs branchees (Premium+), retirees d'ici.",
+      "benefits.incubation_duration_multiplier": "familiar, FamiliarService::handle_trace_deposited : au depot d'une empreinte, ready_at = maintenant + duree de config/familiar_incubation.json x ce multiplicateur (arrondi au superieur, jamais sous 1 s), rang du COMPTE lu en base au depot, jamais chez le client. ]0, 1], absent = 1. 0,5 en Premium+ (decision Charleston du 2026-12-01, a valider). Une incubation deja en cours garde sa duree.",
+      "benefits.weekly_free_passive_resets": "economy, handle_passive_reset (0x0457) : reinitialisations GRATUITES de l'arbre de passifs par semaine, compteur PAR PERSONNAGE (l'arbre est celui du personnage) et par semaine (lundi 05:00 Europe/Paris, reset_period weekly_period), table premium_free_passive_resets (migration 176). Rang lu et compteur consomme dans la transaction du reset ; un rejeu de la meme cle n'en consomme pas ; un reset deja gratuit (bas niveau) non plus. Sans gratuit restant : le prix normal (systems/economy.json gold_sinks.respec). 0 / absent = toutes payantes. 1 en Premium+ (decision du 2026-12-01, a valider). Pas encore dans 0x0486 : le client affiche toujours le prix en or.",
+      "benefits.weekly_dungeon_keys": "economy : « trousseau de cles », une cle de donjon par semaine (0 ou 1) au courrier du COMPTE (scope account, recupere depuis n'importe quel personnage), a la connexion ou dans la minute pour les connectes a partir du lundi 05:00 Europe/Paris. Une ligne par compte et par semaine (premium_weekly_key_grants, migration 176), le courrier dans la meme transaction. Cle de la semaine : weekly_dungeon_key.item_ids a tour de role. 1 en Premium+ (decision du 2026-12-01, a valider).",
+      "weekly_dungeon_key": "economy : cles du trousseau (objets de items/consumables.json, consommees a l'entree des paliers 2 et 3 des donjons, world/dungeons.json key_required) et textes FR/EN du courrier. Une cle inconnue = economy refuse de demarrer. Obligatoire des qu'un niveau a weekly_dungeon_keys > 0. Liste a valider."
     }
   },
   "pass": {
@@ -52,9 +56,9 @@
       "rank": 2,
       "name_fr": "Premium+",
       "name_en": "Premium+",
-      "description_fr": "Tous les avantages de Premium, dont les 5 % d’expérience en plus, en mieux : récupération trois fois plus rapide hors combat pour toi et ton familier, 15 % de réduction chez les marchands et 3 relances du tableau de contrats par recharge. Tu as aussi 10 places de sac et 20 places de banque en plus, et 300 diamants te sont reversés à chaque achat du pass.",
-      "description_en": "All Premium benefits, including 5% more experience, upgraded: recovery three times as fast outside combat for you and your companion, 15% off at merchants and 3 contract board rerolls per recharge. You also get 10 more bag slots and 20 more bank slots, and 300 diamonds back with each pass purchase.",
-      "_description_note": "2026-12-01 : reecrit sur les avantages reels (voir tiers.premium._description_note). 15 %, 3 relances, 10 et 20 places, 300 diamants = valeurs de ce bloc.",
+      "description_fr": "Tous les avantages de Premium, dont les 5 % d’expérience en plus, en mieux : récupération trois fois plus rapide hors combat pour toi et ton familier, 15 % de réduction chez les marchands et 3 relances du tableau de contrats par recharge. Tes empreintes incubent deux fois plus vite, tu réinitialises gratuitement ton arbre de passifs une fois par semaine et une clé de donjon t’attend chaque semaine dans ton courrier. Tu as aussi 10 places de sac et 20 places de banque en plus, et 300 diamants te sont reversés à chaque achat du pass.",
+      "description_en": "All Premium benefits, including 5% more experience, upgraded: recovery three times as fast outside combat for you and your companion, 15% off at merchants and 3 contract board rerolls per recharge. Your imprints incubate twice as fast, you can reset your passive tree for free once a week and a dungeon key waits for you in your mail every week. You also get 10 more bag slots and 20 more bank slots, and 300 diamonds back with each pass purchase.",
+      "_description_note": "2026-12-01 : reecrit sur les avantages reels (voir tiers.premium._description_note). 15 %, 3 relances, 10 et 20 places, 300 diamants = valeurs de ce bloc. 2026-12-01 (2e lot) : incubation x0,5, reinitialisation gratuite des passifs 1 par semaine, cle de donjon par semaine.",
       "price_diamonds": 1600,
       "period_days": 30,
       "bonus_diamonds": 300,
@@ -64,9 +68,24 @@
         "npc_buy_discount_percent": 15,
         "contract_rerolls_per_cooldown": 3,
         "bag_bonus_slots": 10,
-        "bank_bonus_slots": 20
+        "bank_bonus_slots": 20,
+        "incubation_duration_multiplier": 0.5,
+        "weekly_free_passive_resets": 1,
+        "weekly_dungeon_keys": 1
       }
     }
+  },
+  "weekly_dungeon_key": {
+    "_comment": "Trousseau de cles du Premium+ (decision Charleston du 2026-12-01) : une cle par semaine, a tour de role dans cette liste, au courrier du compte. Liste et textes a valider.",
+    "item_ids": [
+      "key_rat_den",
+      "key_wolf_den",
+      "key_bois_fletri"
+    ],
+    "subject_fr": "Ton trousseau de clés de la semaine",
+    "subject_en": "Your weekly key ring",
+    "body_fr": "Avantage Premium+ : voici ta clé de donjon de la semaine. Récupère-la depuis n’importe lequel de tes personnages.",
+    "body_en": "Premium+ benefit: here is your dungeon key for the week. Collect it from any of your characters."
   },
   "offer": {
     "enabled": true,
@@ -74,8 +93,6 @@
   },
   "planned": {
     "_comment": "Decide, pas branche. Rien de ceci n'est lu ni affiche.",
-    "weekly_dungeon_key": "1 cle de donjon par semaine (drop et consommation des cles pas branches)",
-    "weekly_passive_tree_reset": "1 reinitialisation d'arbre de passifs par semaine",
     "subscriber_cosmetics": "aura ou cadre d'abonne, par un artiste"
   }
 }
