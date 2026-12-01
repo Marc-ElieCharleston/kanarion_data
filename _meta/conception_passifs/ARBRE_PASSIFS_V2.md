@@ -32,6 +32,22 @@ début ».
 4. Budget : **99 points** (règle actuelle du serveur, 1 par niveau du 2 au 100) ; la V2 en prévoit 100.
 5. Le reset suit la règle actuelle (le reset payant progressif reste une proposition).
 
+### Retune defensif du 2026-12-01 (decision Charleston)
+
+« Augmenter la tankiness » plutot que baisser tous les degats du jeu, dont des joueurs installes ont
+l'habitude. Les deux ancrages donnes : **2 armure et RM deviennent 10**, **8 PV deviennent 30**.
+Appliques comme deux facteurs uniformes a tous les effets PLATS de l'arbre, pour garder les
+proportions internes : armure et resistance magique **x5** (1 -> 5, 2 -> 10, 3 -> 15, 4 -> 20),
+PV max **x3,75** arrondi au multiple de 5 (8 -> 30, 12 -> 45, 15 -> 55). Les noeuds en pourcentage,
+la reduction des degats, l'esquive, la resistance aux effets, la tenacite et la regeneration de PV ne
+bougent pas (non nommes). Le paragraphe 2 ci-dessus garde les valeurs du 2026-10-20, telles qu'elles
+ont ete decidees ce jour-la.
+
+Echelle de reference : l'armure reduit les degats par `100 / (100 + armure)` et un monstre de niveau
+90 a 100 porte 150 a 290 d'armure. Avant ce retune, **tout** le bras Defense a plein rang donnait 21
+d'armure et 21 de RM, soit un dixieme d'un monstre de fin de jeu pour la quasi-totalite du budget.
+Apres : 105 d'armure, 105 de RM, 545 PV plats (plus les +30 % deja en place).
+
 ## Pourquoi une V2
 
 Simulation de la V1 avec 100 points : un bras complet coûte 36 à 38 points, et 2 capstones tiennent
@@ -81,10 +97,10 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| Graine (feuille du centre) | Carrure (+12 PV max par rang) ⚠ à valider |
-| 0 → 12 | Peau dure (+2 armure par rang), Constitution (+12 PV max par rang), Esprit calme (+2 résistance magique par rang), Pas léger (+1 esquive par rang) |
+| Graine (feuille du centre) | Carrure (+45 PV max par rang) ⚠ à valider |
+| 0 → 12 | Peau dure (+10 armure par rang), Constitution (+45 PV max par rang), Esprit calme (+10 résistance magique par rang), Pas léger (+1 esquive par rang) |
 | **15** | *Peau de fer* (-15 % de dégâts reçus des attaques de zone) **ou** *Position tenue* (Si tu ne t'es pas déplacé depuis 3 s : -10 % de dégâts reçus). Détour à 20 : *Sang-froid* (-12 % de dégâts reçus des ennemis à plus de 3 cases) |
-| 15 → 30 | Rempart (+3 armure et +3 résistance magique par rang), Robustesse (+15 PV max par rang) ; ou Bastion (+2 % de PV max par rang), Carapace (+2 % d'armure et +2 % de résistance magique par rang) |
+| 15 → 30 | Rempart (+15 armure et +15 résistance magique par rang), Robustesse (+55 PV max par rang) ; ou Bastion (+2 % de PV max par rang), Carapace (+2 % d'armure et +2 % de résistance magique par rang) |
 | **30** | 1 sur 3 : *Garde : parade* (+8 % de chance de parade et +8 % de chance de blocage), *Représailles : épines* (Renvoie 15 % des dégâts subis à l'attaquant), *Endurance : vampirisme* (+6 % de vol de vie et +6 % de vol de sort) |
 | 30 → 50 | Endurance (+1 % de réduction des dégâts subis par rang), Résilience (+2 résistance aux effets par rang), Ancrage (+2 ténacité par rang) ; ou Écailles (+2 % d'armure et +2 % de résistance magique par rang), Colosse (+2 % de PV max par rang), Régénération (+5 % de régénération de PV par rang) |
 | **50** | *Inébranlable* (Sous 30 % de PV : bouclier égal à 20 % de tes PV max. Une fois toutes les 45 s) **ou** *Dernier rempart* (+6 % de réduction des dégâts subis) ⚠ à valider. Détour à 55 : *Mur vivant* (+6 % de chance de blocage et +4 % de chance de parade) ⚠ à valider |
@@ -119,7 +135,7 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| Graine (feuille du centre) | Aplomb (+8 PV max et +1 armure par rang) ⚠ à valider |
+| Graine (feuille du centre) | Aplomb (+30 PV max et +5 armure par rang) ⚠ à valider |
 | 0 → 12 | Persistance (+2 % de durée des améliorations par rang), Vivacité (+2 % de vitesse d'incantation par rang), Souffle long (+10 Souffle max par rang), Volonté (+2 résistance aux effets par rang) |
 | **15** | *Inspiration* (Tes améliorations sur un allié lui donnent aussi +8 % de dégâts pendant leur durée) **ou** *Protection* (+12 % de puissance de bouclier et +4 % de durée des améliorations) ⚠ à valider. Détour à 20 : *Aura étendue* (Tes améliorations mono-cible touchent aussi un allié adjacent) |
 | 15 → 30 | Esprit vif (+1 % de réduction de recharge par rang), Ténacité (+2 ténacité par rang) ; ou Clarté (+3 % de Souffle max par rang), Harmonie (+2 % de magie par rang) |
@@ -145,9 +161,9 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Pont | Passage (×2, 1 pt) | Hybride sur le chemin | Hybride à côté |
 |---|---|---|---|
-| Attaque ↔ Défense | +4 armure et +4 résistance magique | *Riposte* (Après un blocage ou une parade, ta prochaine attaque inflige +40 % de dégâts) | *Garde de fer* (+6 % de dégâts infligés et +4 % de réduction des dégâts subis) ⚠ à valider |
-| Attaque ↔ Affaiblissement | +4 armure et +4 résistance magique | *Opportuniste* (+20 % de chance critique contre une cible sous contrôle) | *Curée* (+6 % de dégâts infligés et +6 % de chance d'effet) ⚠ à valider |
-| Défense ↔ Soin | +12 PV max et +2 % de soins reçus | *Rempart vivant* (10 % des soins que tu reçois deviennent du bouclier) | *Second élan* (+12 % de soins reçus et +3 % de réduction des dégâts subis) ⚠ à valider |
+| Attaque ↔ Défense | +20 armure et +20 résistance magique | *Riposte* (Après un blocage ou une parade, ta prochaine attaque inflige +40 % de dégâts) | *Garde de fer* (+6 % de dégâts infligés et +4 % de réduction des dégâts subis) ⚠ à valider |
+| Attaque ↔ Affaiblissement | +20 armure et +20 résistance magique | *Opportuniste* (+20 % de chance critique contre une cible sous contrôle) | *Curée* (+6 % de dégâts infligés et +6 % de chance d'effet) ⚠ à valider |
+| Défense ↔ Soin | +45 PV max et +2 % de soins reçus | *Rempart vivant* (10 % des soins que tu reçois deviennent du bouclier) | *Second élan* (+12 % de soins reçus et +3 % de réduction des dégâts subis) ⚠ à valider |
 | Soin ↔ Arcanes | +2 magie et +2 % de puissance de soin | *Lumière arcanique* (+8 % de magie et +8 % de puissance de soin) ⚠ à valider | *Siphon vital* (+6 % de vol de sort et +6 % de soins reçus) ⚠ à valider |
 | Arcanes ↔ Soutien | +10 Souffle max et +2 % de vitesse d'incantation | *Chant de guerre* (Tes améliorations sur un allié retirent un de ses affaiblissements) | *Résonance* (+8 % de durée des améliorations et +4 % de réduction de recharge) ⚠ à valider |
 | Soutien ↔ Affaiblissement | +2 % de chance d'effet et +2 résistance aux effets | *Coordination* (Un allié que tu as amélioré inflige +8 % de dégâts aux cibles que tu as affaiblies) | *Marque du chef* (+6 % de chance critique et +6 % de chance d'effet) ⚠ à valider |

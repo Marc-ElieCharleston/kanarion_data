@@ -18,6 +18,17 @@ MAG ou un peu d'ATK au debut ») :
   - UNIQUEMENT des stats et des mecaniques deja branchees cote combat (passive_tree_mechanics.hpp) :
     les noeuds dont la mecanique V2 n'existe pas encore sont remplaces par des stats, gardent leur id
     (et leur icone), et portent `to_validate` + `v2_planned` (la mecanique prevue, pour plus tard).
+
+Retune defensif 2026-12-01 (decision Charleston, « augmenter la tankiness ») : plutot que de baisser
+tous les degats du jeu, dont des joueurs installes ont l'habitude, on monte la defense. Les deux
+ancrages qu'il a donnes sont « 2 armure et RM -> 10 » et « 8 PV -> 30 », appliques comme deux
+facteurs uniformes a TOUS les effets PLATS de l'arbre, pour garder les proportions internes :
+  - armure et magic_resist plats : x5   (1 -> 5, 2 -> 10, 3 -> 15, 4 -> 20)
+  - hp plats                    : x3,75 arrondi au multiple de 5 (8 -> 30, 12 -> 45, 15 -> 55)
+Les noeuds en POURCENTAGE ne bougent pas : ils suivent mecaniquement. damage_reduction, flee,
+effect_resist, tenacity et hp_regen ne bougent pas non plus, Charleston ne les a pas nommes.
+Echelle de reference : l'armure reduit les degats par 100/(100+armure) et un monstre de niveau 90 a
+100 porte 150 a 290 d'armure. Avant ce retune, tout le bras Defense a plein rang donnait 21.
 """
 import json
 import math
@@ -239,9 +250,9 @@ RELOCATED_NOTE = ("valide par Charleston le 2026-10-21 : deplacee des notables 1
 
 ARMS = {}
 ARMS["defense"] = ("def", {
-    "e1": N("hide", "Peau dure", "Thick Hide", [flat("armor", 2)]),
-    "e2": N("constitution", "Constitution", "Constitution", [flat("hp", 12)]),
-    "e3": N("calm", "Esprit calme", "Calm Mind", [flat("magic_resist", 2)]),
+    "e1": N("hide", "Peau dure", "Thick Hide", [flat("armor", 10)]),
+    "e2": N("constitution", "Constitution", "Constitution", [flat("hp", 45)]),
+    "e3": N("calm", "Esprit calme", "Calm Mind", [flat("magic_resist", 10)]),
     "e4": N("light_step", "Pas léger", "Light Step", [flat("flee", 1)]),
     "n15a": N("iron_skin", "Peau de fer", "Iron Skin",
               [mech("damage_taken_reduction_conditional", condition="area_attack", reduction_pct=15)],
@@ -254,8 +265,8 @@ ARMS["defense"] = ("def", {
                 [mech("damage_taken_reduction_conditional", condition="attacker_beyond_3_tiles", reduction_pct=12)],
                 mech=("-12 % de dégâts reçus des ennemis à plus de 3 cases.",
                       "-12% damage taken from enemies more than 3 tiles away.")),
-    "ra1": N("rampart", "Rempart", "Rampart", [flat("armor", 3), flat("magic_resist", 3)]),
-    "ra2": N("robust", "Robustesse", "Robustness", [flat("hp", 15)]),
+    "ra1": N("rampart", "Rempart", "Rampart", [flat("armor", 15), flat("magic_resist", 15)]),
+    "ra2": N("robust", "Robustesse", "Robustness", [flat("hp", 55)]),
     "rb1": N("bastion", "Bastion", "Bastion", [pct("hp", 2)]),
     "rb2": N("plating", "Carapace", "Plating", [pct("armor", 2), pct("magic_resist", 2)]),
     "n30a": N("guard", "Garde : parade", "Guard: Parry", [once("parry_chance", 8), once("block_chance", 8)]),
@@ -478,9 +489,9 @@ ARMS["debuff"] = ("deb", {
 # Retour de Charleston (2026-10-20, 2e passe) : des premiers noeuds GENERIQUES (PV, DEF, MAG) selon le
 # theme du bras, qui n'orientent pas un build des le debut. Attaque garde Force (ATK + MAG), Arcanes Savoir.
 SEEDS = {
-    "defense": N("seed_build", "Carrure", "Sturdy Build", [flat("hp", 12)]),
+    "defense": N("seed_build", "Carrure", "Sturdy Build", [flat("hp", 45)]),
     "healing": N("seed_prayer", "Prière ardente", "Ardent Prayer", [flat("mag", 2)]),
-    "support": N("seed_poise", "Aplomb", "Poise", [flat("hp", 8), flat("armor", 1)]),
+    "support": N("seed_poise", "Aplomb", "Poise", [flat("hp", 30), flat("armor", 5)]),
     "debuff": N("seed_dark_lore", "Sombre savoir", "Dark Lore", [flat("mag", 2)]),
 }
 SEED_NOTE = ("premier noeud generique du bras (retour de Charleston 2026-10-20 : PV, DEF ou MAG selon le theme, "
@@ -491,7 +502,7 @@ SEED_NOTE = ("premier noeud generique du bras (retour de Charleston 2026-10-20 :
 # Affaiblissement viennent du proprietaire (noeuds d'arbre_v2_attaque.json, contenu ci-dessous).
 BRIDGES = [
     ("defense", "healing", "def_heal",
-     N("p", "Passage", "Passage", [flat("hp", 12), flat("healing_received", 2)]),
+     N("p", "Passage", "Passage", [flat("hp", 45), flat("healing_received", 2)]),
      N("h", "Rempart vivant", "Living Rampart", [mech("shield_from_healing_received", ratio_pct=10)],
        mech=("10 % des soins que tu reçois deviennent du bouclier.", "10% of the healing you receive becomes a shield.")),
      N("s", "Second élan", "Second Wind", [once("healing_received", 12), once("damage_reduction", 3)],
@@ -519,10 +530,12 @@ BRIDGES = [
        to_validate=SUB, v2_planned="ally_buffed_bonus_vs_debuffed crit : +10 % de chance critique pour un allie buffe contre tes cibles affaiblies")),
 ]
 ATK_BRIDGES = {  # contenu des 4 hybrides et des passages ecrits par le proprietaire
-    "pt2_brg_atk_def_a": N("p", "Passage", "Passage", None),
-    "pt2_brg_atk_def_b": N("p", "Passage", "Passage", None),
-    "pt2_brg_atk_deb_a": N("p", "Passage", "Passage", None),
-    "pt2_brg_atk_deb_b": N("p", "Passage", "Passage", None),
+    # Retune defensif du 2026-12-01 : armure et RM passent de 4 a 20 sur les quatre passages.
+    # Surcharge volontaire du contenu d'arbre_v2_attaque.json (laisse intact comme trace).
+    "pt2_brg_atk_def_a": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
+    "pt2_brg_atk_def_b": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
+    "pt2_brg_atk_deb_a": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
+    "pt2_brg_atk_deb_b": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
     "pt2_hyb_atk_def": N("h", "Riposte", "Riposte", [mech("next_hit_bonus_after_event", events=["block", "parry"], damage_pct=40)],
                          mech=("Après un blocage ou une parade, ta prochaine attaque inflige +40 % de dégâts.",
                                "After a block or a parry, your next attack deals +40% damage.")),
