@@ -4232,6 +4232,51 @@ def validate_world_bosses(db: Path) -> list:
         num(inst, "atk_multiplier", 0.1, 50, False, f"{w}.instance")
         num(b, "shared_hp", 1, 10 ** 12, True, w)
         num(b, "max_duration_hours", 1, 24 * 30, True, w)
+        rw = b.get("rewards")
+        if not isinstance(rw, dict):
+            errors.append(f"{w}.rewards: object expected (world boss chests)")
+        else:
+            num(rw, "base_chests", 1, 20, True, f"{w}.rewards")
+            num(rw, "top_teams", 0, 20, True, f"{w}.rewards")
+            num(rw, "top_team_bonus_chests", 0, 20, True, f"{w}.rewards")
+            num(rw, "item_level", 1, 100, True, f"{w}.rewards")
+            tiers = rw.get("tiers")
+            if not isinstance(tiers, list) or not tiers or tiers[0].get("min_share") != 0:
+                errors.append(f"{w}.rewards.tiers: non-empty list starting at min_share 0 expected")
+            else:
+                prev = -1
+                for t in tiers:
+                    num(t, "min_share", 0, 1, False, f"{w}.rewards.tiers[]")
+                    if isinstance(t.get("min_share"), (int, float)) and t["min_share"] <= prev:
+                        errors.append(f"{w}.rewards.tiers: min_share must strictly increase")
+                    prev = t.get("min_share", prev)
+                    for c in t.get("categories", []):
+                        if c not in ("equipment", "panoplie", "unique", "keystone", "stones", "pet_book", "koro"):
+                            errors.append(f"{w}.rewards.tiers[].categories: unknown '{c}'")
+            fam = rw.get("familiar") or {}
+            consumables = load_json(db / "items" / "consumables.json")
+            trace_ids = set()
+
+            def walk(o):
+                if isinstance(o, dict):
+                    if o.get("item_type") == "familiar_trace":
+                        trace_ids.add(o.get("id"))
+                    for v in o.values():
+                        walk(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        walk(v)
+            walk(consumables)
+            archetypes = {a.get("id") for a in load_json(db / "entities" / "familiars.json").get("familiars", [])}
+            for role in fam.get("roles") or []:
+                if f"familiar_{fam.get('family')}_{role}" not in archetypes:
+                    errors.append(f"{w}.rewards.familiar: archetype familiar_{fam.get('family')}_{role} missing")
+                for rr in ("legendary", fam.get("rarity_otherwise")):
+                    tid = f"empreinte_souffle_{fam.get('family')}_{role}_{rr}"
+                    if tid not in trace_ids:
+                        errors.append(f"{w}.rewards.familiar: imprint {tid} missing from items/consumables.json")
+            num(fam, "imprint_chance", 0, 1, False, f"{w}.rewards.familiar")
+            num(fam, "legendary_chance", 0, 1, False, f"{w}.rewards.familiar")
         if b.get("conditions") != {}:
             errors.append(f"{w}.conditions: must be {{}} (admin launch only) until spawn conditions are coded")
     return errors

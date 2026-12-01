@@ -12,6 +12,7 @@
       "instance.hp_multiplier / atk_multiplier": "appliques par combat APRES le modele et les etoiles (post_*), bornes [0.1, 50]",
       "shared_hp": "taille de la barre commune (ne regle que la DUREE de l'evenement, pas la difficulte)",
       "max_duration_hours": "echeance obligatoire de l'evenement (heures)",
+      "rewards": "coffres du boss de monde (etape D) : base_chests par participant, top_team_bonus_chests de plus pour les membres des top_teams meilleurs rounds, palier = plus grand min_share <= part de la barre retiree (1 - restant/total), familier = family/roles/imprint_chance/legendary_chance (sinon rarity_otherwise). Paye par presence via economy a la fin de l'evenement (barre vide ou echeance), au courrier.",
       "conditions": "conditions d'apparition. {} = lancement par la commande admin seulement (/admin worldboss start <id>). Non vide = refuse tant que l'etape G n'est pas codee"
     },
     "a_valider": "Tout le contenu de wb_wyverne_givre est PROVISOIRE (30/11) : 10 000 000 PV assumes comme provisoires par Charleston ; echeance 72 h proposee ; position dans les Terres de Givre a placer en jeu ; monster_id provisoire boss_forest_guardian (gabarit inutilise ailleurs) en attendant le monstre et le kit du dragon (etape E). Recompenses : config/rewards.json, etape D."
@@ -32,6 +33,27 @@
         "star_level": 0,
         "hp_multiplier": 1.0,
         "atk_multiplier": 1.0
+      },
+      "rewards": {
+        "_a_valider": "Decision Charleston 9 du 01/12 (remplace la paie au prorata des degats) : un coffre par participant, des coffres en plus pour les meilleurs rounds, les memes chances dans chaque coffre quel que soit le role. Le contenu du coffre depend de la part de la barre retiree (paliers), pas de qui l'a retiree. Equipement tire par le generateur du combat (roll_tower_chest_gear, au niveau item_level, chances de base x rewards.json fight_loot.tower_chest). TOUTES les valeurs sont A VALIDER.",
+        "base_chests": 1,
+        "top_teams": 3,
+        "top_team_bonus_chests": 2,
+        "item_level": 60,
+        "tiers": [
+          {"min_share": 0.0,  "guaranteed_equipment": 0, "passes": 1, "categories": ["equipment"]},
+          {"min_share": 0.25, "guaranteed_equipment": 1, "passes": 1, "categories": ["equipment", "panoplie"]},
+          {"min_share": 0.5,  "guaranteed_equipment": 1, "passes": 2, "categories": ["equipment", "panoplie", "unique"]},
+          {"min_share": 0.75, "guaranteed_equipment": 2, "passes": 2, "categories": ["equipment", "panoplie", "unique", "keystone"]},
+          {"min_share": 1.0,  "guaranteed_equipment": 2, "passes": 3, "categories": ["equipment", "panoplie", "unique", "keystone"]}
+        ],
+        "familiar": {
+          "family": "wyverne_givre",
+          "roles": ["attaque"],
+          "imprint_chance": 0.001,
+          "legendary_chance": 0.1,
+          "rarity_otherwise": "epic"
+        }
       },
       "shared_hp": 10000000,
       "max_duration_hours": 72,
