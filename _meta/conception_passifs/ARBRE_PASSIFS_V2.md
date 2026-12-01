@@ -32,6 +32,27 @@ début ».
 4. Budget : **99 points** (règle actuelle du serveur, 1 par niveau du 2 au 100) ; la V2 en prévoit 100.
 5. Le reset suit la règle actuelle (le reset payant progressif reste une proposition).
 
+### Refonte defensive du 2026-12-01 (decision Charleston)
+
+« Augmenter la tankiness » plutot que baisser tous les degats du jeu, dont des joueurs installes ont
+l'habitude. Deux ancrages donnes : **2 armure et RM deviennent 10**, **8 PV deviennent 30**.
+Appliques comme deux facteurs uniformes a tous les effets PLATS de l'arbre, pour garder les
+proportions internes : armure et resistance magique **x5** (1 -> 5, 2 -> 10, 3 -> 15, 4 -> 20),
+PV max **x3,75** arrondi au multiple de 5 (8 -> 30, 12 -> 45, 15 -> 55). Les noeuds en pourcentage,
+la reduction des degats, l'esquive, la resistance aux effets, la tenacite et la regeneration de PV ne
+bougent pas (non nommes). Le paragraphe 2 ci-dessus garde les valeurs du 2026-10-20, telles qu'elles
+ont ete decidees ce jour-la.
+
+Bras Defense entier a plein rang : 21 armure / 21 RM / 147 PV plats -> **105 / 105 / 545**.
+
+Le meme jour, dans `config/game.json` : 1 point de PV alloue passe de 10 a **20** PV, et 1 point de
+DEF de 1 a **3** armure ET 3 RM (la RM par point de DEF vient de `stat_scaling.allocation_also`,
+decidee le 19/11 et confirmee le 25/11).
+
+Echelle de reference : l'armure reduit les degats par `100 / (100 + armure)` et un monstre de niveau
+90 a 100 porte 150 a 290 d'armure. Avant cette refonte, **tout** le bras Defense a plein rang donnait
+21 d'armure et 21 de RM, soit un dixieme d'un monstre de fin de jeu pour la quasi-totalite du budget.
+
 ## Pourquoi une V2
 
 Simulation de la V1 avec 100 points : un bras complet coûte 36 à 38 points, et 2 capstones tiennent
@@ -69,9 +90,9 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| 0 → 12 | Force (+2 attaque et +2 magie par rang), Œil vif (+1 % de chance critique par rang), Tranchant (+5 dégâts critiques par rang), Visée (+3 précision par rang) |
+| 0 → 12 | Force (+2 attaque et +2 magie par rang), Œil vif (+1 % de chance critique et +5 Souffle max par rang), Tranchant (+5 dégâts critiques par rang), Visée (+3 précision par rang) |
 | **15** | *Exécution* (+15 % de dégâts contre une cible sous 30 % de ses PV) **ou** *Premier sang* (+6 % de chance critique et +10 dégâts critiques) ⚠ à valider. Détour à 20 : *Allonge* (+1 portée à tes sorts offensifs dont la portée de base est d'au moins 3) |
-| 15 → 30 | Poigne (+3 attaque et +3 magie par rang), Œil de lynx (+1 % de chance critique par rang) ; ou Vigueur (+2 % d'attaque et +2 % de magie par rang), Férocité (+1 % de dégâts infligés par rang) |
+| 15 → 30 | Poigne (+3 attaque et +3 magie par rang), Œil de lynx (+1 % de chance critique et +5 Souffle max par rang) ; ou Vigueur (+2 % d'attaque et +2 % de magie par rang), Férocité (+1 % de dégâts infligés par rang) |
 | **30** | 1 sur 3 : *Lame : instinct du tueur* (Après un coup critique : +10 % de chance critique pendant 3 s), *Brute : percée* (+10 pénétration d'armure et +10 pénétration magique), *Cadence : élan* (+8 % de vitesse d'incantation et +4 % de dégâts infligés) ⚠ à valider |
 | 30 → 50 | Létalité (+4 dégâts critiques par rang), Point faible (+1 % de chance critique par rang), Main sûre (+3 précision par rang) ; ou Carnage (+1,2 % de dégâts infligés par rang), Puissance brute (+2 % d'attaque et +2 % de magie par rang), Perforation (+1,5 pénétration d'armure et +1,5 pénétration magique par rang) |
 | **50** | *Acharnement* (+10 % de dégâts infligés) ⚠ à valider **ou** *Brise-garde* (+12 pénétration d'armure et +12 pénétration magique) ⚠ à valider. Détour à 55 : *Soif de sang* (+6 % de vol de vie et +6 % de vol de sort) ⚠ à valider |
@@ -81,10 +102,10 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Distance | Contenu |
 |---|---|
-| Graine (feuille du centre) | Carrure (+12 PV max par rang) ⚠ à valider |
-| 0 → 12 | Peau dure (+2 armure par rang), Constitution (+12 PV max par rang), Esprit calme (+2 résistance magique par rang), Pas léger (+1 esquive par rang) |
+| Graine (feuille du centre) | Carrure (+45 PV max par rang) ⚠ à valider |
+| 0 → 12 | Peau dure (+10 armure par rang), Constitution (+45 PV max et +5 Souffle max par rang), Esprit calme (+10 résistance magique par rang), Pas léger (+1 esquive par rang) |
 | **15** | *Peau de fer* (-15 % de dégâts reçus des attaques de zone) **ou** *Position tenue* (Si tu ne t'es pas déplacé depuis 3 s : -10 % de dégâts reçus). Détour à 20 : *Sang-froid* (-12 % de dégâts reçus des ennemis à plus de 3 cases) |
-| 15 → 30 | Rempart (+3 armure et +3 résistance magique par rang), Robustesse (+15 PV max par rang) ; ou Bastion (+2 % de PV max par rang), Carapace (+2 % d'armure et +2 % de résistance magique par rang) |
+| 15 → 30 | Rempart (+15 armure et +15 résistance magique par rang), Robustesse (+55 PV max et +5 Souffle max par rang) ; ou Bastion (+2 % de PV max par rang), Carapace (+2 % d'armure et +2 % de résistance magique par rang) |
 | **30** | 1 sur 3 : *Garde : parade* (+8 % de chance de parade et +8 % de chance de blocage), *Représailles : épines* (Renvoie 15 % des dégâts subis à l'attaquant), *Endurance : vampirisme* (+6 % de vol de vie et +6 % de vol de sort) |
 | 30 → 50 | Endurance (+1 % de réduction des dégâts subis par rang), Résilience (+2 résistance aux effets par rang), Ancrage (+2 ténacité par rang) ; ou Écailles (+2 % d'armure et +2 % de résistance magique par rang), Colosse (+2 % de PV max par rang), Régénération (+5 % de régénération de PV par rang) |
 | **50** | *Inébranlable* (Sous 30 % de PV : bouclier égal à 20 % de tes PV max. Une fois toutes les 45 s) **ou** *Dernier rempart* (+6 % de réduction des dégâts subis) ⚠ à valider. Détour à 55 : *Mur vivant* (+6 % de chance de blocage et +4 % de chance de parade) ⚠ à valider |
@@ -112,14 +133,14 @@ naturellement (méga au plus tôt vers le niveau 75).
 | 15 → 30 | Érudition (+3 magie par rang), Source (+12 Souffle max par rang) ; ou Intellect (+2 % de magie par rang), Ferveur arcanique (+1 % de dégâts infligés par rang) |
 | **30** | 1 sur 3 : *Siphon* (+8 % de vol de sort), *Torrent* (+8 pénétration magique et +6 % de dégâts infligés), *Maîtrise du temps* (+8 % de réduction de recharge) |
 | 30 → 50 | Éclat (+4 dégâts critiques par rang), Lucidité (+1 % de chance critique par rang), Vélocité (+2 % de vitesse d'incantation par rang) ; ou Amplification (+2 % de magie par rang), Débordement (+3 % de Souffle max par rang), Perforation arcanique (+1,5 pénétration magique par rang) |
-| **50** | *Archimage* (+12 % de magie et +10 dégâts critiques) **ou** *Surcharge* (+10 % de dégâts infligés). Détour à 55 : *Méditation* (+2 Souffle par seconde) |
+| **50** | *Archimage* (+12 % de magie et +10 dégâts critiques) **ou** *Surcharge* (+10 % de dégâts infligés). Détour à 55 : *Méditation* (+6 Souffle toutes les 5 s en combat, +2 chaque seconde hors combat) |
 | 50 → 75 | Maîtrise : arcanes (+2 % de magie par rang), Maîtrise : flux (+1 % de réduction de recharge par rang), Maîtrise : surcharge (+1,5 % de dégâts infligés par rang) |
 | **75 méga** | *Archonte* (+30 % de magie et +15 pénétration magique. Contrepartie : -20 % de PV max) **ou** *Tempête arcanique* (+25 % de dégâts infligés et +15 % de vitesse d'incantation. Contrepartie : -30 % de Souffle max) |
 ## Bras Soutien
 
 | Distance | Contenu |
 |---|---|
-| Graine (feuille du centre) | Aplomb (+8 PV max et +1 armure par rang) ⚠ à valider |
+| Graine (feuille du centre) | Aplomb (+30 PV max et +5 armure par rang) ⚠ à valider |
 | 0 → 12 | Persistance (+2 % de durée des améliorations par rang), Vivacité (+2 % de vitesse d'incantation par rang), Souffle long (+10 Souffle max par rang), Volonté (+2 résistance aux effets par rang) |
 | **15** | *Inspiration* (Tes améliorations sur un allié lui donnent aussi +8 % de dégâts pendant leur durée) **ou** *Protection* (+12 % de puissance de bouclier et +4 % de durée des améliorations) ⚠ à valider. Détour à 20 : *Aura étendue* (Tes améliorations mono-cible touchent aussi un allié adjacent) |
 | 15 → 30 | Esprit vif (+1 % de réduction de recharge par rang), Ténacité (+2 ténacité par rang) ; ou Clarté (+3 % de Souffle max par rang), Harmonie (+2 % de magie par rang) |
@@ -133,9 +154,9 @@ naturellement (méga au plus tôt vers le niveau 75).
 | Distance | Contenu |
 |---|---|
 | Graine (feuille du centre) | Sombre savoir (+2 magie par rang) ⚠ à valider |
-| 0 → 12 | Coup d'œil (+3 précision par rang), Venin (+2 % de chance d'effet par rang), Prolongation (+2 % de durée des affaiblissements par rang), Perce-esprit (+1,5 pénétration magique par rang) |
+| 0 → 12 | Coup d'œil (+3 précision par rang), Venin (+2 % de chance d'effet et +5 Souffle max par rang), Prolongation (+2 % de durée des affaiblissements par rang), Perce-esprit (+1,5 pénétration magique par rang) |
 | **15** | *Emprise* (+10 % de dégâts contre une cible sous contrôle (étourdie, ralentie, réduite au silence...)) **ou** *Fléau* (+6 % de chance d'effet et +6 % de durée des affaiblissements) ⚠ à valider. Détour à 20 : *Contagion* (Quand une cible affaiblie meurt, ses affaiblissements passent à l'ennemi le plus proche) |
-| 15 → 30 | Ténèbres (+2 % de chance d'effet par rang), Hâte (+1 % de réduction de recharge par rang) ; ou Malice (+2 % d'attaque et +2 % de magie par rang), Corruption (+2 % de durée des affaiblissements par rang) |
+| 15 → 30 | Ténèbres (+2 % de chance d'effet par rang), Hâte (+1 % de réduction de recharge par rang) ; ou Malice (+2 % d'attaque et +2 % de magie par rang), Corruption (+2 % de durée des affaiblissements et +5 Souffle max par rang) |
 | **30** | 1 sur 3 : *Zone de contrôle* (Tes sorts de contrôle mono-cible touchent aussi une case adjacente), *Maître du tempo* (Quand tu contrôles une cible : -1 s de recharge sur tes autres sorts. Une fois toutes les 3 s), *Venin profond* (+15 % de chance d'effet et +10 % de durée des affaiblissements) |
 | 30 → 50 | Fatalité (+2 % de chance d'effet par rang), Persistance noire (+2 % de durée des affaiblissements par rang), Brise-armure (+1,5 pénétration d'armure et +1,5 pénétration magique par rang) ; ou Malédiction (+2 % d'attaque et +2 % de magie par rang), Affliction (+1 % de dégâts infligés par rang), Maléfice (+3 % de durée des affaiblissements par rang) |
 | **50** | *Supplice* (+8 % de dégâts infligés et +8 % de chance d'effet) ⚠ à valider **ou** *Étau* (+15 % de dégâts et +10 % de chance critique contre une cible sous contrôle (s'ajoute à Emprise)). Détour à 55 : *Brise-volonté* (+10 % de chance d'effet) ⚠ à valider |
@@ -145,21 +166,25 @@ naturellement (méga au plus tôt vers le niveau 75).
 
 | Pont | Passage (×2, 1 pt) | Hybride sur le chemin | Hybride à côté |
 |---|---|---|---|
-| Attaque ↔ Défense | +4 armure et +4 résistance magique | *Riposte* (Après un blocage ou une parade, ta prochaine attaque inflige +40 % de dégâts) | *Garde de fer* (+6 % de dégâts infligés et +4 % de réduction des dégâts subis) ⚠ à valider |
-| Attaque ↔ Affaiblissement | +4 armure et +4 résistance magique | *Opportuniste* (+20 % de chance critique contre une cible sous contrôle) | *Curée* (+6 % de dégâts infligés et +6 % de chance d'effet) ⚠ à valider |
-| Défense ↔ Soin | +12 PV max et +2 % de soins reçus | *Rempart vivant* (10 % des soins que tu reçois deviennent du bouclier) | *Second élan* (+12 % de soins reçus et +3 % de réduction des dégâts subis) ⚠ à valider |
+| Attaque ↔ Défense | +20 armure et +20 résistance magique | *Riposte* (Après un blocage ou une parade, ta prochaine attaque inflige +40 % de dégâts) | *Garde de fer* (+6 % de dégâts infligés et +4 % de réduction des dégâts subis) ⚠ à valider |
+| Attaque ↔ Affaiblissement | +20 armure et +20 résistance magique | *Opportuniste* (+20 % de chance critique contre une cible sous contrôle) | *Curée* (+6 % de dégâts infligés et +6 % de chance d'effet) ⚠ à valider |
+| Défense ↔ Soin | +45 PV max et +2 % de soins reçus | *Rempart vivant* (10 % des soins que tu reçois deviennent du bouclier) | *Second élan* (+12 % de soins reçus et +3 % de réduction des dégâts subis) ⚠ à valider |
 | Soin ↔ Arcanes | +2 magie et +2 % de puissance de soin | *Lumière arcanique* (+8 % de magie et +8 % de puissance de soin) ⚠ à valider | *Siphon vital* (+6 % de vol de sort et +6 % de soins reçus) ⚠ à valider |
 | Arcanes ↔ Soutien | +10 Souffle max et +2 % de vitesse d'incantation | *Chant de guerre* (Tes améliorations sur un allié retirent un de ses affaiblissements) | *Résonance* (+8 % de durée des améliorations et +4 % de réduction de recharge) ⚠ à valider |
 | Soutien ↔ Affaiblissement | +2 % de chance d'effet et +2 résistance aux effets | *Coordination* (Un allié que tu as amélioré inflige +8 % de dégâts aux cibles que tu as affaiblies) | *Marque du chef* (+6 % de chance critique et +6 % de chance d'effet) ⚠ à valider |
 
 ## Noeuds à valider
 
+- `pt2_atk_eye` *Œil vif* : Souffle secondaire +5 Souffle max par rang (decision Charleston du 2026-11-13, a valider).
 - `pt2_atk_first_blood` *Premier sang* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : damage_vs_target_hp_above : +20 % de degats contre une cible au-dessus de 90 % de ses PV.
+- `pt2_atk_lynx` *Œil de lynx* : Souffle secondaire +5 Souffle max par rang (decision Charleston du 2026-11-13, a valider).
 - `pt2_atk_momentum` *Cadence : élan* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : stacking_stat_on_event : chaque sort lance donne +2 % de degats pendant 6 s, cumulable 5 fois.
 - `pt2_atk_relentless` *Acharnement* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : consecutive_hit_stacks : +4 % par coup sur la meme cible, 5 cumuls.
 - `pt2_atk_guardbreaker` *Brise-garde* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : crit_ignores_defense : les crits ignorent 30 % de l'armure et de la resistance magique.
 - `pt2_atk_bloodlust` *Soif de sang* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : stat_window_after_event kill : +15 % de degats pendant 5 s apres un ennemi tue.
 - `pt2_atk_mega_fatal` *Coup Fatal* : contrepartie : -10 % de degats infliges au lieu de -15 % sur les coups non critiques (non_crit_damage_modifier pas branche). Prévu par la V2 : non_crit_damage_modifier : -15 % de degats sur les coups non critiques.
+- `pt2_def_constitution` *Constitution* : Souffle secondaire +5 Souffle max par rang (decision Charleston du 2026-11-13, a valider).
+- `pt2_def_robust` *Robustesse* : Souffle secondaire +5 Souffle max par rang (decision Charleston du 2026-11-13, a valider).
 - `pt2_def_last_stand` *Dernier rempart* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : damage_taken_reduction_conditional hp_below : sous 30 % de PV, -20 % de degats subis.
 - `pt2_def_living_wall` *Mur vivant* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : stat_window_after_event block_or_parry : -20 % de degats subis pendant 3 s.
 - `pt2_def_seed_build` *Carrure* : premier noeud generique du bras (retour de Charleston 2026-10-20 : PV, DEF ou MAG selon le theme, sans orienter un build) : stat et valeur par rang a valider.
@@ -173,7 +198,9 @@ naturellement (méga au plus tôt vers le niveau 75).
 - `pt2_sup_shared_drive` *Élan partagé* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : stacking_stat_on_event buff_applied_to_ally : +3 % de degats par buff donne, 5 cumuls, 6 s.
 - `pt2_sup_mega_haste` *Hâte suprême* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider) ; l'effet porte sur toi, plus sur les allies (d'ou le nouveau nom). Prévu par la V2 : Hate collective, buff_grants_stat cooldown_reduction : un allie que tu buffes a -20 % de recharge.
 - `pt2_sup_seed_poise` *Aplomb* : premier noeud generique du bras (retour de Charleston 2026-10-20 : PV, DEF ou MAG selon le theme, sans orienter un build) : stat et valeur par rang a valider.
+- `pt2_deb_venom` *Venin* : Souffle secondaire +5 Souffle max par rang (decision Charleston du 2026-11-13, a valider).
 - `pt2_deb_plague_touch` *Fléau* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : damage_vs_target_debuff_count : +12 % de degats contre une cible a 2 affaiblissements ou plus.
+- `pt2_deb_corruption` *Corruption* : Souffle secondaire +5 Souffle max par rang (decision Charleston du 2026-11-13, a valider).
 - `pt2_deb_torment` *Supplice* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : damage_vs_target_debuff_count per_debuff : +4 % par affaiblissement de la cible, jusqu'a 5.
 - `pt2_deb_will_breaker` *Brise-volonté* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : stat_window_after_event control_applied : +15 % de chance d'effet pendant 4 s.
 - `pt2_deb_mega_plague` *Peste* : mecanique V2 pas encore branchee en combat : remplacee par des stats (valeurs a valider). Prévu par la V2 : control_splash_adjacent harmful : un affaiblissement d'un sort cible touche aussi un ennemi adjacent ; contrepartie -25 % de duree des affaiblissements.
