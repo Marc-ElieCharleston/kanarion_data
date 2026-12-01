@@ -23,7 +23,18 @@
       "_where": "NPC_rask_voleur, scenes/world/havreden_map.tscn (position globale, Entities a l'origine). Deplacer Rask dans l'editeur = reporter sa position ici.",
       "range_px": 400,
       "_range_px_a_valider": "Propose le 16/11, a valider : 400 px (le double des postes de fabrication, world/craft_stations.json use_range_px 200) pour qu'un groupe de 6 rassemble autour de Rask passe sans se marcher dessus."
-    }
+    },
+    "other_entries": [
+      {
+        "id": "tour_asher_porte",
+        "zone_id": "village",
+        "x": -1509,
+        "y": 8940,
+        "range_px": 400,
+        "_where": "Pied de la porte de la Tour d'Asher (scenes/world/havreden_map.tscn, map_chemin_des_pelerins/asher_tour_complete_5_etages/TourAsherEntree, position globale). Deplacer la tour dans l'editeur = reporter sa position ici."
+      }
+    ],
+    "_other_entries": "Decision Charleston du 30/11 : la porte de la Tour d'Asher ouvre la meme fenetre que Rask. Tout le groupe doit etre pres du MEME point (Rask ou une de ces entrees) ; le retour apres une montee reste devant Rask (access.entry). Liste lue par le service dungeon (TowerRules::other_entries), facultative."
   },
   "presentation": {
     "_combat_backdrop": "Decor de combat de la Tour, le meme pour TOUS les etages et les gardiens (2026-11-13, essai de Charleston, a valider en jeu) : fond de salle sombre (decor aux coins) + sol de plateau en pierre cendree pose sous la grille 12x6. Le service tour le passe a combat dans CreateTowerRoomRequest.combat_backdrop ; le client associe l'id a ses deux calques (kanarion_front scripts/combat/visuals/combat_backdrop.gd, assets/backgrounds/combat/live/tower_corrupted*.png). Avant : rift_void, le decor des failles, qui reste celui des failles.",
@@ -274,7 +285,7 @@
     "_why": "Classement de groupe par saison mensuelle. Seul le classement repart a zero ; les cles ET les jetons de la Tour (accounts.tower_tokens) restent.",
     "length": "calendar_month_utc",
     "ranking": "highest_floor_desc_then_time_asc",
-    "_time_fairness": "Le temps n'est compare qu'entre montees parties du MEME palier : une montee lancee a l'etage 41 avec une cle ne bat pas au temps une montee partie de l'etage 1.",
+    "_time_fairness": "Charleston 01/12 : UN SEUL classement, tous paliers d'entree confondus (cle comprise). Seul compte l'etage le plus haut atteint ; a etage egal, celui qui l'a atteint EN PREMIER (date d'atteinte la plus ancienne). Rien d'autre : le temps (temps mis pour atteindre l'etage) n'est qu'affiche. Avant le 01/12 : un classement par palier d'entree, departage au temps total.",
     "rewards": [
       {
         "rank_max": 1,
@@ -308,11 +319,11 @@
     }
   },
   "ranking": {
-    "_a_valider": "Regles du classement de saison (proposees le 2026-10-18). Une montee n'est classee qu'avec au moins min_humans joueurs de comptes distincts (distinct_accounts) et d'adresses IP distinctes (distinct_ips, IP de la session en cours ; IP inconnue = non classee). Composition figee (roster_frozen) : des qu'un membre quitte la montee, son etage classe cesse d'avancer. Le classement lit l'etage classe et le temps mis pour l'atteindre.",
-    "min_humans": 3,
+    "_decision_2026_12_01": "Charleston 01/12 : on assouplit. Toute montee compte, en solo comme en groupe (min_humans 1). Ordre du classement : voir season._time_fairness (un seul classement, etage puis premier arrive). Une IP partagee (famille, colocation) ne refuse plus rien (distinct_ips false, l'IP n'est plus lue). Garde-fou garde : deux personnages du MEME compte dans une montee = montee non classee (distinct_accounts). La composition n'est plus figee (roster_frozen false) : un membre qui part ne fait plus perdre le classement aux autres, il n'apparait simplement pas sur l'etage atteint sans lui. Les montees jouees sous un reglage de test ne sont jamais classees (test_knobs, code). Avant le 01/12 : min_humans 3, distinct_ips true, roster_frozen true (44 montees de novembre toutes refusees).",
+    "min_humans": 1,
     "distinct_accounts": true,
-    "distinct_ips": true,
-    "roster_frozen": true
+    "distinct_ips": false,
+    "roster_frozen": false
   },
   "weekly": {
     "_a_valider": "Cycle hebdomadaire de la Tour (propose le 2026-10-18) : affixes de la semaine et coffre hebdomadaire. Tout est a valider par Charleston (noms, valeurs, seuils).",
@@ -445,11 +456,24 @@
     },
     "chest": {
       "_comment": "Un coffre par seuil, par personnage et par semaine : verse au premier etage gagne au moins egal au seuil dans la semaine de la montee (n'importe quelle montee, reprise comprise), aux seuls membres presents. Les jetons de la Tour vont au compte, comme le coffre de gardien.",
+      "_paliers_2026_12_01": "Charleston 01/12 : une recompense chaque semaine pour tous, selon le meilleur etage de la semaine, solo ou groupe, sans classement : c'est CE coffre (verse a l'etage gagne, pas le lundi). Paliers 10, 30 et 50 ajoutes le 01/12 (A VALIDER) ; 20, 40, 60, 80, 100 inchanges.",
       "thresholds": [
+        {
+          "floor": 10,
+          "gold": 800,
+          "tower_tokens": 5,
+          "items": []
+        },
         {
           "floor": 20,
           "gold": 2000,
           "tower_tokens": 10,
+          "items": []
+        },
+        {
+          "floor": 30,
+          "gold": 3500,
+          "tower_tokens": 15,
           "items": []
         },
         {
@@ -460,6 +484,17 @@
             {
               "id": "cons_hp_potion_t5",
               "qty": 2
+            }
+          ]
+        },
+        {
+          "floor": 50,
+          "gold": 7000,
+          "tower_tokens": 30,
+          "items": [
+            {
+              "id": "mat_soul_essence",
+              "qty": 1
             }
           ]
         },
@@ -491,6 +526,59 @@
           "items": []
         }
       ]
+    },
+    "ranking_rewards": {
+      "_a_valider": "Charleston 01/12 : en plus du coffre de la semaine, un bonus pour les meilleurs du CLASSEMENT DE LA SEMAINE, meme regle que le classement mensuel (UN seul classement : etage le plus haut, puis premier arrive), donc un seul top par semaine. Verse le lundi a payout_hour heure de Paris (meme jour que weekly.reset, apres lui) pour la semaine qui vient de finir, une seule fois (tower_weeks_closed, migration 171), rattrape au demarrage si le service etait arrete. Une montee encore en cours au moment du versement le retarde, au plus 24 h. Jetons de la Tour au compte ; or et objets au COURRIER du personnage (une campagne de courrier de portee personnage). Toute entree classee dans une tranche est payee, quel que soit l'etage de depart (une montee commencee avec une cle est classee comme les autres ; decision de Charleston du 01/12, pas de minimum d'etages gagnes). items_by_floor : la ligne dont min_floor est le plus grand <= l'etage de l'entree. Semaines payees a partir de from_week. Toutes les valeurs sont A VALIDER.",
+      "enabled": true,
+      "payout_hour": 6,
+      "from_week": "2026-W49",
+      "bands": [
+        {
+          "rank_max": 1,
+          "tower_tokens": 40,
+          "gold": 3000
+        },
+        {
+          "rank_max": 2,
+          "tower_tokens": 25,
+          "gold": 2000
+        },
+        {
+          "rank_max": 3,
+          "tower_tokens": 15,
+          "gold": 1000
+        }
+      ],
+      "items_by_floor": [
+        {
+          "min_floor": 30,
+          "items": [
+            {
+              "id": "mat_soul_essence",
+              "qty": 2
+            }
+          ]
+        },
+        {
+          "min_floor": 50,
+          "items": [
+            {
+              "id": "mat_void_crystal",
+              "qty": 2
+            },
+            {
+              "id": "mat_fissure_shard",
+              "qty": 2
+            }
+          ]
+        }
+      ],
+      "mail": {
+        "subject_fr": "Classement de la Tour : semaine {week}",
+        "subject_en": "Tower ranking: week {week}",
+        "body_fr": "Bravo ! Ton groupe finit à la place {rank} du classement de la semaine (étage {floor}). Ta récompense est jointe ; les jetons de la Tour sont déjà sur ton compte ({tokens}).",
+        "body_en": "Well done! Your group finished #{rank} in this week's ranking (floor {floor}). Your reward is attached; the Tower tokens are already on your account ({tokens})."
+      }
     }
   },
   "floor_overrides": {}

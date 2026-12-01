@@ -2714,6 +2714,20 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
         if not all(isinstance(entry.get(k), (int, float)) for k in ("x", "y")) \
                 or not isinstance(entry.get("range_px"), int) or entry["range_px"] < 1:
             errors.append("[tower.json] access.entry : x, y numeriques et range_px entier >= 1 attendus")
+    # Autres points d'entree (porte de la Tour d'Asher, 2026-11-30), facultatifs : le
+    # service dungeon refuse de demarrer sur les memes defauts.
+    others = rules["access"].get("other_entries", [])
+    if not isinstance(others, list):
+        errors.append("[tower.json] access.other_entries : liste attendue")
+        others = []
+    zones_text_o = (db / "world" / "zones.json").read_text(encoding="utf-8") if others else ""
+    for i, o in enumerate(others):
+        if not isinstance(o, dict) or not o.get("zone_id") \
+                or not all(isinstance(o.get(k), (int, float)) for k in ("x", "y")) \
+                or not isinstance(o.get("range_px"), int) or o["range_px"] < 1:
+            errors.append(f"[tower.json] access.other_entries[{i}] : zone_id, x, y numeriques et range_px entier >= 1 attendus")
+        elif f'"{o["zone_id"]}"' not in zones_text_o:
+            errors.append(f"[tower.json] access.other_entries[{i}].zone_id '{o['zone_id']}' : zone inconnue")
     rk = rules.get("ranking")
     if rk is not None:
         mh = rk.get("min_humans")
@@ -2779,6 +2793,46 @@ def validate_tower_infinite(db: Path, rules: dict, all_item_ids: set) -> list:
         for it in t.get("items", []):
             if it.get("id") not in all_item_ids or not isinstance(it.get("qty"), int) or it["qty"] < 1:
                 errors.append(f"[tower.json] weekly.chest seuil {fl} : objet inconnu ou quantite invalide {it}")
+    # Bonus du classement de la semaine (Charleston 01/12), lu par le service dungeon
+    # (TowerRules::parse_infinite, memes refus).
+    rr = wk.get("ranking_rewards")
+    if rr is not None:
+        tag = "[tower.json] weekly.ranking_rewards"
+        if not isinstance(rr.get("enabled"), bool):
+            errors.append(f"{tag}.enabled : booleen attendu")
+        ph = rr.get("payout_hour")
+        if not isinstance(ph, int) or not reset.get("hour", 0) < ph <= 23 or ph == 2:
+            errors.append(f"{tag}.payout_hour={ph!r} : entier apres weekly.reset.hour, <= 23, hors 2 h")
+        if not re.fullmatch(r"\d{4}-W(0[1-9]|[1-4]\d|5[0-3])", str(rr.get("from_week", ""))):
+            errors.append(f"{tag}.from_week : 'YYYY-Www' attendu")
+        if "min_floors_climbed" in rr:
+            errors.append(f"{tag}.min_floors_climbed : retire le 01/12 (Charleston), le classement est qui monte le plus haut")
+        prev_rank = 0
+        for b in rr.get("bands", []):
+            rm = b.get("rank_max")
+            if not isinstance(rm, int) or rm <= prev_rank:
+                errors.append(f"{tag}.bands : rank_max strictement croissants attendus ({rm!r})")
+            prev_rank = rm if isinstance(rm, int) else prev_rank
+            for k in ("tower_tokens", "gold"):
+                if not isinstance(b.get(k, 0), int) or b.get(k, 0) < 0:
+                    errors.append(f"{tag}.bands rang {rm} : {k} entier >= 0 attendu")
+        if not rr.get("bands"):
+            errors.append(f"{tag}.bands : au moins une tranche attendue")
+        prev_floor = 0
+        for line in rr.get("items_by_floor", []):
+            mfl = line.get("min_floor")
+            if not isinstance(mfl, int) or mfl <= prev_floor:
+                errors.append(f"{tag}.items_by_floor : min_floor strictement croissants attendus ({mfl!r})")
+            prev_floor = mfl if isinstance(mfl, int) else prev_floor
+            for it in line.get("items", []):
+                if it.get("id") not in all_item_ids or not isinstance(it.get("qty"), int) or it["qty"] < 1:
+                    errors.append(f"{tag}.items_by_floor {mfl} : objet inconnu ou quantite invalide {it}")
+        mail = rr.get("mail", {})
+        for k in ("subject_fr", "subject_en", "body_fr", "body_en"):
+            if not isinstance(mail.get(k), str) or not mail.get(k).strip():
+                errors.append(f"{tag}.mail.{k} : texte attendu")
+        if any(len(str(mail.get(k, ""))) > 128 for k in ("subject_fr", "subject_en")):
+            errors.append(f"{tag}.mail : sujet de 128 caracteres au plus (mail_campaigns.subject_fr)")
     return errors
 
 
@@ -2830,6 +2884,8 @@ def validate_dungeon_key_refs(db: Path, all_item_ids: set) -> list:
 
 
 TOWER_CHEST_RARITIES = ("uncommon", "rare", "epic", "legendary")
+# Categories que server-combat loot_roller.cpp roll_tower_chest_gear sait tirer (30/11).
+TOWER_CHEST_GEAR_CATEGORIES = {"equipment", "panoplie", "unique", "keystone", "stones", "pet_book", "koro"}
 
 
 def validate_tower_chest(db: Path, table_id, all_item_ids: set, keys: dict) -> list:
@@ -2897,6 +2953,32 @@ def validate_tower_chest(db: Path, table_id, all_item_ids: set, keys: dict) -> l
     check_entries("ultra_rare.items", ur.get("items", []))
     if not ur.get("items"):
         errors.append(f"{tag} ultra_rare.items : liste non vide attendue")
+    # gear (30/11, optionnel) : memes refus que tower_chest.cpp parse_gear.
+    gear = t.get("gear")
+    if gear is not None:
+        if not isinstance(gear, dict):
+            errors.append(f"{tag} gear : objet attendu")
+        else:
+            for blk in ("guaranteed_equipment", "passes"):
+                b = gear.get(blk, {})
+                for r in TOWER_CHEST_RARITIES:
+                    v = b.get(r) if isinstance(b, dict) else None
+                    if not isinstance(v, int) or not 0 <= v <= 20:
+                        errors.append(f"{tag} gear.{blk}.{r} : entier entre 0 et 20 attendu")
+            pb = gear.get("passes_bonus", {})
+            if any(not isinstance(pb.get(k), int) or pb[k] < 0 for k in ("every_floors", "per_step", "max")) \
+                    or pb.get("every_floors", 0) < 1 or pb.get("max", 0) > 20:
+                errors.append(f"{tag} gear.passes_bonus : every_floors >= 1, per_step >= 0, 0 <= max <= 20")
+            cats = gear.get("categories")
+            if not isinstance(cats, list) or not cats or len(set(cats)) != len(cats) \
+                    or any(c not in TOWER_CHEST_GEAR_CATEGORIES for c in cats):
+                errors.append(f"{tag} gear.categories : liste non vide, sans doublon, parmi "
+                              f"{sorted(TOWER_CHEST_GEAR_CATEGORIES)}")
+            tc = load_json(db / "config" / "rewards.json").get("fight_loot", {}).get("tower_chest")
+            if not isinstance(tc, dict) or any(not isinstance(tc.get(k), (int, float)) or not 0 < tc[k] <= 100
+                                               for k in ("drop_chance", "unique_chance")):
+                errors.append(f"{tag} gear : config/rewards.json fight_loot.tower_chest.drop_chance et "
+                              "unique_chance requis, dans ]0, 100]")
     return errors
 
 
