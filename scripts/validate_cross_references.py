@@ -4371,6 +4371,19 @@ def validate_world_bosses(db: Path) -> list:
         num(inst, "star_level", 0, 5, True, f"{w}.instance")
         num(inst, "hp_multiplier", 0.1, 50, False, f"{w}.instance")
         num(inst, "atk_multiplier", 0.1, 50, False, f"{w}.instance")
+        # Fond du combat (0.23.36.1) : facultatif, un fond que le monde utilise deja
+        # (zones.json combat_backdrop d'une zone ou d'une aire), donc connu du client.
+        if "combat_backdrop" in inst:
+            bd = inst.get("combat_backdrop")
+            known = set()
+            for z in load_json(db / "world" / "zones.json").get("zones", []):
+                known.add(z.get("combat_backdrop"))
+                for a in z.get("spawn_areas", []) or []:
+                    known.add(a.get("combat_backdrop"))
+            if not isinstance(bd, str) or not bd:
+                errors.append(f"{w}.instance.combat_backdrop: non-empty text expected")
+            elif bd not in known:
+                errors.append(f"{w}.instance.combat_backdrop: '{bd}' is no zone or area backdrop of world/zones.json")
         num(b, "shared_hp", 1, 10 ** 12, True, w)
         num(b, "max_duration_hours", 1, 24 * 30, True, w)
         rw = b.get("rewards")
