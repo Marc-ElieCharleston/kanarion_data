@@ -6,7 +6,8 @@
     "_qui_dit_quoi": "world/dungeons.json dit seulement QUELLE mecanique porte le boss (boss.mechanic_id) et QUELLE echelle s'applique a chaque palier (difficulties.<palier>.mechanic_scale). systems/tower.json dira de meme, pour chaque gardien de palier, quel monstre, quelle mecanique et quelle echelle (pas encore branche : la Tour v1 est assemblee a part). Un donjon ne porte AUCUN nombre de mecanique.",
     "_echelles": "story = mode Histoire (fissure_1), normal = Normal (fissure_2), hard = Difficile (fissure_3), tower_1 a tower_4 = paliers de gardien de la Tour (proposition du catalogue du 2026-11-16 : tower_1 paliers 1-5 ~ Normal, tower_2 paliers 6-10 ~ Difficile, tower_3 11-15 Difficile renforce, tower_4 16-20). Chaque parametre d'une mecanique porte une valeur pour CHAQUE echelle de `scales`.",
     "_historique": "Versions 1 a 3 (2026-01, modele Reine Araignee, mise a l'echelle par nombre de joueurs) : jamais lues par aucun service ni aucun outil, remplacees le 2026-11-17 par ce catalogue (voir l'historique git du fichier).",
-    "_garde_ci": "scripts/dungeon_content.py verifie que chaque boss.mechanic_id existe, que chaque palier d'un donjon a mecanique declare une echelle connue, et que chaque mecanique est complete (memes regles que le serveur)."
+    "_garde_ci": "scripts/dungeon_content.py verifie que chaque boss.mechanic_id existe, que chaque palier d'un donjon a mecanique declare une echelle connue, et que chaque mecanique est complete (memes regles que le serveur).",
+    "_skill_rotation": "Type skill_rotation (etape E du boss de monde, 01/12/2026) : un boss qui enchaine les sorts de son kit dans un ordre fixe. Ses parametres n'ont PAS d'echelle (une seule valeur) : le boss de monde n'a ni mode de donjon ni palier de Tour. Il est porte par world/world_bosses.json instance.mechanic_id (jamais par un donjon). Les nombres de chaque sort (puissance, recharge, annonce) vivent dans skills/monster_skills.json ; ici seulement l'ordre, le placement et l'escalade."
   },
   "scales": [
     "story",
@@ -158,6 +159,69 @@
         }
       },
       "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11."
+    },
+    "kit_wyverne_givre": {
+      "type": "skill_rotation",
+      "name_fr": "Colère du givre",
+      "name_en": "Wrath of the Frost",
+      "boss_of_origin": "boss_wyverne_givre",
+      "_comment": "Kit du boss de monde Wyverne de givre (decisions Charleston du 01/12/2026). Rotation : Glacons -> Tornade de glace -> Envol + Rayon de givre -> Pique de glace sur la cible principale, puis on recommence. Chaque etape attend que le boss ait fini ce qu'il fait, que gap_seconds se soient ecoulees depuis la fin de l'etape precedente ET que la recharge de son sort (skills/monster_skills.json cooldown x multiplicateur d'escalade) soit passee depuis son dernier lancer. Entre deux etapes le boss joue son attaque de base. A VALIDER (etape E du boss de monde, 01/12/2026) : proposition mesuree au banc (server-combat WorldLowLevelSimulation.WyverneGivreKitBench), a confirmer par Charleston.",
+      "params": {
+        "first_delay_seconds": 5.0,
+        "gap_seconds": 2.0,
+        "steps": [
+          {
+            "brick": "telegraphed_cells",
+            "skill_id": "skill_mob_wyverne_glacons",
+            "cells": 5,
+            "cells_max": 8,
+            "_comment": "cells cases annoncees (+ extra_cells du palier d'escalade, plafond cells_max), sous ou a cote des joueurs ; un joueur garde toujours une case voisine libre hors zone (meme regle que les zones annoncees du Gardien). Annonce = cast_time du sort, puis degats + Bloc de glace sur chaque unite restee sur une case."
+          },
+          {
+            "brick": "summon",
+            "skill_id": "skill_mob_wyverne_tornade",
+            "_comment": "La bourrasque retombe sur la case d'un joueur tire au sort a la fin de l'incantation (cast_time) ; l'invocation est entities/summons.json ice_tornado."
+          },
+          {
+            "brick": "relocate_beams",
+            "skill_id": "skill_mob_wyverne_rayon_givre",
+            "flight_skill_id": "skill_mob_wyverne_envol",
+            "_comment": "Envol : le boss se pose sur la case LIBRE d'ou la ou les lignes (de sa case au bord) touchent le plus de joueurs, egalite = la plus proche ; vol = cast_time de flight_skill_id. Puis annonce des lignes (cast_time du rayon) depuis la case du boss jusqu'au bord ; beams du palier d'escalade : 1 = l'axe de grille, 3 = l'axe + les deux diagonales de grille de part et d'autre."
+          },
+          {
+            "brick": "cast_on_primary",
+            "skill_id": "skill_mob_wyverne_pique",
+            "_comment": "Incantation (cast_time) sur la cible principale du boss (celle que vise son IA, normalement le tank), visible, non interrompable."
+          }
+        ],
+        "escalation": [
+          {
+            "after_seconds": 0.0,
+            "cooldown_multiplier": 1.0,
+            "extra_cells": 0,
+            "beams": 1
+          },
+          {
+            "after_seconds": 60.0,
+            "cooldown_multiplier": 0.85,
+            "extra_cells": 1,
+            "beams": 1
+          },
+          {
+            "after_seconds": 120.0,
+            "cooldown_multiplier": 0.7,
+            "extra_cells": 2,
+            "beams": 1
+          },
+          {
+            "after_seconds": 180.0,
+            "cooldown_multiplier": 0.6,
+            "extra_cells": 3,
+            "beams": 3
+          }
+        ],
+        "_escalation": "Paliers par secondes de combat du round (le premier a after_seconds 0) : recharges des sorts du kit x cooldown_multiplier, glacons + extra_cells (plafond cells_max), nombre de rayons. Passage a 3 rayons apres 3 min de round (fichier du 01/12)."
+      }
     },
     "salve_de_poudre_gaspard": {
       "type": "telegraphed_zones",

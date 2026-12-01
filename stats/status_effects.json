@@ -2000,6 +2000,37 @@
           "action": "cancel_cast",
           "vfx_type": "interrupt_spark"
         }
+      },
+      "ice_block": {
+        "name_fr": "Bloc de glace",
+        "name_en": "Ice Block",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "impl": "done",
+        "formula": "Brise par runtime.barrier.hits coups d'allies (le nombre de coups compte, pas les degats)",
+        "tooltip_fr": "Enfermé dans la glace : ni action ni déplacement. Les alliés peuvent briser le bloc.",
+        "tooltip_en": "Locked in ice: no action, no movement. Allies can break the block.",
+        "description_fr": "Un gros bloc de glace enferme l'unité : elle ne peut ni agir, ni bouger, ni être déplacée, et ne subit aucun dégât. Les coups de ses alliés frappent le bloc et non l'unité ; le bloc se brise au bout d'un certain nombre de coups, quels que soient leurs dégâts (un sort de zone qui couvre la case compte, un sort à plusieurs frappes compte chaque frappe). Un effet qui retire un statut néfaste le fait fondre. Sinon il fond à la fin de sa durée.",
+        "description_en": "A huge block of ice encases the unit: it cannot act, move or be moved, and takes no damage. Its allies' hits strike the block, not the unit; the block shatters after a number of hits, whatever their damage (an area skill covering the tile counts, a multi-hit skill counts every hit). An effect that removes a harmful status melts it. Otherwise it melts when its duration ends.",
+        "sources": [
+          "Wyverne de givre (boss de monde, Glaçons)"
+        ],
+        "_is_hard_cc": "false voulu : un controle fort garde toujours 10 % de resistance (stat_caps effect_apply_max) et la tenacite le raccourcit ; le Bloc de glace des Glacons doit tomber a coup sur et durer ses 8 s.",
+        "_a_valider": "Etape E du boss de monde (01/12/2026) : duree 8 s (posee par le sort skill_mob_wyverne_glacons), bloc brise par 6 coups d'allies (decision Charleston du 01/12 : un NOMBRE de coups, plus des PV ; 6 propose), protection contre les degats ennemis (proposition du fichier de kit). A VALIDER (etape E du boss de monde, 01/12/2026) : proposition du fichier de kit, mesuree au banc, a confirmer par Charleston.",
+        "runtime": {
+          "blocks_movement": true,
+          "blocks_skills": true,
+          "cc_type": "stun",
+          "is_hard_cc": false,
+          "interrupts_cast": true,
+          "blocks_forced_movement": true,
+          "resist_animation": "iceblock_hit",
+          "barrier": {
+            "hits": 6,
+            "_comment": "Lu par server-combat (StatusManager, Room::hit_status_barrier). Decision Charleston du 01/12 : le bloc se brise au bout de `hits` coups d'allies, les degats ne comptent pas (6 A VALIDER). Tant qu'il tient, l'unite est invulnerable. Un sort offensif de son propre camp peut la viser (cible unique), un sort de zone allie dont la zone couvre sa case la touche aussi ; chaque sort compte un coup par frappe (un sort a plusieurs frappes compte chacune). Evenement STATUS_BARRIER_CHANGED (type 34) : value = coups restants, position_x = coups pour le briser. A 0 le statut est retire (STATUS_REMOVED message shattered). Un cleanse le retire (message cleansed), sinon il fond a la fin de sa duree."
+          },
+          "vfx_type": "freeze_effect"
+        }
       }
     },
     "defensive": {

@@ -6272,6 +6272,210 @@
         }
       ]
     },
+    "wyverne_givre": {
+      "_comment": "Kit du boss de monde Wyverne de givre (boss_wyverne_givre, etape E, decisions Charleston du 01/12/2026). Aucun de ces sorts n'est dans un kit de monstre : c'est la mecanique de boss kit_wyverne_givre (entities/boss_mechanics.json, type skill_rotation) qui les lance, dans l'ordre de sa rotation. Les nombres de chaque sort vivent ICI et nulle part ailleurs : scaling_percent = % de la MAG du boss en degats MAGIQUES (formule commune des sorts de monstre, skill_power ; aucun multiplicateur de degats, aucun % des PV des joueurs), cooldown = recharge (raccourcie par l'escalade de la mecanique), cast_time = annonce (Glacons, Rayon), incantation (Pique, Tornade) ou duree du vol (Envol). Les Glacons enferment dans un Bloc de glace (stats/status_effects.json ice_block) ; la Tornade est l'invocation ice_tornado (entities/summons.json). range board / 20 : la mecanique choisit les cases, a toute distance. A VALIDER (etape E du boss de monde, 01/12/2026) : proposition mesuree au banc (server-combat WorldLowLevelSimulation.WyverneGivreKitBench), a confirmer par Charleston. pattern (rect_2x2, pierce_column) : seulement pour que le serveur les classe en sorts de zone ; les cases touchees sont TOUJOURS celles que la mecanique annonce (AOE_TELEGRAPH), jamais le motif deplie.",
+      "pool": [
+        {
+          "id": "skill_mob_wyverne_glacons",
+          "source_scope": "MONSTER",
+          "name_fr": "Glaçons",
+          "name_en": "Icicles",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 110,
+          "mana_cost": 0,
+          "cooldown": 18.0,
+          "cast_time": 2.5,
+          "vfx_type": "wave",
+          "description_fr": "Des glaçons géants tombent sur les cases rouges. Une unité restée dessus subit des dégâts magiques et se retrouve enfermée dans un Bloc de glace.",
+          "description_en": "Giant icicles crash down on the red tiles. A unit still standing there takes magic damage and is locked in an Ice Block.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "ice_block",
+              "duration": 8.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board"
+        },
+        {
+          "id": "skill_mob_wyverne_tornade",
+          "source_scope": "MONSTER",
+          "name_fr": "Tornade de glace",
+          "name_en": "Ice Tornado",
+          "tier": "ultimate",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 1.0,
+          "vfx_type": "wave",
+          "description_fr": "La Wyverne souffle un tourbillon : une tornade de glace retombe sur le plateau, poursuit les joueurs, les attire et les gèle chaque seconde.",
+          "description_en": "The Wyvern breathes a whirlwind: an ice tornado lands on the board, chases the players, pulls them in and chills them every second.",
+          "tags": [
+            "summon",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "tile",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "range": 20,
+          "summon_template_id": "ice_tornado"
+        },
+        {
+          "id": "skill_mob_wyverne_envol",
+          "source_scope": "MONSTER",
+          "name_fr": "Envol",
+          "name_en": "Take Off",
+          "tier": "ultimate",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 22.0,
+          "cast_time": 1.5,
+          "vfx_type": "wave",
+          "description_fr": "La Wyverne s'envole et va se poser sur une autre case du plateau.",
+          "description_en": "The Wyvern takes off and lands on another tile of the board.",
+          "tags": [
+            "movement",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "cc_immune",
+              "duration": 2.0,
+              "target": "self"
+            }
+          ],
+          "targeting": {
+            "selection_mode": "self",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "range": 0,
+          "_effects_note": "Insensible aux controles 2 s a l'atterrissage (fin de l'incantation de vol) : le vol ne fait aucun degat, et le serveur exige qu'un sort ait un effet observable (shared/gameplay/content_validation.cpp)."
+        },
+        {
+          "id": "skill_mob_wyverne_rayon_givre",
+          "source_scope": "MONSTER",
+          "name_fr": "Rayon de givre",
+          "name_en": "Frost Beam",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "pierce_column",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 175,
+          "mana_cost": 0,
+          "cooldown": 22.0,
+          "cast_time": 2.0,
+          "vfx_type": "wave",
+          "description_fr": "Depuis sa case, la Wyverne tire un rayon de givre jusqu'au bord du plateau (trois rayons en éventail quand le combat s'éternise) : dégâts magiques et Froid sur tout ce qui est dans la ligne.",
+          "description_en": "From its tile, the Wyvern fires a frost beam to the edge of the board (three fanned beams when the fight drags on): magic damage and Chill on everything in the line.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 2,
+              "duration": 4.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "pierce_column"
+          },
+          "range": "board"
+        },
+        {
+          "id": "skill_mob_wyverne_pique",
+          "source_scope": "MONSTER",
+          "name_fr": "Pique de glace",
+          "name_en": "Ice Spike",
+          "tier": "ultimate",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 340,
+          "mana_cost": 0,
+          "cooldown": 15.0,
+          "cast_time": 1.5,
+          "vfx_type": "wave",
+          "description_fr": "La Wyverne forme une énorme pique de glace et la lance sur sa cible principale. Sans tank pour l'encaisser, elle tue.",
+          "description_en": "The Wyvern forms a huge ice spike and hurls it at its main target. Without a tank to take it, it kills.",
+          "tags": [
+            "damage",
+            "single_target",
+            "boss",
+            "boss_mechanic",
+            "frost"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board"
+        }
+      ]
+    },
     "relais_coupe_routes": {
       "_comment": "Donjon Relais des Coupe-Routes (dungeon_relais_coupe_routes, decisions Charleston du 30/11, fiche _conception_donjons/04_relais_boss_gaspard_pour_agent.md). Pluie de poudre et Salve de poudre = NOMS des mecaniques de boss de Gaspard (entities/boss_mechanics.json), dans aucun kit. Frapper du pied = nom de l action commune qui pousse une bombe. Coup de fusil et Bouclier d equipe = sorts du kit de Gaspard, une version par palier (extra_skills). Les bandits du donjon gardent des competences existantes.",
       "pool": [

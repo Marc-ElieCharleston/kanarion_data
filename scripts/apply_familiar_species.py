@@ -64,6 +64,7 @@ FAMILIAR_TO_MONSTER = {
     "guerrier_squelette": "squelette",
     # Variantes : leur propre famille, identité de l'espèce du monstre (comme loup_cristal -> cristal).
     "ours_fissure": "ours", "grande_ourse": "ours", "ours_givre": "cristal", "cerf_givre": "cristal",
+    "wyverne_givre": "cristal",  # familier Dragon du boss de monde (2026-12-01, A VALIDER)
     "sanglier_braise": "braise", "taureau_braise": "braise", "chacal_faille": "hyene",
     # Boss de donjon capturables (2026-10-29) : famille a part (sprite du boss), espece du monstre.
     "rat_rongeur": "rat", "loup_alpha": "loup", "louve_matriarche": "loup",
