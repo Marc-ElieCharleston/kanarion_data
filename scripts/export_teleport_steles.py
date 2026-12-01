@@ -92,6 +92,19 @@ class Marchabilite:
         return False
 
 
+PLAYER_SCENE = "res://scenes/actors/player.tscn"
+
+
+def decalage_pieds(projet: Projet) -> float:
+    """Decalage vertical des pieds du joueur (sa CollisionShape2D), lu dans sa scene."""
+    src = projet.fichier(PLAYER_SCENE).read_text(encoding="utf-8")
+    m = re.search(r'\[node name="CollisionShape2D" type="CollisionShape2D" parent="\."\]\s*'
+                  r'position = Vector2\(([-0-9.]+),\s*([-0-9.]+)\)', src)
+    if not m:
+        raise SystemExit(f"ERREUR : {PLAYER_SCENE} sans CollisionShape2D positionnee sous la racine")
+    return float(m[2])
+
+
 def steles_de_la_scene(projet: Projet, zone_id: str, map_path: str, offset_defaut) -> list[dict]:
     tree = projet.arbre(map_path)
     gx = globals_xform(tree)
@@ -124,6 +137,7 @@ def steles_de_la_scene(projet: Projet, zone_id: str, map_path: str, offset_defau
 def genere(racine: Path) -> tuple[dict, list[str]]:
     projet = Projet(racine)
     offset_defaut = default_arrival_offset(projet)
+    pieds = decalage_pieds(projet)
     zones = json.loads(ZONES.read_text(encoding="utf-8")).get("zones", [])
     erreurs: list[str] = []
     steles: list[dict] = []
@@ -149,6 +163,12 @@ def genere(racine: Path) -> tuple[dict, list[str]]:
             elif not grille.marchable(s["arrival_x"], s["arrival_y"]):
                 erreurs.append(f"{where} : case d'arrivee ({s['arrival_x']},{s['arrival_y']}) non marchable "
                                f"(regler arrival_offset)")
+            elif not grille.marchable(s["arrival_x"], s["arrival_y"] + pieds):
+                # Le serveur pose l'ORIGINE du joueur sur la case d'arrivee ; sa collision
+                # est aux pieds, plus bas (01/12 : la pierre du Lac Gele posait les pieds
+                # sur un decor, l'origine seule passait le controle).
+                erreurs.append(f"{where} : pieds du joueur ({s['arrival_x']},{s['arrival_y'] + pieds}) "
+                               f"sur une case non marchable (regler arrival_offset)")
         steles.extend(trouvees)
     ids: dict[str, str] = {}
     for s in steles:
