@@ -175,7 +175,7 @@
             "skill_id": "skill_mob_wyverne_glacons",
             "cells": 5,
             "cells_max": 8,
-            "_comment": "cells cases annoncees (+ extra_cells du palier d'escalade, plafond cells_max), sous ou a cote des joueurs ; un joueur garde toujours une case voisine libre hors zone (meme regle que les zones annoncees du Gardien). Annonce = cast_time du sort, puis degats + Bloc de glace sur chaque unite restee sur une case."
+            "_comment": "cells cases annoncees (+ extra_cells du palier d'escalade, plafond cells_max), UNIQUEMENT sur des cases OCCUPEES par un joueur ou un compagnon (familier, mercenaire, recrue ; jamais une invocation), plus jamais sur une case vide a cote (decision Charleston du 02/12) ; le nombre de glacons est aussi plafonne au nombre de cases occupees. Une unite sous un glacon garde toujours une case voisine libre hors zone pour fuir pendant l'annonce (meme regle que les zones annoncees du Gardien). Annonce = cast_time du sort, puis degats + Bloc de glace sur chaque unite restee sur une case."
           },
           {
             "brick": "summon",
@@ -186,7 +186,20 @@
             "brick": "relocate_beams",
             "skill_id": "skill_mob_wyverne_rayon_givre",
             "flight_skill_id": "skill_mob_wyverne_envol",
-            "_comment": "Envol : le boss se pose sur la case LIBRE d'ou la ou les lignes (de sa case au bord) touchent le plus de joueurs, egalite = la plus proche ; vol = cast_time de flight_skill_id. Puis annonce des lignes (cast_time du rayon) depuis la case du boss jusqu'au bord ; beams du palier d'escalade : 1 = l'axe de grille, 3 = l'axe + les deux diagonales de grille de part et d'autre."
+            "target_weights": {
+              "per_target": 1.0,
+              "low_hp_below_percent": 35,
+              "low_hp_bonus": 0.5,
+              "fragile_bonus": 0.25,
+              "fragile_classes": [
+                "mage",
+                "healer",
+                "archer"
+              ],
+              "_comment": "IA du Rayon de givre (decision Charleston du 02/12 : « un truc simple qui rend le combat plus interessant »). Chaque case libre et chaque direction recoit un score = somme, sur les cibles que ses lignes touchent, de per_target + low_hp_bonus si la cible a moins de low_hp_below_percent % de ses PV (pour achever) + fragile_bonus si sa classe de base (mage, soigneur, archer = distance) est dans fragile_classes. Le meilleur score gagne, egalite = la case la plus proche. Le meme score choisit la direction a l'atterrissage. Les bonus restent sous per_target : a nombre de cibles egal le dragon prefere la ligne du soigneur ou de la cible presque morte, sinon celle qui touche le plus.",
+              "_a_valider": "Poids proposes le 02/12 (0,5 pour une cible sous 35 % de ses PV, 0,25 pour une classe fragile), A VALIDER par Charleston."
+            },
+            "_comment": "Envol : le boss se pose sur la case LIBRE d'ou la ou les lignes (de sa case au bord) ont le meilleur score de cibles (target_weights), egalite = la plus proche ; vol = cast_time de flight_skill_id. Puis annonce des lignes (cast_time du rayon) depuis la case du boss jusqu'au bord ; beams du palier d'escalade : 1 = l'axe de grille, 3 = l'axe + les deux diagonales de grille de part et d'autre."
           },
           {
             "brick": "cast_on_primary",
