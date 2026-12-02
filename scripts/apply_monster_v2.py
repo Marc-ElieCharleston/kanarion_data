@@ -81,7 +81,9 @@ EXTRA_SPECIES = {  # split of `elementaire` (lot 4)
 }
 # 2026-12-01 : hors_la_loi sort de HUMANS (decision Charleston du 30/11, Relais des Coupe-Routes) : Brise-Herse,
 # l Artificiere et Gaspard se capturent comme compagnons. Seuls les monstres a bloc familiar_capture se capturent.
-HUMANS = {"bandit", "converti", "zelote", "edric", "chevalier_dechu", "culte_obscur"}
+# 2026-12-01 : zelote sort de HUMANS (decision Charleston du 01/12, Tour d'Asher) : les hommes-faucons de l'Ordre,
+# Serre d'Airain et Bec de l'Aube, sont capturables comme compagnons.
+HUMANS = {"bandit", "converti", "edric", "chevalier_dechu", "culte_obscur"}
 UNDECIDED_CAPTURE = {"tribal"}  # human or not: owner decides on the sprites
 SKIP = {"mob_training_dummy"}
 

@@ -80,6 +80,7 @@ FAMILIAR_TO_MONSTER = {
     # Gobelins capturables (2026-11-20, Charleston : « au moins les gobelins ») : une famille par sprite.
     "gobelin": "gobelin", "gobelin_guerrier": "gobelin", "gobelin_artificier": "gobelin", "gobelin_chaman": "gobelin",
     "brise_herse": "hors_la_loi", "artificiere": "hors_la_loi", "gaspard_haute_meche": "hors_la_loi",
+    "serre_d_airain": "zelote", "bec_de_l_aube": "zelote",
 }
 
 # Species passive per MONSTER species: (name_fr, name_en, {stat: weight}). Tier values below are
@@ -110,6 +111,7 @@ SPECIES_PASSIVE = {
     "loup_garou": ("Sang maudit", "Cursed Blood", {"atk": 0.5, "hp": 0.5}),
     "gobelin": ("Débrouillard", "Resourceful", {"atk": 0.5, "mag": 0.5}),
     "hors_la_loi": ("Poudre et plomb", "Powder and Shot", {"atk": 0.5, "armor": 0.5}),
+    "zelote": ("Ferveur", "Fervor", {"armor": 0.5, "hp": 0.5}),
     "homme_lezard": ("Écailles", "Scales", {"armor": 0.5, "magic_resist": 0.5}),
     "squelette": ("Os durs", "Hard Bones", {"armor": 1.0}),
     "spectre": ("Intangible", "Intangible", {"magic_resist": 1.0}),
