@@ -407,8 +407,6 @@ Trois familles, trois rôles : le **classique** à gros jet est la référence ;
 - 40+ stats across 6 categories: resources, offensive, defensive, precision, support, special
 - Bonus types: flat, percent, or both
 - Stat caps: crit 100%, armor_pen 70%, damage_reduction 75%, CDR 40%, etc.
-- **A new stat (or a new source of a stat: food, rune, set...) needs a backend test proving it changes a fight**, in the same change. The backend guard `server-combat/tests/unit/test_stat_effectiveness_matrix.cpp` reads `stats/definitions.json` and fails on a stat with no test and no declared reason for being inert; the testing rules are in the backend `CLAUDE.md` ("Testing stats and effects"). Known mismatches between this data and the code: `_meta/DISCREPANCIES.md`.
-- **World buffs (`stats/world_buffs.json`)**: `mode: percent` only for stats with a large total (atk, mag, hp, mp, regen). A rate stat (crit, lifesteal, hit, cdr, damage_reduction, tenacity, heal_power, healing_received, attack_speed) is `flat`: +1% crit = +1 point. In percent, +1% of 5 crit gave 0 (audit 2026-12-02).
 
 ### Status Effects — Option A (CTO 2026-04-30, contrat strict)
 
