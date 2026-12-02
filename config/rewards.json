@@ -8,20 +8,19 @@
     "migration_status": "ETAPE 1/2 — ce fichier est la nouvelle source canonique. Les blocs d'origine restent en place, marques _deprecated_moved_to, avec des valeurs IDENTIQUES, le temps que le backend bascule ses lecteurs. Une garde CI verifie l'egalite tant que les deux coexistent. ETAPE 2 = suppression des blocs d'origine, et la garde devient anti-retour."
   },
   "formula": {
-    "_comment": "Formule reelle, relevee dans server-combat/src/loot/loot_roller.cpp:98-122. Elle fait autorite : tout lecteur doit appliquer ces facteurs, dans cet ordre, avec ce cap et cet arrondi.",
-    "xp": "round( base_xp_pour_niveau(niveau_mob) * mult_threat_tier * PRODUIT(familles.xp) * (1 - penalite_ecart_niveau) )   [PRODUIT(familles.xp) inclut room_level_gap : x0.25 pour un joueur porte par un plus haut niveau de la salle]",
-    "gold": "max(1, or_base_par_niveau(niveau_mob) * gold_weight_du_monstre * variance * PRODUIT(familles.gold) * (1 - penalite_ecart_niveau) )   [or_base_par_niveau = curve_base + curve_coef * niveau ^ curve_exponent, voir base_gold]",
-    "drop_chance": "chance_de_base_item * PRODUIT(familles.drop_chance)   [PAS de penalite d'ecart de niveau : un mob drop ce qu'il drop, quel que soit le niveau de qui le tue]",
-    "rarete": "Rarete d une piece d equipement ou de panoplie : ligne items/loot_tables.json equipment_drops.rarity_weights_by_tier du rang du niveau du combat ; dans un palier de donjon ouvert qui la declare (fight_loot.dungeon_rarity, 02/12), poids rare / epique / legendaire multiplies, commun et peu commun baisses d autant au prorata (total de la ligne inchange). L ancien champ rarity_boost des familles est RETIRE (02/12, jamais lu).",
+    "_comment": "Formule reelle, relevee dans server-combat/src/loot/loot_roller.cpp (roll_loot, combat_xp_model2, fight_drop_mult, roll_rarity_for_tier, roll_dungeon_boss_equipment) le 2026-12-02, apres la fusion de la 0.23.39. Elle fait autorite : tout lecteur doit appliquer ces facteurs, dans cet ordre, avec ce cap et cet arrondi.",
+    "xp": "combat_xp.enabled = true (le cas en prod) : XP du COMBAT entier, modele 2 (voir le bloc combat_xp) : chaque monstre tue vaut base_xp_pour_niveau(niveau du JOUEUR) x xp_multiplier x monster_state.xp x combat_xp.level_gap(ecart), valeurs triees, k-ieme ponderee F(k) - F(k-1) (pack_size), puis x min(encounter_bonus.cap, 1 + (encounter_stars.xp - 1) + (dungeon_difficulty.xp - 1)) x group_size x events x guild_level x room_level_gap x rift ; un seul arrondi. level_difference ne s'applique PAS a l'XP du modele 2. combat_xp.enabled = false : round( base_xp_pour_niveau(niveau_mob) * xp_multiplier * PRODUIT(familles.xp) * (1 - penalite_ecart_niveau(ce monstre)) ). Un monstre no_loot (entities/monsters.json) ne rapporte aucune XP. Releve dans server-combat loot_roller.cpp combat_xp_model2 / xp_for_kill le 2026-12-02 (audit du butin, M12 : l'ancienne formule ici etait celle d'avant le modele 2).",
+    "gold": "par monstre tue, sauf no_loot : max(1, or_base_par_niveau(niveau_mob) * gold_weight_du_monstre * variance * min(global_cap, monster_state x encounter_stars x dungeon_difficulty x events x guild_level x rift).gold * (1 - penalite_ecart_niveau(ce monstre)) ) ; gold_weight 0 = 0 or (pas de plancher). PAS de group_size : l'or est un tirage personnel (decision 2026-12-02, contrat C6). [or_base_par_niveau = curve_base + curve_coef * niveau ^ curve_exponent, voir base_gold]",
+    "drop_chance": "butin PAR MONSTRE tue, sauf no_loot (tables de monstres, consommables, pierres, Cendre, bonus_roll) : min(0.95, chance_de_base_item x min(global_cap, monster_state x encounter_stars x dungeon_difficulty x events x guild_level x rift).drop_chance x (1 - penalite_ecart_niveau(ce monstre))). PAS de group_size (decision 2026-12-02, contrat C6 : le pot commun recoit deja un tirage par joueur, chaque joueur recoit donc en moyenne ce qu'un joueur seul aurait eu). La penalite d'ecart de niveau s'applique depuis le 2026-12-02 (M22) : un joueur bien plus haut que le monstre (monstre gris) en tire moins.",
+    "rarete": "Rarete d une piece d equipement ou de panoplie : ligne items/loot_tables.json equipment_drops.rarity_weights_by_tier du rang du niveau du combat ; dans un palier de donjon ouvert qui la declare (fight_loot.dungeon_rarity, 02/12), poids rare / epique / legendaire multiplies, commun et peu commun baisses d autant au prorata (total de la ligne inchange). Vaut pour l equipement par combat, la piece garantie du boss de donjon (fight_loot.dungeon_boss_equipment) et les pieces de panoplie ; pas pour le coffre de la Tour ni le coffre cadeau (pas de palier de donjon). Aucun cran de rarete force : l ancien champ rarity_boost des familles est RETIRE (02/12, decision Charleston), de la data, du chargeur et du tirage. Lu par server-combat loot_types.hpp shift_rarity_weights, loot_roller.cpp roll_rarity_for_tier.",
     "product_cap": "Le produit des familles est plafonne a global_cap AVANT l'arrondi final, separement pour xp, gold et drop_chance.",
     "rounding": "Aucun arrondi intermediaire. Un seul arrondi final, sauf base_xp_pour_niveau qui arrondit sa propre sortie.",
-    "fight_drop_chance": "BUTIN PAR COMBAT (equipement, panoplie, unique, grimoire, keystone, koro, parchemin d emote ; plus aucune pierre depuis le 2026-11-23, elles tombent par monstre) : min(0.95, chance_de_base_par_combat x min(global_cap, fight_loot.stars[etoiles].(drop_chance|unique_chance) x fight_loot.dungeon[lieu] x events.drop_chance x guild_level.drop_chance x rift_rank/rift_level_gap.drop_chance)). Chance de base = items/loot_tables.json (equipement : equipment_drops.base_chance_per_fight_by_tier au palier du niveau du combat). Unique : plafond supplementaire unique_drops.max_drop_chance. Relu dans server-combat loot_roller.cpp fight_drop_mult le 2026-11-29 : ni presence d elite, ni group_size, ni la courbe generale dungeon_difficulty ne s appliquent au butin par combat (supprimes ou remplaces le 2026-11-29), monster_state et encounter_stars non plus (remplaces par fight_loot) ; ces familles restent pour le butin par monstre, l or et l XP. Le plafond 0.95 vit dans le code (server-combat loot_types.hpp kMaxDropChance), pas en data.",
+    "fight_drop_chance": "BUTIN PAR COMBAT (equipement, panoplie, unique, grimoire, keystone, koro, parchemin d emote), UN tirage par combat et par joueur : min(0.95, chance_de_base_par_combat x min(global_cap, fight_loot.stars[etoiles].(drop_chance|unique_chance) x count_factor x fight_loot.dungeon[lieu] x events.drop_chance x guild_level.drop_chance x rift_rank/rift_level_gap.drop_chance)), avec count_factor = clamp((W / fight_loot.count_factor.reference_weight_by_stars[etoiles]) ^ exponent, floor, ceil) et W = somme des fight_loot.kill_weight des monstres tues (no_loot exclus). Les etoiles restent le levier principal ; le nombre de monstres est un facteur secondaire et borne (decision 2026-12-02, audit du butin M21 / contrat C7 : un combat de 1-2 monstres donnait environ 2,7 fois plus de butin rare PAR MONSTRE qu un pack complet). Chance de base = items/loot_tables.json (equipement : equipment_drops.base_chance_per_fight_by_tier au palier du niveau du combat). Unique : plafond supplementaire unique_drops.max_drop_chance, et unique_drops.max_unique_per_combat uniques au plus pour le COMBAT entier (tous joueurs, D10). Ni group_size (contrat C6), ni monster_state, ni encounter_stars, ni la courbe generale dungeon_difficulty ne s appliquent ici. Lu par server-combat loot_roller.cpp fight_drop_mult / count_factor. Le plafond 0.95 vit dans le code (loot_types.hpp kMaxDropChance).",
     "families_order": [
       "monster_threat_tier",
       "monster_state",
       "encounter_stars",
       "dungeon_difficulty",
-      "act_progression",
       "group_size",
       "events",
       "guild_level",
@@ -40,7 +39,7 @@
     "gold_weight_par_monstre": {
       "owner": "entities/monsters.json",
       "why": "Certains monstres donnent plus d'or que d'autres (choix de Charleston, 2026-10-12). Le champ gold_weight existait deja sur les 200 monstres mais aucun moteur ne le lisait : il est lu depuis vac_monster-gold (server-combat content_loader).",
-      "default": "Absent : le gold du palier de menace (multiplier_families.monster_threat_tier.values.<palier>.gold).",
+      "default": "AUCUN : gold_weight est obligatoire sur chaque monstre (le combat refuse de demarrer sans). Le gold du palier de menace qui servait de defaut a ete supprime le 2026-12-02 (jamais lu). gold_weight 0 = aucun or, rien d autre depuis le 2026-12-02 ; un monstre qu on ne doit pas pouvoir farmer porte no_loot: true (contrat C3).",
       "clamp": "[0, 10] ; le plancher de 1 or par monstre de la formule s'applique toujours."
     },
     "xp_multiplier_par_monstre": {
@@ -58,28 +57,23 @@
   },
   "multiplier_families": {
     "monster_threat_tier": {
-      "description": "Palier de menace du monstre (champ threat_tier de entities/monsters.json). Permanent, inscrit dans la donnee du mob. La cle gold (2026-10-12) est le DEFAUT du poids d'or d'un monstre qui n'a pas de gold_weight : elle ne se multiplie pas avec lui (le gold_weight du monstre la remplace).",
+      "description": "Palier de menace du monstre (champ threat_tier de entities/monsters.json). Permanent, inscrit dans la donnee du mob. La cle gold (2026-10-12, defaut du poids d'or d'un monstre sans gold_weight) est SUPPRIMEE le 2026-12-02 (audit du butin) : gold_weight est OBLIGATOIRE sur chaque monstre (server-combat content_loader.cpp load_monsters refuse de demarrer sans), donc ce defaut n'etait lu par personne. L'or d'un monstre = base_gold x son gold_weight, jamais x ce palier (pas de double ponderation). Seule la cle xp est lue (defaut de xp_multiplier).",
       "_migrated_from": "config/monster_tiers.json threat_tiers",
       "values": {
         "fodder": {
-          "xp": 0.6,
-          "gold": 0.6
+          "xp": 0.6
         },
         "standard": {
-          "xp": 1.0,
-          "gold": 1.0
+          "xp": 1.0
         },
         "tough": {
-          "xp": 1.6,
-          "gold": 1.6
+          "xp": 1.6
         },
         "elite": {
-          "xp": 2.5,
-          "gold": 2.5
+          "xp": 2.5
         },
         "boss": {
-          "xp": 4.0,
-          "gold": 4.0
+          "xp": 4.0
         }
       },
       "_no_op_note": "Ces valeurs sont DEJA celles appliquees aujourd'hui, mais recopiees a la main dans le xp_multiplier de chacun des 180 monstres : 177 copies exactes, 3 ecarts conserves en overrides. Lire le palier au lieu de la copie donne le meme resultat et supprime 180 duplications."
@@ -113,7 +107,8 @@
           "xp": 15.0,
           "drop_chance": 8.0
         }
-      }
+      },
+      "_etats_2026_12_02": "Audit du butin 2026-12-02 (M4, contrat C1). L etat vient du MONSTRE TUE lui-meme (combat.fbs MonsterMapping.loot_state, rempli par presence ; 0 = deduit comme avant : is_boss -> boss, is_elite -> elite) et non plus du premier monstre du meme modele. mini_boss (boss de zone du monde ouvert) et world_boss (monstre d instance d un boss de monde, pose par le combat) s appliquent enfin : avant, seuls normal / elite / boss etaient attribues et un boss de monde payait comme un boss. Les 5 lignes sont OBLIGATOIRES (drop_config_parser.cpp parse_reward_scaling). A VALIDER par Charleston."
     },
     "encounter_stars": {
       "description": "Etoiles de la rencontre, tirees par Presence au spawn (proprietaire unique du star_level). Ce que la rencontre RAPPORTE. Ce qu'elle EST vit dans entities/monster_variants.json star_system.",
@@ -147,8 +142,7 @@
         "5": {
           "gold": 2.5,
           "xp": 3.5,
-          "drop_chance": 3.5,
-          "guaranteed_loot": true
+          "drop_chance": 3.5
         }
       }
     },
@@ -160,26 +154,6 @@
           "gold": 1.0,
           "xp": 1.0,
           "drop_chance": 1.0
-        },
-        "dungeon_normal": {
-          "gold": 1.5,
-          "xp": 1.3,
-          "drop_chance": 1.5
-        },
-        "dungeon_hard": {
-          "gold": 2.5,
-          "xp": 2.0,
-          "drop_chance": 2.5
-        },
-        "dungeon_nightmare": {
-          "gold": 4.0,
-          "xp": 3.0,
-          "drop_chance": 4.0
-        },
-        "dungeon_inferno": {
-          "gold": 6.0,
-          "xp": 4.0,
-          "drop_chance": 6.0
         },
         "fissure_1": {
           "gold": 1.0,
@@ -199,44 +173,20 @@
         }
       },
       "_paliers_25_11": "25/11, decision Charleston (paliers nettement plus durs), A MESURER. Normal 1.8/1.8/2.0 -> 2.0/2.0/2.2 (or/XP/butin, +11 %), Heroique (fissure_3, ex-Difficile) 2.3/2.3/2.5 -> 2.6/2.6/2.8 (+13 %), rarete inchangee (0 / +1). Calcul : hausse moderee parce que trois choses relevent deja le gain sans toucher ce bloc. (1) Les monstres montent de +15 / +20 niveaux (au lieu de +5/+6 et +10/+11) : l or de base par monstre suit le niveau du MONSTRE (base_gold 1 + 0,05 x niveau^1,5), soit x1,4 a x1,8 par monstre selon le donjon. (2) L XP de combat (modele 2) part du niveau du JOUEUR et le bonus de rencontre etoiles + palier est plafonne a x4 (combat_xp.encounter_bonus) : a 5 etoiles le plafond est deja atteint en Normal (1 + 2,5 + 0,8 = 4,3) ; la hausse ne joue qu a 4 etoiles (Normal 3,3 -> 3,5, Heroique 3,8 -> 4,0). (3) Le butin par combat est borne a 95 %. La difficulte, elle, monte surtout au boss (mecanique de palier) : au banc server-combat les combats d etage durent autant ou un peu plus qu avant (Egouts Normal 18-50 s, Heroique 21-61 s), donc le gain par minute ne baisse pas ; +11/+13 % paie le risque d echec du boss sans rendre le palier rentable a farmer pour l or.",
+      "_paliers_2026_12_02": "Audit du butin 2026-12-02 (D13). Les lignes dungeon_normal, dungeon_hard, dungeon_nightmare et dungeon_inferno sont SUPPRIMEES : aucune salle ne les recevait (l enum DungeonDifficulty du combat n etait jamais pose par la prod, presence envoie le palier en texte) et rien d autre ne les lisait (verifie dans le depot back, les scripts de data et le client, et de nouveau apres la fusion de la 0.23.39). Le palier de donjon (texte, fissure_*) est la seule source ; un palier que les donjons ouverts de world/dungeons.json declarent mais qui manque ici fait refuser le demarrage du combat (validate_dungeon_tier_keys). fissure_1 (Histoire) reste a 1.0 / 1.0 / 1.0 et fight_loot.dungeon.fissure_3 a 2.4 : valeurs de la 0.23.39 (decisions Charleston du 02/12) ; la hausse de fissure_1 et la regle de courbe strictement croissante proposees par l audit ne sont PAS retenues.",
       "_comment_open_dungeon_tiers": "2026-10-29, valeurs validees par Charleston, a mesurer. fissure_1/2/3 = paliers des donjons ouverts (Egouts aujourd hui), transmis par presence au combat (CreateRoomRequest.dungeon_difficulty) et lus par LootRoller avant l enum ci-dessus. fissure_1 = 1.0 partout : c est ce que la prod paie aujourd hui, car un combat d etage de donjon ouvert arrive au combat sans dungeon_id et tombait donc sur open_world, pas sur dungeon_normal (constate en code le 2026-10-29 ; mettre dungeon_normal 1.5/1.3/1.5 ici serait une hausse de la prod, a decider). fissure_2 : XP 1.6 pour compenser la courbe (part d un niveau par monstre 0,22 au niveau 11 contre 0,185 au niveau 16) ; fissure_3 : 2.0 et +1 de rarete comme dungeon_hard et la cible des Failles (x1,5 et un cran de rarete). 2026-11-14 (paliers renommes Normal et Difficile, rendus bien plus durs : etages 1 a 4 a PV x1,4-2,0 et attaque x1,15-1,35, 4 ou 5 etoiles, +1 niveau ; world/dungeons.json), A VALIDER : fissure_2 1.6/1.6/1.8 -> 1.8/1.8/2.0 (or/XP/butin), fissure_3 2.0/2.0/2.2 -> 2.3/2.3/2.5, rarete inchangee. Les etoiles plus hautes relevent deja l XP et l or par monstre d environ 12 % (encounter_stars, moyenne 2,32 -> 2,60 en Normal, 2,44 -> 2,76 en Difficile) ; les combats d etage durent 1,5 a 2 fois plus longtemps au banc. fissure_1 inchange."
     },
-    "act_progression": {
-      "description": "Acte de progression. N'affecte que l'or. base_item_level et max_rarity du bloc d'origine ne sont pas des multiplicateurs : ce sont des contraintes de generation, elles restent dans items/loot_tables.json.",
-      "_migrated_from": "items/loot_tables.json multipliers.act_progression",
-      "values": {
-        "act_1": {
-          "gold": 1.0
-        },
-        "act_2": {
-          "gold": 1.2
-        },
-        "act_3": {
-          "gold": 1.5
-        },
-        "act_4": {
-          "gold": 2.0
-        },
-        "act_5": {
-          "gold": 2.5
-        },
-        "endgame": {
-          "gold": 3.0
-        }
-      }
-    },
     "group_size": {
-      "description": "Bonus de groupe : rampe douce par joueur SUPPLEMENTAIRE, plafonnee.",
+      "description": "Bonus de groupe : rampe douce par joueur SUPPLEMENTAIRE, plafonnee. XP SEULEMENT depuis le 2026-12-02.",
       "_migrated_from": "server-combat/src/loot/loot_types.hpp:209-210 (defauts de struct)",
       "formula": "mult = min(cap, 1 + (nombre_de_joueurs - 1) * bonus_per_extra_player)",
       "applies_to": [
-        "gold",
-        "xp",
-        "drop_chance"
+        "xp"
       ],
+      "_decision_2026_12_02": "Audit du butin 2026-12-02 (M7, contrat C6), decision Charleston : le groupe se comporte comme dans un MMORPG. Le pot commun recoit deja un tirage par joueur et les distribue entre eux : chaque joueur recoit en moyenne ce qu un joueur seul aurait recu pour les memes monstres. Le multiplicateur de groupe ne touche donc PLUS les chances de drop (par monstre ou par combat) ni l or (chaque joueur garde son propre tirage d or) ; il reste un petit bonus d XP de groupe (valeurs ci-dessous inchangees). Avant, chaque joueur recevait ~1,5 fois le butin commun et l or d un joueur seul a 5 joueurs. Les joueurs morts pendant le combat comptent dans le groupe. Lu par server-combat loot_roller.cpp combat_xp_model2 / xp_for_kill.",
       "bonus_per_extra_player": 0.125,
       "cap": 1.5,
-      "_owner_2026_10_13": "Rapide jusqu a 5 joueurs puis plafond (proprietaire, 2026-10-13) : 1 / 1.125 / 1.25 / 1.375 / 1.5, puis 1.5 de 6 a 10 joueurs (etait 0.055 par joueur, plafond 1.5 atteint a 10). JOUEURS UNIQUEMENT : ni familiers (un par joueur, ce serait un bonus meme en solo) ni mercenaires. S applique a l XP, l or et les chances de drop ; avec le loot partage, le pot commun recoit un tirage par joueur a ce multiplicateur.",
+      "_owner_2026_10_13": "Rapide jusqu a 5 joueurs puis plafond (proprietaire, 2026-10-13) : 1 / 1.125 / 1.25 / 1.375 / 1.5, puis 1.5 de 6 a 10 joueurs (etait 0.055 par joueur, plafond 1.5 atteint a 10). JOUEURS UNIQUEMENT : ni familiers (un par joueur, ce serait un bonus meme en solo) ni mercenaires. Depuis le 2026-12-02 : XP seulement (voir _decision_2026_12_02).",
       "_correction": "CORRIGE le 2026-08-14 apres contre-lecture du backend. La v1.0 de ce fichier decrivait '1 + N * 0.05, max 10 joueurs' : c'etait la table de items/loot_tables.json, qui est MORTE. Le moteur applique 1 + (N-1) * 0.055 plafonne a 1.5 (loot_roller.cpp calc_group_mult), depuis des defauts de struct qu'AUCUN fichier ne charge. Le 0.05f ecrit par content_loader.cpp:1527 va dans group_size_bonus_per_player, un champ sans aucun lecteur. Ecart reel a 4 joueurs : live 1.165 contre 1.20 annonce. C'est le meme piege que le reste du chantier, avec une couche de plus : ici la donnee morte avait un chargeur, ce qui la faisait passer pour vivante.",
       "_engine_anchor": "Le moteur lit bonus_per_extra_player et cap DEPUIS ce fichier (server-combat drop_config_parser.cpp parse_reward_scaling) : changer ces valeurs change le jeu. Les deux cles sont obligatoires, une cle absente ou hors bornes arrete le chargement ; il n'y a plus de valeur de repli (les initialiseurs de loot_types.hpp valent l'element neutre 0 / 1, pour les donnees construites a la main des tests unitaires)."
     },
@@ -274,7 +224,7 @@
         "xp": "XP de combat (server-combat, LootContext.event_xp_mult, sous global_cap)",
         "gold": "or de combat (server-combat, event_gold_mult, sous global_cap)",
         "drop_chance": "butin de combat, par monstre et par combat (server-combat, event_drop_mult, sous global_cap)",
-        "rarity_boost": "declaree par treasure_hunt, pas encore lue",
+        "rarity_boost": "declaree par treasure_hunt, validee au chargement par shared/gameplay/world_events.hpp et SANS EFFET (le butin ne la lit pas ; rarity_boost est retire de toutes les autres familles depuis le 02/12, voir formula.rarete)",
         "profession_xp": "XP de metier : recolte, glanage, fabrication, Chasseur de Failles (economy, aux quatre appels de ProfessionRules::apply_xp)",
         "rift_frequency": "frequence d'ouverture des failles : l'intervalle de chaque rang est divise par la valeur (presence, RiftWorld)",
         "capture_chance": "chance d'empreinte de Souffle par monstre capturable (server-combat, capture_drop_chance x valeur, plafonnee a 1)",
@@ -332,7 +282,7 @@
     "room_level_gap": {
       "description": "Anti power-leveling (2026-10-17). Dans une salle de combat, si le plus haut niveau de JOUEUR present depasse le niveau d'un joueur de plus de max_level_gap, l'XP de combat de ce joueur est multipliee par values.carried.xp. Les familiers et mercenaires ne comptent pas (leur niveau suit celui de leur maitre). L'or et le butin ne sont pas touches.",
       "why": "L'aggro des monstres du monde (config/monster_aggro.json) empeche un bas niveau de TRAVERSER une zone haute, mais pas de se faire porter en groupe : le joueur niveau 1 invite par un niveau 60 prenait environ 4 niveaux par combat, car chaque joueur recoit toute l'XP du pack et l'ecart de niveau ne penalise que le joueur trop HAUT (level_difference). Cette famille est la penalite symetrique, vers le bas.",
-      "applies_to": "Tous les ecrivains d'XP de combat de server-combat (LootRoller::roll_loot, via LootContext.room_max_player_level) : victoire PvE, joueurs morts pendant le combat, chemin publish_combat_results. PAS les quetes, contrats ni l'arene (un autre lot).",
+      "applies_to": "Tous les ecrivains d'XP de combat de server-combat (LootRoller::roll_loot, via LootContext.room_max_player_level) : victoire PvE, joueurs morts pendant le combat, combat abandonne, familiers (chemin publish_combat_results supprime le 2026-12-02, il n avait aucun appelant). PAS les quetes, contrats ni l'arene (un autre lot).",
       "_a_valider": "max_level_gap 10 et le facteur 0.25 sont des PROPOSITIONS, a valider par Charleston.",
       "max_level_gap": 10,
       "values": {
@@ -353,7 +303,7 @@
       "_a_valider": "Neutre partout (proposition de l'etude)."
     },
     "rift_level_gap": {
-      "description": "Ecart (niveau du joueur - niveau de la faille) pour un combat DANS l'interieur de faille, et pour les recompenses de fermeture (rift_closing). Ecart <= full_up_to : in_range. De full_up_to + 1 a purification_from - 1 : over. A partir de purification_from : purification (pas d'or par combat, decision Charleston 2026-10-17). XP : l'ecart avec la faille ne reduit plus l'XP, dans aucune tranche (xp 1.0 partout, decision Charleston du 2026-11-18 : la regle d'XP normale s'applique partout, failles comprises ; nerf plus tard si les hauts niveaux farment trop) ; seule reste la penalite normale level_difference (reference = somme du groupe de monstres). Ces valeurs ne sont lues que par server-combat (XP, or et butin d'un combat) ; presence ne lit ici que les seuils full_up_to et purification_from (points de faille, facteur _assisted, recompenses de fermeture rift_closing). Le butin par combat n'est plus penalise par l'ecart dans la faille (drop_chance 1.0 partout, decision Charleston du 2026-11-13 : « on garde le butin ») ; les recompenses de fermeture en purification restent celles de rift_closing.purification (ni coffre ni Braise). L'XP et l'or subissent EN PLUS level_difference, comme partout. Un joueur PLUS BAS que la faille est toujours in_range (sa garde est l'entree minimale de world/rift_events.json).",
+      "description": "Ecart (niveau du joueur - niveau de la faille) pour un combat DANS l'interieur de faille, et pour les recompenses de fermeture (rift_closing). Ecart <= full_up_to : in_range. De full_up_to + 1 a purification_from - 1 : over. A partir de purification_from : purification (pas d'or par combat, decision Charleston 2026-10-17). XP : l'ecart avec la faille ne reduit plus l'XP, dans aucune tranche (xp 1.0 partout, decision Charleston du 2026-11-18 : la regle d'XP normale s'applique partout, failles comprises ; nerf plus tard si les hauts niveaux farment trop) ; seule reste la penalite normale level_difference (par monstre tue depuis le 2026-12-02 ; elle ne touche plus l XP du modele 2). Ces valeurs ne sont lues que par server-combat (XP, or et butin d'un combat) ; presence ne lit ici que les seuils full_up_to et purification_from (points de faille, facteur _assisted, recompenses de fermeture rift_closing). Le butin par combat n'est plus penalise par l'ecart dans la faille (drop_chance 1.0 partout, decision Charleston du 2026-11-13 : « on garde le butin ») ; les recompenses de fermeture en purification restent celles de rift_closing.purification (ni coffre ni Braise). L'XP et l'or subissent EN PLUS level_difference, comme partout. Un joueur PLUS BAS que la faille est toujours in_range (sa garde est l'entree minimale de world/rift_events.json).",
       "full_up_to": 5,
       "purification_from": 10,
       "values": {
@@ -366,58 +316,37 @@
     }
   },
   "level_difference": {
-    "description": "Pénalité XP/or si le joueur est trop haut niveau par rapport au combat. Depuis le 13/11/2026 (décision Charleston, option « Dofus »), l'écart se mesure contre le NIVEAU DU GROUPE de monstres du combat, c'est-à-dire la SOMME des niveaux des monstres de la rencontre (tués ou non, renforts de rencontre compris), et non plus contre chaque monstre. Les invocations de monstre (ex. assassins du Rongeur), les invocations et les leurres de joueur ne comptent pas dans la somme. Un combat contre un seul monstre = son niveau : rien ne change pour lui. L'XP de base par monstre tué reste celle du niveau de CHAQUE monstre : seule la référence de la pénalité change. Mêmes règles pour l'XP partielle d'un combat abandonné et pour l'XP de combat des familiers (comparée au niveau du familier). Le butin (objets, équipement, matériaux) n'est PAS affecté. Lu par server-combat (LootRoller::penalty_reference_level, calc_level_penalty) ; les autres lecteurs de ce bloc (contrats, invasions, faille, missions de guilde) comparent à un niveau de contenu unique et ignorent `reference`.",
-    "reference": "group_level_sum",
-    "_reference_valeurs": "\"group_level_sum\" = niveau du groupe (somme des niveaux des monstres de la rencontre) ; \"per_monster\" = niveau de chaque monstre tué (règle jusqu'à la 0.21.9). Repasser à \"per_monster\" rétablit l'ancienne règle sans code. Clé obligatoire : absente ou inconnue, le service combat refuse de démarrer.",
-    "_a_valider": "Référence group_level_sum décidée par Charleston le 13/11/2026, à valider en jeu (rythme de montée en répétant un donjon). Marge, pente et plafond inchangés.",
+    "description": "Penalite d'ecart de niveau quand le joueur est plus haut que le monstre tue. Depuis le 2026-12-02 (audit du butin M22, decision Charleston) : l'ecart se mesure contre le niveau de CHAQUE monstre tue, jamais contre la somme des niveaux du groupe. La reference \"group_level_sum\" du 13/11/2026 laissait un niveau 100 farmer dix monstres niveau 10 sans aucune penalite (leur somme vaut 100) : elle est retiree, et la cle reference est refusee au chargement. S'applique, monstre par monstre, a l'OR et au butin PAR MONSTRE (tables de monstres, consommables, pierres, Cendre, bonus_roll) : un joueur bien plus haut que le monstre (monstre gris) en tire moins. Ne touche ni le butin rare par combat, ni les cles, ni les ressources de faille. L'XP de combat du modele 2 (combat_xp.enabled) a sa propre courbe (combat_xp.level_gap) et n'est PAS touchee ; l'ancienne regle d'XP (combat_xp.enabled false) l'applique par monstre. Lu par server-combat (loot_roller.cpp calc_level_penalty, roll_loot) ; les autres lecteurs de ce bloc (contrats, invasions, faille, missions de guilde) comparent a un niveau de contenu unique, inchanges.",
+    "_a_valider": "Marge, pente et plafond inchanges (5 / 0,2 / 0,95), partages avec les autres lecteurs. Seule la reference change (par monstre). A VALIDER par Charleston.",
+    "_faille": "Dans une faille (rift_rank > 0), cette penalite par monstre ne s'applique PAS a l'or ni au butin : l'ecart y appartient a multiplier_families.rift_level_gap seul, et le butin par combat n'y est jamais penalise (decision Charleston du 2026-11-13). Lu par server-combat LootRoller::roll_loot.",
     "no_penalty_range": 5,
     "penalty_per_level": 0.2,
     "max_penalty": 0.95,
-    "formula": "niveau_ref = somme des niveaux des monstres de la rencontre (reference group_level_sum ; niveau du monstre tué si per_monster ou si la somme est inconnue). diff = player_level - niveau_ref. Si diff > no_penalty_range : penalty = min(max_penalty, (diff - no_penalty_range) × penalty_per_level), sinon 0. XP d'un monstre tué = base_xp(niveau DU monstre) × multiplicateurs × (1 - penalty) ; or idem.",
+    "formula": "diff = niveau_joueur - niveau_du_monstre_tue. Si diff > no_penalty_range : penalty = min(max_penalty, (diff - no_penalty_range) x penalty_per_level), sinon 0. Or de ce monstre x (1 - penalty) ; chance de chaque objet par monstre de ce monstre x (1 - penalty).",
     "examples": [
       {
         "player": 20,
-        "group": "Égouts, salle du Rongeur : Rongeur 12 + 7 rats niv. 11-12, somme 93",
-        "group_level": 93,
+        "monster": 15,
         "penalty": 0,
-        "note": "joueur sous le niveau du groupe : aucune pénalité (avant le 13/11 : -60 à -80 % par rat)"
+        "note": "5 niveaux, limite de la marge : aucune penalite"
       },
       {
-        "player": 40,
-        "group_level": 93,
-        "penalty": 0,
-        "note": "Égouts, salle du boss : aucune pénalité (avant : -95 %)"
-      },
-      {
-        "player": 60,
-        "group_level": 93,
-        "penalty": 0,
-        "note": "Égouts, salle du boss : aucune pénalité (avant : -95 %)"
+        "player": 20,
+        "monster": 13,
+        "penalty": 0.4,
+        "note": "7 niveaux : (7 - 5) x 0,2 = -40 % d'or et de butin par monstre"
       },
       {
         "player": 100,
-        "group_level": 93,
-        "penalty": 0.4,
-        "note": "Égouts, salle du boss : 7 niveaux au-dessus du groupe, (7-5) × 0.2 = -40 % (avant : -95 %)"
-      },
-      {
-        "player": 20,
-        "group": "un seul monstre niveau 10",
-        "group_level": 10,
+        "monster": 10,
         "penalty": 0.95,
-        "note": "10 niveaux d'écart, (10-5) × 0.2 = 1.0 plafonné à max_penalty : -95 %, comme avant (combat à un monstre inchangé)"
+        "note": "dix monstres niveau 10 : -95 % sur CHACUN (avant, leur somme 100 = aucune penalite)"
       },
       {
-        "player": 7,
-        "group_level": 1,
-        "penalty": 0.2,
-        "note": "un monstre seul niveau 1 : 6 niveaux, (6-5) × 0.2 = -20 %"
-      },
-      {
-        "player": 20,
-        "group_level": 15,
+        "player": 40,
+        "monster": 45,
         "penalty": 0,
-        "note": "5 niveaux, limite de la marge : aucune pénalité"
+        "note": "monstre plus haut que le joueur : jamais de penalite"
       }
     ],
     "_migrated_from": "items/loot_tables.json multipliers.level_difference"
@@ -476,9 +405,9 @@
   },
   "fight_loot": {
     "_comment": "Multiplicateurs du butin PAR COMBAT (un tirage par combat et par joueur, 2026-09-28). Les chances de base vivent dans items/loot_tables.json (base_chance_per_fight de chaque categorie ; les pierres ne passent plus par ici depuis le 2026-11-23). La formule est formula.fight_drop_chance. Ce n est PAS une famille de multiplier_families : elle ne s applique ni a l XP, ni a l or, ni au butin par monstre.",
-    "_why": "Modele Dofus-like : le commun tombe par monstre, le rare par combat. La chance du rare depend de la difficulte du combat (etoiles, elites/boss presents), pas du nombre de monstres : un pack de 9 ne donne plus 9 tirages d equipement. Cibles jour validees (Casual 1h solo 0-2*, Regular 2h groupe de 3 2-4*, Hardcore 4h groupe de 6 4-5*) : equipement ~3/10/25, panoplie ~1/4/10, grimoires ~1/3/8, unique ~1 par mois / 1 par semaine / 1 tous les 2 jours.",
+    "_why": "Modele Dofus-like : le commun tombe par monstre, le rare par combat (un tirage par combat et par joueur). La chance du rare depend d abord de la difficulte du combat (etoiles), puis, en second et de facon bornee, de ce qui a ete tue (count_factor, 2026-12-02) : un pack de 9 ne donne pas 9 tirages d equipement, mais un combat de 1-2 monstres ne donne plus davantage PAR MONSTRE qu un pack complet de la meme etoile (il donnait environ 2,7 fois plus : 0,24 piece T1 par combat a 0 etoile pour 1-2 monstres, 0,58 a 5 etoiles pour 9-10). Cibles jour validees (Casual 1h solo 0-2*, Regular 2h groupe de 3 2-4*, Hardcore 4h groupe de 6 4-5*) : equipement ~3/10/25, panoplie ~1/4/10, grimoires ~1/3/8, unique ~1 par mois / 1 par semaine / 1 tous les 2 jours.",
     "stars": {
-      "_comment": "Par etoile du combat. drop_chance : equipement, panoplie, grimoire, keystone. unique_chance : uniques, courbe plus raide (1% a 0* ; 6% a 5* avant presence et groupe, base 0.01 depuis le 2026-11-13).",
+      "_comment": "Par etoile du combat, LEVIER PRINCIPAL du butin rare (le nombre de monstres n est qu un facteur secondaire borne, count_factor, 2026-12-02). drop_chance : equipement, panoplie, grimoire, keystone, Koro, parchemin d emote. unique_chance : uniques, courbe plus raide (x1 a 0 etoile, x6 a 5) sur la base items/loot_tables.json unique_drops.base_chance_per_fight 0.0005 (pas 0.01 comme l ecrivait ce commentaire jusqu au 2026-12-02), plafonnee par unique_drops.max_drop_chance. Une ligne par etoile ; chaque ligne doit avoir sa reference dans count_factor.reference_weight_by_stars.",
       "0": {
         "drop_chance": 1.0,
         "unique_chance": 1.0
@@ -504,14 +433,32 @@
         "unique_chance": 6.0
       }
     },
+    "kill_weight": {
+      "_comment": "Poids d un monstre tue dans W, la taille du combat du butin rare (count_factor), par etat du monstre (multiplier_families.monster_state, contrat C1). Nombre >= 0, sans unite (1 = un monstre normal). Les 5 etats sont OBLIGATOIRES. Un monstre no_loot (entities/monsters.json) ne compte pas. Lu par server-combat drop_config_parser.cpp parse_fight_loot_multipliers et loot_roller.cpp fight_weight / summarize_fight. Decision 2026-12-02 (audit du butin M21, contrat C7).",
+      "normal": 1,
+      "elite": 2,
+      "mini_boss": 3,
+      "boss": 5,
+      "world_boss": 8
+    },
+    "count_factor": {
+      "_comment": "Facteur SECONDAIRE et borne du nombre de monstres sur le butin rare par combat (contrat C7 precise par Charleston le 2026-12-02 : les etoiles restent le levier principal). count_factor = clamp((W / reference_weight_by_stars[etoiles]) ^ exponent, floor, ceil), W = somme des kill_weight des monstres tues. reference_weight_by_stars = W d un pack TYPIQUE de cette etoile (entities/monster_variants.json star_system.packs : 1-2 monstres a 0 etoile, 2 a 1, 2-3 a 2, 3-4 a 3 + 10 % d elite, 5-6 a 4 + elites 20 % et boss 10 %, 9-10 a 5 avec elites et boss) : a ce pack le facteur vaut 1 et la chance par combat est exactement celle d avant. exponent 1 : sous le pack typique, la chance baisse avec le nombre de monstres, donc un petit combat ne rapporte jamais plus PAR MONSTRE qu un pack complet de sa propre etoile (floor doit rester <= 1 / la plus grande reference). ceil : un combat plus gros que le pack typique gagne au plus x1,5 (pas d explosion pour un W enorme). Une ligne par ligne de fight_loot.stars, OBLIGATOIRE. Lu par server-combat loot_roller.cpp count_factor. A VALIDER par Charleston.",
+      "exponent": 1.0,
+      "floor": 0.05,
+      "ceil": 1.5,
+      "reference_weight_by_stars": {
+        "0": 1.5,
+        "1": 2,
+        "2": 2.5,
+        "3": 3.6,
+        "4": 6,
+        "5": 14
+      }
+    },
     "dungeon": {
-      "_decision": "Charleston 2026-11-29 : courbe de donjon PROPRE au butin rare par combat, remplace la lecture de multiplier_families.dungeon_difficulty. Le butin par monstre (materiaux, consommables, pierres rang 1-2, bonus_roll, empreintes) garde la courbe generale 1.0 / 1.5 / 2.5 / 4.0 / 6.0 : les ressources de donjon ne bougent pas, et les metiers ne sont pas touches. Ici la courbe est adoucie a 1.0 / 1.2 / 1.5 / 1.8 / 2.2 parce qu elle se multipliait aux etoiles : 2.4 x 6.0 = x14 sur l equipement, la panoplie et l unique en inferno. La recompense d un donjon est sa table de butin et son boss, pas un x6 sur toutes les categories a la fois.",
-      "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp parse_fight_loot_multipliers, loot_roller.cpp fight_dungeon_mult). Clefs = celles de multiplier_families.dungeon_difficulty.values, plus les paliers de donjon ouvert ; nombre > 0. Bloc absent = le combat refuse de demarrer. Un palier present dans dungeon_difficulty mais absent ICI vaut 1.0 (log debug), il ne fait donc jamais exploser le rare par accident.",
+      "_decision": "Charleston 2026-11-29 : courbe de donjon PROPRE au butin rare par combat, remplace la lecture de multiplier_families.dungeon_difficulty. Le butin par monstre (materiaux, consommables, pierres rang 1-2, bonus_roll, empreintes) garde la courbe generale 1.0 / 1.5 / 2.5 / 4.0 / 6.0 : les ressources de donjon ne bougent pas, et les metiers ne sont pas touches. Ici la courbe est adoucie a 1.0 / 1.2 / 1.5 / 1.8 / 2.2 parce qu elle se multipliait aux etoiles : 2.4 x 6.0 = x14 sur l equipement, la panoplie et l unique en inferno. La recompense d un donjon est sa table de butin et son boss, pas un x6 sur toutes les categories a la fois. (2026-12-02 : les lignes dungeon_normal a dungeon_inferno, ici et dans dungeon_difficulty, sont supprimees, jamais recues par une salle ; voir multiplier_families.dungeon_difficulty._paliers_2026_12_02.)",
+      "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp parse_fight_loot_multipliers, loot_roller.cpp fight_dungeon_mult). Clefs = celles de multiplier_families.dungeon_difficulty.values, plus les paliers de donjon ouvert ; nombre > 0. Bloc absent = le combat refuse de demarrer. Tout palier porte par un donjon de world/dungeons.json doit exister ICI, sinon le combat refuse de demarrer (validate_dungeon_tier_keys) ; un palier inconnu recu en jeu malgre cela vaut 1.0 avec un avertissement.",
       "open_world": 1.0,
-      "dungeon_normal": 1.2,
-      "dungeon_hard": 1.5,
-      "dungeon_nightmare": 1.8,
-      "dungeon_inferno": 2.2,
       "_fissure_2026_11_29": "Paliers des donjons ouverts (fissure_1 Histoire, fissure_2 Normal, fissure_3 Difficile), decision Charleston du 2026-11-29 : x2 constant sur Normal et Difficile, Histoire neutre. Sans ces clefs ils retombaient a 1.0 (perte de x2,2 et x2,8 de dungeon_difficulty, oubli de la refonte du butin).",
       "fissure_1": 1.0,
       "fissure_2": 2.0,
@@ -522,7 +469,7 @@
       "tower_guardian": 2.2
     },
     "dungeon_boss_equipment": {
-      "_decision": "02/12, decision Charleston (A VALIDER) : le boss d un donjon ouvert GARANTIT des pieces d equipement, en plus du tirage par combat (fight_loot.dungeon). Palier -> nombre de pieces, par joueur, a chaque combat ou un BOSS est tue dans un palier de donjon ouvert (Rongeur, Alpha, Gardien, Gaspard). Pieces construites par le meme generateur que l equipement par combat (server-combat loot_roller.cpp build_equipment_piece) : niveau du monstre le plus haut du combat, ligne de rarete du rang de ce niveau avec les chances du palier (fight_loot.dungeon_rarity), emplacement et theme comme un drop normal. Ni le boss de monde ni la Tour (pas de palier de donjon). Entier de 0 a 5, palier absent = 0, bloc absent = aucune piece (comportement d avant). Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_dungeon_boss_equipment). Les futurs uniques de Charleston ne passent PAS par ici : pool global + items/uniques.json source.signature_monsters pour viser un boss.",
+      "_decision": "02/12, decision Charleston (A VALIDER) : le boss d un donjon ouvert GARANTIT des pieces d equipement, en plus du tirage par combat (fight_loot.dungeon). Palier -> nombre de pieces par tirage de joueur (un tirage par joueur ; les pieces sont PERSONNELLES, comme les cles : chaque joueur garde les siennes, elles ne passent pas par le pot commun du combat ; jamais reduit par count_factor, l ecart de niveau ou la taille du groupe), a chaque combat ou un BOSS est tue dans un palier de donjon ouvert (Rongeur, Alpha, Gardien, Gaspard). Pieces construites par le meme generateur que l equipement par combat (server-combat loot_roller.cpp build_equipment_piece) : niveau du monstre le plus haut du combat, ligne de rarete du rang de ce niveau avec les chances du palier (fight_loot.dungeon_rarity), emplacement et theme comme un drop normal. Ni le boss de monde ni la Tour (pas de palier de donjon). Entier de 0 a 5, palier absent = 0, bloc absent = aucune piece (comportement d avant). Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_dungeon_boss_equipment). Les futurs uniques de Charleston ne passent PAS par ici : pool global + items/uniques.json source.signature_monsters pour viser un boss.",
       "fissure_1": 1,
       "fissure_2": 1,
       "fissure_3": 1
@@ -549,13 +496,13 @@
     "_supprime_2026_11_29": {
       "presence": "SUPPRIME (Charleston 2026-11-29). Les etoiles FABRIQUENT les elites : systems/encounter_stars.json donne elite_chance 0 % de 0 a 2 etoiles, 10 % a 3, 20 % a 4 et 100 % a 5, et boss_chance 100 % a 5. La presence d un elite n etait donc pas une information de plus, c etait la meme difficulte payee une deuxieme fois apres stars.drop_chance, et une troisieme via equipment_drops.rarity_tier_bonus_if_elite_or_boss. A 5 etoiles ce n etait meme plus une variable : un x1.5 et un +1 palier de rarete caches dans tous les combats. Les etoiles portent seules la difficulte, et ce sont elles que le joueur voit avant d engager.",
       "equipment_by_tier": "SUPPRIME (Charleston 2026-11-29), replie dans items/loot_tables.json equipment_drops.base_chance_per_fight_by_tier. La chance de base de l equipement etait coupee en deux fichiers : 0.12 ici-bas et un x2 la-haut. Elle vit maintenant d un seul tenant avec les autres chances de base. Les valeurs ne changent pas (T1 0.24, T2 0.18, T3 a T5 0.12) : la regle de 2026-10-22 et 2026-10-26 est conservee telle quelle.",
-      "group_size (sur le butin rare seulement)": "RETIRE de fight_drop_chance (Charleston 2026-11-29). Chaque joueur tire DEJA separement : un groupe de 6 obtient deja six fois plus de legendaires et d uniques. Leur donner +50 % chacun par dessus comptait la taille du groupe deux fois. La famille group_size reste entiere sur l or, l XP et le butin PAR MONSTRE, qui sont partages."
+      "group_size (sur le butin rare seulement)": "RETIRE de fight_drop_chance (Charleston 2026-11-29). Chaque joueur tire DEJA separement : un groupe de 6 obtient deja six fois plus de legendaires et d uniques. Leur donner +50 % chacun par dessus comptait la taille du groupe deux fois. (2026-12-02, contrat C6 : group_size ne touche plus que l XP ; ni l or ni le butin par monstre.)"
     },
     "_supprime_mais_jamais_lu": {
       "_comment": "Releve du 2026-11-29 : ces clefs etaient chargees et jamais consommees. Elles sont retirees de la data pour que la formule se lise.",
-      "rarity_boost": "Present sur chaque etat de monstre, chaque palier d etoiles et chaque difficulte de donjon. Charge (content_loader.cpp read_mv), somme une fois (loot_roller.cpp get_guild_mult) et JAMAIS lu : la rarete d une piece vient uniquement de equipment_drops.rarity_weights_by_tier. Il ne faisait rien depuis le debut. RETIRE de la data et du chargeur le 02/12 (decision Charleston : pas de cran de rarete force en Heroique, mais des chances de rare / epique / legendaire plus hautes, fight_loot.dungeon_rarity). Seul events.treasure_hunt garde la clef, lue par shared/gameplay/world_events.hpp (pas par le butin).",
-      "act_progression": "Famille declaree dans formula.families_order avec un max_rarity par acte. Aucune occurrence dans server-combat.",
-      "guaranteed_loot": "encounter_stars 5 etoiles, et la note « 5 etoiles avec boss = loot garanti ». Jamais lu non plus."
+      "rarity_boost": "Present sur chaque etat de monstre, chaque palier d etoiles et chaque difficulte de donjon. Charge et JAMAIS applique en production : la rarete d une piece vient uniquement de equipment_drops.rarity_weights_by_tier. RETIRE de la data et du chargeur le 02/12 (decision Charleston : pas de cran de rarete force en Heroique, mais des chances de rare / epique / legendaire plus hautes, fight_loot.dungeon_rarity). Le plafond global_cap.max_rarity_boost et le tirage par crans (essai de l audit du butin du 2026-12-02, jamais livre) sont retires avec lui. Seul events.treasure_hunt garde la clef, validee par shared/gameplay/world_events.hpp et sans effet sur le butin.",
+      "act_progression": "Famille declaree dans formula.families_order sans aucun producteur (aucun combat ne porte d acte) : SUPPRIMEE le 2026-12-02 (bloc et entree de families_order), et refusee au chargement.",
+      "guaranteed_loot": "encounter_stars 5 etoiles, jamais lu : SUPPRIME le 2026-12-02."
     }
   },
   "tournament_payout": {

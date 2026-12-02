@@ -4,7 +4,7 @@ Premier donjon livré sur ce modèle : **Égouts de Havreden** (`dungeon_rat_den
 
 ## Paliers de difficulté
 
-Chaque difficulté (`fissure_1`, `fissure_2`, ...) est un palier distinct, avec ses propres zones d'étage et son propre jeu de monstres. Aucun multiplicateur d'instance ne s'applique. Pour les Égouts, `fissure_1` est la **version facile**, celle que propose Varn (contenu 10-14). Les paliers plus durs viendront avec leurs zones. Le jeu est volontairement exigeant : ne pas affaiblir un palier pour le rendre « faisable ».
+Chaque difficulté (`fissure_1`, `fissure_2`, ...) est un palier distinct, avec ses propres zones d'étage et son propre jeu de monstres. Les paliers durs appliquent des multiplicateurs écrits dans la data, rien d'autre : `difficulties.<palier>.mob_level_offset`, `hp_multiplier` / `atk_multiplier` (tous les monstres de tous les étages, lus par presence `world/dungeon_fixed_groups.cpp`), `floor_overrides`, et côté récompenses le palier `fissure_*` envoyé au combat (`config/rewards.json` / `items/loot_tables.json`, flux COMBAT). Pour les Égouts, `fissure_1` est la **version facile**, celle que propose Varn (contenu 8-12, `level_range` de la data). Les paliers plus durs viendront avec leurs zones. Le jeu est volontairement exigeant : ne pas affaiblir un palier pour le rendre « faisable ».
 
 Un camp compte au plus **10 entités**, mercenaires et invocations compris. Un groupe de monstres en compte donc au plus 10, et le validateur le vérifie. Les invocations d'un boss respectent ce plafond (`Room::summon_monsters`).
 
@@ -32,12 +32,25 @@ Un donjon ouvert est une suite de zones d'étage **partagées** (plusieurs joueu
 | **Une seule clé par donjon**, valable pour tous ses paliers à clé. La difficulté vient des monstres, pas de la clé. | `difficulties.<palier>.key_required`, la même sur chaque palier à clé |
 | Une clé par joueur, consommée à l'entrée d'un nouveau parcours (pas à la reprise). | dungeon service |
 | **Un palier s'ouvre quand le joueur a fini le palier d'avant** (boss tué au moins une fois). | `difficulties.<palier>.requires_cleared: "<palier d'avant>"` |
-| La clé tombe sur les monstres d'une tranche de niveau, **jamais sous le niveau du donjon**. | `items/loot_tables.json` `dungeon_key_drops.level_band_drops` |
-| La clé tombe aussi sur le **boss** du donjon : un tirage par joueur, qui remplace la tranche pour ce monstre (jamais deux clés sur un même boss). Les monstres invoqués (`gold_weight` 0) n'en donnent pas. | `dungeon_key_drops.boss_drops` |
+| La clé tombe sur les monstres d'un rang (tranche de niveau des monstres), **jamais sous le niveau du donjon** (depuis le 2026-10-30, `rank_drops` a remplacé `level_band_drops`). | `items/loot_tables.json` `dungeon_key_drops.rank_drops` |
+| La clé tombe aussi sur le **boss** du donjon, **dans son donjon seulement** (combat d'un étage de palier `fissure_*`, monstre à l'état de butin BOSS : contrat C1/C2 de l'audit du butin 2026-12-02) : un tirage par joueur, personnel, jamais dans le pot commun, jamais deux clés d'un même modèle sur un même combat. Le même monstre croisé en monde ouvert n'en donne pas. Les monstres sans butin (`no_loot`) n'en donnent pas. | `dungeon_key_drops.boss_drops` |
 | Seconde source : une recette par clé, avec les ressources de la tranche (Runiste). | `items/profession_recipes.json` |
 | Le client ne compte pas les clés : la fenêtre d'entrée demande au serveur (0x0B2A) la clé de chaque palier, combien le joueur en a, si le palier d'avant est fini. | dungeon service |
 
-Une règle de drop dont aucun palier déclaré ne demande la clé attend dans `_pending_level_band_drops` (ou `_pending_boss_drops`) : sinon la clé tomberait sans rien ouvrir. `scripts/dungeon_content.py` vérifie tout ça ; `scripts/validate_cross_references.py` vérifie que chaque clé nommée (porte, butin, recette) existe.
+Une règle de drop dont aucun palier déclaré ne demande la clé attend dans `_pending_rank_drops` (ou `_pending_boss_drops`) : sinon la clé tomberait sans rien ouvrir. `scripts/dungeon_content.py` vérifie tout ça ; `scripts/validate_cross_references.py` vérifie que chaque clé nommée (porte, butin, recette) existe.
+
+### Entrée, butin et fin de parcours (audit du butin, décision 2026-12-02 (loot audit))
+
+| Règle | Où |
+|---|---|
+| **`min_level` est vérifié** à l'entrée d'un nouveau parcours (`characters.level`), avant toute clé. Champ **obligatoire** (le service dungeon refuse de démarrer sans lui). La reprise d'un parcours actif n'est jamais refusée. | `min_level` ; `services/dungeon` `dungeon/entry_flow.cpp` |
+| **La clé exigée vient de `difficulties.<palier>.key_required` et de nulle part ailleurs** (champ obligatoire sur chaque palier, `null` = libre). Les lignes `dungeon_templates` (migrations, `scripts/dungeon_content.py --sql`) sont comparées au démarrage : un écart (clé ou `min_level`) et le service dungeon refuse de démarrer. | `dungeon/dungeon_catalog.cpp`, `DungeonService::validate_templates` |
+| **Une entrée = au plus une clé.** Deux clics ENTRER rapides n'en consomment qu'une et ne remettent jamais le parcours à l'étage 1. Une réponse tardive d'economy ne fait jamais perdre la clé : le clic suivant réutilise la même tentative (même clé d'idempotence), sinon la clé est rendue (sac plein = courrier). Une erreur après le retrait de la clé la rend aussi. | tentatives `dungeon_entry_attempts` (migration 184) |
+| **Un parcours = une mort du boss.** La victoire sur le boss termine le parcours : presence ferme alors **tous** les étages au joueur (engager un groupe d'étage exige un parcours actif sur CET étage) et le renvoie au point de fin (`post_boss_zone` + `post_boss_position`, sinon `exit_zone` + `exit_position`). Refaire le boss = un nouveau parcours, donc une nouvelle clé sur un palier à clé. Il n'y a **pas** de délai de 24 h (l'ancien `dungeon_systems.loot_system.boss_loot_cooldown` n'a jamais été lu ; retiré). | presence `world/dungeon_floor_grants.hpp`, événement `kanarion.presence.dungeon.progress` |
+| **Le boss paie comme un boss dans son donjon.** Presence envoie au combat l'état de butin BOSS pour `boss.id` sur les étages du donjon (MINI_BOSS pour un boss de zone du monde ouvert), sans toucher à ses PV. | presence `world/loot_state.hpp` |
+| Un donjon qui ne suit pas le contrat `fixed_groups` porte `"status": "not_live"` : il n'est jamais ouvert (liste au démarrage). Sans ce marqueur, le service dungeon refuse de démarrer. Aujourd'hui : `dungeon_bandit_fort`, `dungeon_asher_tower`, `dungeon_lvl20_bandit_den` (aucun contenu inventé ; leurs champs morts `modifiers`, `lockout_type`, `loot_table_id` vers des tables `lt_*` inexistantes ont été retirés). | `dungeon/dungeon_catalog.cpp` |
+
+Les champs `lockout_type`, `difficulties.*.modifiers` et les blocs `dungeon_systems` / `substat_system` n'existent plus : aucun code ne les lisait.
 
 Toute nouvelle règle (durée de conservation après déconnexion, verrouillage) se décide avec Charleston avant d'être codée.
 
@@ -142,6 +155,6 @@ Le combat (server-combat) attache la mécanique au boss quand il apparaît dans 
 ## Pièges connus
 
 - **Niveau de zone et niveau de monstre sont deux choses.** Le `level_range[0]` d'une zone d'étage est lu par presence comme niveau minimal du joueur. Les Égouts l'avaient à 8-13 et refusaient donc les bas niveaux en plein parcours.
-- **`is_boss` n'est pas posé sur les packs de donjon.** Il déclenche le variant « field boss » du monde ouvert (PV ×2,2), qui s'ajouterait au palier de menace `boss`. Le serveur reconnaît le boss par son identifiant.
+- **`is_boss` d'un groupe de donjon est un marqueur de data, pas un drapeau de combat.** Le groupe du boss du dernier étage porte `"is_boss": true` dans `world/dungeons.json` (exigé par `scripts/dungeon_content.py`, et presence vérifie que son chef est bien `boss.id`). Presence ne l'envoie **pas** comme `is_boss` au combat : ce drapeau-là déclenche le variant « field boss » du monde ouvert (PV ×2,2), qui s'ajouterait au palier de menace `boss`. Le boss est reconnu par son identifiant (`boss.id`), pour la fin du parcours comme pour son butin (état BOSS, audit du butin 2026-12-02).
 - **Portée et dernier rang.** Un lanceur ennemi placé au rang 0 est à 5 cases de la première ligne des joueurs. Les kits de portée 4 (mage, soigneur) ne l'atteignent qu'en se déplaçant. Un groupe boss composé uniquement de soigneurs et de lanceurs au fond peut devenir très long.
 - **Réapparition.** Elle se règle dans `config/game.json` `spawner.respawn_seconds.dungeon_and_scripted` (60 à 180 s), une seule fenêtre pour tous les donjons, distincte de celle du monde ouvert (`world`) ; elle ne se règle pas par donjon. Avec 2 ou 3 groupes par étage partagés, un étage peut se vider temporairement.
