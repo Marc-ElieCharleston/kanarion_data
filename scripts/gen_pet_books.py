@@ -71,6 +71,14 @@ RANKS = [
 with open(ROOT / "systems" / "npc_resale.json", encoding="utf-8") as _fh:
     SELL_RATIO = json.load(_fh)["pet_books"]["sell_ratio_of_buy"]
 
+# Regle de role (decision Charleston 2026-09-29, lue par le serveur) : tout familier
+# apprend n'importe quelle competence ; hors de son role elle agit a
+# x off_role_skill_multiplier. La description du grimoire la recopie, jamais l'inverse
+# (bug #159, 02/12 : ce script ecrivait encore « a un familier de role X », la regle
+# d'AVANT le 29/09, et le JSON avait ete corrige a la main).
+with open(ROOT / "config" / "familiar_balance.json", encoding="utf-8") as _fh:
+    OFF_ROLE_PCT = round(100 * json.load(_fh)["off_role_skill_multiplier"])
+
 
 def sell_price(buy):
     return max(1, round(SELL_RATIO * buy))
@@ -99,8 +107,8 @@ LEGACY_SKILLS = (
 STARTER_SKILL = "skill_familiar_starter_heal"
 STARTER_BOOK = {
     "id": "book_starter_heal",
-    "name_fr": "Grimoire Soin : Souffle Réparateur (C)",
-    "name_en": "Healing Tome: Mending Breath (C)",
+    "name_fr": f"Grimoire Soin : Souffle Réparateur ({DISPLAY['C']})",
+    "name_en": f"Healing Tome: Mending Breath ({DISPLAY['C']})",
     "category": "pet_book",
     "book_type": "skill",
     "teaches_id": STARTER_SKILL,
@@ -163,12 +171,15 @@ def build_books(skills):
 
         for rank, suffix, pct, rarity, buy in RANKS:
             desc_fr = (
-                f"Enseigne « {name_fr} » au rang {DISPLAY[rank]} à un familier de rôle {role_fr}. "
+                f"Enseigne « {name_fr} » au rang {DISPLAY[rank]} à un familier. "
+                f"Pleine puissance sur un familier de rôle {role_fr}, "
+                f"{OFF_ROLE_PCT} % sur les autres rôles. "
                 f"Puissance {pct}% de la compétence de base."
             )
             desc_en = (
-                f"Teaches \"{name_en}\" at rank {DISPLAY[rank]} to {article(role_adj)} {role_adj} "
-                f"companion. Power {pct}% of the base skill."
+                f"Teaches \"{name_en}\" at rank {DISPLAY[rank]} to a companion. "
+                f"Full power on {article(role_adj)} {role_adj} companion, "
+                f"{OFF_ROLE_PCT}% on other roles. Power {pct}% of the base skill."
             )
             if legacy:
                 desc_fr += UPGRADE_FR
@@ -198,6 +209,23 @@ def build_books(skills):
     return books
 
 
+def check_display_letters(books):
+    """Bug #159 : le joueur ne lit QUE la lettre affichee (D..S). Le nom porte
+    « (<lettre affichee>) » et la description « rang <lettre affichee> » du rang
+    du grimoire ; toute autre lettre de rang dans ces textes est une fuite."""
+    import re
+    for b in books:
+        shown = DISPLAY[b["rank"]]
+        for key in ("name_fr", "name_en"):
+            m = re.search(r"\(([A-Z]{1,2})\)\s*$", b[key])
+            if not m or m.group(1) != shown:
+                raise SystemExit(f"{b['id']} {key} : lettre attendue ({shown}), lu {b[key]!r}")
+        for key in ("description_fr", "description_en"):
+            for letter in re.findall(r"\b(?:rang|rank) ([A-Z]{1,2})\b", b[key]):
+                if letter != shown:
+                    raise SystemExit(f"{b['id']} {key} : rang {letter} au lieu de {shown}")
+
+
 def build_payload():
     if not SKILLS.exists():
         raise SystemExit(f"introuvable : {SKILLS}")
@@ -207,16 +235,21 @@ def build_payload():
     ids = [b["id"] for b in books]
     if len(ids) != len(set(ids)):
         raise SystemExit("ids de grimoires en double : generation avortee")
+    check_display_letters(books)
 
     return {
         "_meta": {
             "version": "2.0",
             "description": (
-                "Grimoires de familier : competences x 5 rangs (C/B/A/S/SS). "
-                "Un grimoire ENSEIGNE une competence a un familier DU MEME ROLE, ou "
-                "l'ameliore si elle est deja connue a un rang inferieur. Exception : "
-                "un grimoire marque \"universal\": true (book_starter_heal) s'enseigne "
-                "a un familier de N'IMPORTE QUEL role, et ne porte donc pas de pet_role. "
+                "Grimoires de familier : competences x 5 rangs internes (C/B/A/S/SS), "
+                "affiches D/C/B/A/S au joueur (noms et descriptions ne portent QUE la "
+                "lettre affichee). Un grimoire ENSEIGNE une competence a N'IMPORTE QUEL "
+                "familier, ou l'ameliore si elle est deja connue a un rang inferieur ; "
+                "hors du role de la competence elle agit a x off_role_skill_multiplier "
+                "(config/familiar_balance.json, decision 2026-09-29, applique par le "
+                "serveur). Un grimoire marque \"universal\": true (book_starter_heal) "
+                "n'a pas de role et n'est jamais reduit (off_role_exempt du skill), il ne "
+                "porte donc pas de pet_role. "
                 "Emplacements pleins : le joueur choisit la competence remplacee. "
                 "pet_role est un miroir informatif du role, la reference reste "
                 "classes/familiar/skills.json. Le rang porte la puissance via "
@@ -226,7 +259,7 @@ def build_payload():
             "count": len(books),
             "ranks": {r[0]: {"rank_percent": r[2], "rarity": r[3]} for r in RANKS},
             "acquisition_note": (
-                "Rang C achetable chez Colette (plancher garanti : toute competence de "
+                "Rang interne C (affiche D) achetable chez Colette (plancher garanti : toute competence de "
                 "son role est accessible au rang de base). B/A/S/SS uniquement au drop, "
                 "rang pondere par le tier du monstre (items/loot_tables.json "
                 "pet_book_drops)."
