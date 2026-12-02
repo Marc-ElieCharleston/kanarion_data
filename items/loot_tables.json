@@ -1,38 +1,10 @@
 {
-  "_loot_design": "SYSTEME DE LOOT CANONIQUE (voir auto-memoire project_loot_system). 2 AXES: RANG = niveau du mob EXACT (mob rang 3 -> stuff rang 3, pas de distribution) ; QUALITE = C->SS rollee (Option B : affichage client C->SS, cles machine common..legendary + mapping common->C/uncommon->B/rare->A/epic->S/legendary->SS, extensible SSS). Rarete via (1) chance de drop tier-gatee (2) distribution de qualite par tier. GRANULARITE (2026-09-28, modele Dofus-like) : le COMMUN tombe PAR MONSTRE tue (materiaux, consommables, pierres rang 1-2, bonus_roll, empreintes de capture) ; le RARE tombe UNE FOIS PAR COMBAT et par joueur (equipement, pieces de panoplie, uniques, grimoires, stigmates de keystone, pierres rang 3+), avec une chance pilotee par les etoiles du combat et un bonus borne de presence elite/boss (config/rewards.json fight_loot), jamais par le nombre de monstres. Niveau/rang de ce qui tombe = monstre le plus haut du combat, jamais le niveau du joueur. Cibles jour valides : equipement ~3/10/25, panoplie ~1/4/10, grimoires ~1/3/8, unique ~1/mois, 1/semaine, 1/2 jours (Casual/Regular/Hardcore, voir sim). NE PAS remonter les taux sans raison produit.",
+  "_loot_design": "SYSTEME DE LOOT CANONIQUE (voir auto-memoire project_loot_system). 2 AXES: RANG = niveau du mob EXACT (mob rang 3 -> stuff rang 3, pas de distribution) ; QUALITE = C->SS rollee (Option B : affichage client C->SS, cles machine common..legendary + mapping common->C/uncommon->B/rare->A/epic->S/legendary->SS, extensible SSS). Rarete via (1) chance de drop tier-gatee (2) distribution de qualite par tier. GRANULARITE (2026-09-28, modele Dofus-like) : le COMMUN tombe PAR MONSTRE tue (materiaux, consommables, pierres de tous les rangs depuis le 2026-11-23, Cendre, bonus_roll, empreintes de capture) ; le RARE tombe UNE FOIS PAR COMBAT et par joueur (equipement, pieces de panoplie, uniques, grimoires, stigmates de keystone, cartes Koro, parchemins d emote), avec une chance pilotee d abord par les etoiles du combat, puis par un facteur secondaire et borne du nombre de monstres tues (config/rewards.json fight_loot.stars, count_factor ; mis a jour le 2026-12-02). Tout le butin d un combat gagne (sauf les cles, personnelles) va dans un pot commun distribue au hasard lot par lot entre les joueurs, chaque tirage reussi etant un lot. Niveau/rang de ce qui tombe = monstre le plus haut du combat, jamais le niveau du joueur. Cibles jour valides : equipement ~3/10/25, panoplie ~1/4/10, grimoires ~1/3/8, unique ~1/mois, 1/semaine, 1/2 jours (Casual/Regular/Hardcore, voir sim). NE PAS remonter les taux sans raison produit.",
   "_meta": {
     "version": "2.0",
     "last_updated": "2026-03-04",
-    "description": "SystÃ¨me de loot global avec multiplicateurs. Inclut drops de matÃ©riaux, Ã©quipements, panoplies et uniques.",
-    "formula_overview": "PAR MONSTRE : chance = base_chance x PRODUIT(familles drop_chance de config/rewards.json : monster_state, encounter_stars, dungeon_difficulty, group_size, events), plafond 0.95. PAR COMBAT (2026-11-29, simplifie) : chance = base_chance_par_combat x config/rewards.json fight_loot.stars x fight_loot.dungeon x events x guild x failles, plafond 0.95. DEUX dials, les etoiles et le lieu. Retires le 2026-11-29 : fight_loot.presence (les etoiles fabriquent deja les elites), group_size (chaque joueur tire deja separement) et la lecture de multiplier_families.dungeon_difficulty (le rare a sa propre courbe, plus douce ; le butin PAR MONSTRE garde la courbe generale). Aucune penalite d ecart de niveau sur le loot."
-  },
-  "drop_chances_by_rarity": {
-    "_comment": "Chances de base par raretÃ© de matÃ©riau (utilisÃ© si l'item n'a pas de chance explicite)",
-    "common": {
-      "base_chance": 0.25,
-      "min_quantity": 1,
-      "max_quantity": 2
-    },
-    "uncommon": {
-      "base_chance": 0.15,
-      "min_quantity": 1,
-      "max_quantity": 1
-    },
-    "rare": {
-      "base_chance": 0.08,
-      "min_quantity": 1,
-      "max_quantity": 1
-    },
-    "epic": {
-      "base_chance": 0.03,
-      "min_quantity": 1,
-      "max_quantity": 1
-    },
-    "legendary": {
-      "base_chance": 0.005,
-      "min_quantity": 1,
-      "max_quantity": 1
-    }
+    "description": "Système de loot global avec multiplicateurs. Inclut drops de matériaux, équipements, panoplies et uniques.",
+    "formula_overview": "Formules completes : config/rewards.json formula (proprietaire unique). PAR MONSTRE : chance = base_chance x PRODUIT(familles drop_chance de config/rewards.json : monster_state, encounter_stars, dungeon_difficulty, events, guild, faille) x (1 - penalite d ecart de niveau contre CE monstre), plafond 0.95 ; plus de group_size (2026-12-02, contrat C6) ; rien sur un monstre no_loot. PAR COMBAT : chance = base_chance_par_combat x config/rewards.json fight_loot.stars x count_factor x fight_loot.dungeon x events x guild x failles, plafond 0.95."
   },
   "bonus_roll": {
     "_comment": "Items bonus qui peuvent drop en plus du loot normal",
@@ -72,3825 +44,1198 @@
     ]
   },
   "monster_loot_tables": {
-    "_comment": "Tables de loot spÃ©cifiques par type de monstre",
+    "_comment": "Tables de butin PAR MONSTRE (le commun : materiaux, consommables, parchemins d'emote a source). Resolution (server-combat LootRoller::resolve_table_key) : loot_table_id du monstre, sinon son id sans mob_ / boss_. Format (contrat C4 de l'audit du butin, decision 2026-12-02) : une valeur est soit une LISTE d'entrees, soit une CHAINE = nom d'une autre table (alias d'UN niveau : la cible doit exister et etre une liste, sinon erreur au chargement). Cles d'une entree, strictes : item_id, chance (obligatoire, dans ]0, 1]), min / max (quantite, defaut 1, min <= max), min_level / max_level (bornes INCLUSES du NIVEAU DU MONSTRE tue ; hors bornes l'entree est ignoree), guaranteed (true = tombe a chaque kill, hors multiplicateurs ; seule facon d'ecrire un drop certain), et toute cle commencant par _ (commentaire). Toute autre cle, une chance hors bornes ou >= 1 sans guaranteed = erreur de chargement. Une liste vide n'est permise qu'avec un commentaire _<table> qui dit pourquoi (voir _empty_tables). Verifie par scripts/validate_bestiary.py (B02).",
+    "_rat_tutorial_note": "2026-10-24 : l'empreinte garantie du rat du tutoriel ne tombe plus de cette table. Elle venait en double (cette table ET config/tutorial_encounters.json rat_solo guaranteed_rewards, distribue par combat_host) ; seule la seconde reste, avec l'empreinte d'etape empreinte_souffle_rat_tutoriel (items/consumables.json, quest_step_only).",
+    "_comment_no_default": "2026-10-13 (proprietaire) : plus de table 'default'. Chaque monstre actif a SA table (ou une liste vide explicite, ex. training_dummy). Un monstre sans table ne donne aucune ressource propre (seulement les drops communs) ; le validateur l exige. Les 37 monstres qui retombaient sur 'default' ont recu une table faite des materiaux existants de leur espece ; un autre agent ajuste les ressources pour les metiers (ses choix priment).",
+    "_level_bands": "Paliers de materiaux par niveau (decision 2026-12-02, audit du butin T6). Le niveau d'un monstre vient de l'AIRE, de l'etage de donjon ou de l'etage de Tour, pas de son base_level : une espece de bas niveau posee haut (bandits du Relais 40-65, gobelins 50-60, bestiaire de l'Anse 1-100) lachait les memes materiaux a 1 or qu'au niveau 10. Chaque table garde ses materiaux d'espece et recoit, pour chaque rang ou ses monstres apparaissent au-dessus de leur rang d'origine, UN materiau de meme famille du rang (rang 2 = niveaux 21-40, 3 = 41-60, 4 = 61-80, 5 = 81-100, comme partout), borne par min_level / max_level, en deux demi-paliers : chance de base sur les 10 premiers niveaux du rang, x1.5 sur les 10 suivants (la valeur d'un kill monte aussi a l'interieur d'un rang). Un demi-palier ou aucun monstre de la table n'apparait n'est pas ecrit ; le plus haut ecrit reste ouvert vers le haut (pas de max_level). Familles : betes = corrupt_essence / corrupted_hide / cursed_pelt / void_hide ; hors-la-loi = leather_scrap / shattered_plate / warlord_crest ; convertis et zelotes = corrupted_relic / ritual_candle / sacred_metal ; gobelins = tribal_totem ; squelettes = dark_bone ; hommes-lezards = rift_claw. Chance = valeur visee / prix de revente du materiau (items/materials.json sell_price) : 0.4 or par kill au rang 2, 1.0 au rang 3, 1.6 au rang 4, 2.6 au rang 5 sur le bas du rang (x1.5 sur le haut), si bien que le haut d'un rang reste sous le bas du suivant. Les boss ont leurs tables faites a la main (_boss_tables). Un materiau de recette pose sur une espece qui ne vit qu'au-dessus de son rang d'origine (Golem 60-70, gobelins 50-60, chefs hors-la-loi 40-65) porte aussi un min_level : son niveau reel, que scripts/reprice_npc_resale.py lit pour le prix de revente.",
+    "_wyverne_givre": "Vide VOULU (audit du butin 2026-12-02) : le boss de monde ne donne rien par combat. Une salle n'abat jamais la barre commune (world/world_bosses.json shared_hp) et l'on retente a volonte : une table ici paierait chaque tentative. Ses recompenses sont les coffres de fin d'evenement (world_bosses.json rewards : equipement, panoplie, unique, stigmates, familier), payes par presence.",
+    "_boss_tables": "Boss (audit du butin T8, 2026-12-02) : chaque boss a SA table (materiaux de son espece a 0.5-0.6 et en quantite, plus son objet propre quand la data en a un : sceau, insigne, parchemin d'emote a 0.03). Plus de boss branche sur la table d'un monstre ordinaire (boss_goblin_king -> goblin, boss_goblin_warlord -> goblin_warior, boss_forest_guardian -> wolf_corrupted, boss_cursed_champion -> shattered_knight, boss_edric_tower -> edric_warlord, boss_inquisitor_edric -> fanatic_inquisitor : leur loot_table_id est retire de entities/monsters.json, l'id sans boss_ trouve la table). L'etat BOSS (config/rewards.json monster_state, drop_chance x5, plafond 0.95) s'applique en plus.",
+    "_empty_tables": "Listes vides voulues (2026-12-02) : training_dummy (mannequin d'entrainement, aucun butin), spider_small / spider_queen (araignees au placard, roster_status shelved : a remplir si elles reviennent), wyverne_givre (voir _wyverne_givre). edric_transe (Tour d'Asher, 0.23.39 : Edric en transe ne se bat pas, ni or ni XP ni butin par monstre, voir entities/monsters.json gold_weight 0 et config/rewards.json xp_multiplier_overrides). Tables supprimees le 2026-12-02 car aucun monstre ne les atteignait : mummy, skeleton, totem_wolf, spider (mat_bone_fragment, seulement dans skeleton, n'a aucun consommateur).",
+    "_aliases": "Une valeur CHAINE = meme table que celle nommee (contrat C4, 2026-12-02) : les tables identiques sont ecrites une fois. Un seul niveau (la cible est une liste). rat_tutorial reste une liste ecrite en entier : le test client kanarion_front tests/test_tutoriel_objets_scriptes.gd la parcourt.",
     "fangmark_den": [
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_fangmark_bite",
-        "chance": 0.03,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_fang", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15},
+      {"item_id": "scroll_emote_fangmark_bite", "chance": 0.03}
     ],
     "alpha_wolf": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_alpha_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_alpha_glare",
-        "chance": 0.03,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.25},
+      {"item_id": "mat_alpha_fang", "chance": 0.25},
+      {"item_id": "scroll_emote_alpha_glare", "chance": 0.03}
     ],
     "wolf": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_wolf_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "cons_hp_potion_t1",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.25, "max": 2},
+      {"item_id": "mat_wolf_fang", "chance": 0.15, "max": 2},
+      {"item_id": "cons_hp_potion_t1", "chance": 0.1},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "boar": [
-      {
-        "item_id": "mat_boar_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_boar_tusk",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "scroll_emote_boar_charge",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_boar_hide", "chance": 0.25, "max": 2},
+      {"item_id": "mat_boar_tusk", "chance": 0.15},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "scroll_emote_boar_charge", "chance": 0.003}
     ],
     "lizardman": [
-      {
-        "item_id": "mat_lizard_scale",
-        "chance": 0.25,
-        "min": 1,
-        "max": 3
-      },
-      {
-        "item_id": "mat_lizard_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_magic_crystal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_lizard_tail",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_lizard_scale", "chance": 0.25, "max": 3},
+      {"item_id": "mat_lizard_claw", "chance": 0.15, "max": 2},
+      {"item_id": "mat_magic_crystal", "chance": 0.15},
+      {"item_id": "mat_lizard_tail", "chance": 0.15},
+      {"item_id": "mat_serpent_fang", "chance": 0.15},
+      {"item_id": "mat_rift_claw", "chance": 0.089, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_rift_claw", "chance": 0.134, "min_level": 71}
     ],
     "golem": [
-      {
-        "item_id": "mat_stone_fragment",
-        "chance": 0.25,
-        "min": 1,
-        "max": 3
-      },
-      {
-        "item_id": "mat_rune_shard",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_golem_core",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_stone_shard",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_stone_fragment", "chance": 0.25, "max": 3},
+      {"item_id": "mat_rune_shard", "chance": 0.15},
+      {"item_id": "mat_golem_core", "chance": 0.15},
+      {"item_id": "mat_stone_shard", "chance": 0.15},
+      {"item_id": "mat_rune_core", "chance": 0.12, "min_level": 61},
+      {"item_id": "mat_enchanted_stone", "chance": 0.08, "min_level": 41}
     ],
     "goblin": [
-      {
-        "item_id": "mat_goblin_ear",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_crude_weapon",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "cons_hp_potion_t1",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rusty_blade",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_goblin_ear", "chance": 0.25, "max": 2},
+      {"item_id": "mat_crude_weapon", "chance": 0.15},
+      {"item_id": "cons_hp_potion_t1", "chance": 0.15},
+      {"item_id": "mat_rusty_blade", "chance": 0.15},
+      {"item_id": "mat_bone_necklace", "chance": 0.12, "min_level": 41},
+      {"item_id": "mat_tribal_totem", "chance": 0.143, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_tribal_totem", "chance": 0.214, "min_level": 51}
     ],
-    "mummy": [
-      {
-        "item_id": "mat_ancient_dust",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_cursed_bone",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
-    "skeleton": [
-      {
-        "item_id": "mat_bone_fragment",
-        "chance": 0.25,
-        "min": 1,
-        "max": 3
-      },
-      {
-        "item_id": "mat_ancient_dust",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+    "goblin_king": [
+      {"item_id": "mat_goblin_ear", "chance": 0.6, "min": 2, "max": 3},
+      {"item_id": "mat_goblin_token", "chance": 0.6, "max": 2},
+      {"item_id": "mat_iron_blade", "chance": 0.4},
+      {"item_id": "mat_crude_weapon", "chance": 0.4},
+      {"item_id": "cons_hp_potion_t1", "chance": 0.3, "max": 2}
     ],
     "shaman_goblin": [
-      {
-        "item_id": "mat_goblin_ear",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_magic_crystal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "cons_mp_potion_t1",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_goblin_ear", "chance": 0.25, "max": 2},
+      {"item_id": "mat_magic_crystal", "chance": 0.15},
+      {"item_id": "cons_mp_potion_t1", "chance": 0.15},
+      {"item_id": "mat_tribal_totem", "chance": 0.2, "min_level": 41},
+      {"item_id": "mat_witch_herb", "chance": 0.15}
     ],
-    "totem_wolf": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_wolf_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_magic_crystal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
-    "spider": [],
     "rat": [
-      {
-        "item_id": "mat_rat_tail",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_tail", "chance": 0.25},
+      {"item_id": "mat_rat_fur", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41}
     ],
     "rat_jeune": [
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_fur", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "rat_tutorial": [
-      {
-        "item_id": "mat_rat_tail",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_tail", "chance": 0.25},
+      {"item_id": "mat_rat_fur", "chance": 0.25}
     ],
-    "_rat_tutorial_note": "2026-10-24 : l'empreinte garantie du rat du tutoriel ne tombe plus de cette table. Elle venait en double (cette table ET config/tutorial_encounters.json rat_solo guaranteed_rewards, distribue par combat_host) ; seule la seconde reste, avec l'empreinte d'etape empreinte_souffle_rat_tutoriel (items/consumables.json, quest_step_only).",
     "rat_alpha": [
-      {
-        "item_id": "mat_rat_tail",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_tail", "chance": 0.25},
+      {"item_id": "mat_rat_fur", "chance": 0.25},
+      {"item_id": "mat_beast_hide", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41}
     ],
     "scarab": [
-      {
-        "item_id": "mat_carapace",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_mandible",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_carapace", "chance": 0.25},
+      {"item_id": "mat_mandible", "chance": 0.25}
     ],
     "scarab_larve": [
-      {
-        "item_id": "mat_carapace",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_carapace", "chance": 0.25}
     ],
-    "scarab_geant": [
-      {
-        "item_id": "mat_carapace",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_mandible",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "scarab_geant": "scarab",
     "serpent": [
-      {
-        "item_id": "mat_serpent_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_serpent_fang", "chance": 0.25},
+      {"item_id": "mat_beast_hide", "chance": 0.15}
     ],
     "dust_beetle": [
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_beast_hide", "chance": 0.15}
     ],
     "wild_dog": [
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_beast_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_monster_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_beast_hide", "chance": 0.25, "max": 2},
+      {"item_id": "mat_beast_fang", "chance": 0.15},
+      {"item_id": "mat_monster_fang", "chance": 0.15}
     ],
     "poacher": [
-      {
-        "item_id": "mat_arrow_bundle",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_leather_scrap",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_arrow_bundle", "chance": 0.15},
+      {"item_id": "mat_leather_scrap", "chance": 0.25, "max": 2}
     ],
     "scavenger_crow": [
-      {
-        "item_id": "mat_crow_feather",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_beak",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_crow_feather", "chance": 0.25},
+      {"item_id": "mat_sharp_beak", "chance": 0.25}
     ],
     "misty_fox": [
-      {
-        "item_id": "mat_fox_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_misty_essence",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fox_fur", "chance": 0.25},
+      {"item_id": "mat_misty_essence", "chance": 0.25},
+      {"item_id": "mat_witch_herb", "chance": 0.12}
     ],
     "enraged_boar": [
-      {
-        "item_id": "mat_boar_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_bloodshot_eye",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "scroll_emote_boar_charge",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_boar_hide", "chance": 0.25},
+      {"item_id": "mat_bloodshot_eye", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "scroll_emote_boar_charge", "chance": 0.003}
     ],
     "frothing_wolf": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_foam_saliva",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_monster_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.25},
+      {"item_id": "mat_foam_saliva", "chance": 0.25},
+      {"item_id": "mat_monster_fang", "chance": 0.15},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "wolf_packleader": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_alpha_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.25},
+      {"item_id": "mat_alpha_fang", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "rock_scorpion": [
-      {
-        "item_id": "mat_scorpion_shell",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_venom_gland",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_scorpion_shell", "chance": 0.25},
+      {"item_id": "mat_venom_gland", "chance": 0.25}
     ],
     "belier": [
-      {
-        "item_id": "mat_ram_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_wool",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_ram_horn", "chance": 0.25},
+      {"item_id": "mat_wool", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_corrupted_hide", "chance": 0.137, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_cursed_pelt", "chance": 0.114, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_cursed_pelt", "chance": 0.171, "min_level": 71, "max_level": 80},
+      {"item_id": "mat_void_hide", "chance": 0.104, "min_level": 81, "max_level": 90},
+      {"item_id": "mat_void_hide", "chance": 0.156, "min_level": 91}
     ],
     "alpha_hyena": [
-      {
-        "item_id": "mat_hyena_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_alpha_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_hyena_pelt", "chance": 0.25},
+      {"item_id": "mat_alpha_fang", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_corrupted_hide", "chance": 0.137, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_cursed_pelt", "chance": 0.114, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_cursed_pelt", "chance": 0.171, "min_level": 71, "max_level": 80},
+      {"item_id": "mat_void_hide", "chance": 0.104, "min_level": 81, "max_level": 90},
+      {"item_id": "mat_void_hide", "chance": 0.156, "min_level": 91}
     ],
     "goblin_warior": [
-      {
-        "item_id": "mat_goblin_ear",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_blade",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_goblin_token",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_goblin_ear", "chance": 0.25},
+      {"item_id": "mat_iron_blade", "chance": 0.25},
+      {"item_id": "mat_goblin_token", "chance": 0.25},
+      {"item_id": "mat_bone_charm", "chance": 0.12},
+      {"item_id": "mat_tribal_totem", "chance": 0.143, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_tribal_totem", "chance": 0.214, "min_level": 51}
+    ],
+    "goblin_warlord": [
+      {"item_id": "mat_goblin_ear", "chance": 0.6, "min": 2, "max": 3},
+      {"item_id": "mat_iron_blade", "chance": 0.6, "max": 2},
+      {"item_id": "mat_goblin_token", "chance": 0.5, "max": 2},
+      {"item_id": "mat_warlord_seal", "chance": 0.3}
     ],
     "hyene": [
-      {
-        "item_id": "mat_hyena_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_hyena_pelt", "chance": 0.25},
+      {"item_id": "mat_sharp_claw", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_corrupted_hide", "chance": 0.137, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_cursed_pelt", "chance": 0.114, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_cursed_pelt", "chance": 0.171, "min_level": 71, "max_level": 80},
+      {"item_id": "mat_void_hide", "chance": 0.104, "min_level": 81, "max_level": 90},
+      {"item_id": "mat_void_hide", "chance": 0.156, "min_level": 91}
     ],
     "goblin_bomber": [
-      {
-        "item_id": "mat_goblin_ear",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_explosive_powder",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_goblin_ear", "chance": 0.25},
+      {"item_id": "mat_explosive_powder", "chance": 0.25},
+      {"item_id": "mat_tribal_totem", "chance": 0.143, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_tribal_totem", "chance": 0.214, "min_level": 51}
     ],
     "goblin_banner_bearer": [
-      {
-        "item_id": "mat_goblin_ear",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_war_banner",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_goblin_ear", "chance": 0.25},
+      {"item_id": "mat_war_banner", "chance": 0.25}
     ],
     "archer_squelette": [
-      {
-        "item_id": "mat_bone",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_old_arrow",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_bone", "chance": 0.25},
+      {"item_id": "mat_old_arrow", "chance": 0.25},
+      {"item_id": "mat_dark_bone", "chance": 0.073, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_dark_bone", "chance": 0.109, "min_level": 71}
     ],
     "taureau": [
-      {
-        "item_id": "mat_bull_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_bull_horn", "chance": 0.25},
+      {"item_id": "mat_tough_hide", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_corrupted_hide", "chance": 0.137, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_cursed_pelt", "chance": 0.114, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_cursed_pelt", "chance": 0.171, "min_level": 71, "max_level": 80},
+      {"item_id": "mat_void_hide", "chance": 0.104, "min_level": 81, "max_level": 90},
+      {"item_id": "mat_void_hide", "chance": 0.156, "min_level": 91}
     ],
     "plague_doctor": [
-      {
-        "item_id": "mat_plague_vial",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_doctor_mask",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_plague_vial", "chance": 0.25},
+      {"item_id": "mat_doctor_mask", "chance": 0.25}
     ],
     "lizardman_shaman": [
-      {
-        "item_id": "mat_lizard_scale",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shaman_totem",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_lizard_scale", "chance": 0.25},
+      {"item_id": "mat_shaman_totem", "chance": 0.25},
+      {"item_id": "mat_witch_herb", "chance": 0.15},
+      {"item_id": "mat_rift_claw", "chance": 0.089, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_rift_claw", "chance": 0.134, "min_level": 71}
     ],
     "spider_queen": [],
     "tortue_de_pierre": [
-      {
-        "item_id": "mat_stone_shell",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ancient_rock",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_stone_shell", "chance": 0.25},
+      {"item_id": "mat_ancient_rock", "chance": 0.25}
     ],
     "outlaw_archer": [
-      {
-        "item_id": "mat_worn_arrow",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_worn_arrow", "chance": 0.25},
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_arrow_bundle", "chance": 0.2},
+      {"item_id": "mat_torn_cloth", "chance": 0.2},
+      {"item_id": "mat_leather_scrap", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_shattered_plate", "chance": 0.125, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_shattered_plate", "chance": 0.188, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_warlord_crest", "chance": 0.084, "min_level": 61},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "bandit_lookout": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_torn_cloth",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_torn_cloth", "chance": 0.25},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.004}
     ],
     "bandit_thug": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_torn_cloth",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_chunk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_torn_cloth", "chance": 0.25},
+      {"item_id": "mat_iron_chunk", "chance": 0.25},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.004}
     ],
     "bandit_archer": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_arrow_bundle",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_arrow_bundle", "chance": 0.25},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.004}
     ],
     "bandit_enforcer": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_chunk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_heavy_chain",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_iron_chunk", "chance": 0.25},
+      {"item_id": "mat_heavy_chain", "chance": 0.25},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.004}
     ],
     "bandit_cutpurse": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_silver_coin",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_torn_cloth",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_silver_coin", "chance": 0.25},
+      {"item_id": "mat_torn_cloth", "chance": 0.25},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.004}
     ],
-    "bandit_brawler": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_chunk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_heavy_chain",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "bandit_brawler": "bandit_enforcer",
     "bandit_witch_doctor": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_witch_herb",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_bone_charm",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_bandit_mask",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_witch_herb", "chance": 0.25},
+      {"item_id": "mat_bone_charm", "chance": 0.25},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.004}
     ],
     "bandit_chief": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_chief_token",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_silver_coin",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_chunk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_chief_token", "chance": 0.25},
+      {"item_id": "mat_silver_coin", "chance": 0.25},
+      {"item_id": "mat_iron_chunk", "chance": 0.25},
+      {"item_id": "mat_warlord_crest", "chance": 0.15, "min_level": 41},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "bandit_warlord": [
-      {
-        "item_id": "mat_outlaw_badge",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_chief_token",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_warlord_seal",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_outlaw_badge", "chance": 0.25},
+      {"item_id": "mat_chief_token", "chance": 0.25},
+      {"item_id": "mat_warlord_seal", "chance": 0.25}
     ],
     "bandit": [
-      {
-        "item_id": "mat_stolen_goods",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_worn_leather",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_stolen_goods", "chance": 0.25},
+      {"item_id": "mat_worn_leather", "chance": 0.25},
+      {"item_id": "mat_shadow_cloth", "chance": 0.15},
+      {"item_id": "mat_iron_scrap", "chance": 0.15},
+      {"item_id": "mat_shattered_plate", "chance": 0.125, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_shattered_plate", "chance": 0.188, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_warlord_crest", "chance": 0.084, "min_level": 61},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "crossbowman": [
-      {
-        "item_id": "mat_crossbow_bolt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_reinforced_leather",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_crossbow_bolt", "chance": 0.25},
+      {"item_id": "mat_reinforced_leather", "chance": 0.25},
+      {"item_id": "mat_leather_scrap", "chance": 0.15},
+      {"item_id": "mat_shattered_plate", "chance": 0.125, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_shattered_plate", "chance": 0.188, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_warlord_crest", "chance": 0.084, "min_level": 61},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "mercenary": [
-      {
-        "item_id": "mat_iron_plate",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_mercenary_coin",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_iron_plate", "chance": 0.25},
+      {"item_id": "mat_mercenary_coin", "chance": 0.25},
+      {"item_id": "mat_heavy_chain", "chance": 0.2},
+      {"item_id": "mat_leather_scrap", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_shattered_plate", "chance": 0.125, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_shattered_plate", "chance": 0.188, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_warlord_crest", "chance": 0.084, "min_level": 61},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "cerf_obscur": [
-      {
-        "item_id": "mat_dark_antler",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dark_antler", "chance": 0.25},
+      {"item_id": "mat_shadow_hide", "chance": 0.25}
     ],
     "gang_leader": [
-      {
-        "item_id": "mat_gang_emblem",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_stolen_goods",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_gang_emblem", "chance": 0.25},
+      {"item_id": "mat_stolen_goods", "chance": 0.25},
+      {"item_id": "mat_warlord_crest", "chance": 0.12, "min_level": 41},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "converted_blacksmith": [
-      {
-        "item_id": "mat_iron_hammer",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_blacksmith_apron",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_iron_hammer", "chance": 0.25},
+      {"item_id": "mat_blacksmith_apron", "chance": 0.25}
     ],
     "converted_farmer": [
-      {
-        "item_id": "mat_pitchfork_tine",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_roughspun_cloth",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_pitchfork_tine", "chance": 0.25},
+      {"item_id": "mat_roughspun_cloth", "chance": 0.25}
     ],
     "converted_herbalist": [
-      {
-        "item_id": "mat_dried_herbs",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_healing_salve",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dried_herbs", "chance": 0.25},
+      {"item_id": "mat_healing_salve", "chance": 0.25}
     ],
     "converted_zealot": [
-      {
-        "item_id": "mat_prayer_beads",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_torn_scripture",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_prayer_beads", "chance": 0.25},
+      {"item_id": "mat_torn_scripture", "chance": 0.25},
+      {"item_id": "mat_roughspun_cloth", "chance": 0.2},
+      {"item_id": "mat_pitchfork_tine", "chance": 0.15},
+      {"item_id": "mat_ritual_candle", "chance": 0.15}
     ],
     "converted_hunter": [
-      {
-        "item_id": "mat_hunting_knife",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_hunting_knife", "chance": 0.25},
+      {"item_id": "mat_fur_pelt", "chance": 0.25}
     ],
     "converted_archer": [
-      {
-        "item_id": "mat_crude_arrow",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_bowstring",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_crude_arrow", "chance": 0.25},
+      {"item_id": "mat_bowstring", "chance": 0.25},
+      {"item_id": "mat_hunting_knife", "chance": 0.15},
+      {"item_id": "mat_ritual_candle", "chance": 0.25, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_ritual_candle", "chance": 0.375, "min_level": 51}
     ],
     "voleur": [
-      {
-        "item_id": "mat_stolen_purse",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_cloth",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_stolen_purse", "chance": 0.25},
+      {"item_id": "mat_shadow_cloth", "chance": 0.25}
     ],
     "exalted_preacher": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_zealot_robe",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.25},
+      {"item_id": "mat_zealot_robe", "chance": 0.25},
+      {"item_id": "mat_zealot_amulet", "chance": 0.15},
+      {"item_id": "mat_tower_brick", "chance": 0.2},
+      {"item_id": "mat_corrupted_relic", "chance": 0.15},
+      {"item_id": "mat_ritual_candle", "chance": 0.25, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_ritual_candle", "chance": 0.375, "min_level": 51}
     ],
     "tower_fanatic": [
-      {
-        "item_id": "mat_tower_sigil",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fanatic_focus",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_tower_sigil", "chance": 0.25},
+      {"item_id": "mat_fanatic_focus", "chance": 0.25}
     ],
     "zealot_guard": [
-      {
-        "item_id": "mat_zealot_shield",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_blessed_iron",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_zealot_shield", "chance": 0.25},
+      {"item_id": "mat_blessed_iron", "chance": 0.25},
+      {"item_id": "mat_zealot_amulet", "chance": 0.15},
+      {"item_id": "mat_sacred_metal", "chance": 0.12, "min_level": 61}
     ],
     "converted_elder": [
-      {
-        "item_id": "mat_elder_staff",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_village_seal",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_elder_staff", "chance": 0.25},
+      {"item_id": "mat_village_seal", "chance": 0.25},
+      {"item_id": "mat_enchanted_stone", "chance": 0.12, "min_level": 41},
+      {"item_id": "mat_blacksmith_apron", "chance": 0.15},
+      {"item_id": "mat_iron_hammer", "chance": 0.15}
     ],
     "spectral_wolf": [
-      {
-        "item_id": "mat_ectoplasm",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_spectral_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_ectoplasm", "chance": 0.25},
+      {"item_id": "mat_spectral_fang", "chance": 0.25},
+      {"item_id": "mat_shadow_essence", "chance": 0.25},
+      {"item_id": "mat_cursed_pelt", "chance": 0.15},
+      {"item_id": "mat_werewolf_claw", "chance": 0.1}
     ],
     "guerrier_skull": [
-      {
-        "item_id": "mat_cursed_bone",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rusted_armor",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_cursed_bone", "chance": 0.25},
+      {"item_id": "mat_rusted_armor", "chance": 0.25},
+      {"item_id": "mat_dark_bone", "chance": 0.073, "min_level": 61, "max_level": 70},
+      {"item_id": "mat_dark_bone", "chance": 0.109, "min_level": 71}
     ],
     "zealot_ritualist": [
-      {
-        "item_id": "mat_ritual_focus",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_zealot_robe",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_ritual_focus", "chance": 0.25},
+      {"item_id": "mat_zealot_robe", "chance": 0.25},
+      {"item_id": "mat_corrupted_relic", "chance": 0.15},
+      {"item_id": "mat_witch_herb", "chance": 0.12},
+      {"item_id": "mat_sacred_metal", "chance": 0.073, "min_level": 61}
     ],
     "fanatic_inquisitor": [
-      {
-        "item_id": "mat_inquisitor_blade",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fanatic_insignia",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_inquisitor_blade", "chance": 0.25},
+      {"item_id": "mat_fanatic_insignia", "chance": 0.25},
+      {"item_id": "mat_corrupted_relic", "chance": 0.2},
+      {"item_id": "mat_fanatic_focus", "chance": 0.2},
+      {"item_id": "mat_tower_sigil", "chance": 0.2},
+      {"item_id": "mat_ritual_candle", "chance": 0.25, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_ritual_candle", "chance": 0.375, "min_level": 51}
+    ],
+    "inquisitor_edric": [
+      {"item_id": "mat_inquisitor_blade", "chance": 0.6},
+      {"item_id": "mat_fanatic_insignia", "chance": 0.6, "max": 2},
+      {"item_id": "mat_edric_seal", "chance": 0.3}
     ],
     "zealot_acolyte": [
-      {
-        "item_id": "mat_tower_brick",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_zealot_amulet",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_tower_brick", "chance": 0.25},
+      {"item_id": "mat_zealot_amulet", "chance": 0.25}
     ],
     "zealot_warrior": [
-      {
-        "item_id": "mat_tower_brick",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_zealot_amulet",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_chunk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_tower_brick", "chance": 0.25},
+      {"item_id": "mat_zealot_amulet", "chance": 0.25},
+      {"item_id": "mat_iron_chunk", "chance": 0.25}
     ],
     "edric_chosen_guard": [
-      {
-        "item_id": "mat_zealot_amulet",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_heavy_chain",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_zealot_amulet", "chance": 0.25},
+      {"item_id": "mat_corrupted_relic", "chance": 0.25},
+      {"item_id": "mat_heavy_chain", "chance": 0.25}
     ],
     "edric_chosen_ritualist": [
-      {
-        "item_id": "mat_zealot_amulet",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ritual_candle",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_witch_herb",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_zealot_amulet", "chance": 0.25},
+      {"item_id": "mat_ritual_candle", "chance": 0.25},
+      {"item_id": "mat_witch_herb", "chance": 0.25}
     ],
     "edric_warlord": [
-      {
-        "item_id": "mat_edric_seal",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_zealot_amulet",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_edric_seal", "chance": 0.25},
+      {"item_id": "mat_zealot_amulet", "chance": 0.25},
+      {"item_id": "mat_corrupted_relic", "chance": 0.25}
+    ],
+    "edric_tower": [
+      {"item_id": "mat_edric_seal", "chance": 0.6},
+      {"item_id": "mat_zealot_amulet", "chance": 0.6, "max": 2},
+      {"item_id": "mat_corrupted_relic", "chance": 0.6, "max": 2}
     ],
     "crystal_wolf": [
-      {
-        "item_id": "mat_crystal_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ice_shard",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_crystal_fang", "chance": 0.25},
+      {"item_id": "mat_ice_shard", "chance": 0.25}
     ],
     "armadillo": [
-      {
-        "item_id": "mat_armadillo_shell",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_shipwreck_bottle",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_armadillo_shell", "chance": 0.25},
+      {"item_id": "mat_tough_hide", "chance": 0.25},
+      {"item_id": "scroll_emote_shipwreck_bottle", "chance": 0.003}
     ],
     "ember_hound": [
-      {
-        "item_id": "mat_ember_claw",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fire_essence",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_ember_hot",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_ember_claw", "chance": 0.25},
+      {"item_id": "mat_fire_essence", "chance": 0.25},
+      {"item_id": "scroll_emote_ember_hot", "chance": 0.003}
     ],
     "cheval_sauvage": [
-      {
-        "item_id": "mat_horsehair",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_iron_horseshoe",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_shipwreck_bottle",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_horsehair", "chance": 0.25},
+      {"item_id": "mat_iron_horseshoe", "chance": 0.25},
+      {"item_id": "scroll_emote_shipwreck_bottle", "chance": 0.003}
     ],
     "loup_humain": [
-      {
-        "item_id": "mat_werewolf_claw",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_cursed_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_werewolf_claw", "chance": 0.25},
+      {"item_id": "mat_cursed_pelt", "chance": 0.25}
     ],
     "brute_tribal": [
-      {
-        "item_id": "mat_tribal_totem",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_bone_necklace",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_tribal_totem", "chance": 0.25},
+      {"item_id": "mat_bone_necklace", "chance": 0.25}
     ],
     "boar_wolf": [
-      {
-        "item_id": "mat_mutated_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_mutated_fang", "chance": 0.25},
+      {"item_id": "mat_corrupted_hide", "chance": 0.25}
     ],
     "golem_runique": [
-      {
-        "item_id": "mat_rune_core",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_enchanted_stone",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rune_core", "chance": 0.25},
+      {"item_id": "mat_enchanted_stone", "chance": 0.25}
     ],
     "nightmare_horse": [
-      {
-        "item_id": "mat_shadow_horsehair",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_nightmare_essence",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_horsehair", "chance": 0.25},
+      {"item_id": "mat_nightmare_essence", "chance": 0.25}
     ],
     "tribal_warlord": [
-      {
-        "item_id": "mat_warlord_crest",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_enchanted_bone",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_warlord_crest", "chance": 0.25},
+      {"item_id": "mat_enchanted_bone", "chance": 0.25}
     ],
     "bell_guardian": [
-      {
-        "item_id": "mat_bell_fragment",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sacred_metal",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_bell_fragment", "chance": 0.25},
+      {"item_id": "mat_sacred_metal", "chance": 0.25}
     ],
     "skeleton_necromancer": [
-      {
-        "item_id": "mat_necromancer_staff",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_dark_bone",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_necromancer_staff", "chance": 0.25},
+      {"item_id": "mat_dark_bone", "chance": 0.25},
+      {"item_id": "mat_enchanted_bone", "chance": 0.15}
     ],
     "dark_priest": [
-      {
-        "item_id": "mat_dark_scripture",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dark_scripture", "chance": 0.25},
+      {"item_id": "mat_corrupted_relic", "chance": 0.25}
     ],
     "dark_cultist": [
-      {
-        "item_id": "mat_dark_ritual_focus",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_tome",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dark_ritual_focus", "chance": 0.25},
+      {"item_id": "mat_corrupted_tome", "chance": 0.25},
+      {"item_id": "mat_enchanted_bone", "chance": 0.3}
     ],
     "lesser_demon": [
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_infernal_shard",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_demon_horn", "chance": 0.25},
+      {"item_id": "mat_infernal_shard", "chance": 0.25}
     ],
     "sentinel": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sentinel_core",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.25},
+      {"item_id": "mat_sentinel_core", "chance": 0.25}
     ],
     "void_hound": [
-      {
-        "item_id": "mat_shadow_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_hide", "chance": 0.25},
+      {"item_id": "mat_void_fang", "chance": 0.25},
+      {"item_id": "mat_cursed_pelt", "chance": 0.171, "min_level": 71}
     ],
     "nightmare_stag": [
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_nightmare_antler",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_essence", "chance": 0.25},
+      {"item_id": "mat_nightmare_antler", "chance": 0.25}
     ],
     "corrupted_paladin": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fallen_emblem",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.25},
+      {"item_id": "mat_fallen_emblem", "chance": 0.25},
+      {"item_id": "mat_shattered_plate", "chance": 0.2}
     ],
     "deserter": [
-      {
-        "item_id": "mat_leather_scrap",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_iron_scrap",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_leather_scrap", "chance": 0.25, "max": 2},
+      {"item_id": "mat_iron_scrap", "chance": 0.15}
     ],
     "rift_warden": [
-      {
-        "item_id": "mat_rift_plate",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_plate", "chance": 0.25},
+      {"item_id": "mat_void_crystal", "chance": 0.25},
+      {"item_id": "mat_sentinel_core", "chance": 0.12, "min_level": 61}
     ],
     "abyssal_scholar": [
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_ink",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_tome", "chance": 0.25},
+      {"item_id": "mat_corrupted_ink", "chance": 0.25}
     ],
     "rift_stalker": [
-      {
-        "item_id": "mat_rift_claw",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_claw", "chance": 0.25},
+      {"item_id": "mat_shadow_pelt", "chance": 0.25}
     ],
     "void_executioner": [
-      {
-        "item_id": "mat_executioner_axe",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_executioner_axe", "chance": 0.25},
+      {"item_id": "mat_void_metal", "chance": 0.25}
     ],
     "rift_stitcher": [
-      {
-        "item_id": "mat_stitcher_needle",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_thread",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_stitcher_needle", "chance": 0.25},
+      {"item_id": "mat_void_thread", "chance": 0.25}
     ],
     "abyssal_charger": [
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_horn", "chance": 0.25},
+      {"item_id": "mat_void_hide", "chance": 0.25}
     ],
     "shattered_knight": [
-      {
-        "item_id": "mat_shattered_plate",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_broken_sword",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shattered_plate", "chance": 0.25},
+      {"item_id": "mat_broken_sword", "chance": 0.25}
+    ],
+    "cursed_champion": [
+      {"item_id": "mat_shattered_plate", "chance": 0.6, "max": 2},
+      {"item_id": "mat_broken_sword", "chance": 0.6, "max": 2}
     ],
     "rift_pack": [
-      {
-        "item_id": "mat_rift_claw",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_claw", "chance": 0.2},
+      {"item_id": "mat_void_fang", "chance": 0.15}
     ],
     "void_wraith": [
-      {
-        "item_id": "mat_void_thread",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.12,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_thread", "chance": 0.2},
+      {"item_id": "mat_shadow_essence", "chance": 0.12}
     ],
     "fallen_zealot": [
-      {
-        "item_id": "mat_fallen_emblem",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fallen_emblem", "chance": 0.15},
+      {"item_id": "mat_corrupted_relic", "chance": 0.15}
     ],
-    "void_hunter": [
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_hide",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "void_hunter": "void_spawn",
     "abyssal_brute": [
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_horn", "chance": 0.2},
+      {"item_id": "mat_void_metal", "chance": 0.15}
     ],
     "riftstone_colossus": [
-      {
-        "item_id": "mat_rift_plate",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.12,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_plate", "chance": 0.2},
+      {"item_id": "mat_void_crystal", "chance": 0.12}
     ],
     "corrupted_cleric": [
-      {
-        "item_id": "mat_corrupted_tome",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.12,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_tome", "chance": 0.15},
+      {"item_id": "mat_corrupted_relic", "chance": 0.12}
     ],
     "nightmare_weaver": [
-      {
-        "item_id": "mat_nightmare_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_ink",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_nightmare_essence", "chance": 0.15},
+      {"item_id": "mat_corrupted_ink", "chance": 0.15}
     ],
     "greater_demon": [
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_horn", "chance": 0.25},
+      {"item_id": "mat_void_metal", "chance": 0.2},
+      {"item_id": "mat_abyssal_tome", "chance": 0.15}
     ],
     "soul_reaver": [
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_thread",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_pelt", "chance": 0.2},
+      {"item_id": "mat_void_thread", "chance": 0.15}
     ],
     "imitator_echo": [
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_ink",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_relic", "chance": 0.25},
+      {"item_id": "mat_void_crystal", "chance": 0.2},
+      {"item_id": "mat_corrupted_ink", "chance": 0.15}
     ],
     "rift_behemoth": [
-      {
-        "item_id": "mat_rift_plate",
-        "chance": 0.22,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rift_claw",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_plate", "chance": 0.22},
+      {"item_id": "mat_rift_claw", "chance": 0.18}
     ],
     "corrupted_matriarch": [
-      {
-        "item_id": "mat_nightmare_antler",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_nightmare_antler", "chance": 0.25},
+      {"item_id": "mat_corrupted_hide", "chance": 0.2}
     ],
     "avatar_of_the_rift": [
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.4,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_war_banner",
-        "chance": 0.3,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_crystal", "chance": 0.5},
+      {"item_id": "mat_abyssal_tome", "chance": 0.4},
+      {"item_id": "mat_war_banner", "chance": 0.3}
     ],
     "abyss_swarmling": [
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_fang", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "void_revenant": [
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_metal", "chance": 0.2},
+      {"item_id": "mat_soul_essence", "chance": 0.15}
     ],
     "hollow_sentinel": [
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_metal", "chance": 0.2},
+      {"item_id": "mat_corrupted_plate", "chance": 0.15}
     ],
     "dread_horror": [
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_demon_horn", "chance": 0.2},
+      {"item_id": "mat_shadow_essence", "chance": 0.15}
     ],
     "abyssal_warlock": [
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_tome", "chance": 0.2},
+      {"item_id": "mat_void_crystal", "chance": 0.15},
+      {"item_id": "mat_rune_core", "chance": 0.08}
     ],
     "rift_maw": [
-      {
-        "item_id": "mat_rift_plate",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_plate", "chance": 0.28},
+      {"item_id": "mat_fissure_shard", "chance": 0.23}
     ],
     "lesser_void_titan": [
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_crystal", "chance": 0.28},
+      {"item_id": "mat_abyssal_horn", "chance": 0.23}
     ],
     "soul_harvester": [
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_soul_essence", "chance": 0.2},
+      {"item_id": "mat_shadow_essence", "chance": 0.15}
     ],
     "abyssal_seraph": [
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_tome", "chance": 0.28},
+      {"item_id": "mat_demon_horn", "chance": 0.23},
+      {"item_id": "mat_fissure_shard", "chance": 0.18},
+      {"item_id": "mat_bell_fragment", "chance": 0.1, "min_level": 81}
     ],
     "dread_matron": [
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_nightmare_essence",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_demon_horn", "chance": 0.28},
+      {"item_id": "mat_nightmare_essence", "chance": 0.23}
     ],
     "maw_of_the_abyss": [
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.45,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.4,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_crystal", "chance": 0.5},
+      {"item_id": "mat_abyssal_horn", "chance": 0.45},
+      {"item_id": "mat_demon_horn", "chance": 0.4}
     ],
     "void_spawn": [
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_hide",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_fang", "chance": 0.2},
+      {"item_id": "mat_void_hide", "chance": 0.15}
     ],
     "abyssal_reaver": [
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_demon_horn", "chance": 0.2},
+      {"item_id": "mat_abyssal_horn", "chance": 0.15},
+      {"item_id": "mat_war_banner", "chance": 0.12}
     ],
     "bone_colossus": [
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_metal", "chance": 0.28},
+      {"item_id": "mat_soul_essence", "chance": 0.23}
     ],
     "nether_caller": [
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_crystal", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "dread_stalker": [
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_essence", "chance": 0.2},
+      {"item_id": "mat_void_fang", "chance": 0.15}
     ],
     "abyssal_juggernaut": [
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_horn", "chance": 0.28},
+      {"item_id": "mat_void_metal", "chance": 0.23},
+      {"item_id": "mat_war_banner", "chance": 0.1}
     ],
     "void_priest": [
-      {
-        "item_id": "mat_corrupted_tome",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_tome", "chance": 0.2},
+      {"item_id": "mat_void_crystal", "chance": 0.15},
+      {"item_id": "mat_dark_scripture", "chance": 0.12}
     ],
     "soul_devourer": [
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_horn",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_soul_essence", "chance": 0.28},
+      {"item_id": "mat_demon_horn", "chance": 0.23},
+      {"item_id": "mat_abyssal_horn", "chance": 0.18}
     ],
     "abyssal_archon": [
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_abyssal_tome", "chance": 0.28},
+      {"item_id": "mat_fissure_shard", "chance": 0.23},
+      {"item_id": "mat_void_crystal", "chance": 0.18}
     ],
     "abyssal_sovereign": [
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_demon_horn",
-        "chance": 0.45,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_abyssal_tome",
-        "chance": 0.4,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_crystal", "chance": 0.5},
+      {"item_id": "mat_demon_horn", "chance": 0.45},
+      {"item_id": "mat_abyssal_tome", "chance": 0.4},
+      {"item_id": "mat_edric_seal", "chance": 0.15}
     ],
     "broken_cherub": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fissure_shard", "chance": 0.2},
+      {"item_id": "mat_holy_scripture", "chance": 0.15}
     ],
     "fallen_watcher": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "tarnished_guardian": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.28},
+      {"item_id": "mat_fissure_shard", "chance": 0.23}
     ],
     "corrupted_seraph": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.2},
+      {"item_id": "mat_corrupted_relic", "chance": 0.15}
     ],
     "grieving_sentinel": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.2},
+      {"item_id": "mat_soul_essence", "chance": 0.15}
     ],
     "hymn_breaker": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fissure_shard", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "fallen_valkyr": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.2},
+      {"item_id": "mat_shadow_essence", "chance": 0.15}
     ],
     "light_eater": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fissure_shard", "chance": 0.28},
+      {"item_id": "mat_soul_essence", "chance": 0.23}
     ],
     "choir_of_ruin": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.28},
+      {"item_id": "mat_corrupted_relic", "chance": 0.23},
+      {"item_id": "mat_fissure_shard", "chance": 0.18}
     ],
     "wrathful_archon": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.28},
+      {"item_id": "mat_corrupt_essence", "chance": 0.23},
+      {"item_id": "mat_fissure_shard", "chance": 0.18}
     ],
     "herald_of_the_fissure": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.45,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.4,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fissure_shard", "chance": 0.5},
+      {"item_id": "mat_holy_scripture", "chance": 0.45},
+      {"item_id": "mat_void_crystal", "chance": 0.4}
     ],
-    "shard_of_severance": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "shard_of_severance": "hymn_breaker",
     "throne_sentinel": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.28},
+      {"item_id": "mat_holy_scripture", "chance": 0.23}
     ],
     "severance_priest": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.2},
+      {"item_id": "mat_fissure_shard", "chance": 0.15}
     ],
     "first_fallen": [
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_soul_essence", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "void_archangel": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fissure_shard", "chance": 0.28},
+      {"item_id": "mat_holy_scripture", "chance": 0.23},
+      {"item_id": "mat_void_crystal", "chance": 0.18}
     ],
     "silence_bringer": [
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupt_essence", "chance": 0.2},
+      {"item_id": "mat_fissure_shard", "chance": 0.15}
     ],
     "ruin_colossus": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.28},
+      {"item_id": "mat_void_metal", "chance": 0.23}
     ],
     "the_unmade": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_soul_essence",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fissure_shard", "chance": 0.28},
+      {"item_id": "mat_soul_essence", "chance": 0.23},
+      {"item_id": "mat_corrupt_essence", "chance": 0.18}
     ],
     "apostle_of_severance": [
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupted_relic",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_holy_scripture", "chance": 0.28},
+      {"item_id": "mat_fissure_shard", "chance": 0.23},
+      {"item_id": "mat_corrupted_relic", "chance": 0.18}
     ],
     "warden_of_the_throne": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.28,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.23,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.18,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.28},
+      {"item_id": "mat_holy_scripture", "chance": 0.23},
+      {"item_id": "mat_fissure_shard", "chance": 0.18}
     ],
-    "the_first_fissure": [
-      {
-        "item_id": "mat_fissure_shard",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.45,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_crystal",
-        "chance": 0.4,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "the_first_fissure": "herald_of_the_fissure",
     "bandit_raider": [
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_pelt", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "hyene_scavenger": [
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_fang", "chance": 0.2},
+      {"item_id": "mat_shadow_pelt", "chance": 0.15}
     ],
     "bandit_hunter": [
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupt_essence", "chance": 0.2},
+      {"item_id": "mat_shadow_pelt", "chance": 0.15}
     ],
     "wolf_corrupted": [
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_wolf_howl",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_fang", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15},
+      {"item_id": "scroll_emote_wolf_howl", "chance": 0.004}
+    ],
+    "forest_guardian": [
+      {"item_id": "mat_wolf_pelt", "chance": 0.6, "min": 2, "max": 3},
+      {"item_id": "mat_void_fang", "chance": 0.5, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.5, "max": 2},
+      {"item_id": "scroll_emote_wolf_howl", "chance": 0.03}
     ],
     "golem_sentinel": [
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rift_plate",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_void_metal", "chance": 0.2},
+      {"item_id": "mat_rift_plate", "chance": 0.15}
     ],
     "guerrier_skull_raider": [
-      {
-        "item_id": "mat_shadow_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_essence", "chance": 0.2},
+      {"item_id": "mat_void_metal", "chance": 0.15}
     ],
     "goblin_witch": [
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_nightmare_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupt_essence", "chance": 0.2},
+      {"item_id": "mat_nightmare_essence", "chance": 0.15}
     ],
     "boar_stalker": [
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_void_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_shadow_pelt", "chance": 0.2},
+      {"item_id": "mat_void_fang", "chance": 0.15}
     ],
     "hyene_jackal": [
-      {
-        "item_id": "mat_rift_claw",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rift_claw", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15}
     ],
     "bandit_warchief": [
-      {
-        "item_id": "mat_corrupted_plate",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_pelt",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_plate", "chance": 0.2},
+      {"item_id": "mat_shadow_pelt", "chance": 0.15}
     ],
-    "golem_corrupted": [
-      {
-        "item_id": "mat_void_metal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rift_plate",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "golem_corrupted": "golem_sentinel",
     "grenouille": [
-      {
-        "item_id": "mat_frog_skin",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_frog_croak",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_frog_skin", "chance": 0.25, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25},
+      {"item_id": "scroll_emote_frog_croak", "chance": 0.003}
     ],
     "grenouille_cornue": [
-      {
-        "item_id": "mat_horned_ridge",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_frog_skin",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_frog_croak",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_horned_ridge", "chance": 0.2},
+      {"item_id": "mat_frog_skin", "chance": 0.25, "max": 2},
+      {"item_id": "mat_tough_hide", "chance": 0.2},
+      {"item_id": "scroll_emote_frog_croak", "chance": 0.003}
     ],
     "grenouille_soigneuse": [
-      {
-        "item_id": "mat_frog_skin",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_luminous_sac",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_dried_herbs",
-        "chance": 0.15,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "scroll_emote_frog_croak",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_frog_skin", "chance": 0.25},
+      {"item_id": "mat_luminous_sac", "chance": 0.15},
+      {"item_id": "mat_dried_herbs", "chance": 0.15, "max": 2},
+      {"item_id": "scroll_emote_frog_croak", "chance": 0.003},
+      {"item_id": "mat_healing_salve", "chance": 0.15}
     ],
     "crapaud_cracheur": [
-      {
-        "item_id": "mat_toad_wart",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_venom_gland",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_frog_croak",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_toad_wart", "chance": 0.25, "max": 2},
+      {"item_id": "mat_venom_gland", "chance": 0.15},
+      {"item_id": "scroll_emote_frog_croak", "chance": 0.003}
     ],
     "loutre": [
-      {
-        "item_id": "mat_otter_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_otter_fur", "chance": 0.25, "max": 2},
+      {"item_id": "mat_sharp_claw", "chance": 0.15},
+      {"item_id": "mat_raw_meat", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "chevre": [
-      {
-        "item_id": "mat_goat_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_curdled_milk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_goat_horn", "chance": 0.25},
+      {"item_id": "mat_beast_hide", "chance": 0.2, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_curdled_milk", "chance": 0.25, "max": 2}
     ],
     "cochon": [
-      {
-        "item_id": "mat_pork_fat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_pork_fat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2}
     ],
     "brebis": [
-      {
-        "item_id": "mat_wool",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_prime_fleece",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_curdled_milk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_wool", "chance": 0.3, "max": 2},
+      {"item_id": "mat_prime_fleece", "chance": 0.15},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_curdled_milk", "chance": 0.25, "max": 2}
     ],
     "bouc": [
-      {
-        "item_id": "mat_spiral_horn",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_goat_horn",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_spiral_horn", "chance": 0.2},
+      {"item_id": "mat_goat_horn", "chance": 0.25, "max": 2},
+      {"item_id": "mat_tough_hide", "chance": 0.2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2}
     ],
     "vache": [
-      {
-        "item_id": "mat_curdled_milk",
-        "chance": 0.35,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_bull_horn",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_curdled_milk", "chance": 0.35, "max": 2},
+      {"item_id": "mat_bull_horn", "chance": 0.2},
+      {"item_id": "mat_tough_hide", "chance": 0.2, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2}
     ],
     "lievre": [
-      {
-        "item_id": "mat_hare_foot",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_hare_foot", "chance": 0.25, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "renard": [
-      {
-        "item_id": "mat_fox_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_fox_pelt", "chance": 0.25},
+      {"item_id": "mat_sharp_claw", "chance": 0.15, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "biche": [
-      {
-        "item_id": "mat_soft_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_soft_hide", "chance": 0.25, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "cerf": [
-      {
-        "item_id": "mat_deer_antler",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_soft_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_deer_antler", "chance": 0.2},
+      {"item_id": "mat_soft_hide", "chance": 0.25, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "blaireau": [
-      {
-        "item_id": "mat_digging_claw",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_digging_claw", "chance": 0.2},
+      {"item_id": "mat_beast_hide", "chance": 0.25, "max": 2}
     ],
     "training_dummy": [],
     "wyverne_givre": [],
     "spider_small": [],
     "wolf_soigneur": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_wolf_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_wolf_howl",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.25, "max": 2},
+      {"item_id": "mat_wolf_fang", "chance": 0.15},
+      {"item_id": "scroll_emote_wolf_howl", "chance": 0.004}
     ],
     "hyene_soigneur": [
-      {
-        "item_id": "mat_hyena_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_hyena_pelt", "chance": 0.25},
+      {"item_id": "mat_sharp_claw", "chance": 0.15},
+      {"item_id": "mat_healing_salve", "chance": 0.15}
     ],
     "cerf_obscur_soigneur": [
-      {
-        "item_id": "mat_dark_antler",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_shadow_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dark_antler", "chance": 0.2},
+      {"item_id": "mat_shadow_hide", "chance": 0.25}
     ],
     "rat_soigneur": [
-      {
-        "item_id": "mat_rat_tail",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_tail", "chance": 0.25},
+      {"item_id": "mat_rat_fur", "chance": 0.25},
+      {"item_id": "mat_healing_salve", "chance": 0.15},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31, "max_level": 40},
+      {"item_id": "mat_corrupted_hide", "chance": 0.091, "min_level": 41}
     ],
-    "rat_mage": [
-      {
-        "item_id": "mat_rat_tail",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "rat_mage": "rat",
     "rat_assassin": [
-      {
-        "item_id": "mat_rat_tail",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_tail", "chance": 0.25},
+      {"item_id": "mat_rat_fur", "chance": 0.2},
+      {"item_id": "mat_sharp_claw", "chance": 0.1}
     ],
     "rat_cuirasse": [
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.3,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_sewer_stink",
-        "chance": 0.004,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_fur", "chance": 0.3},
+      {"item_id": "mat_tough_hide", "chance": 0.15},
+      {"item_id": "scroll_emote_sewer_stink", "chance": 0.004}
     ],
     "rat_rongeur": [
-      {
-        "item_id": "mat_rat_fur",
-        "chance": 0.6,
-        "min": 1,
-        "max": 3
-      },
-      {
-        "item_id": "mat_alpha_fang",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_gnawer_crown",
-        "chance": 0.03,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_rat_fur", "chance": 0.6, "max": 3},
+      {"item_id": "mat_alpha_fang", "chance": 0.5},
+      {"item_id": "mat_corrupt_essence", "chance": 0.25},
+      {"item_id": "scroll_emote_gnawer_crown", "chance": 0.03}
     ],
     "chat_sauvage": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fur_pelt", "chance": 0.25},
+      {"item_id": "mat_sharp_claw", "chance": 0.15}
     ],
-    "chat_sauvage_roux": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "chat_sauvage_roux": "chat_sauvage",
     "herisson": [
-      {
-        "item_id": "mat_beast_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_beast_hide", "chance": 0.25},
+      {"item_id": "mat_sharp_claw", "chance": 0.15}
     ],
-    "belette": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "belette": "chat_sauvage",
     "ragondin": [
-      {
-        "item_id": "mat_otter_fur",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_otter_fur", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2}
     ],
     "marcassin": [
-      {
-        "item_id": "mat_boar_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_boar_hide", "chance": 0.2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "laie": [
-      {
-        "item_id": "mat_boar_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_boar_hide", "chance": 0.25, "max": 2},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "vieux_solitaire": [
-      {
-        "item_id": "mat_boar_hide",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_boar_tusk",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_boar_hide", "chance": 0.3, "max": 2},
+      {"item_id": "mat_boar_tusk", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2}
     ],
     "loup_noir": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_wolf_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.25, "max": 2},
+      {"item_id": "mat_wolf_fang", "chance": 0.15},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
-    "loup_blanc": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_wolf_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
-    ],
+    "loup_blanc": "loup_noir",
     "vieux_loup": [
-      {
-        "item_id": "mat_wolf_pelt",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_alpha_fang",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_wolf_pelt", "chance": 0.3, "max": 2},
+      {"item_id": "mat_alpha_fang", "chance": 0.1},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21, "max_level": 30},
+      {"item_id": "mat_corrupt_essence", "chance": 0.2, "min_level": 31}
     ],
     "ours_brun": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_fur_pelt", "chance": 0.25, "max": 2},
+      {"item_id": "mat_sharp_claw", "chance": 0.15},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
-    "ourse": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_sharp_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
-    ],
+    "ourse": "ours_brun",
     "ours_noir": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_beast_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_fur_pelt", "chance": 0.25, "max": 2},
+      {"item_id": "mat_beast_fang", "chance": 0.15},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "ours_cavernes": [
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_beast_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_bone",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_tough_hide", "chance": 0.25, "max": 2},
+      {"item_id": "mat_beast_fang", "chance": 0.15},
+      {"item_id": "mat_bone", "chance": 0.15},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "ourson": [
-      {
-        "item_id": "mat_fur_pelt",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_fur_pelt", "chance": 0.2},
+      {"item_id": "mat_raw_meat", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.133, "min_level": 21}
     ],
     "biche_fletrie": [
-      {
-        "item_id": "mat_soft_hide",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_withered_leaf",
-        "chance": 0.002,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_soft_hide", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.1},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.002}
     ],
     "cerf_fletri": [
-      {
-        "item_id": "mat_dark_antler",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_withered_leaf",
-        "chance": 0.002,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dark_antler", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.1},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.002}
     ],
     "blaireau_fletri": [
-      {
-        "item_id": "mat_digging_claw",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "scroll_emote_withered_leaf",
-        "chance": 0.002,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_digging_claw", "chance": 0.2},
+      {"item_id": "mat_corrupt_essence", "chance": 0.1},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.002}
     ],
     "scarabee_cendre": [
-      {"item_id": "mat_carapace", "chance": 0.25, "min": 1, "max": 1},
-      {"item_id": "mat_corrupt_essence", "chance": 0.15, "min": 1, "max": 1},
-      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003, "min": 1, "max": 1}
+      {"item_id": "mat_carapace", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003}
     ],
     "tortue_cendre": [
-      {"item_id": "mat_stone_shell", "chance": 0.25, "min": 1, "max": 1},
-      {"item_id": "mat_corrupt_essence", "chance": 0.15, "min": 1, "max": 1},
-      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003, "min": 1, "max": 1}
+      {"item_id": "mat_stone_shell", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003},
+      {"item_id": "mat_ancient_rock", "chance": 0.15}
     ],
     "phalene_brume": [
-      {"item_id": "mat_ancient_dust", "chance": 0.25, "min": 1, "max": 1},
-      {"item_id": "mat_misty_essence", "chance": 0.2, "min": 1, "max": 1},
-      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003, "min": 1, "max": 1}
+      {"item_id": "mat_ancient_dust", "chance": 0.25},
+      {"item_id": "mat_misty_essence", "chance": 0.2},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003}
     ],
     "chouette_silence": [
-      {"item_id": "mat_crow_feather", "chance": 0.25, "min": 1, "max": 1},
-      {"item_id": "mat_corrupt_essence", "chance": 0.15, "min": 1, "max": 1},
-      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003, "min": 1, "max": 1}
+      {"item_id": "mat_crow_feather", "chance": 0.25},
+      {"item_id": "mat_corrupt_essence", "chance": 0.15},
+      {"item_id": "scroll_emote_withered_leaf", "chance": 0.003},
+      {"item_id": "mat_sharp_beak", "chance": 0.15}
     ],
     "gardien_bois_fletri": [
-      {
-        "item_id": "mat_dark_antler",
-        "chance": 0.6,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_shadow_hide",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_dark_antler", "chance": 0.6, "max": 2},
+      {"item_id": "mat_shadow_hide", "chance": 0.5},
+      {"item_id": "mat_corrupt_essence", "chance": 0.5}
     ],
     "ours_fissure": [
-      {
-        "item_id": "mat_corrupted_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_mutated_fang",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_hide", "chance": 0.25},
+      {"item_id": "mat_mutated_fang", "chance": 0.15},
+      {"item_id": "mat_corrupt_essence", "chance": 0.1}
     ],
     "grande_ourse": [
-      {
-        "item_id": "mat_corrupted_hide",
-        "chance": 0.5,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_alpha_fang",
-        "chance": 0.3,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_corrupt_essence",
-        "chance": 0.3,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_corrupted_hide", "chance": 0.5, "max": 2},
+      {"item_id": "mat_alpha_fang", "chance": 0.3},
+      {"item_id": "mat_corrupt_essence", "chance": 0.3}
     ],
     "chacal_faille": [
-      {
-        "item_id": "mat_hyena_pelt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_rift_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_hyena_pelt", "chance": 0.25},
+      {"item_id": "mat_rift_claw", "chance": 0.15}
     ],
     "ours_givre": [
-      {
-        "item_id": "mat_tough_hide",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ice_shard",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "scroll_emote_frozen",
-        "chance": 0.003,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_tough_hide", "chance": 0.25},
+      {"item_id": "mat_ice_shard", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2},
+      {"item_id": "scroll_emote_frozen", "chance": 0.003}
     ],
     "cerf_givre": [
-      {
-        "item_id": "mat_deer_antler",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ice_shard",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.25,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_deer_antler", "chance": 0.2},
+      {"item_id": "mat_ice_shard", "chance": 0.25},
+      {"item_id": "mat_raw_meat", "chance": 0.25, "max": 2}
     ],
     "sanglier_braise": [
-      {
-        "item_id": "mat_boar_tusk",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ember_claw",
-        "chance": 0.15,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fire_essence",
-        "chance": 0.1,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_boar_tusk", "chance": 0.2},
+      {"item_id": "mat_ember_claw", "chance": 0.15},
+      {"item_id": "mat_fire_essence", "chance": 0.1},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2}
     ],
     "taureau_braise": [
-      {
-        "item_id": "mat_bull_horn",
-        "chance": 0.4,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_ember_claw",
-        "chance": 0.3,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_fire_essence",
-        "chance": 0.3,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_raw_meat",
-        "chance": 0.3,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_bull_horn", "chance": 0.4},
+      {"item_id": "mat_ember_claw", "chance": 0.3},
+      {"item_id": "mat_fire_essence", "chance": 0.3},
+      {"item_id": "mat_raw_meat", "chance": 0.3, "max": 2}
     ],
-    "_comment_no_default": "2026-10-13 (proprietaire) : plus de table 'default'. Chaque monstre actif a SA table (ou une liste vide explicite, ex. training_dummy). Un monstre sans table ne donne aucune ressource propre (seulement les drops communs) ; le validateur l exige. Les 37 monstres qui retombaient sur 'default' ont recu une table faite des materiaux existants de leur espece ; un autre agent ajuste les ressources pour les metiers (ses choix priment).",
     "brise_herse": [
-      {
-        "item_id": "mat_iron_plate",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_reinforced_leather",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_iron_plate", "chance": 0.25},
+      {"item_id": "mat_reinforced_leather", "chance": 0.25},
+      {"item_id": "mat_broken_sword", "chance": 0.12},
+      {"item_id": "mat_shattered_plate", "chance": 0.12},
+      {"item_id": "mat_warlord_crest", "chance": 0.084, "min_level": 61},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "artificiere": [
-      {
-        "item_id": "mat_crossbow_bolt",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      },
-      {
-        "item_id": "mat_stolen_goods",
-        "chance": 0.25,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_crossbow_bolt", "chance": 0.25},
+      {"item_id": "mat_stolen_goods", "chance": 0.25},
+      {"item_id": "mat_shattered_plate", "chance": 0.125, "min_level": 41, "max_level": 50},
+      {"item_id": "mat_shattered_plate", "chance": 0.188, "min_level": 51, "max_level": 60},
+      {"item_id": "mat_warlord_crest", "chance": 0.084, "min_level": 61},
+      {"item_id": "scroll_emote_bandit_mask", "chance": 0.003}
     ],
     "gaspard_haute_meche": [
-      {
-        "item_id": "mat_gang_emblem",
-        "chance": 0.6,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_mercenary_coin",
-        "chance": 0.5,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_stolen_goods",
-        "chance": 0.5,
-        "min": 1,
-        "max": 1
-      }
-    ],
-    "fee_bleue_gardienne": [
-      {
-        "item_id": "mat_ice_shard",
-        "chance": 0.35,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_magic_crystal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_gang_emblem", "chance": 0.6, "max": 2},
+      {"item_id": "mat_mercenary_coin", "chance": 0.5, "max": 2},
+      {"item_id": "mat_stolen_goods", "chance": 0.5},
+      {"item_id": "mat_shattered_plate", "chance": 0.4, "min_level": 41, "max_level": 60},
+      {"item_id": "mat_warlord_crest", "chance": 0.4, "min_level": 61},
+      {"item_id": "scroll_emote_fangmark_bite", "chance": 0.03}
     ],
     "fee_bleue": [
-      {
-        "item_id": "mat_ice_shard",
-        "chance": 0.35,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_magic_crystal",
-        "chance": 0.2,
-        "min": 1,
-        "max": 1
-      }
+      {"item_id": "mat_ice_shard", "chance": 0.35, "max": 2},
+      {"item_id": "mat_magic_crystal", "chance": 0.2}
     ],
+    "fee_bleue_gardienne": "fee_bleue",
     "dame_du_lac": [
-      {
-        "item_id": "mat_ice_shard",
-        "chance": 0.8,
-        "min": 3,
-        "max": 5
-      },
-      {
-        "item_id": "mat_magic_crystal",
-        "chance": 0.5,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_crystal_fang",
-        "chance": 0.5,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_ice_shard", "chance": 0.8, "min": 3, "max": 5},
+      {"item_id": "mat_magic_crystal", "chance": 0.5, "max": 2},
+      {"item_id": "mat_crystal_fang", "chance": 0.5, "max": 2}
     ],
     "serre_d_airain": [
-      {
-        "item_id": "mat_sacred_metal",
-        "chance": 0.4,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_blessed_iron",
-        "chance": 0.4,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_sacred_metal", "chance": 0.4, "max": 2},
+      {"item_id": "mat_blessed_iron", "chance": 0.4, "max": 2}
     ],
     "bec_de_l_aube": [
-      {
-        "item_id": "mat_sacred_metal",
-        "chance": 0.4,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_fanatic_insignia",
-        "chance": 0.4,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_sacred_metal", "chance": 0.4, "max": 2},
+      {"item_id": "mat_fanatic_insignia", "chance": 0.4, "max": 2}
     ],
     "sevik": [
-      {
-        "item_id": "mat_ritual_focus",
-        "chance": 0.6,
-        "min": 1,
-        "max": 2
-      },
-      {
-        "item_id": "mat_holy_scripture",
-        "chance": 0.6,
-        "min": 1,
-        "max": 2
-      }
+      {"item_id": "mat_ritual_focus", "chance": 0.6, "max": 2},
+      {"item_id": "mat_holy_scripture", "chance": 0.6, "max": 2}
     ],
     "edric_transe": []
   },
@@ -3919,7 +1264,7 @@
     }
   },
   "rarity_system": {
-    "description": "SystÃ¨me d'Ã©toiles pour la raretÃ© des drops",
+    "description": "Système d'étoiles pour la rareté des drops",
     "tiers": {
       "1_star": {
         "name": "Commun",
@@ -3940,13 +1285,13 @@
         "base_weight": 100
       },
       "4_star": {
-        "name": "Ã‰pique",
+        "name": "Épique",
         "name_en": "Epic",
         "color": "#a335ee",
         "base_weight": 20
       },
       "5_star": {
-        "name": "LÃ©gendaire",
+        "name": "Légendaire",
         "name_en": "Legendary",
         "color": "#ff8000",
         "base_weight": 2
@@ -3963,25 +1308,12 @@
     }
   },
   "base_drops": {
-    "description": "Drops de base garantis ou trÃ¨s frÃ©quents",
-    "_gold_owner": "config/rewards.json `base_gold` depuis le 2026-08-31. Le bloc ci-dessous est un MIROIR de transition, pas une source : le loader neuf lit rewards.json APRES ce fichier, donc rewards.json gagne. Il n existe que pour qu un binaire ANCIEN, qui ne connait pas encore rewards.json.base_gold, trouve encore la valeur ici au lieu de retomber sur son defaut C++ de 2.0f â€” soit DIX FOIS trop d or, en silence, si la data partait avant le binaire. A SUPPRIMER une fois le binaire deploye ; c est l etape 2 de ce deplacement.",
-    "gold": {
-      "_miroir": "Doit rester IDENTIQUE a rewards.json base_gold. Si les deux divergent, c est rewards.json qui fait foi.",
-      "base_per_monster_level": 0.2,
-      "_perime_2026_10_12": "MIROIR GELE : la base d'or est devenue une courbe dans config/rewards.json base_gold (curve_base/curve_coef/curve_exponent) + le gold_weight de chaque monstre. Seul un binaire ANCIEN lit encore cette valeur lineaire ; a supprimer avec ce bloc.",
-      "variance": 0.2,
-      "formula": "gold = monster_level Ã— base Ã— gold_weight Ã— (1 + random(-variance, +variance)) Ã— all_multipliers"
-    },
-    "xp": {
-      "base_per_monster_level": 10,
-      "variance": 0.1,
-      "formula": "xp = monster_level Ã— base Ã— (1 + random(-variance, +variance)) Ã— state_mult Ã— dungeon_mult"
-    },
+    "description": "Drops de base garantis ou très fréquents",
     "common_consumables": {
       "description": "Potions et items de base qui peuvent drop sur tous les mobs",
       "drops": [
         {
-          "item": "cons_hp_potion_t1",
+          "item_id": "cons_hp_potion_t1",
           "base_chance": 0.1,
           "level_range": [
             1,
@@ -3989,7 +1321,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_t1",
+          "item_id": "cons_mp_potion_t1",
           "base_chance": 0.1,
           "level_range": [
             1,
@@ -3997,7 +1329,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_t2",
+          "item_id": "cons_hp_potion_t2",
           "base_chance": 0.05,
           "level_range": [
             21,
@@ -4005,7 +1337,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_t2",
+          "item_id": "cons_mp_potion_t2",
           "base_chance": 0.05,
           "level_range": [
             21,
@@ -4013,7 +1345,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_t3",
+          "item_id": "cons_hp_potion_t3",
           "base_chance": 0.035,
           "level_range": [
             41,
@@ -4021,7 +1353,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_t3",
+          "item_id": "cons_mp_potion_t3",
           "base_chance": 0.035,
           "level_range": [
             41,
@@ -4029,7 +1361,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_t4",
+          "item_id": "cons_hp_potion_t4",
           "base_chance": 0.025,
           "level_range": [
             61,
@@ -4037,7 +1369,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_t4",
+          "item_id": "cons_mp_potion_t4",
           "base_chance": 0.025,
           "level_range": [
             61,
@@ -4045,7 +1377,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_t5",
+          "item_id": "cons_hp_potion_t5",
           "base_chance": 0.02,
           "level_range": [
             81,
@@ -4053,7 +1385,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_t5",
+          "item_id": "cons_mp_potion_t5",
           "base_chance": 0.02,
           "level_range": [
             81,
@@ -4061,7 +1393,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_pet_t1",
+          "item_id": "cons_hp_potion_pet_t1",
           "base_chance": 0.1,
           "level_range": [
             1,
@@ -4069,7 +1401,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_pet_t1",
+          "item_id": "cons_mp_potion_pet_t1",
           "base_chance": 0.1,
           "level_range": [
             1,
@@ -4077,7 +1409,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_pet_t2",
+          "item_id": "cons_hp_potion_pet_t2",
           "base_chance": 0.05,
           "level_range": [
             21,
@@ -4085,7 +1417,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_pet_t2",
+          "item_id": "cons_mp_potion_pet_t2",
           "base_chance": 0.05,
           "level_range": [
             21,
@@ -4093,7 +1425,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_pet_t3",
+          "item_id": "cons_hp_potion_pet_t3",
           "base_chance": 0.035,
           "level_range": [
             41,
@@ -4101,7 +1433,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_pet_t3",
+          "item_id": "cons_mp_potion_pet_t3",
           "base_chance": 0.035,
           "level_range": [
             41,
@@ -4109,7 +1441,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_pet_t4",
+          "item_id": "cons_hp_potion_pet_t4",
           "base_chance": 0.025,
           "level_range": [
             61,
@@ -4117,7 +1449,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_pet_t4",
+          "item_id": "cons_mp_potion_pet_t4",
           "base_chance": 0.025,
           "level_range": [
             61,
@@ -4125,7 +1457,7 @@
           ]
         },
         {
-          "item": "cons_hp_potion_pet_t5",
+          "item_id": "cons_hp_potion_pet_t5",
           "base_chance": 0.02,
           "level_range": [
             81,
@@ -4133,7 +1465,7 @@
           ]
         },
         {
-          "item": "cons_mp_potion_pet_t5",
+          "item_id": "cons_mp_potion_pet_t5",
           "base_chance": 0.02,
           "level_range": [
             81,
@@ -4143,16 +1475,17 @@
       ]
     },
     "universal_material": {
+      "_tranches_2026_12_02": "Tranches de niveau alignees le 2026-12-02 (audit du butin T16) sur le systeme de rangs du jeu, 1-20, 21-40, 41-60, 61-80, 81-100 (items/equipment_scaling.json tier_system, pierres, cles) : elles etaient decalees d un niveau (1-19, 20-39...), alors que le _comment dit rang = tranche du monstre. Un monstre niveau 20 donne maintenant la Cendre de rang 1, comme ses pierres.",
       "_comment": "Cendre de Souffle (29/11, brief potions, decision Charleston) : la monnaie des artisans, sur TOUS les monstres. Un tirage PAR MONSTRE tue (server-combat LootRoller::roll_universal_material, a cote des consommables et des pierres), independant des autres : le rang est celui de la tranche de niveau du MONSTRE, chance x les familles drop_chance de config/rewards.json (comme les pierres), plafonnee comme tout butin commun. Ensuite la rarete de l'exemplaire : rarity_weights_by_rank (pour mille, C B A S SS), reprend world/gather_nodes.json rarity.weights_by_rank ; une rarete au-dessus de C donne la variante generee (suffixe de systems/professions.json resource_rarity.tiers, jamais ecrit ici). Independant de common_consumables (potions fixes I a V par tranche de niveau).",
       "chance": 0.35,
       "min": 1,
       "max": 2,
       "by_rank": [
-        {"rank": 1, "item_id": "mat_breath_ash_r1", "level_range": [1, 19]},
-        {"rank": 2, "item_id": "mat_breath_ash_r2", "level_range": [20, 39]},
-        {"rank": 3, "item_id": "mat_breath_ash_r3", "level_range": [40, 59]},
-        {"rank": 4, "item_id": "mat_breath_ash_r4", "level_range": [60, 79]},
-        {"rank": 5, "item_id": "mat_breath_ash_r5", "level_range": [80, 100]}
+        {"rank": 1, "item_id": "mat_breath_ash_r1", "level_range": [1, 20]},
+        {"rank": 2, "item_id": "mat_breath_ash_r2", "level_range": [21, 40]},
+        {"rank": 3, "item_id": "mat_breath_ash_r3", "level_range": [41, 60]},
+        {"rank": 4, "item_id": "mat_breath_ash_r4", "level_range": [61, 80]},
+        {"rank": 5, "item_id": "mat_breath_ash_r5", "level_range": [81, 100]}
       ],
       "rarity_weights_by_rank": {
         "1": {"C": 800, "B": 130, "A": 50, "S": 15, "SS": 5},
@@ -4163,22 +1496,22 @@
       }
     },
     "enhancement_stones": {
-      "description_fr": "Pierres d'amÃ©lioration pour renforcer l'Ã©quipement (+1 Ã  +20)",
+      "description_fr": "Pierres d'amélioration pour renforcer l'équipement (+1 à +20)",
       "description_en": "Enhancement stones for upgrading equipment (+1 to +20)",
       "notes": [
-        "Les 4 types (Cherev/Magen/Koach/Neshama) ont les mÃªmes taux, roll sÃ©parÃ© pour le type",
-        "Tous les rangs (2026-11-23, decision Charleston, option A) : un tirage PAR MONSTRE tue, chaque rang seulement sur sa tranche de niveau de monstre (rang 1 : 1-20 ... rang 5 : 81-100), taux multiplies par les familles drop_chance de config/rewards.json. Plus de tirage par combat (per_fight) ni de rang reserve aux boss (boss_only) ; le moteur les sait toujours lire (LootRoller::roll_fight_stones)",
-        "Les rangs supÃ©rieurs deviennent disponibles en fin de jeu"
+        "Le type est tire separement, pondere par type_roll (Cherev 40, Magen 35, Koach 25, Neshama 15 : PAS les memes taux, corrige le 2026-12-02)",
+        "Tous les rangs (2026-11-23, decision Charleston, option A) : un tirage PAR MONSTRE tue, chaque rang seulement sur sa tranche de niveau de monstre (rang 1 : 1-20 ... rang 5 : 81-100), taux multiplies par les familles drop_chance de config/rewards.json. Plus de tirage par combat (per_fight) ni de rang reserve aux boss (boss_only) : le moteur ne les lit plus et refuse ces cles au chargement depuis le 2026-12-02 (roll_fight_stones supprime, audit M8)",
+        "Les rangs supérieurs deviennent disponibles en fin de jeu"
       ],
       "type_roll": {
-        "description": "Quand une pierre drop, roll pour dÃ©terminer le type",
+        "description": "Quand une pierre drop, roll pour déterminer le type",
         "even_cherev": {
           "weight": 40,
-          "note": "Weapon - item DPS primaire, le plus demandÃ©"
+          "note": "Weapon - item DPS primaire, le plus demandé"
         },
         "even_magen": {
           "weight": 35,
-          "note": "Armor - plus d'Ã©quipements Ã  up"
+          "note": "Armor - plus d'équipements à up"
         },
         "even_koach": {
           "weight": 25,
@@ -4198,15 +1531,7 @@
             1,
             20
           ],
-          "act_availability": [
-            "act_1",
-            "act_2",
-            "act_3",
-            "act_4",
-            "act_5",
-            "endgame"
-          ],
-          "note": "Par monstre tue, seulement de niveau 1 a 20 (decision Charleston du 2026-11-23, option A) : 2,5 % de base, x familles drop_chance de config/rewards.json. act_availability / act_multiplier : jamais lus."
+          "note": "Par monstre tue, seulement de niveau 1 a 20 (decision Charleston du 2026-11-23, option A) : 2,5 % de base, x familles drop_chance de config/rewards.json. (act_availability / act_multiplier, jamais lus, supprimes le 2026-12-02 et refuses au chargement.)"
         },
         "rank_2": {
           "name_fr": "Pierre Standard",
@@ -4216,39 +1541,17 @@
             21,
             40
           ],
-          "act_availability": [
-            "act_1",
-            "act_2",
-            "act_3",
-            "act_4",
-            "act_5",
-            "endgame"
-          ],
-          "note": "Par monstre tue, seulement de niveau 21 a 40 (decision Charleston du 2026-11-23, option A) : 1,5 % de base, x familles drop_chance de config/rewards.json. act_availability / act_multiplier : jamais lus."
+          "note": "Par monstre tue, seulement de niveau 21 a 40 (decision Charleston du 2026-11-23, option A) : 1,5 % de base, x familles drop_chance de config/rewards.json. (act_availability / act_multiplier, jamais lus, supprimes le 2026-12-02 et refuses au chargement.)"
         },
         "rank_3": {
-          "name_fr": "Pierre SupÃ©rieure",
+          "name_fr": "Pierre Supérieure",
           "name_en": "Superior Stone",
           "base_chance": 0.01,
           "level_range": [
             41,
             60
           ],
-          "act_availability": [
-            "act_2",
-            "act_3",
-            "act_4",
-            "act_5",
-            "endgame"
-          ],
-          "act_multiplier": {
-            "act_2": 0.5,
-            "act_3": 0.75,
-            "act_4": 1.0,
-            "act_5": 1.25,
-            "endgame": 1.5
-          },
-          "note": "Par monstre tue, seulement de niveau 41 a 60 (decision Charleston du 2026-11-23, option A) : 1 % de base, x familles drop_chance de config/rewards.json. act_availability / act_multiplier : jamais lus."
+          "note": "Par monstre tue, seulement de niveau 41 a 60 (decision Charleston du 2026-11-23, option A) : 1 % de base, x familles drop_chance de config/rewards.json. (act_availability / act_multiplier, jamais lus, supprimes le 2026-12-02 et refuses au chargement.)"
         },
         "rank_4": {
           "name_fr": "Pierre Majeure",
@@ -4258,283 +1561,23 @@
             61,
             80
           ],
-          "act_availability": [
-            "act_3",
-            "act_4",
-            "act_5",
-            "endgame"
-          ],
-          "act_multiplier": {
-            "act_3": 0.25,
-            "act_4": 0.5,
-            "act_5": 1.0,
-            "endgame": 1.5
-          },
-          "note": "Par monstre tue, seulement de niveau 61 a 80 (decision Charleston du 2026-11-23, option A) : 0,6 % de base, x familles drop_chance de config/rewards.json. act_availability / act_multiplier : jamais lus."
+          "note": "Par monstre tue, seulement de niveau 61 a 80 (decision Charleston du 2026-11-23, option A) : 0,6 % de base, x familles drop_chance de config/rewards.json. (act_availability / act_multiplier, jamais lus, supprimes le 2026-12-02 et refuses au chargement.)"
         },
         "rank_5": {
-          "name_fr": "Pierre SuprÃªme",
+          "name_fr": "Pierre Suprême",
           "name_en": "Supreme Stone",
           "base_chance": 0.003,
           "level_range": [
             81,
             100
           ],
-          "act_availability": [
-            "act_5",
-            "endgame"
-          ],
-          "act_multiplier": {
-            "act_5": 0.5,
-            "endgame": 1.0
-          },
-          "note": "Par monstre tue, seulement de niveau 81 a 100 (decision Charleston du 2026-11-23, option A) : 0,3 % de base, x familles drop_chance de config/rewards.json. act_availability / act_multiplier : jamais lus."
+          "note": "Par monstre tue, seulement de niveau 81 a 100 (decision Charleston du 2026-11-23, option A) : 0,3 % de base, x familles drop_chance de config/rewards.json. (act_availability / act_multiplier, jamais lus, supprimes le 2026-12-02 et refuses au chargement.)"
         }
       }
     }
   },
-  "multipliers": {
-    "monster_state": {
-      "description": "Multiplicateur selon le type de monstre (s'applique individuellement Ã  chaque mob)",
-      "normal": {
-        "gold": 1.0,
-        "xp": 1.0,
-        "drop_chance": 1.0
-      },
-      "elite": {
-        "gold": 3.0,
-        "xp": 2.5,
-        "drop_chance": 2.0
-      },
-      "mini_boss": {
-        "gold": 5.0,
-        "xp": 4.0,
-        "drop_chance": 3.0
-      },
-      "boss": {
-        "gold": 10.0,
-        "xp": 8.0,
-        "drop_chance": 5.0
-      },
-      "world_boss": {
-        "gold": 25.0,
-        "xp": 15.0,
-        "drop_chance": 8.0
-      }
-    },
-    "encounter_stars": {
-      "description": "Multiplicateur selon les Ã©toiles de la rencontre (s'applique au groupe entier)",
-      "reference": "systems/encounter_stars.json",
-      "0": {
-        "gold": 1.0,
-        "xp": 1.0,
-        "drop_chance": 1.0
-      },
-      "1": {
-        "gold": 1.1,
-        "xp": 1.1,
-        "drop_chance": 1.15
-      },
-      "2": {
-        "gold": 1.2,
-        "xp": 1.3,
-        "drop_chance": 1.4
-      },
-      "3": {
-        "gold": 1.4,
-        "xp": 1.8,
-        "drop_chance": 1.8
-      },
-      "4": {
-        "gold": 1.8,
-        "xp": 2.5,
-        "drop_chance": 2.5
-      },
-      "5": {
-        "gold": 2.5,
-        "xp": 3.5,
-        "drop_chance": 3.5
-      }
-    },
-    "dungeon_difficulty": {
-      "description": "Multiplicateur selon la difficultÃ© du donjon",
-      "open_world": {
-        "gold": 1.0,
-        "xp": 1.0,
-        "drop_chance": 1.0
-      },
-      "dungeon_normal": {
-        "gold": 1.5,
-        "xp": 1.3,
-        "drop_chance": 1.5
-      },
-      "dungeon_hard": {
-        "gold": 2.5,
-        "xp": 2.0,
-        "drop_chance": 2.5
-      },
-      "dungeon_nightmare": {
-        "gold": 4.0,
-        "xp": 3.0,
-        "drop_chance": 4.0
-      },
-      "dungeon_inferno": {
-        "gold": 6.0,
-        "xp": 4.0,
-        "drop_chance": 6.0
-      }
-    },
-    "group_size": {
-      "description": "Bonus de loot simple: +5% par joueur",
-      "formula": "group_mult = 1 + (group_size Ã— 0.05)",
-      "max_players": 10,
-      "max_bonus_percent": 50,
-      "values": {
-        "1": {
-          "mult": 1.05,
-          "bonus": "+5%"
-        },
-        "2": {
-          "mult": 1.1,
-          "bonus": "+10%"
-        },
-        "3": {
-          "mult": 1.15,
-          "bonus": "+15%"
-        },
-        "4": {
-          "mult": 1.2,
-          "bonus": "+20%"
-        },
-        "5": {
-          "mult": 1.25,
-          "bonus": "+25%"
-        },
-        "6": {
-          "mult": 1.3,
-          "bonus": "+30%"
-        },
-        "7": {
-          "mult": 1.35,
-          "bonus": "+35%"
-        },
-        "8": {
-          "mult": 1.4,
-          "bonus": "+40%"
-        },
-        "9": {
-          "mult": 1.45,
-          "bonus": "+45%"
-        },
-        "10": {
-          "mult": 1.5,
-          "bonus": "+50%"
-        }
-      },
-      "notes": "Simple et prÃ©visible. Chaque joueur ajoute +5% de loot pour tout le groupe."
-    },
-    "global_cap": {
-      "max_total_multiplier": 50.0,
-      "note": "Hard cap on all stacked multipliers to prevent guaranteed legendary drops"
-    },
-    "level_difference": {
-      "description": "PÃ©nalitÃ© XP/gold si le joueur est trop haut niveau par rapport au mob. Le loot (items, Ã©quipement, matÃ©riaux) n'est PAS affectÃ© â€” un mob drop ce qu'il drop quel que soit le niveau du joueur.",
-      "no_penalty_range": 5,
-      "penalty_per_level": 0.2,
-      "max_penalty": 0.95,
-      "min_drop_rate": 0.05,
-      "formula": "Si (player_level - mob_level) > no_penalty_range: penalty = min(max_penalty, (diff - no_penalty_range) Ã— penalty_per_level)",
-      "examples": [
-        {
-          "player": 5,
-          "mob": 1,
-          "penalty": 0.2,
-          "note": "4 niveaux d'Ã©cart, -20% (1 au-delÃ  de la range)"
-        },
-        {
-          "player": 7,
-          "mob": 1,
-          "penalty": 0.6,
-          "note": "6 niveaux, diff-3=3 Ã— 0.2 = -60%"
-        },
-        {
-          "player": 9,
-          "mob": 1,
-          "penalty": 0.95,
-          "note": "8+ niveaux, pÃ©nalitÃ© max -95% (quasi rien)"
-        },
-        {
-          "player": 20,
-          "mob": 15,
-          "penalty": 0.4,
-          "note": "5 niveaux, diff-3=2 Ã— 0.2 = -40%"
-        }
-      ]
-    },
-    "_deprecated_moved_to": "config/rewards.json â€” toutes les familles de multiplicateurs (monster_state, encounter_stars, dungeon_difficulty, act_progression, group_size, level_difference, global_cap). Ce fichier garde ce qui DROP (tables, raretes, chances de base) ; rewards.json porte COMBIEN. Suppression de ce bloc a l'etape 2."
-  },
-  "events": {
-    "description": "Ã‰vÃ©nements spÃ©ciaux avec bonus de loot",
-    "event_types": {
-      "weekend_bonus": {
-        "name_fr": "Week-end dorÃ©",
-        "name_en": "Golden Weekend",
-        "schedule": "Saturday 00:00 - Sunday 23:59",
-        "bonuses": {
-          "gold": 2.0,
-          "xp": 1.5,
-          "drop_chance": 1.0
-        }
-      },
-      "double_drop": {
-        "name_fr": "Pluie de butin",
-        "name_en": "Loot Rain",
-        "schedule": "Event spÃ©cial",
-        "bonuses": {
-          "gold": 1.0,
-          "xp": 1.0,
-          "drop_chance": 2.0
-        }
-      },
-      "double_xp": {
-        "name_fr": "FiÃ¨vre d'expÃ©rience",
-        "name_en": "XP Fever",
-        "schedule": "Event spÃ©cial",
-        "bonuses": {
-          "gold": 1.0,
-          "xp": 2.0,
-          "drop_chance": 1.0
-        }
-      },
-      "treasure_hunt": {
-        "name_fr": "Chasse au trÃ©sor",
-        "name_en": "Treasure Hunt",
-        "schedule": "Event spÃ©cial",
-        "bonuses": {
-          "gold": 3.0,
-          "xp": 1.0,
-          "drop_chance": 1.5
-        }
-      },
-      "festival": {
-        "name_fr": "Festival saisonnier",
-        "name_en": "Seasonal Festival",
-        "schedule": "Seasonal (2 weeks)",
-        "bonuses": {
-          "gold": 1.5,
-          "xp": 1.5,
-          "drop_chance": 1.5
-        },
-        "special_drops": [
-          "event_token_festival"
-        ]
-      }
-    },
-    "stacking": "Les events ne stack PAS entre eux, seul le meilleur bonus s'applique",
-    "_deprecated_moved_to": "config/rewards.json (multiplier_families.events)"
-  },
   "equipment_drops": {
-    "_comment": "Equipement de base (armure, accessoires, armes). UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : un tirage par monstre, avec l etat du monstre compte deux fois : chance de base par etat PUIS multiplicateur d etat). Chance = base_chance_per_fight_by_tier[palier du combat] x config/rewards.json fight_loot.stars x fight_loot.dungeon, plafond 0.95. Niveau de la piece = monstre le plus haut du combat ; rarete tiree sur rarity_weights_by_tier au palier de ce niveau, SANS condition : le bonus de palier sur elite ou boss est desactive depuis le 2026-11-29 (il payait une troisieme fois la difficulte que les etoiles portent deja). Depuis le 2026-10-26 (Charleston) ; avant, la rarete suivait le danger le plus haut du combat.",
+    "_comment": "Equipement de base (armure, accessoires, armes). UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : un tirage par monstre, avec l etat du monstre compte deux fois : chance de base par etat PUIS multiplicateur d etat). Chance = base_chance_per_fight_by_tier[palier du combat] x config/rewards.json fight_loot.stars x count_factor (config/rewards.json fight_loot.count_factor, nombre de monstres tues, facteur secondaire borne, 2026-12-02) x fight_loot.dungeon, plafond 0.95 (formule complete : config/rewards.json formula.fight_drop_chance). Rarete : tiree sur rarity_weights_by_tier, poids rare / epique / legendaire releves dans un palier de donjon qui le declare (config/rewards.json fight_loot.dungeon_rarity, formula.rarete, 02/12) ; aucun cran de rarete force (rarity_boost retire le 02/12). Le boss d un donjon ouvert garantit en plus fight_loot.dungeon_boss_equipment pieces par joueur. Niveau de la piece = monstre le plus haut du combat ; rarete tiree sur rarity_weights_by_tier au palier de ce niveau, SANS condition : le bonus de palier sur elite ou boss est desactive depuis le 2026-11-29 (il payait une troisieme fois la difficulte que les etoiles portent deja). Depuis le 2026-10-26 (Charleston) ; avant, la rarete suivait le danger le plus haut du combat.",
     "base_chance_per_fight_by_tier": {
       "_decision": "Charleston 2026-11-29 : replie ici le x2 / x1.5 qui vivait dans config/rewards.json fight_loot.equipment_by_tier. La chance de base de l equipement etait coupee en deux fichiers (0.12 ici, x2 la-bas) ; elle est maintenant d un seul tenant avec les autres chances de base, et rewards.json ne garde que des multiplicateurs. LES VALEURS NE CHANGENT PAS : T1 0.24 (= 0.12 x 2, decision du 2026-10-21 puis 2026-10-26, plus d equipement au rang I), T2 0.18 (= 0.12 x 1.5, rang II), T3 a T5 0.12.",
       "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp, loot_roller.cpp roll_equipment). OBLIGATOIRE : une entree par palier de items/equipment_scaling.json tier_system.tiers, nombre > 0 ; palier manquant ou en trop = le combat refuse de demarrer (LootRoller::validate_equipment_tiers). L ancienne clef base_chance_per_fight est refusee au chargement.",
@@ -4588,7 +1631,7 @@
     "rarity_tier_bonus_if_elite_or_boss": 0,
     "_rarity_tier_bonus_a_valider": "DESACTIVE le 2026-11-29 par Charleston (il n avait jamais ete valide, et il tournait a 1 en prod depuis le 2026-10-26). Motif : les etoiles FABRIQUENT les elites (systems/encounter_stars.json : elite_chance 0 % de 0 a 2 etoiles, 10 % a 3, 20 % a 4, 100 % a 5 ; boss_chance 100 % a 5), donc ce bonus payait une TROISIEME fois la meme difficulte, apres fight_loot.stars et apres l ancien fight_loot.presence. A 5 etoiles ce n etait meme plus une variable : +1 palier de rarete dans tous les combats. La rarete suit maintenant le rang du combat, point, et un joueur sait ce que son rang peut sortir. Proposition d origine du 2026-10-26 (0 = desactive) : si le combat contient un elite, un mini-boss, un boss ou un boss de monde, la rarete est tiree sur la ligne du palier SUIVANT (T1 -> T2 ... T5 reste T5). Ni la chance ni le niveau de la piece ne changent. Equipement ET pieces de panoplie.",
     "slot_weights": {
-      "_comment": "Poids pour dÃ©terminer quel slot l'Ã©quipement occupe",
+      "_comment": "Poids pour déterminer quel slot l'équipement occupe",
       "weapon": 12,
       "helmet": 12,
       "chest": 12,
@@ -4601,7 +1644,7 @@
     }
   },
   "panoplie_drops": {
-    "_comment": "Pieces de panoplie. UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : 10% par monstre normal, etat compte deux fois, sans plafond : un boss donnait 100%). Chance = base_chance_per_fight x config/rewards.json fight_loot, plafond 0.95. Set uniforme parmi les sets lootables (no_loot/tournament exclus), piece uniforme dans le set. Rang = bande de niveau du monstre le plus haut du combat (_meta.rank_system de panoplies.json). RARETE (Charleston 2026-10-26, revu le 2026-11-29) : la piece tire sa rarete sur la MEME table que l equipement, a toutes les bandes (equipment_drops.rarity_weights_by_tier au palier de niveau du combat). Le bonus d un palier avec un elite ou un boss est desactive depuis le 2026-11-29. Avant : toujours legendaire a partir de la bande B (piece_rarity), rarete au danger en bande C (piece_rarity_by_band) ; ces deux cles sont supprimees et refusees au chargement. Ses stats tirees restent x piece_stat_scale (0.85 : stat principale, substats, affixes et bornes affichees ; la base du modele n est pas touchee), sur le poids d armure de SA panoplie (panoplies.json armor_type, ou pieces.<slot>.weight pour les sets mixed) et, pour l arme, sur pieces.weapon.weapon_type ; la force vient du set complet (bonus x3.5 / x5). Chance 0.015 (passe 2 du 2026-09-28).",
+    "_comment": "Pieces de panoplie. UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : 10% par monstre normal, etat compte deux fois, sans plafond : un boss donnait 100%). Chance = base_chance_per_fight x config/rewards.json fight_loot (etoiles x count_factor x lieu, voir formula.fight_drop_chance), plafond 0.95 ; rarete : poids releves par fight_loot.dungeon_rarity dans un palier de donjon qui le declare (formula.rarete, 02/12), aucun cran force. Set uniforme parmi les sets lootables (no_loot/tournament exclus), piece uniforme dans le set. Rang = bande de niveau du monstre le plus haut du combat (_meta.rank_system de panoplies.json). RARETE (Charleston 2026-10-26, revu le 2026-11-29) : la piece tire sa rarete sur la MEME table que l equipement, a toutes les bandes (equipment_drops.rarity_weights_by_tier au palier de niveau du combat). Le bonus d un palier avec un elite ou un boss est desactive depuis le 2026-11-29. Avant : toujours legendaire a partir de la bande B (piece_rarity), rarete au danger en bande C (piece_rarity_by_band) ; ces deux cles sont supprimees et refusees au chargement. Ses stats tirees restent x piece_stat_scale (0.85 : stat principale, substats, affixes et bornes affichees ; la base du modele n est pas touchee), sur le poids d armure de SA panoplie (panoplies.json armor_type, ou pieces.<slot>.weight pour les sets mixed) et, pour l arme, sur pieces.weapon.weapon_type ; la force vient du set complet (bonus x3.5 / x5). Chance 0.015 (passe 2 du 2026-09-28).",
     "base_chance_per_fight": 0.015,
     "piece_stat_scale": 0.85,
     "notes": [
@@ -4611,7 +1654,7 @@
     ]
   },
   "unique_drops": {
-    "_comment": "Objets uniques. UN tirage PAR COMBAT et par joueur dans un POOL GLOBAL (tous les uniques de items/uniques.json, quelle que soit leur source d'origine) depuis le 2026-09-28. Avant : 2% par kill du SEUL monstre source, x tout le drop_mult, plafond 0.95, un unique max PAR MONSTRE ; et ce bloc etait charge mais jamais lu. Chance = base_chance_per_fight x config/rewards.json fight_loot.stars[unique_chance] x fight_loot.dungeon x evenement, plafonnee a max_drop_chance (0.004 depuis le 2026-11-29). Ni presence ni groupe depuis le 2026-11-29. Si le tirage touche : candidats = uniques du pool dont level_req <= niveau du combat (monstre le plus haut, JAMAIS le joueur) ; tirage pondere (poids 1, voir _signature_monsters) ; rang C-SS = bande de niveau du combat (uniques.json _meta.rank_system). Aucun lien au drop : echangeable. BUDGET DE PUISSANCE (2026-09-28) : un unique = stats modestes + effet qui definit un build. Ses stats tirent en stat_rarity (legendaire) x stat_scale (0.80 : stat principale, substats, affixes et bornes affichees), sur son poids d armure (uniques.json armor_weight) ; il reste affiche legendaire. stat_rarity absent = legendaire, stat_scale absent = x1.",
+    "_comment": "Objets uniques. UN tirage PAR COMBAT et par joueur dans un POOL GLOBAL (tous les uniques de items/uniques.json, quelle que soit leur source d'origine) depuis le 2026-09-28. Avant : 2% par kill du SEUL monstre source, x tout le drop_mult, plafond 0.95, un unique max PAR MONSTRE ; et ce bloc etait charge mais jamais lu. Chance = base_chance_per_fight x config/rewards.json fight_loot.stars[unique_chance] x count_factor (config/rewards.json fight_loot.count_factor, nombre de monstres tues, facteur secondaire borne, 2026-12-02) x fight_loot.dungeon x evenement, plafonnee a max_drop_chance (0.004 depuis le 2026-11-29). Ni presence ni groupe depuis le 2026-11-29. max_unique_per_combat = nombre d uniques du COMBAT ENTIER, tous joueurs confondus (2026-12-02, audit D10 : c etait par joueur, un groupe de 6 pouvait en recevoir 6) ; le serveur garde les premiers tires dans le pot commun, ou ils restent (modele Dofus). Si le tirage touche : candidats = uniques du pool dont level_req <= niveau du combat (monstre le plus haut, JAMAIS le joueur) ; tirage pondere (poids 1, voir _signature_monsters) ; rang C-SS = bande de niveau du combat (uniques.json _meta.rank_system). Aucun lien au drop : echangeable. BUDGET DE PUISSANCE (2026-09-28) : un unique = stats modestes + effet qui definit un build. Ses stats tirent en stat_rarity (legendaire) x stat_scale (0.80 : stat principale, substats, affixes et bornes affichees), sur son poids d armure (uniques.json armor_weight) ; il reste affiche legendaire. stat_rarity absent = legendaire, stat_scale absent = x1.",
     "_decision_2026_11_13": "Charleston, a valider : base unique 0.0005 -> 0.01 (x20). Zero unique en prod du 28/09 au 13/11 sur ~1366 combats PvE.",
     "_decision_2026_11_29": "Charleston et TewP : 0.01 -> 0.0005 (0.05 % par combat), « 1000 combats c est coherent ». Le x20 du 13/11 a sur-corrige : avec les multiplicateurs il donnait 1 % en solo a 0 etoile et JUSQU AU PLAFOND DE 25 % en groupe de 6 a 5 etoiles en donjon hard, soit un unique tous les 4 combats. ATTENTION si tu relis le 13/11 : 0.0005 est exactement la valeur qui avait donne ZERO unique en ~1366 combats. La difference, cette fois, c est que le plafond passe de 0.25 a 0.004 : le haut de la courbe est borne, mais le bas ne descend plus a cause d un plafond lointain. Cibles de fight_loot._why pour reference (Casual 1 par mois, Regular 1 par semaine, Hardcore 1 tous les 2 jours) : avec group_size retire du butin rare, 0.0005 les manque d environ 1.5 fois ; 0.0008 les atteindrait. A regarder sur deux semaines de mesure avant de rebouger.",
     "base_chance_per_fight": 0.0005,
@@ -4637,7 +1680,7 @@
     "_removed_2026_09_28": "star_multiplier (courbe deplacee dans config/rewards.json fight_loot.stars.unique_chance), monster_state_multiplier (remplace par le bonus de presence borne), rank_by_danger (le rang vient du niveau), examples, formula : tous charges ou documentes mais jamais lus."
   },
   "rift_drops": {
-    "_comment": "Ressources de faille tirees PAR MONSTRE TUE dans un INTERIEUR de faille (salle avec rift_rank > 0), pour CHAQUE joueur du combat (pas seulement le Chasseur de Failles), comme les materiaux communs (modele Dofus : le commun par monstre). Chance par rang de faille ; seules les familles de faille de config/rewards.json la multiplient (rift_rank, neutre ; rift_level_gap : x0.5 de 6 a 9 niveaux au-dessus de la faille) : ni etoiles, ni etat, ni groupe, ni evenement. Jamais en purification (ecart joueur - faille >= rift_level_gap.purification_from : rien du combat). Lu par server-combat (loot/drop_config_parser.cpp, loot_roller.cpp roll_rift_drops) ; entree invalide = le combat refuse de demarrer.",
+    "_comment": "Ressources de faille tirees PAR MONSTRE TUE dans un INTERIEUR de faille (salle avec rift_rank > 0), pour CHAQUE joueur du combat (pas seulement le Chasseur de Failles), comme les materiaux communs (modele Dofus : le commun par monstre). Chance par rang de faille ; seules les familles de faille de config/rewards.json la multiplient (rift_rank et rift_level_gap, neutres : drop_chance 1.0 a tout ecart depuis le 2026-11-13, purification comprise) : ni etoiles, ni etat, ni groupe, ni evenement. Jamais sur un monstre no_loot (2026-12-02). Lu par server-combat (loot/drop_config_parser.cpp, loot_roller.cpp roll_rift_drops) ; entree invalide = le combat refuse de demarrer.",
     "_why": "Charleston 2026-10-26 : « ajouter les ressources de faille dans les failles, j en ai pas loot ». Les Braises (mat_rift_ember_r<rang>) restent la ressource du Chasseur de Failles (metier de recolte : XP par Braise recueillie, systems/profession_xp.json ; config/rewards.json rift_closing) et ne tombent PAS ici. Tombent ici les materiaux de monstre de faille : Griffe de Faille, Plaque de Faille, Eclat de Fissure (recettes de rang V, coffres de quete et de guilde).",
     "_a_valider": "2026-10-26, a valider par Charleston : chances par monstre ci-dessous. Une faille moyenne = 14 groupes de 8 a 10 monstres (world/rift_events.json) = ~126 monstres : ~5 ressources par joueur au rang I, ~8 au rang V si tous les groupes sont faits ; une petite faille (8 groupes) ~3 a 5.",
     "by_rank": {
@@ -4715,7 +1758,7 @@
         "_note": "A VALIDER (2026-12-01) : cle de la Tour d Asher (contenu 55-65), rang IV (fiche : « Rang de cle IV »). Meme taux que les autres donjons (1 %). Pas de regle de boss : Sevik s enfuit sans butin propre (prompt du 01/12)."
       }
     ],
-    "_comment_boss": "2026-10-28 (proprietaire : la cle tombe aussi DANS le donjon et sur le BOSS). Dans le donjon : les monstres des etages sont au rang du donjon ou au-dessus, la regle rank_drops s y applique deja. Sur le boss : boss_drops = une cle, le monster_id du boss (monsters.json), une chance PAR JOUEUR quand ce boss est tue (LootRoller::roll_dungeon_keys, server-combat). Cette chance REMPLACE la regle par rang pour ce monstre : un boss tue = un seul tirage de cle par joueur, jamais deux. Les monstres a gold_weight 0 (assassins invoques par le Rongeur, mannequin) ne donnent aucune cle. Une regle par boss au plus. Garde : scripts/dungeon_content.py (le monstre est le boss du donjon de la cle, un palier demande la cle).",
+    "_comment_boss": "2026-10-28 (proprietaire : la cle tombe aussi DANS le donjon et sur le BOSS). Dans le donjon : les monstres des etages sont au rang du donjon ou au-dessus, la regle rank_drops s y applique deja. Sur le boss : boss_drops = une cle, le monster_id du boss (monsters.json), une chance PAR JOUEUR quand ce boss est tue (LootRoller::roll_dungeon_keys, server-combat). Cette chance REMPLACE la regle par rang pour ce monstre : un boss tue = un seul tirage de cle par joueur, jamais deux. Les monstres no_loot (entities/monsters.json : assassins invoques par le Rongeur, mannequin) ne donnent aucune cle (2026-12-02 : gold_weight 0 ne veut plus dire que pas d or). Une cle est PERSONNELLE (2026-12-02, contrat C2) : jamais dans le pot commun, un tirage par joueur et par monstre tue, au plus une cle d un meme id par joueur et par combat. Une cle de boss tombe partout ou son boss est tue, Rongeur du monde ouvert compris : c est voulu, c est ainsi qu on obtient la cle (decision du proprietaire, 2026-12-02). Une regle par boss au plus. Garde : scripts/dungeon_content.py (le monstre est le boss du donjon de la cle, un palier demande la cle).",
     "boss_drops": [
       {
         "key_id": "key_rat_den",
@@ -4756,20 +1799,21 @@
     ]
   },
   "_notes": {
-    "balance": "Ces valeurs sont des bases, Ã  ajuster selon les tests",
+    "balance": "Ces valeurs sont des bases, à ajuster selon les tests",
     "caps": {
-      "drop_chance": "Max 95% pour Ã©viter le 100% garanti sauf items spÃ©cifiques",
-      "gold_mult": "Pas de cap mais attention Ã  l'inflation",
-      "rarity_boost": "RETIRE le 2026-11-29 : le champ rarity_boost n a jamais ete lu par server-combat. La rarete d une piece vient UNIQUEMENT de equipment_drops.rarity_weights_by_tier, au palier de niveau du combat."
+      "drop_chance": "Max 95% pour éviter le 100% garanti sauf items spécifiques",
+      "gold_mult": "Pas de cap mais attention à l'inflation",
+      "rarity_boost": "RETIRE le 02/12 (decision Charleston) : aucun cran de rarete force. La rarete vient de equipment_drops.rarity_weights_by_tier, avec les chances de rare / epique / legendaire relevees par config/rewards.json fight_loot.dungeon_rarity (formula.rarete)."
     },
     "anti_exploit": [
-      "Level penalty empÃªche le farm de mobs bas niveau",
-      "Les events ne stack pas",
-      "Certains drops sont limitÃ©s par jour/semaine"
+      "Ecart de niveau (config/rewards.json level_difference, 2026-12-02) : contre le niveau de CHAQUE monstre tue, il reduit l or et le butin PAR MONSTRE d un joueur bien plus haut (monstre gris). Il ne touche ni le butin rare par combat ni l XP du modele 2 (qui a sa propre courbe, combat_xp.level_gap).",
+      "Les invocations de monstres et le mannequin portent no_loot (entities/monsters.json) : rien par monstre, pas de cle.",
+      "Les evenements actifs se MULTIPLIENT entre eux (config/rewards.json multiplier_families.events), sous global_cap.",
+      "Il n existe AUCUN plafond de butin par jour ou par semaine (la note qui l affirmait etait fausse, supprimee le 2026-12-02)."
     ]
   },
   "pet_book_drops": {
-    "_comment": "Grimoires familier (items/pet_books.json). UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : 5% par monstre tue). Chance = base_chance_per_fight x config/rewards.json fight_loot, plafond 0.95. Si drop : rang pondere par le palier de menace le PLUS HAUT des monstres du combat (rank_weights_by_tier), puis un pet_book ALEATOIRE de ce rang. 100% serveur-autoritaire. SS = quasi boss-only.",
+    "_comment": "Grimoires familier (items/pet_books.json). UN tirage PAR COMBAT et par joueur depuis le 2026-09-28 (avant : 5% par monstre tue). Chance = base_chance_per_fight x config/rewards.json fight_loot (etoiles x count_factor x lieu, formula.fight_drop_chance), plafond 0.95. Si drop : rang pondere par le palier de menace le PLUS HAUT des monstres du combat (rank_weights_by_tier, une ligne OBLIGATOIRE par palier de config/rewards.json monster_threat_tier, validee au chargement depuis le 2026-12-02), puis un pet_book ALEATOIRE de ce rang. 100% serveur-autoritaire. SS = quasi boss-only.",
     "base_chance_per_fight": 0.02,
     "rank_weights_by_tier": {
       "fodder": {
@@ -4888,7 +1932,7 @@
   "koro_drops": {
     "base_chance_per_fight": 0.004,
     "rank_weights_by_level_band": {
-      "_comment": "Integer relative weights, each row totals 1000. Conditional on a keystone drop, not on a kill. Initial balancing proposal; higher monster levels improve rare-rank odds without guaranteeing them.",
+      "_comment": "Integer relative weights, each row totals 1000. Conditional on a Koro card drop (the koro_drops roll of the fight), not on a kill (was a copy of keystone_drops, fixed 2026-12-02). Initial balancing proposal; higher monster levels improve rare-rank odds without guaranteeing them.",
       "1-20": {
         "C": 740,
         "B": 190,
@@ -4938,7 +1982,7 @@
       "contract_chest_daily": 0.1,
       "contract_chest_weekly": 0.5
     },
-    "_chance_by_source": "fight : UN tirage par combat PvE et par joueur (le butin rare, comme les grimoires), multiplie par le meme facteur qu'eux : config/rewards.json formula.fight_drop_chance (etoiles et presence elite/boss de fight_loot, donjon, groupe, evenements drop_chance, guilde, faille), plafond 0.95. zone_chest : par coffre de zone ouvert (le groupe present recoit le meme contenu). fissure_invasion : par joueur recompense d'une invasion de Fissure repoussee. rift_chest : par coffre de fermeture d'un interieur de faille. contract_chest_daily / contract_chest_weekly : par coffre de contrats verse. Toutes les sources sont en plus multipliees par config/rewards.json multiplier_families.events emote_scroll_chance des evenements actifs (Nuit des failles x2).",
+    "_chance_by_source": "fight : UN tirage par combat PvE et par joueur (butin rare, comme les grimoires), avec la chance de butin PAR COMBAT de config/rewards.json (formula.fight_drop_chance et fight_loot font autorite : facteurs, plafond 0.95). Corrige le 2026-12-02 (audit du butin T17) : ce texte citait encore la presence elite/boss et le bonus de groupe, retires du butin par combat le 2026-11-29. zone_chest : par coffre de zone ouvert (le groupe present recoit le meme contenu). fissure_invasion : par joueur recompense d'une invasion de Fissure repoussee (invasions desactivees depuis le 2026-10-17, world/fissure_invasions.json). rift_chest : par coffre de fermeture d'un interieur de faille. contract_chest_daily / contract_chest_weekly : par coffre de contrats verse. Toutes les sources sont en plus multipliees par config/rewards.json multiplier_families.events emote_scroll_chance des evenements actifs (Nuit des failles x2).",
     "rarity_by_pack": {
       "reactions": "uncommon",
       "familiars": "uncommon",
@@ -4956,7 +2000,7 @@
       "epic": 1
     },
     "_weight_by_rarity": "Poids de CHAQUE parchemin dans le tirage. Avec 48 peu communs, 16 rares et 8 epiques : un parchemin tombe est peu commun 87 %, rare 11.6 %, epique 1.4 % du temps.",
-    "_sourced_scrolls": "Lot 2 (0.20.27) : une emote a source precise (ui/emotes.json source.kind drop, harvest, recipe, token_shop, event, achievement, pending) SORT de ce tirage : son parchemin porte global_pool:false et ne tombe que de sa source (monster_loot_tables des especes et boss, world/gather_nodes.json secondary avec keep_id, items/profession_recipes.json, systems/arena_token_shop.json). Chances proposees le 2026-10-30, a valider : 0.003 par monstre tue (peu commune de zone), 0.002 (Bois Fletri), 0.004 (monstres de donjon), 0.03 (boss), multipliees comme tout le butin de table (fight_drop_chance, plafond 0.95).",
+    "_sourced_scrolls": "Lot 2 (0.20.27) : une emote a source precise (ui/emotes.json source.kind drop, harvest, recipe, token_shop, event, achievement, pending) SORT de ce tirage : son parchemin porte global_pool:false et ne tombe que de sa source (monster_loot_tables des especes et boss, world/gather_nodes.json secondary avec keep_id, items/profession_recipes.json, systems/arena_token_shop.json). Chances proposees le 2026-10-30, a valider : 0.003 par monstre tue (peu commune de zone), 0.002 (Bois Fletri), 0.004 (monstres de donjon), 0.03 (boss). Dans une table de monstre, elles suivent le butin PAR MONSTRE (config/rewards.json formula.drop_chance : etat du monstre, etoiles, donjon, evenements..., plafond 0.95), pas fight_drop_chance (corrige le 2026-12-02, audit du butin T17). 2026-12-02 (T9) : Masque de bandit et Morsure de Crocmarque ne tombaient que dans le Repaire des Bandits, ou l'on n'entre pas ; ils tombent desormais des hors-la-loi vivants (0.003) et de Gaspard Haute-Meche (0.03).",
     "sell_price_by_rarity": {
       "uncommon": 50,
       "rare": 150,

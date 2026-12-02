@@ -2,7 +2,8 @@
   "_meta": {
     "version": "3.8",
     "last_updated": "2026-07-21",
-    "description": "10 zones legacy (Lv 1-20) + act1_world (open world 10 spawn_areas) + 3 expeditions (Lv 1-10, 11-20, 21-30) hub-based pivot. Acte 1 : betes + humains uniquement. respawn_zone par zone + default_respawn_zone : zone de respawn autoritaire serveur (presence) apres defaite."
+    "description": "10 zones legacy (Lv 1-20) + act1_world (open world 10 spawn_areas) + 3 expeditions (Lv 1-10, 11-20, 21-30) hub-based pivot. Acte 1 : betes + humains uniquement. respawn_zone par zone + default_respawn_zone : zone de respawn autoritaire serveur (presence) apres defaite.",
+    "_loot_tables_removed": "2026-12-02 (audit du butin T10/T11) : le bloc loot_tables (14 tables lt_*) et le champ loot_table de 50 zones sont supprimes. Aucun serveur ne les lisait (le butin d'un monstre vient de items/loot_tables.json monster_loot_tables, celui des coffres de world/zone_chests.json) ; le client ne faisait que les ranger (ZoneManager.loot_tables, get_loot_table sans appelant). Leurs chiffres contredisaient les vrais, et lt_dungeon_lvl20_bandit_den n'existait meme pas."
   },
   "grid": {
     "rows": 2,
@@ -33,7 +34,6 @@
       "_aoi_cell_size_note": "Fenetre d'interet AoI = bloc 3x3 cellules (Chebyshev r=1), donc portee garantie = 768 a 1152 px selon l'alignement dans la cellule. Releve a 768 (defaut 512 = 512-1024) le 2026-09-06 pour couvrir le coin d'ecran a 688 px au dezoom camera min_zoom=1.6 (config/game.json), sinon pop-in aleatoire des joueurs distants entre 512 et 688. LIEN A TENIR : si min_zoom descend a 1.0 (coin a 1102 px) il faut 1024 ; VIEW_DISTANCE client (1200) ne borne rien, seul le zoom compte. COUT : 768 = 2.25x la surface diffusee vs 512 (4x pour 1024) sur le presence mono-thread -> le plafond d'observateurs C1 (audit perf 2026-09-06, ~32 plus proches) devient necessaire avant un gros rassemblement type tournoi.",
       "description_fr": "Village-frontière d'Havreden. Au nord, prairies et bois de bêtes (bas niveau) ; à l'est collines et plaines ; à l'ouest les confins corrompus. Plus on s'éloigne, plus les bêtes sont grosses. Au SUD, la nature cède aux premiers humains hostiles : les hors-la-loi dans les bois, puis le culte de la Tour, jusqu'aux approches fissurées d'Asher. Au-delà de la Tour, le monde se brise : les Terres de la Faille descendent jusqu'au Cœur, corruption totale (Niv. 51-100).",
       "description_en": "Havreden frontier village. North: meadows and beast-woods (low level); east: hills and plains; west: corrupted reaches. The farther out, the bigger the beasts. To the SOUTH, the wilds give way to the first hostile humans: outlaws in the woods, then the Tower cult, up to Asher's riven approaches. Beyond the Tower the world breaks: the Riven Lands descend to the Heart, total corruption (lv51-100).",
-      "loot_table": "lt_havreden_lisiere",
       "spawn_config": {
         "max_active_monsters": 1708,
         "max_packs": 200,
@@ -1771,7 +1771,6 @@
       "description_fr": "Expédition d'entraînement pour les débutants. Faune et insectes des plaines.",
       "description_en": "Training expedition for beginners. Plains wildlife and insects.",
       "is_expedition": true,
-      "loot_table": "lt_expedition_lv_01_10",
       "spawn_config": {
         "max_active_monsters": 50,
         "max_packs": 10,
@@ -1854,7 +1853,6 @@
       "description_fr": "Expédition pour aventuriers experimentes. Bandits, bêtes feroces et mercenaires.",
       "description_en": "Expedition for experienced adventurers. Bandits, fierce beasts and mercenaries.",
       "is_expedition": true,
-      "loot_table": "lt_expedition_lv_11_20",
       "spawn_config": {
         "max_active_monsters": 50,
         "max_packs": 10,
@@ -1930,7 +1928,6 @@
       "description_fr": "Expédition pour aventuriers chevronnes. Zélotes, fanatiques et inquisiteurs au service de la Tour.",
       "description_en": "Expedition for veteran adventurers. Zealots, fanatics and inquisitors serving the Tower.",
       "is_expedition": true,
-      "loot_table": "lt_expedition_lv_21_30",
       "_note": "MVP placeholder: les mobs sont actuellement base_level 17-20 (pas de mob lv 21+ en DB). A retravailler quand le scaling serveur ou des nouveaux mobs lv 21-30 seront ajoutes.",
       "spawn_config": {
         "max_active_monsters": 50,
@@ -2126,7 +2123,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_lvl20_bandit_den",
       "_comment": "Open persistent dungeon (V1 Dofus-style). No free monster spawn — combats are spawned on demand via DUNGEON_SELECT_GROUP per player's character_dungeon_progress.current_floor. Multiple players coexist via PlayerSync.",
-      "loot_table": "lt_dungeon_lvl20_bandit_den",
       "_mobs_note": "Aucun monstre libre : les combats sont crees a la demande (DUNGEON_SELECT_GROUP). Liste vide = zone sans monstre voulue, presence ne lance plus d avertissement au demarrage (stabilisation 2026-10-20).",
       "mobs": [],
       "spawn_config": {
@@ -2150,7 +2146,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 1,
       "_comment": "Etage 1 du Repaire des Rats. Donjon-zone OUVERT instancie : les packs sont spawnes par presence via spawn_areas, comme en overworld. Le sol jouable est un LOSANGE isometrique, pas le rectangle de la map : les bounds tiennent dedans, sinon les monstres spawnent dans les murs.",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2187,7 +2182,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 2,
       "_comment": "Etage 2 du Repaire des Rats. Donjon-zone OUVERT instancie : les packs sont spawnes par presence via spawn_areas, comme en overworld. Le sol jouable est un LOSANGE isometrique, pas le rectangle de la map : les bounds tiennent dedans, sinon les monstres spawnent dans les murs.",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2224,7 +2218,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 3,
       "_comment": "Etage 3 du Repaire des Rats. Donjon-zone OUVERT instancie : les packs sont spawnes par presence via spawn_areas, comme en overworld. Le sol jouable est un LOSANGE isometrique, pas le rectangle de la map : les bounds tiennent dedans, sinon les monstres spawnent dans les murs.",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2261,7 +2254,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 4,
       "_comment": "Etage 4 du Repaire des Rats. Donjon-zone OUVERT instancie : les packs sont spawnes par presence via spawn_areas, comme en overworld. Le sol jouable est un LOSANGE isometrique, pas le rectangle de la map : les bounds tiennent dedans, sinon les monstres spawnent dans les murs.",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2298,7 +2290,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 5,
       "_comment": "Etage 5 du Repaire des Rats. Donjon-zone OUVERT instancie : les packs sont spawnes par presence via spawn_areas, comme en overworld. Le sol jouable est un LOSANGE isometrique, pas le rectangle de la map : les bounds tiennent dedans, sinon les monstres spawnent dans les murs.",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2335,7 +2326,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 1,
       "_comment": "Etage 1 des Egouts, palier fissure_2 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_2 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2372,7 +2362,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 2,
       "_comment": "Etage 2 des Egouts, palier fissure_2 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_2 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2409,7 +2398,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 3,
       "_comment": "Etage 3 des Egouts, palier fissure_2 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_2 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2446,7 +2434,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 4,
       "_comment": "Etage 4 des Egouts, palier fissure_2 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_2 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2483,7 +2470,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 5,
       "_comment": "Etage 5 des Egouts, palier fissure_2 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_2 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2520,7 +2506,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 1,
       "_comment": "Etage 1 des Egouts, palier fissure_3 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_3 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2557,7 +2542,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 2,
       "_comment": "Etage 2 des Egouts, palier fissure_3 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_3 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2594,7 +2578,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 3,
       "_comment": "Etage 3 des Egouts, palier fissure_3 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_3 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2631,7 +2614,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 4,
       "_comment": "Etage 4 des Egouts, palier fissure_3 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_3 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -2668,7 +2650,6 @@
       "dungeon_id": "dungeon_rat_den",
       "floor": 5,
       "_comment": "Etage 5 des Egouts, palier fissure_3 (2026-10-29) : meme carte, meme contour et memes groupes que fissure_1 ; le palier vient de dungeons.json difficulties.fissure_3 (niveaux, etoiles, competences).",
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -248,
@@ -3737,7 +3718,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 1,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -3765,7 +3745,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f2_fissure_1",
@@ -3781,7 +3761,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 2,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -3809,7 +3788,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f3_fissure_1",
@@ -3825,7 +3804,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 3,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -3853,7 +3831,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f4_fissure_1",
@@ -3869,7 +3847,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 4,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -3897,7 +3874,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f5_fissure_1",
@@ -3913,7 +3890,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 5,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -456,
@@ -3941,7 +3917,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f1_fissure_2",
@@ -3957,7 +3933,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 1,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -3985,7 +3960,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f2_fissure_2",
@@ -4001,7 +3976,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 2,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4029,7 +4003,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f3_fissure_2",
@@ -4045,7 +4019,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 3,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4073,7 +4046,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f4_fissure_2",
@@ -4089,7 +4062,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 4,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4117,7 +4089,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f5_fissure_2",
@@ -4133,7 +4105,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 5,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -456,
@@ -4161,7 +4132,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f1_fissure_3",
@@ -4177,7 +4148,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 1,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4205,7 +4175,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f2_fissure_3",
@@ -4221,7 +4191,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 2,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4249,7 +4218,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f3_fissure_3",
@@ -4265,7 +4234,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 3,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4293,7 +4261,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f4_fissure_3",
@@ -4309,7 +4277,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 4,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -397,
@@ -4337,7 +4304,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_f5_fissure_3",
@@ -4353,7 +4320,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_wolf_den",
       "floor": 5,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -456,
@@ -4381,7 +4347,7 @@
         ]
       ],
       "combat_backdrop": "wolf_den_cave",
-      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028). loot_table provisoire (voir rapport acte II lot 1)."
+      "_comment_spawns": "Pas de spawn_areas : groupes de dungeons.json (dungeon_wolf_den, fixed_groups). area_limit = contour RoomBounds du .tscn (decor wolf_den 20261028)."
     },
     {
       "id": "dungeon_wolf_den_fissure_room",
@@ -4443,7 +4409,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 1,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -4547,7 +4512,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 2,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -4651,7 +4615,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 3,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -4755,7 +4718,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 4,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -374,
@@ -4863,7 +4825,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 5,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -4971,7 +4932,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 1,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5075,7 +5035,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 2,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5179,7 +5138,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 3,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5283,7 +5241,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 4,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -374,
@@ -5391,7 +5348,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 5,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5499,7 +5455,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 1,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5603,7 +5558,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 2,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5707,7 +5661,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 3,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -5811,7 +5764,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 4,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -374,
@@ -5919,7 +5871,6 @@
       "type": "dungeon_open",
       "dungeon_id": "dungeon_bois_fletri",
       "floor": 5,
-      "loot_table": "lt_havreden_lisiere",
       "area_limit": [
         [
           -382,
@@ -9935,254 +9886,6 @@
       "combat_backdrop": "tower_floor_100",
       "mobs": [],
       "_comment": "Salle d apres le boss de la Tour d Asher (C13 : zone distincte), sans monstres, partagee. PAS de dungeon_id. Edric (npc_asher_edric) y attend qu on lui parle ; sortie par npc_asher_tower_exit (service dungeon_exit). Contour = celui de la salle 5 (meme fond). Textes provisoires."
-    }
-  ],
-  "loot_tables": [
-    {
-      "id": "lt_zone_01",
-      "level": [
-        1,
-        3
-      ],
-      "gold": [
-        1,
-        6
-      ],
-      "equipment_chance": 22,
-      "koro_pool": "koro_pool_t1",
-      "koro_chance": 5
-    },
-    {
-      "id": "lt_zone_02",
-      "level": [
-        3,
-        5
-      ],
-      "gold": [
-        3,
-        10
-      ],
-      "equipment_chance": 22,
-      "koro_pool": "koro_pool_t1",
-      "koro_chance": 3,
-      "materials": [
-        "mat_boar_hide"
-      ]
-    },
-    {
-      "id": "lt_zone_03",
-      "level": [
-        5,
-        7
-      ],
-      "gold": [
-        6,
-        16
-      ],
-      "equipment_chance": 24,
-      "koro_pool": "koro_pool_t1",
-      "koro_chance": 4,
-      "materials": [
-        "mat_wolf_pelt"
-      ]
-    },
-    {
-      "id": "lt_zone_04",
-      "level": [
-        7,
-        9
-      ],
-      "gold": [
-        10,
-        24
-      ],
-      "equipment_chance": 27,
-      "koro_pool": "koro_pool_t2",
-      "koro_chance": 6,
-      "materials": [
-        "mat_outlaw_badge"
-      ]
-    },
-    {
-      "id": "lt_zone_05",
-      "level": [
-        9,
-        11
-      ],
-      "gold": [
-        14,
-        30
-      ],
-      "equipment_chance": 27,
-      "koro_pool": "koro_pool_t2",
-      "koro_chance": 6,
-      "materials": [
-        "mat_alpha_fang"
-      ]
-    },
-    {
-      "id": "lt_zone_06",
-      "level": [
-        11,
-        13
-      ],
-      "gold": [
-        18,
-        36
-      ],
-      "equipment_chance": 28,
-      "koro_pool": "koro_pool_t2",
-      "koro_chance": 7,
-      "materials": [
-        "mat_hornet_stinger"
-      ]
-    },
-    {
-      "id": "lt_zone_07",
-      "level": [
-        13,
-        15
-      ],
-      "gold": [
-        22,
-        42
-      ],
-      "equipment_chance": 28,
-      "koro_pool": "koro_pool_t3",
-      "koro_chance": 7,
-      "materials": [
-        "mat_mercenary_coin"
-      ]
-    },
-    {
-      "id": "lt_zone_08",
-      "level": [
-        15,
-        17
-      ],
-      "gold": [
-        26,
-        50
-      ],
-      "equipment_chance": 30,
-      "koro_pool": "koro_pool_t3",
-      "koro_chance": 8,
-      "materials": [
-        "mat_tower_sigil"
-      ]
-    },
-    {
-      "id": "lt_zone_09",
-      "level": [
-        17,
-        19
-      ],
-      "gold": [
-        30,
-        60
-      ],
-      "equipment_chance": 28,
-      "koro_pool": "koro_pool_t4",
-      "koro_chance": 10,
-      "materials": [
-        "mat_zealot_robe"
-      ]
-    },
-    {
-      "id": "lt_zone_10",
-      "level": [
-        19,
-        20
-      ],
-      "gold": [
-        40,
-        80
-      ],
-      "equipment_chance": 28,
-      "koro_pool": "koro_pool_t4",
-      "koro_chance": 12,
-      "materials": [
-        "mat_fanatic_focus"
-      ]
-    },
-    {
-      "id": "lt_expedition_lv_01_10",
-      "level": [
-        1,
-        10
-      ],
-      "gold": [
-        2,
-        20
-      ],
-      "equipment_chance": 24,
-      "koro_pool": "koro_pool_t1",
-      "koro_chance": 6,
-      "materials": [
-        "mat_rat_tail",
-        "mat_boar_hide",
-        "mat_wolf_pelt"
-      ]
-    },
-    {
-      "id": "lt_expedition_lv_11_20",
-      "level": [
-        11,
-        20
-      ],
-      "gold": [
-        12,
-        50
-      ],
-      "equipment_chance": 28,
-      "koro_pool": "koro_pool_t2",
-      "koro_chance": 8,
-      "materials": [
-        "mat_alpha_fang",
-        "mat_hornet_stinger",
-        "mat_outlaw_badge",
-        "mat_mercenary_coin"
-      ]
-    },
-    {
-      "id": "lt_expedition_lv_21_30",
-      "level": [
-        21,
-        30
-      ],
-      "gold": [
-        30,
-        90
-      ],
-      "equipment_chance": 30,
-      "koro_pool": "koro_pool_t4",
-      "koro_chance": 10,
-      "materials": [
-        "mat_zealot_robe",
-        "mat_tower_sigil",
-        "mat_fanatic_focus"
-      ]
-    },
-    {
-      "id": "lt_havreden_lisiere",
-      "level": [
-        1,
-        20
-      ],
-      "gold": [
-        5,
-        50
-      ],
-      "equipment_chance": 30,
-      "koro_pool": "koro_pool_t1",
-      "koro_chance": 10,
-      "materials": [
-        "mat_rat_tail",
-        "mat_boar_hide",
-        "mat_wolf_pelt",
-        "mat_alpha_fang",
-        "mat_hornet_stinger"
-      ]
     }
   ],
   "koro_pools": [

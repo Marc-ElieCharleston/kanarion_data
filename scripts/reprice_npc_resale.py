@@ -1,6 +1,7 @@
 """Cuit les prix de revente PNJ (systems/npc_resale.json) dans le sell_price de chaque objet.
 
-Materiaux (selon le niveau du monstre le plus bas qui les lache), pierres de forge,
+Materiaux (selon le niveau du monstre le plus bas qui les lache ; une entree a min_level
+compte pour max(base_level, min_level), voir systems/npc_resale.json materials), pierres de forge,
 potions / nourriture / gemmes de boutique, livres de familier, empreintes, stigmates.
 L equipement n est PAS cuit : le serveur le calcule a la vente (bloc `equipment`).
 Garde le formatage des fichiers. A relancer apres ajout de monstres ou de materiaux.
@@ -56,8 +57,13 @@ def material_levels(db):
     mons = load(db, 'entities/monsters.json')['monsters']
     lv = collections.defaultdict(list)
     for m in mons:
-        for d in tables[loot_table_of(m, tables)]:
-            lv[d['item_id']].append(m['base_level'])
+        t = tables[loot_table_of(m, tables)]
+        if isinstance(t, str):  # alias C4 (2026-12-02) : nom d'une autre table, un niveau
+            t = tables[t]
+        for d in t:
+            # Bornes de niveau C4 (2026-12-02) : une entree min_level ne tombe qu'a partir de ce
+            # niveau du monstre, quel que soit son base_level (paliers T6 de l'audit du butin).
+            lv[d['item_id']].append(max(m['base_level'], d.get('min_level', 1)))
     return lv, {m['id']: m['base_level'] for m in mons}
 
 

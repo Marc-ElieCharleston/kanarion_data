@@ -14,7 +14,11 @@ Contrôles (code, gravite par defaut) :
              fermes (stat_archetype, ai_role, species, stage, threat_tier, rarity,
              roster_status) -- plus aucun x1.0 ni « brute » par defaut
   B02 ERROR  butin : tout monstre actif a une table (loot_table_id, sinon id sans
-             mob_/boss_ : meme regle que loot_roller.cpp resolve_table_key)
+             mob_/boss_ : meme regle que loot_roller.cpp resolve_table_key) ; format C4
+             (audit du butin 2026-12-02) : liste, ou chaine = alias d'UN niveau vers une
+             liste ; cles strictes item_id, chance, min, max, min_level, max_level,
+             guaranteed, _* ; chance dans ]0, 1], >= 1 seulement avec guaranteed: true ;
+             min <= max ; 1 <= min_level <= max_level <= 100
   B03 ERROR  capture : famille connue, un archetype par role autorise, espece de
              monstre capturable, signature identique, growth_tier connu
   B04 WARN   capture : drop_chance == capture_rate_by_rarity[growth_tier], sauf
@@ -254,9 +258,37 @@ def check_loot(r, ctx):
         elif m.get("roster_status") == "active":
             r.add("B02", f"{mid} : aucune table de butin (ajouter '{mid.split('_', 1)[-1]}' dans "
                          "items/loot_tables.json monster_loot_tables, une liste vide est permise)")
+    allowed = {"item_id", "chance", "min", "max", "min_level", "max_level", "guaranteed"}
     for k, v in tables.items():
+        if isinstance(v, str):
+            # Alias C4 (2026-12-02) : nom d'une autre table, un seul niveau.
+            if not isinstance(tables.get(v), list):
+                r.add("B02", f"monster_loot_tables['{k}'] : alias vers '{v}', qui n'est pas une table (liste)")
+            continue
         if not isinstance(v, list):
-            r.add("B02", f"monster_loot_tables['{k}'] n'est pas une liste")
+            r.add("B02", f"monster_loot_tables['{k}'] n'est ni une liste ni un alias")
+            continue
+        for i, e in enumerate(v):
+            w = f"monster_loot_tables['{k}'][{i}]"
+            if not isinstance(e, dict):
+                r.add("B02", f"{w} n'est pas un objet")
+                continue
+            extra = sorted(x for x in e if x not in allowed and not x.startswith("_"))
+            if extra:
+                r.add("B02", f"{w} : cles inconnues {extra}")
+            c = e.get("chance")
+            if not isinstance(c, (int, float)) or isinstance(c, bool) or not 0 < c <= 1:
+                r.add("B02", f"{w} : chance {c!r} hors de ]0, 1]")
+            elif c >= 1 and e.get("guaranteed") is not True:
+                r.add("B02", f"{w} : chance 1 sans \"guaranteed\": true")
+            if "guaranteed" in e and e["guaranteed"] is not True:
+                r.add("B02", f"{w} : guaranteed vaut true ou n'est pas ecrit")
+            lo_q, hi_q = e.get("min", 1), e.get("max", 1)
+            if not all(isinstance(x, int) and not isinstance(x, bool) and x >= 1 for x in (lo_q, hi_q)) or lo_q > hi_q:
+                r.add("B02", f"{w} : quantite min={lo_q} max={hi_q}")
+            lo, hi = e.get("min_level", 1), e.get("max_level", 100)
+            if not all(isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= 100 for x in (lo, hi)) or lo > hi:
+                r.add("B02", f"{w} : bornes de niveau [{lo}, {hi}]")
     unused = sorted(k for k in tables if k not in used)
     if unused:
         r.note("B02", f"{len(unused)} table(s) sans monstre : {', '.join(unused)}")
