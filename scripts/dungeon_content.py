@@ -694,6 +694,13 @@ def validate_boss_previews(root, dungeons):
                     errors.append(f'boss_previews.json {kind}.{pid}: {lang} missing')
                 elif t[lang].count('{') != t[lang].count('}') or t[lang].count('[[') != t[lang].count(']]'):
                     errors.append(f'boss_previews.json {kind}.{pid}.{lang}: unbalanced {{ }} or [[ ]]')
+                elif re.search(r'\w\(s\)', t[lang]):
+                    errors.append(f'boss_previews.json {kind}.{pid}.{lang}: « (s) » interdit, accorder avec '
+                                  f'{{valeur|pl:singulier:pluriel}}')
+                else:
+                    for f in re.findall(r'\|pl:[^|}]*', t[lang]):
+                        if len(f[4:].split(':')) != 2 or not all(f[4:].split(':')):
+                            errors.append(f'boss_previews.json {kind}.{pid}.{lang}: {f} attend pl:singulier:pluriel')
 
     def skill_has(sid):
         base = re.sub(r'_[0-9]+$', '', sid)

@@ -3,8 +3,8 @@
     "version": "1.0",
     "last_updated": "2026-12-02",
     "description": "Encart « Le boss » de la fenetre d entree de donjon (0.23.39, decision Charleston du 02/12). Ce fichier ne porte QUE des gabarits de phrases (FR et EN) : aucune valeur. Le service dungeon (services/dungeon/src/dungeon/boss_preview.cpp) remplit chaque gabarit au palier choisi et envoie les phrases finies dans DungeonEntryStatusResponse (0x0B2B, DungeonTierStatus.boss_lines) ; le client les affiche telles quelles (regle R2, aucun recalcul). Nom en gras = name_fr / name_en de la mecanique (entities/boss_mechanics.json) ou du sort (skills/monster_skills.json).",
-    "lignes": "Pour chaque donjon de world/dungeons.json et chaque palier : (1) les mecaniques de boss.mechanic_id(s) a l echelle difficulties.<palier>.mechanic_scale, (2) les sorts du kit du boss (entities/monsters.json skills), un sort remplace par un sort de palier (replaces) affichant le sort de palier a sa place, (3) les autres sorts de palier du boss (difficulties.<palier>.extra_skills.<boss>). Seuls les ids presents ICI s affichent ; un sort numerote (_1, _2, _3) utilise le gabarit de son id sans le numero. Asher et le Lac Gele n auront qu a ajouter leurs gabarits.",
-    "gabarits": "{cle} = valeur au palier : parametre de la mecanique a l echelle du palier, ou chemin dans le sort (scaling_percent, cooldown, cast_time, effects.0.duration, summon.count...). Filtres : |pct (x100), |dur (secondes en « 8 s » ou « 2 min 30 s »), |abs, |nz (vide si 0), |digits (chiffres d un code, ex. circle3 -> 3). {a~b} = « a » ou « a a b » (« a to b »). {a*b} = produit. {status:X} = nom du statut (stats/status_effects.json) dont l id est la valeur au chemin X, ou X lui-meme. {monster:X} = nom du monstre. [[ ... ]] = morceau omis quand une de ses valeurs est vide (enrage absent, decalage de niveau nul). Les nombres sont ecrits a la francaise en FR (2,5) et a l anglaise en EN (2.5).",
+    "lignes": "Pour chaque donjon de world/dungeons.json et chaque palier : (1) les mecaniques de boss.mechanic_id(s) a l echelle difficulties.<palier>.mechanic_scale, (2) les sorts du kit du boss (entities/monsters.json skills), un sort remplace par un sort de palier (replaces) affichant le sort de palier a sa place, (3) les autres sorts de palier du boss (difficulties.<palier>.extra_skills.<boss>). Seuls les ids presents ICI s affichent ; un sort numerote (_1, _2, _3) utilise le gabarit de son id sans le numero. Le Lac Gele n aura qu a ajouter ses gabarits (Asher : marionnettiste_sevik, 0.23.39 ; ni le lien des protecteurs ni le duo des faucons ne sont decrits, on les decouvre en jouant).",
+    "gabarits": "{cle} = valeur au palier : parametre de la mecanique a l echelle du palier, ou chemin dans le sort (scaling_percent, cooldown, cast_time, effects.0.duration, summon.count...). Filtres : |pl:singulier:pluriel (le nombre suivi du mot accorde : « 1 bombe », « 3 bombes » ; FR singulier sous 2, EN singulier pour 1 ; toute unite comptee passe par lui, jamais de « bombe(s) »), |pct (x100), |dur (secondes en « 8 s » ou « 2 min 30 s »), |abs, |nz (vide si 0), |digits (chiffres d un code, ex. circle3 -> 3). {a~b} = « a » ou « a a b » (« a to b »). {a*b} = produit. {status:X} = nom du statut (stats/status_effects.json) dont l id est la valeur au chemin X, ou X lui-meme. {monster:X} = nom du monstre. [[ ... ]] = morceau omis quand une de ses valeurs est vide (enrage absent, decalage de niveau nul). Les nombres sont ecrits a la francaise en FR (2,5) et a l anglaise en EN (2.5).",
     "a_valider": "Textes proposes le 02/12, a relire par Charleston."
   },
   "mechanics": {
@@ -16,9 +16,13 @@
       "text_fr": "zones annoncées sur ton camp ({zones_min~zones_max} à la fois), {warning_seconds} s avant l’embrasement : {hit_hp_fraction|pct} % des PV d’un personnage de son niveau, réduits par ta défense. Une salve toutes les {interval_seconds} s[[ ; après {enrage_after_seconds|dur} de combat, toutes les {interval_seconds*enrage_interval_multiplier} s]].",
       "text_en": "zones marked on your side ({zones_min~zones_max} at a time), {warning_seconds} s before they blaze: {hit_hp_fraction|pct}% of the HP of a character of its level, reduced by your defence. One volley every {interval_seconds} s[[; after {enrage_after_seconds|dur} of combat, every {interval_seconds*enrage_interval_multiplier} s]]."
     },
+    "marionnettiste_sevik": {
+      "text_fr": "retranché dans un coin du fond de son camp, il ne marche pas. Toutes les {scramble_interval_seconds} s, après {scramble_cast_seconds} s d’incantation, il mélange le plateau : presque tous les combattants sont déplacés sur des cases tirées au hasard. Toute unité qui s’approche à une case de lui est repoussée de {wave_push_cells|pl:case:cases}[[ et subit {status:stun} ({wave_stun_seconds|nz} s)]], au plus toutes les {wave_cooldown_seconds} s. Dès que {teleport_trigger_adjacent|pl:ennemi est:ennemis sont} à son contact, il se téléporte dans l’autre coin (recharge {teleport_cooldown_seconds} s).[[ Toutes les {confusion_interval_seconds} s, {confusion_targets|nz|pl:personnage subit:personnages subissent} {status:confusion_status} ({confusion_seconds} s) : leurs sorts offensifs à cible unique partent sur un allié.]]",
+      "text_en": "entrenched in a back corner of his side, he does not walk. Every {scramble_interval_seconds} s, after a {scramble_cast_seconds} s cast, he scrambles the board: almost every fighter is moved to random cells. Any unit that comes next to him is pushed back {wave_push_cells|pl:cell:cells}[[ and suffers {status:stun} ({wave_stun_seconds|nz} s)]], at most every {wave_cooldown_seconds} s. As soon as {teleport_trigger_adjacent|pl:enemy is:enemies are} in contact with him, he teleports to the other corner (cooldown {teleport_cooldown_seconds} s).[[ Every {confusion_interval_seconds} s, {confusion_targets|nz|pl:character suffers:characters suffer} {status:confusion_status} ({confusion_seconds} s): their single-target offensive spells hit an ally instead.]]"
+    },
     "pluie_de_poudre_gaspard": {
-      "text_fr": "lance {bombs_per_throw} bombe(s) sur ton camp toutes les {interval_seconds} s. Chacune explose au bout de {fuse_seconds} s dans un rayon de {blast_shape|digits} cases : {hit_hp_fraction|pct} % des PV d’un personnage de son niveau, boucliers brisés, et {status:stun} ({stun_seconds} s) pour tous ceux qui sont pris, bandits compris. Un coup de pied l’envoie vers sa bande ; détruite, elle n’explose pas.",
-      "text_en": "throws {bombs_per_throw} bomb(s) on your side every {interval_seconds} s. Each one goes off after {fuse_seconds} s within {blast_shape|digits} cells: {hit_hp_fraction|pct}% of the HP of a character of its level, shields broken, and {status:stun} ({stun_seconds} s) for everyone caught, bandits included. Kick it towards his gang; destroyed, it does not go off."
+      "text_fr": "lance {bombs_per_throw|pl:bombe:bombes} sur ton camp toutes les {interval_seconds} s. Chacune explose au bout de {fuse_seconds} s dans un rayon de {blast_shape|digits|pl:case:cases} : {hit_hp_fraction|pct} % des PV d’un personnage de son niveau, boucliers brisés, et {status:stun} ({stun_seconds} s) pour tous ceux qui sont pris, bandits compris. Un coup de pied l’envoie vers sa bande ; détruite, elle n’explose pas.",
+      "text_en": "throws {bombs_per_throw|pl:bomb:bombs} on your side every {interval_seconds} s. Each one goes off after {fuse_seconds} s within {blast_shape|digits|pl:cell:cells}: {hit_hp_fraction|pct}% of the HP of a character of its level, shields broken, and {status:stun} ({stun_seconds} s) for everyone caught, bandits included. Kick it towards his gang; destroyed, it does not go off."
     }
   },
   "skills": {
@@ -31,36 +35,36 @@
       "text_en": "shields his whole gang for {effects.0.pct}% of their max HP for {effects.0.duration} s. Cooldown {cooldown|dur}."
     },
     "skill_mob_rongeur_summon_assassins": {
-      "text_fr": "appelle {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz} niveaux en dessous)]] qui bondissent sur le fond de ton groupe. Recharge {cooldown|dur}.",
-      "text_en": "calls {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz} levels lower)]] that leap at the back of your group. Cooldown {cooldown|dur}."
+      "text_fr": "appelle {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz|pl:niveau:niveaux} en dessous)]] qui bondissent sur le fond de ton groupe. Recharge {cooldown|dur}.",
+      "text_en": "calls {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz|pl:level:levels} lower)]] that leap at the back of your group. Cooldown {cooldown|dur}."
     },
     "skill_mob_rongeur_deferlante": {
       "text_fr": "vague sur toute une rangée : {scaling_percent} % de son attaque en dégâts magiques et {status:effects.0.stat} ({effects.0.duration} s). Incantation {cast_time} s, recharge {cooldown|dur}.",
       "text_en": "wave along a whole row: {scaling_percent}% of its attack as magic damage and {status:effects.0.stat} ({effects.0.duration} s). Cast {cast_time} s, cooldown {cooldown|dur}."
     },
     "skill_mob_alpha_wolf_call_pack": {
-      "text_fr": "appelle {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz} niveaux en dessous)]] à ses côtés. Recharge {cooldown|dur}.",
-      "text_en": "calls {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz} levels lower)]] to its side. Cooldown {cooldown|dur}."
+      "text_fr": "appelle {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz|pl:niveau:niveaux} en dessous)]] à ses côtés. Recharge {cooldown|dur}.",
+      "text_en": "calls {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz|pl:level:levels} lower)]] to its side. Cooldown {cooldown|dur}."
     },
     "skill_mob_assassin_saut_ombre": {
-      "text_fr": "bondit sur une cible jusqu’à {range} cases : {scaling_percent} % de son attaque et {status:effects.0.stat} ({effects.0.stacks_to_apply} charges, {effects.0.duration} s). Recharge {cooldown|dur}.",
-      "text_en": "leaps at a target up to {range} cells away: {scaling_percent}% of its attack and {status:effects.0.stat} ({effects.0.stacks_to_apply} stacks, {effects.0.duration} s). Cooldown {cooldown|dur}."
+      "text_fr": "bondit sur une cible jusqu’à {range|pl:case:cases} : {scaling_percent} % de son attaque et {status:effects.0.stat} ({effects.0.stacks_to_apply|pl:charge:charges}, {effects.0.duration} s). Recharge {cooldown|dur}.",
+      "text_en": "leaps at a target up to {range|pl:cell:cells} away: {scaling_percent}% of its attack and {status:effects.0.stat} ({effects.0.stacks_to_apply|pl:stack:stacks}, {effects.0.duration} s). Cooldown {cooldown|dur}."
     },
     "skill_mob_assassin_death_mark": {
-      "text_fr": "incante {cast_time} s puis frappe à {scaling_percent} % de son attaque et applique {status:effects.0.stat} ({effects.0.stacks_to_apply} charges, {effects.0.duration} s). Recharge {cooldown|dur}.",
-      "text_en": "casts for {cast_time} s, then strikes for {scaling_percent}% of its attack and applies {status:effects.0.stat} ({effects.0.stacks_to_apply} stacks, {effects.0.duration} s). Cooldown {cooldown|dur}."
+      "text_fr": "incante {cast_time} s puis frappe à {scaling_percent} % de son attaque et applique {status:effects.0.stat} ({effects.0.stacks_to_apply|pl:charge:charges}, {effects.0.duration} s). Recharge {cooldown|dur}.",
+      "text_en": "casts for {cast_time} s, then strikes for {scaling_percent}% of its attack and applies {status:effects.0.stat} ({effects.0.stacks_to_apply|pl:stack:stacks}, {effects.0.duration} s). Cooldown {cooldown|dur}."
     },
     "skill_mob_dread_howl": {
-      "text_fr": "{scaling_percent} % de son attaque en dégâts magiques et {status:effects.0.stat} ({effects.0.stacks_to_apply} charges, {effects.0.duration} s) sur sa cible. Recharge {cooldown|dur}.",
-      "text_en": "{scaling_percent}% of its attack as magic damage and {status:effects.0.stat} ({effects.0.stacks_to_apply} stacks, {effects.0.duration} s) on its target. Cooldown {cooldown|dur}."
+      "text_fr": "{scaling_percent} % de son attaque en dégâts magiques et {status:effects.0.stat} ({effects.0.stacks_to_apply|pl:charge:charges}, {effects.0.duration} s) sur sa cible. Recharge {cooldown|dur}.",
+      "text_en": "{scaling_percent}% of its attack as magic damage and {status:effects.0.stat} ({effects.0.stacks_to_apply|pl:stack:stacks}, {effects.0.duration} s) on its target. Cooldown {cooldown|dur}."
     },
     "skill_mob_assassin_ambush": {
       "text_fr": "frappe par surprise à {scaling_percent} % de son attaque. Incantation {cast_time} s, recharge {cooldown|dur}.",
       "text_en": "strikes by surprise for {scaling_percent}% of its attack. Cast {cast_time} s, cooldown {cooldown|dur}."
     },
     "skill_mob_gardien_appel_racines": {
-      "text_fr": "appelle {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz} niveaux en dessous)]] autour de lui. Recharge {cooldown|dur}.",
-      "text_en": "calls {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz} levels lower)]] around itself. Cooldown {cooldown|dur}."
+      "text_fr": "appelle {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz|pl:niveau:niveaux} en dessous)]] autour de lui. Recharge {cooldown|dur}.",
+      "text_en": "calls {summon.count} × {monster:summon.monster_id}[[ ({summon.level_offset|abs|nz|pl:level:levels} lower)]] around itself. Cooldown {cooldown|dur}."
     },
     "skill_mob_rift_bloom": {
       "text_fr": "zone de 5 × 5 cases : {scaling_percent} % de son attaque en dégâts magiques et {status:effects.0.stat} ({effects.0.duration} s) ; il gagne {status:effects.1.stat} ({effects.1.duration} s). Incantation {cast_time} s, recharge {cooldown|dur}.",
