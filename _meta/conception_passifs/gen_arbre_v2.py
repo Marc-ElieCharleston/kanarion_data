@@ -18,6 +18,35 @@ MAG ou un peu d'ATK au debut ») :
   - UNIQUEMENT des stats et des mecaniques deja branchees cote combat (passive_tree_mechanics.hpp) :
     les noeuds dont la mecanique V2 n'existe pas encore sont remplaces par des stats, gardent leur id
     (et leur icone), et portent `to_validate` + `v2_planned` (la mecanique prevue, pour plus tard).
+
+Refonte defensive 2026-12-01 (decision Charleston) : « augmenter la tankiness » plutot que baisser
+tous les degats du jeu, dont des joueurs installes ont l'habitude. Ses deux ancrages, « 2 armure et
+RM -> 10 » et « 8 PV -> 30 », appliques comme deux facteurs uniformes a TOUS les effets PLATS de
+l'arbre pour garder les proportions internes :
+  - armure et magic_resist plats : x5    (1 -> 5, 2 -> 10, 3 -> 15, 4 -> 20)
+  - hp plats : x3,75 arrondi au multiple de 5 (8 -> 30, 12 -> 45, 15 -> 55)
+Inchanges, non nommes : les noeuds en POURCENTAGE (ils suivent mecaniquement), damage_reduction,
+flee, effect_resist, tenacity, hp_regen, et les megas.
+Va avec, le meme jour : 1 point de PV alloue = 20 PV (etait 10) et 1 point de DEF = 3 armure ET
+3 RM (etait 1 et 1), dans config/game.json.
+Echelle : l'armure reduit les degats par 100/(100+armure), un monstre de niveau 90 a 100 porte 150
+a 290 d'armure, et avant cette refonte TOUT le bras Defense a plein rang n'en donnait que 21.
+
+Deuxieme passe du 2026-12-01, soir (decision Charleston) : BLOCAGE et PARADE distribues. Les deux
+etages existent dans le moteur, sont multiplicatifs, portent sur le physique ET le magique depuis le
+2026-11-26, et sont plafonnes a 75 et 30. Or l'arbre n'en donnait que 14 et 12, aucune classe n'en a
+en base ni par niveau (stats/class_base_stats.json et class_growth.json : 0 partout), et aucun
+equipement ne pouvait en tirer. Son argument : un joueur qui met tout dans le blocage est un tank,
+il ne peut pas avoir beaucoup de degats puisqu'il a focalise cette stat. Trois noeuds du bras
+Defense, et eux seuls :
+  - n30a  Garde : parade   parade 8 -> 12, blocage 8 -> 12
+  - side50 Mur vivant      blocage 6 -> 12, parade 4 -> 8
+  - megaa Forteresse       + 15 de blocage (le mega paie deja -25 % de degats infliges)
+Total du bras a plein rang : blocage 14 -> 39, parade 12 -> 20. Va avec, le meme jour : blocage et
+parade deviennent des sous-stats d'armure (items/equipment_stats.json), ponderees vers le lourd.
+RESTE A FAIRE cote back : block_reduction (les 50 % que retire un blocage) est en dur dans
+server-combat/src/entities/components.hpp:314 et n'existe nulle part en data, donc aucune
+construction ne peut l'ameliorer.
 """
 import json
 import math
@@ -239,9 +268,9 @@ RELOCATED_NOTE = ("valide par Charleston le 2026-10-21 : deplacee des notables 1
 
 ARMS = {}
 ARMS["defense"] = ("def", {
-    "e1": N("hide", "Peau dure", "Thick Hide", [flat("armor", 2)]),
-    "e2": N("constitution", "Constitution", "Constitution", [flat("hp", 12)]),
-    "e3": N("calm", "Esprit calme", "Calm Mind", [flat("magic_resist", 2)]),
+    "e1": N("hide", "Peau dure", "Thick Hide", [flat("armor", 10)]),
+    "e2": N("constitution", "Constitution", "Constitution", [flat("hp", 45)]),
+    "e3": N("calm", "Esprit calme", "Calm Mind", [flat("magic_resist", 10)]),
     "e4": N("light_step", "Pas léger", "Light Step", [flat("flee", 1)]),
     "n15a": N("iron_skin", "Peau de fer", "Iron Skin",
               [mech("damage_taken_reduction_conditional", condition="area_attack", reduction_pct=15)],
@@ -254,11 +283,11 @@ ARMS["defense"] = ("def", {
                 [mech("damage_taken_reduction_conditional", condition="attacker_beyond_3_tiles", reduction_pct=12)],
                 mech=("-12 % de dégâts reçus des ennemis à plus de 3 cases.",
                       "-12% damage taken from enemies more than 3 tiles away.")),
-    "ra1": N("rampart", "Rempart", "Rampart", [flat("armor", 3), flat("magic_resist", 3)]),
-    "ra2": N("robust", "Robustesse", "Robustness", [flat("hp", 15)]),
+    "ra1": N("rampart", "Rempart", "Rampart", [flat("armor", 15), flat("magic_resist", 15)]),
+    "ra2": N("robust", "Robustesse", "Robustness", [flat("hp", 55)]),
     "rb1": N("bastion", "Bastion", "Bastion", [pct("hp", 2)]),
     "rb2": N("plating", "Carapace", "Plating", [pct("armor", 2), pct("magic_resist", 2)]),
-    "n30a": N("guard", "Garde : parade", "Guard: Parry", [once("parry_chance", 8), once("block_chance", 8)]),
+    "n30a": N("guard", "Garde : parade", "Guard: Parry", [once("parry_chance", 12), once("block_chance", 12)]),
     "n30b": N("retaliation", "Représailles : épines", "Retaliation: Thorns", [once("thorns", 15)]),
     "n30c": N("vampire", "Endurance : vampirisme", "Endurance: Vampirism", [once("lifesteal", 6), once("spell_vamp", 6)]),
     "rc1": N("endurance", "Endurance", "Endurance", [flat("damage_reduction", 1)]),
@@ -273,13 +302,14 @@ ARMS["defense"] = ("def", {
                     "Below 30% HP: a shield equal to 20% of your max HP. Once every 45 s.")),
     "n50b": N("last_stand", "Dernier rempart", "Last Stand", [once("damage_reduction", 6)],
               to_validate=SUB, v2_planned="damage_taken_reduction_conditional hp_below : sous 30 % de PV, -20 % de degats subis"),
-    "side50": N("living_wall", "Mur vivant", "Living Wall", [once("block_chance", 6), once("parry_chance", 4)],
+    "side50": N("living_wall", "Mur vivant", "Living Wall", [once("block_chance", 12), once("parry_chance", 8)],
                 to_validate=SUB, v2_planned="stat_window_after_event block_or_parry : -20 % de degats subis pendant 3 s"),
     "m1": N("m_bastion", "Maîtrise : bastion", "Mastery: Bastion", [pct("hp", 2)]),
     "m2": N("m_armor", "Maîtrise : cuirasse", "Mastery: Cuirass", [pct("armor", 2), pct("magic_resist", 2)]),
     "m3": N("m_endurance", "Maîtrise : endurance", "Mastery: Endurance", [flat("damage_reduction", 1)]),
     "megaa": N("mega_fortress", "Forteresse", "Fortress",
-               [once("hp", 30, "add_percent"), once("damage_reduction", 15), once("damage_percent", -25)], malus=(2,)),
+               [once("hp", 30, "add_percent"), once("damage_reduction", 15), once("block_chance", 15),
+                once("damage_percent", -25)], malus=(3,)),
     "megab": N("mega_titan", "Colère du titan", "Titan's Wrath",
                [once("thorns", 30), once("lifesteal", 10), once("damage_reduction", -15), once("healing_received", -25)],
                malus=(2, 3)),
@@ -480,9 +510,9 @@ ARMS["debuff"] = ("deb", {
 # Retour de Charleston (2026-10-20, 2e passe) : des premiers noeuds GENERIQUES (PV, DEF, MAG) selon le
 # theme du bras, qui n'orientent pas un build des le debut. Attaque garde Force (ATK + MAG), Arcanes Savoir.
 SEEDS = {
-    "defense": N("seed_build", "Carrure", "Sturdy Build", [flat("hp", 12)]),
+    "defense": N("seed_build", "Carrure", "Sturdy Build", [flat("hp", 45)]),
     "healing": N("seed_prayer", "Prière ardente", "Ardent Prayer", [flat("mag", 2)]),
-    "support": N("seed_poise", "Aplomb", "Poise", [flat("hp", 8), flat("armor", 1)]),
+    "support": N("seed_poise", "Aplomb", "Poise", [flat("hp", 30), flat("armor", 5)]),
     "debuff": N("seed_dark_lore", "Sombre savoir", "Dark Lore", [flat("mag", 2)]),
 }
 SEED_NOTE = ("premier noeud generique du bras (retour de Charleston 2026-10-20 : PV, DEF ou MAG selon le theme, "
@@ -493,7 +523,7 @@ SEED_NOTE = ("premier noeud generique du bras (retour de Charleston 2026-10-20 :
 # Affaiblissement viennent du proprietaire (noeuds d'arbre_v2_attaque.json, contenu ci-dessous).
 BRIDGES = [
     ("defense", "healing", "def_heal",
-     N("p", "Passage", "Passage", [flat("hp", 12), flat("healing_received", 2)]),
+     N("p", "Passage", "Passage", [flat("hp", 45), flat("healing_received", 2)]),
      N("h", "Rempart vivant", "Living Rampart", [mech("shield_from_healing_received", ratio_pct=10)],
        mech=("10 % des soins que tu reçois deviennent du bouclier.", "10% of the healing you receive becomes a shield.")),
      N("s", "Second élan", "Second Wind", [once("healing_received", 12), once("damage_reduction", 3)],
@@ -521,10 +551,12 @@ BRIDGES = [
        to_validate=SUB, v2_planned="ally_buffed_bonus_vs_debuffed crit : +10 % de chance critique pour un allie buffe contre tes cibles affaiblies")),
 ]
 ATK_BRIDGES = {  # contenu des 4 hybrides et des passages ecrits par le proprietaire
-    "pt2_brg_atk_def_a": N("p", "Passage", "Passage", None),
-    "pt2_brg_atk_def_b": N("p", "Passage", "Passage", None),
-    "pt2_brg_atk_deb_a": N("p", "Passage", "Passage", None),
-    "pt2_brg_atk_deb_b": N("p", "Passage", "Passage", None),
+    # Refonte defensive du 2026-12-01 : armure et RM passent de 4 a 20 sur les quatre passages.
+    # Surcharge volontaire du contenu d'arbre_v2_attaque.json, laisse intact comme trace.
+    "pt2_brg_atk_def_a": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
+    "pt2_brg_atk_def_b": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
+    "pt2_brg_atk_deb_a": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
+    "pt2_brg_atk_deb_b": N("p", "Passage", "Passage", [flat("armor", 20), flat("magic_resist", 20)]),
     "pt2_hyb_atk_def": N("h", "Riposte", "Riposte", [mech("next_hit_bonus_after_event", events=["block", "parry"], damage_pct=40)],
                          mech=("Après un blocage ou une parade, ta prochaine attaque inflige +40 % de dégâts.",
                                "After a block or a parry, your next attack deals +40% damage.")),

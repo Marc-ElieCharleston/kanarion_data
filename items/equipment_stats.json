@@ -39,6 +39,8 @@
         { "stat": "def_percent", "weight": 4 },
         { "stat": "damage_reduction", "weight": 2 },
         { "stat": "flee", "weight": 6 },
+        { "stat": "block_chance", "weight": 6 },
+        { "stat": "parry_chance", "weight": 4 },
         { "stat": "atk", "weight": 8 },
         { "stat": "mag", "weight": 8 },
         { "stat": "crit", "weight": 7 },
@@ -50,9 +52,9 @@
       ],
       "substat_weight_multipliers": {
         "_comment": "SOURCE UNIQUE des ponderations de sous-stats des pieces d'armure PAR POIDS (decision Charleston du 2026-11-26 au soir) : le socle d'une piece ne porte que PV / armure / RM (items/equipment_scaling.json armor_base_stats), ce sont les sous-stats qui font la difference. Poids effectif = weight du pool x facteur de la ligne du poids de la piece (absent = 1). Le pool est le profil INTERMEDIAIRE (melange : ~46 % defense, ~34 % offensif, ~14 % Souffle, 6 % esquive) et sert aussi aux pieces sans poids. Lourd : ~82 % defense (PV, armure, RM, regen, def_percent, reduction). Leger : ~54 % offensif (ATK, MAG, critique, penetrations, vitesse d'incantation) + ~21 % Souffle, ~20 % defense. Aucune sous-stat n'est interdite. Sous-stats en % deja presentes avant le 2026-11-26 : def_percent, damage_reduction, crit, flee, cast_speed ; armor_pen et magic_pen (en %, plafond 70) existaient deja en sous-stat des bijoux et entrent dans le pool d'armure ce jour, atk et mag (plats) aussi. Lu par server-combat StatRoller::effective_substat_pool (tirage serveur, sans remise). Toutes les valeurs A VALIDER.",
-        "heavy": { "hp": 1.5, "armor": 2, "magic_resist": 2, "hp_regen": 2, "def_percent": 2, "damage_reduction": 1.5, "flee": 0.5, "atk": 0.25, "mag": 0.25, "crit": 0.25, "armor_pen": 0.25, "magic_pen": 0.25, "cast_speed": 0.25, "mp": 0.5, "mp_regen": 0.5 },
+        "heavy": { "hp": 1.5, "armor": 2, "magic_resist": 2, "hp_regen": 2, "def_percent": 2, "damage_reduction": 1.5, "flee": 0.5, "block_chance": 3, "parry_chance": 2.5, "atk": 0.25, "mag": 0.25, "crit": 0.25, "armor_pen": 0.25, "magic_pen": 0.25, "cast_speed": 0.25, "mp": 0.5, "mp_regen": 0.5 },
         "medium": {},
-        "light": { "hp": 0.5, "armor": 0.25, "magic_resist": 0.25, "hp_regen": 0.5, "def_percent": 0.25, "damage_reduction": 0.25, "flee": 0.75, "atk": 1.5, "mag": 1.5, "crit": 1.5, "armor_pen": 1.5, "magic_pen": 1.5, "cast_speed": 2, "mp": 1.5, "mp_regen": 1.5 }
+        "light": { "hp": 0.5, "armor": 0.25, "magic_resist": 0.25, "hp_regen": 0.5, "def_percent": 0.25, "damage_reduction": 0.25, "flee": 0.75, "block_chance": 0.25, "parry_chance": 0.25, "atk": 1.5, "mag": 1.5, "crit": 1.5, "armor_pen": 1.5, "magic_pen": 1.5, "cast_speed": 2, "mp": 1.5, "mp_regen": 1.5 }
       }
     },
 
@@ -170,7 +172,10 @@
       "hp_regen": { "common": [3, 4], "uncommon": [4, 6], "rare": [5, 7], "epic": [6, 8], "legendary": [7, 9] },
       "_note_mp_regen_a_valider": "A VALIDER (2026-11-06, decision Charleston, reequilibrage du Souffle option A : regen de Souffle apportee par l equipement divisee par deux ; mp_regen est un entier partout (stat_keys.hpp), arrondi au plus proche) : fourchettes avant common [3, 4], uncommon [4, 6], rare [5, 7], epic [6, 8], legendary [7, 9] ; apres, le milieu de chaque fourchette divise par deux. Substat (x0.5, arrondi) au niveau 30 : rare 4 -> 2 par piece.",
       "mp_regen": { "common": [1, 2], "uncommon": [2, 3], "rare": [2, 4], "epic": [3, 4], "legendary": [3, 5] },
-      "flee": { "common": [3, 4], "uncommon": [4, 6], "rare": [5, 7], "epic": [6, 8], "legendary": [7, 9] }
+      "flee": { "common": [3, 4], "uncommon": [4, 6], "rare": [5, 7], "epic": [6, 8], "legendary": [7, 9] },
+      "_note_block_parry": "2026-12-01 (decision Charleston) : blocage et parade deviennent des sous-stats d armure, ponderees vers le lourd. Le blocage prend le bareme commun des taux (plafond de jeu 75, comme l esquive ou la reduction de degats) ; la parade est a 60 % de ce bareme car son plafond est 30 et elle ANNULE le coup. Ce sont des taux : equipment_scaling.json rate_stats_no_tier_scaling les cite deja, donc x1.0 a x1.55 de T1 a T5 et pas le multiplicateur de palier. Une sous-stat legendaire au T5 vaut donc environ 5 a 7 de blocage, et un equipement complet de lourd bien tire environ 15 a 25. Avant cette date aucun equipement du jeu ne pouvait en tirer, et aucune classe n en a en base ni par niveau (stats/class_base_stats.json et class_growth.json : 0 partout).",
+      "block_chance": { "common": [3, 4], "uncommon": [4, 6], "rare": [5, 7], "epic": [6, 8], "legendary": [7, 9] },
+      "parry_chance": { "common": [2, 2], "uncommon": [2, 4], "rare": [3, 4], "epic": [4, 5], "legendary": [4, 5] }
     },
     "substats": {
       "_note": "Substats ont des valeurs plus faibles que main stats (~40-60%)",
