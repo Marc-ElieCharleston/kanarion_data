@@ -3989,6 +3989,13 @@ def validate_stat_caps(db: Path) -> list:
         for sid, e in (entries or {}).items():
             if isinstance(e, dict) and e.get("unit") not in ("percent", "flat"):
                 errors.append(f"[definitions.json] stats.{cat}.{sid}.unit absent ou invalide ({e.get('unit')!r}), attendu percent|flat")
+    # Block reduction (0.23.38): `default` = the reduction of every combatant, `cap` bounds it with
+    # its bonuses. Both are read by combat (stat_caps.hpp), which refuses to start without them.
+    br = stats.get("defensive", {}).get("block_reduction") or {}
+    if not (isinstance(br.get("default"), int) and isinstance(br.get("cap"), int)
+            and 0 <= br["default"] <= br["cap"] <= 100):
+        errors.append(f"[definitions.json] stats.defensive.block_reduction.default/cap invalides "
+                      f"({br.get('default')!r} / {br.get('cap')!r}), attendu 0 <= default <= cap <= 100")
     clamp = (stats.get("precision", {}).get("hit") or {}).get("clamp", {})
     if not (isinstance(clamp.get("min"), int) and isinstance(clamp.get("max"), int)
             and 0 <= clamp["min"] <= clamp["max"] <= 100):

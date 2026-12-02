@@ -1070,7 +1070,7 @@
         "duration_sec": 30
       },
       "invocation": {
-        "_pourquoi": "VALIDE (2026-11-30, Charleston) : TOUTES les stats du golem viennent du Forgemaster, et sa frappe vient de l'ARMURE du Forgemaster, pas de son ATK. 30 s, un coup toutes les 2 s, un pas toutes les 10 s (combat.movement_cooldown, la recharge de deplacement du joueur : avec motion.step_interval_sec le pas prend son propre rythme et la frappe garde le sien, donc il avance ET frappe). body.inherit_owner_stats copie le StatsComponent entier fige a la pose : armure, RM, blocage, parade, crit. ATTENTION, LES DEUX POURCENTAGES SONT UN INSTANTANE, PAS UNE FORMULE. L'invocation ne sait lire que atk ou mag pour ses degats, et ses PV sont un pourcentage des PV MAX du lanceur, pas de son armure : les deux clefs qu'il faudrait (effect.damage.scaling_stat armor, et un body.owner_armor_percent) n'existent pas encore. Les valeurs ci-dessous sont donc calees sur le build mesure de Smither (niveau 60, forgemaster, prod du 2026-11-30) : allocations atk 0 / def 198 / hp 0, soit armure 466, ATK 78, PV max 1380. scaling_percent 600 x ATK 78 = 468, soit son armure de 466 a 0,5% pres. owner_max_hp_percent 169 x 1380 = 2332 PV, soit 500% de son armure de 466. Si Charleston met des points en ATK les degats montent six fois trop vite, et des points en PV font monter les PV du golem sans que son armure bouge : dans ce cas il faut poser les deux clefs de code et revenir a une vraie formule. Historique : 15% PV / 8 s / 2 cases / 1 coup par seconde a 40% ATK / recharge 300 s du 11/11 au 30/11, soit 207 PV et 31 degats par coup mesures sur Smither, d'ou le rapport << il ne sert a rien >>. Un INVOCATION_MOVED (message walk) par case, un INVOCATION_TRIGGERED (message strike) par coup.",
+        "_pourquoi": "VALIDE (2026-11-30, Charleston), FORMULE depuis le 2026-12-01 (0.23.38) : TOUTES les stats du golem viennent du Forgemaster (body.inherit_owner_stats copie le StatsComponent entier fige a la pose : armure, RM, blocage, parade, crit), et sa frappe vient de l'ARMURE du Forgemaster, pas de son ATK : effect.damage.scaling_stat armor x scaling_percent 100 = 100 % de son armure par coup, body.owner_armor_percent 500 = PV de 500 % de son armure (owner_max_hp_percent 0, la clef reste obligatoire). Un point en ATK ne change plus rien au golem, un point en DEF monte sa frappe ET ses PV. Avant (30/11) c'etait un INSTANTANE du build de Smither : 600 % de l'ATK (78 -> 468, son armure de 466) et 169 % des PV max (1380 -> 2332), soit 9 000 % d'ATQ par lancer pour un Forgemaster qui met ses points en ATK (audit _meta/conception_systemes/CHAINE_DEFENSIVE.md). 30 s, un coup toutes les 2 s, un pas toutes les 10 s (combat.movement_cooldown, la recharge de deplacement du joueur : avec motion.step_interval_sec le pas prend son propre rythme et la frappe garde le sien, donc il avance ET frappe). Un Forgemaster a 0 armure donne un golem a 1 PV qui tape 1. Historique : 15% PV / 8 s / 2 cases / 1 coup par seconde a 40% ATK / recharge 300 s du 11/11 au 30/11. Un INVOCATION_MOVED (message walk) par case, un INVOCATION_TRIGGERED (message strike) par coup.",
         "_ancienne_note": "golem 12 s, PV 70% des PV max du lanceur, case libre a 4 cases au plus, bloque la ligne de vue du camp adverse. motion chase (lot 11) : chaque interval_sec (1 s), s'il a un ennemi a trigger.radius (1) il frappe le plus proche (selection nearest, 40% ATK physiques) ; sinon il avance d'1 case vers l'ennemi le plus proche par le plus court chemin libre et ne frappe pas cette seconde-la. Un INVOCATION_MOVED (message walk, target = l'ennemi poursuivi) par case, un INVOCATION_TRIGGERED (message strike, target = l'ennemi frappe) par coup. Historique : 15% PV / 8 s / 2 cases / recharge 300 s du 11/11 au 30/11. Mesure en prod : 200 PV, donc mort au premier coup recu, et pose aux pieds du lanceur il passait la moitie de ses 8 s a marcher, pour une recharge de 5 minutes. Les degats par coup ne changent PAS : a 1 coup par seconde le golem a deja le pouls le plus rapide des 15 manoeuvres de niveau 60 et son plafond (12 x 40% = 480% ATK) depasse celui du Gardien de l'Abysse (210%) ; ce qui manquait etait la survie et le temps utile, pas la frappe. PV 70% : entre l'Egide du Sentinel (100%, meme recharge, pur mur sans degats) et le Gardien de l'Abysse (80%, invocation phare du Summoner dont c'est l'identite de classe).",
         "animations": {
           "spawn": "summon_cast",
@@ -1082,7 +1082,8 @@
         },
         "body": {
           "has_hp": true,
-          "owner_max_hp_percent": 169,
+          "owner_max_hp_percent": 0,
+          "owner_armor_percent": 500,
           "inherit_owner_stats": true,
           "blocks_line_of_sight": true,
           "occupies_cell": true
@@ -1109,7 +1110,8 @@
           "damage": {
             "damage_type": "physical",
             "base_power": 0,
-            "scaling_percent": 600
+            "scaling_stat": "armor",
+            "scaling_percent": 100
           }
         }
       }
