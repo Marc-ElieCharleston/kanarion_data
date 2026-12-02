@@ -408,6 +408,10 @@ ROTATION_BRICKS = {
     'cast_on_primary': {'brick', 'skill_id'},
 }
 ESCALATION_KEYS = {'after_seconds', 'cooldown_multiplier', 'extra_cells', 'beams'}
+# Cles facultatives par brique. relocate_beams.target_weights (02/12) : le score des cibles du
+# Rayon de givre (meme contrat que le serveur) ; absent = chaque cible vaut 1.
+ROTATION_OPTIONAL = {'relocate_beams': {'target_weights'}}
+TARGET_WEIGHT_KEYS = {'per_target', 'low_hp_below_percent', 'low_hp_bonus', 'fragile_bonus', 'fragile_classes'}
 
 
 def _monster_skills_by_id(root):
@@ -448,9 +452,22 @@ def validate_skill_rotation(root, where, params):
             errors.append(f'{w}: unknown brick {brick!r} (known: {sorted(ROTATION_BRICKS)})')
             continue
         have = {k for k in st if not k.startswith('_')}
-        if have != keys:
+        if not (keys <= have <= keys | ROTATION_OPTIONAL.get(brick, set())):
             errors.append(f'{w}: keys {sorted(have)} != {sorted(keys)}')
             continue
+        if 'target_weights' in st:
+            tw = st['target_weights']
+            twk = {k for k in tw if not k.startswith('_')} if isinstance(tw, dict) else set()
+            if twk != TARGET_WEIGHT_KEYS:
+                errors.append(f'{w}.target_weights: keys {sorted(twk)} != {sorted(TARGET_WEIGHT_KEYS)}')
+            elif not (_is_num(tw['per_target']) and tw['per_target'] > 0
+                      and _is_num(tw['low_hp_bonus']) and tw['low_hp_bonus'] >= 0
+                      and _is_num(tw['fragile_bonus']) and tw['fragile_bonus'] >= 0
+                      and _is_num(tw['low_hp_below_percent']) and 0 <= tw['low_hp_below_percent'] <= 100
+                      and isinstance(tw['fragile_classes'], list)
+                      and all(isinstance(c, str) and c for c in tw['fragile_classes'])):
+                errors.append(f'{w}.target_weights: per_target > 0, bonuses >= 0, '
+                              f'low_hp_below_percent in [0, 100], fragile_classes a list of class ids')
         for k in ('skill_id', 'flight_skill_id'):
             if k in st and st[k] not in skills:
                 errors.append(f'{w}: {k} {st[k]!r} is not in skills/monster_skills.json')
