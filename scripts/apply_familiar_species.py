@@ -81,6 +81,10 @@ FAMILIAR_TO_MONSTER = {
     "gobelin": "gobelin", "gobelin_guerrier": "gobelin", "gobelin_artificier": "gobelin", "gobelin_chaman": "gobelin",
     "brise_herse": "hors_la_loi", "artificiere": "hors_la_loi", "gaspard_haute_meche": "hors_la_loi",
     "serre_d_airain": "zelote", "bec_de_l_aube": "zelote",
+    # Boss de monde du Lac Gele (2026-11-26), devenue boss du donjon 5 : famille a part (sprite du boss), espece cristal.
+    "dame_du_lac": "cristal",
+    # Fee bleue du Chateau englouti du Lac Gele (2026-12-01), compagnon : espece cristal.
+    "fee_bleue": "cristal",
 }
 
 # Species passive per MONSTER species: (name_fr, name_en, {stat: weight}). Tier values below are
@@ -140,7 +144,7 @@ SPECIES_PASSIVE = {
 CASTER_SPECIES = {
     "seraphin_abyssal", "archonte_abyssal", "sorcier_abyssal", "invocateur_neant",
     "squelette_necromancien", "moissonneur_ames", "golem_runique", "gardien_bois_fletri",
-    "rat_rongeur", "rat_sorcier", "grenouille", "crapaud_cracheur", "gobelin_artificier",
+    "rat_rongeur", "rat_sorcier", "grenouille", "crapaud_cracheur", "dame_du_lac", "gobelin_artificier",
 }
 CASTER_ROLES = {"attaque", "tank"}
 

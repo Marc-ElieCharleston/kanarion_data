@@ -6857,6 +6857,481 @@
         }
       ]
     },
+    "lac_gele": {
+      "_comment": "Donjon 5, Chateau englouti du Lac Gele (dungeon_lac_gele, decisions Charleston du 30/11). La glace craque = NOM de la mecanique de boss de la Dame (entities/boss_mechanics.json), Chant de regel = NOM du chant des fees que la mecanique declenche ; tous deux dans aucun kit. Trait de givre = sort du kit de la Dame.",
+      "pool": [
+        {
+          "id": "skill_mob_dame_glace_craque",
+          "source_scope": "MONSTER",
+          "name_fr": "La glace craque",
+          "name_en": "Cracking Ice",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 3.0,
+          "vfx_type": "wave",
+          "description_fr": "La glace se fissure sous les pieds de ses ennemis, et aussi près de la Dame. Qui reste sur une fissure à la fin de l'incantation tombe à l'eau : lourds dégâts et Gel. Si la Dame se tient elle-même sur une fissure de son camp, c'est elle qui tombe : étourdie et Vulnérable.",
+          "description_en": "The ice cracks under her enemies' feet, and near the Lady too. Whoever still stands on a crack when the cast ends falls into the water: heavy damage and Freeze. If the Lady stands on a crack on her own side, she is the one who falls: stunned and Vulnerable.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board",
+          "_note": "NOM (barre d incantation, journal) de la mecanique de boss glace_qui_craque_dame (entities/boss_mechanics.json, brique telegraphed_zones etendue). Dans AUCUN kit : le serveur la lance lui-meme. Puissance, nombre de fissures, Gel, chute de la Dame : la mecanique, par echelle. scaling_percent 100 et pattern rect_2x2 (une zone, pour que les unites des cases soient ciblees) = contrat du parseur ; les cases reelles sont celles de la mecanique."
+        },
+        {
+          "id": "skill_mob_fee_regel",
+          "source_scope": "MONSTER",
+          "name_fr": "Chant de regel",
+          "name_en": "Refreezing Song",
+          "tier": "advanced",
+          "target": "enemies",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 2.0,
+          "vfx_type": "buff_aura",
+          "description_fr": "Une fée chante pour regeler une fissure sous la Dame du Lac. Si le chant va au bout, la fissure se referme et la Dame ne tombe pas. Tuer la fée ou interrompre son chant laisse la fissure ouverte.",
+          "description_en": "A fairy sings to refreeze a crack under the Lady of the Lake. If the song completes, the crack closes and the Lady does not fall. Killing the fairy or interrupting her song leaves the crack open.",
+          "tags": [
+            "utility",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_note": "NOM du chant de reparation des fees (mecanique glace_qui_craque_dame, repair_skill_id). Dans AUCUN kit : le serveur fait chanter une fee vivante pendant l annonce, duree repair_cast_seconds de la mecanique. Le chant est INTERRUPTIBLE (etourdissement, Gel, silence, interruption). scaling_percent 100 et cast_time = contrat du parseur, jamais appliques."
+        },
+        {
+          "id": "skill_mob_dame_glacon",
+          "source_scope": "MONSTER",
+          "name_fr": "Glaçon",
+          "name_en": "Icicle",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_pulse",
+          "description_fr": "Un glaçon tombe sur une case du camp adverse et y reste planté jusqu'à être brisé. S'il tombe sur quelqu'un, il l'enferme dans un bloc de glace.",
+          "description_en": "An icicle falls on a cell of the opposing side and stays planted until broken. If it lands on someone, it locks them in a block of ice.",
+          "tags": [
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board",
+          "_note": "NOM et gabarit (summon_template_id) du glacon de la Dame. Dans AUCUN kit : la mecanique glace_qui_craque_dame le lance. scaling_percent 100 = contrat du parseur, jamais applique.",
+          "summon_template_id": "dame_glacon_plante"
+        },
+        {
+          "id": "skill_mob_dame_blizzard",
+          "source_scope": "MONSTER",
+          "name_fr": "Blizzard",
+          "name_en": "Blizzard",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_pulse",
+          "description_fr": "Une tempête de neige balaie tout le plateau dans le sens du vent, annoncé sur le bord d'où il souffle. Sur chaque ligne, seul le premier corps face au vent est frappé, toutes les 2 secondes ; ceux qui sont derrière sont à l'abri. La Dame ne coupe pas le vent.",
+          "description_en": "A snowstorm sweeps the whole board in the direction of the wind, announced on the edge it blows from. On each line, only the first body facing the wind is struck, every 2 seconds; those behind it are sheltered. The Lady does not block the wind.",
+          "tags": [
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board",
+          "_note": "NOM du Blizzard de la Dame (puissance, rythme, duree : la mecanique). Dans AUCUN kit : la mecanique glace_qui_craque_dame le lance. scaling_percent 100 = contrat du parseur, jamais applique."
+        },
+        {
+          "id": "skill_mob_dame_pic_de_glace",
+          "source_scope": "MONSTER",
+          "name_fr": "Pic de glace",
+          "name_en": "Ice Spike",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_pulse",
+          "description_fr": "Un pic de glace jaillit sous une case annoncée : dégâts et Froid. Il reste planté quelques secondes, abrite du vent, puis explose en croix sur les cases voisines.",
+          "description_en": "An ice spike erupts under a marked cell: damage and Chill. It stays planted for a few seconds, shelters from the wind, then explodes in a cross on the neighbouring cells.",
+          "tags": [
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board",
+          "_note": "NOM et gabarit du pic de glace de la Dame. Dans AUCUN kit : la mecanique glace_qui_craque_dame le lance. scaling_percent 100 = contrat du parseur, jamais applique.",
+          "summon_template_id": "dame_pic_de_glace"
+        },
+        {
+          "id": "skill_mob_dame_lien_glace",
+          "source_scope": "MONSTER",
+          "name_fr": "Lien glacé",
+          "name_en": "Frozen Link",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_2x2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "mana_cost": 0,
+          "cooldown": 1.0,
+          "cast_time": 0.0,
+          "vfx_type": "aoe_pulse",
+          "description_fr": "Un cristal enchaîne deux ennemis. Il se brise en quelques coups ; si l'un des deux liés bouge avant, le lien explose sur les deux.",
+          "description_en": "A crystal chains two enemies together. It breaks in a few hits; if either of them moves first, the link explodes on both.",
+          "tags": [
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "range": "board",
+          "_note": "NOM et gabarit du cristal du Lien glace (Heroique). Dans AUCUN kit : la mecanique glace_qui_craque_dame le lance. scaling_percent 100 = contrat du parseur, jamais applique.",
+          "summon_template_id": "dame_cristal_lien"
+        },
+        {
+          "id": "skill_mob_dame_toucher_glacial_1",
+          "source_scope": "MONSTER",
+          "name_fr": "Toucher glacial",
+          "name_en": "Chill Touch",
+          "tier": "filler",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 50,
+          "mana_cost": 0,
+          "cooldown": 3.0,
+          "cast_time": 1.0,
+          "vfx_type": "projectile",
+          "description_fr": "Frappe la cible la plus proche d'elle, à n'importe quelle distance : 50% MAG dégâts magiques et Froid (1 charge, 6s).",
+          "description_en": "Strikes the target nearest to her, at any distance: 50% MAG magical damage and Chill (1 stack, 6s).",
+          "tags": [
+            "damage",
+            "ranged",
+            "magic",
+            "frost",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 1,
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_reglage_02_12": "A VALIDER, decision Charleston du 02/12 (rendre le donjon faisable par la data) : avant 100 % MAG, apres 50 % MAG. Banc DISABLED_LacGeleBossFight 4 joueurs + 4 familiers au niveau conseille.",
+          "_palier": "A VALIDER (kit definitif du 02/12, 05_lac_gele_PROMPT_AGENT.md) : Toucher glacial, attaque de base de la Dame, version du palier 1 (1 Histoire = la cible choisie par son IA, 2 Normal et 3 Heroique = ai_target farthest_enemy ; 3 = 2 charges de Froid). Les versions 2 et 3 arrivent par world/dungeons.json extra_skills et remplacent la 1 (replaces)."
+        },
+        {
+          "id": "skill_mob_dame_toucher_glacial_2",
+          "source_scope": "MONSTER",
+          "name_fr": "Toucher glacial",
+          "name_en": "Chill Touch",
+          "tier": "filler",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 68,
+          "mana_cost": 0,
+          "cooldown": 3.0,
+          "cast_time": 1.0,
+          "vfx_type": "projectile",
+          "description_fr": "Frappe la cible la plus éloignée d'elle, à n'importe quelle distance : 68% MAG dégâts magiques et Froid (1 charge, 3s).",
+          "description_en": "Strikes the target farthest from her, at any distance: 68% MAG magical damage and Chill (1 stack, 3s).",
+          "tags": [
+            "damage",
+            "ranged",
+            "magic",
+            "frost",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 1,
+              "duration": 3
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_reglage_02_12": "A VALIDER, decision Charleston du 02/12 (rendre le donjon faisable par la data) : avant 100 % MAG, Froid 6 s, apres 68 % MAG, Froid 3 s. Banc DISABLED_LacGeleBossFight 4 joueurs + 4 familiers au niveau conseille.",
+          "_palier": "A VALIDER (kit definitif du 02/12, 05_lac_gele_PROMPT_AGENT.md) : Toucher glacial, attaque de base de la Dame, version du palier 2 (1 Histoire = la cible choisie par son IA, 2 Normal et 3 Heroique = ai_target farthest_enemy ; 3 = 2 charges de Froid). Les versions 2 et 3 arrivent par world/dungeons.json extra_skills et remplacent la 1 (replaces).",
+          "ai_target": "farthest_enemy",
+          "replaces": "skill_mob_dame_toucher_glacial_1"
+        },
+        {
+          "id": "skill_mob_dame_toucher_glacial_3",
+          "source_scope": "MONSTER",
+          "name_fr": "Toucher glacial",
+          "name_en": "Chill Touch",
+          "tier": "filler",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 35,
+          "mana_cost": 0,
+          "cooldown": 3.0,
+          "cast_time": 1.0,
+          "vfx_type": "projectile",
+          "description_fr": "Frappe la cible la plus éloignée d'elle, à n'importe quelle distance : 35% MAG dégâts magiques et Froid (2 charges, 4s).",
+          "description_en": "Strikes the target farthest from her, at any distance: 35% MAG magical damage and Chill (2 stacks, 4s).",
+          "tags": [
+            "damage",
+            "ranged",
+            "magic",
+            "frost",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 2,
+              "duration": 4
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": "board",
+          "_reglage_02_12": "A VALIDER, decision Charleston du 02/12 (rendre le donjon faisable par la data) : avant 100 % MAG, Froid 6 s, apres 35 % MAG, Froid 4 s. Banc DISABLED_LacGeleBossFight 4 joueurs + 4 familiers au niveau conseille.",
+          "_palier": "A VALIDER (kit definitif du 02/12, 05_lac_gele_PROMPT_AGENT.md) : Toucher glacial, attaque de base de la Dame, version du palier 3 (1 Histoire = la cible choisie par son IA, 2 Normal et 3 Heroique = ai_target farthest_enemy ; 3 = 2 charges de Froid). Les versions 2 et 3 arrivent par world/dungeons.json extra_skills et remplacent la 1 (replaces).",
+          "ai_target": "farthest_enemy",
+          "replaces": "skill_mob_dame_toucher_glacial_1"
+        },
+        {
+          "id": "skill_mob_fee_larme_de_givre",
+          "source_scope": "MONSTER",
+          "name_fr": "Larme de givre",
+          "name_en": "Frost Tear",
+          "tier": "advanced",
+          "target": "ally",
+          "pattern": "single",
+          "damage_type": "none",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "base_heal": 20,
+          "heal_scaling_percent": 60,
+          "mana_cost": 0,
+          "cooldown": 14.0,
+          "cast_time": 1.5,
+          "vfx_type": "heal",
+          "description_fr": "Restaure 60% MAG points de vie à un allié et lui confère Réduction des dégâts + (2 charges, 6s).",
+          "description_en": "Restores 60% MAG health to an ally and grants Damage Reduction Up (2 stacks, 6s).",
+          "tags": [
+            "heal",
+            "single",
+            "healer",
+            "buff"
+          ],
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "damage_reduction_up",
+              "stacks_to_apply": 2,
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "ally",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "range": 6,
+          "_reglage_02_12": "A VALIDER, decision Charleston du 02/12 : avant soin 140 % MAG toutes les 10 s, apres 60 % MAG toutes les 14 s (au banc la Larme rendait a la Dame jusqu a 80 % des degats recus en Heroique).",
+          "_note": "A VALIDER (kit definitif du 02/12, 05_lac_gele_PROMPT_AGENT.md) : sort commun aux deux fees (gros soin + Reduction des degats, art fee_bleue_v1). Valeurs a valider."
+        },
+        {
+          "id": "skill_mob_fee_eclat_de_givre",
+          "source_scope": "MONSTER",
+          "name_fr": "Éclat de givre",
+          "name_en": "Frost Shard",
+          "tier": "filler",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 90,
+          "mana_cost": 0,
+          "cooldown": 6.0,
+          "cast_time": 1.0,
+          "vfx_type": "projectile",
+          "description_fr": "Inflige 90% MAG dégâts magiques à distance et applique Froid (1 charge, 6s).",
+          "description_en": "Deals 90% MAG magical damage at range and applies Chill (1 stack, 6s).",
+          "tags": [
+            "damage",
+            "ranged",
+            "magic",
+            "frost"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "chill",
+              "stacks_to_apply": 1,
+              "duration": 6.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": true,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "range": 6,
+          "_note": "A VALIDER (kit definitif du 02/12, 05_lac_gele_PROMPT_AGENT.md) : attaque des fees OFFENSIVES (salles 3 et 4, 2 fees de la salle du boss). Art fee_bleue_v2."
+        },
+        {
+          "id": "skill_mob_fee_glacons_de_garde",
+          "source_scope": "MONSTER",
+          "name_fr": "Glaçons de garde",
+          "name_en": "Guard Icicles",
+          "tier": "advanced",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 1.0,
+          "vfx_type": "buff_aura",
+          "range": 2,
+          "summon_template_id": "fee_glacon_de_garde",
+          "description_fr": "Dresse un pilier de glace à 2 cases d'elle au plus : il occupe sa case et bloque la ligne de vue des deux camps pendant 25s. Deux piliers au plus.",
+          "description_en": "Raises an ice pillar up to 2 cells away: it holds its cell and blocks line of sight for both sides for 25s. Two pillars at most.",
+          "tags": [
+            "summon",
+            "guard"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "tile",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "_note": "A VALIDER (kit definitif du 02/12, 05_lac_gele_PROMPT_AGENT.md) : sort des fees GARDIENNES (2 dans la salle du boss), sur le modele du Mur de glace du Frostcaller. Recharge 20 s, 2 piliers au plus (max_per_owner)."
+        }
+      ]
+    },
     "tour_asher": {
       "_comment": "Donjon 5, Tour d'Asher (dungeon_asher_tower, decisions Charleston du 01/12). Coup tranchant circulaire, Bond de l Airain et Percee de l Aube = kit des hommes-faucons. Melange, Onde, Confusion, Repli et Fuite = NOMS des actions de Sevik que le serveur declenche (mecanique marionnettiste_sevik, escape_on_defeat), dans aucun kit.",
       "pool": [

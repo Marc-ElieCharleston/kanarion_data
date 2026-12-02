@@ -471,6 +471,537 @@
         }
       }
     },
+    "glace_qui_craque_dame": {
+      "type": "telegraphed_zones",
+      "name_fr": "La glace craque",
+      "name_en": "Cracking Ice",
+      "boss_of_origin": "boss_dame_du_lac",
+      "skill_id": "skill_mob_dame_glace_craque",
+      "hit_status_id": "freeze",
+      "boss_fall_stun_status": "stun",
+      "boss_fall_vulnerable_status": "vulnerable",
+      "repair_skill_id": "skill_mob_fee_regel",
+      "repairer_monster_ids": [
+        "mob_fee_bleue",
+        "mob_fee_bleue_gardienne"
+      ],
+      "statuses_guaranteed": true,
+      "icicle_skill_id": "skill_mob_dame_glacon",
+      "icicle_block_status": "ice_block",
+      "object_status": "glace_solide",
+      "blizzard_skill_id": "skill_mob_dame_blizzard",
+      "spike_skill_id": "skill_mob_dame_pic_de_glace",
+      "link_skill_id": "skill_mob_dame_lien_glace",
+      "_kit_definitif_02_12": "KIT DEFINITIF (Charleston, 02/12), groupes ajoutes a la meme brique (C9) : icicles (glacons en continu : ombre courte puis chute ; sur une case libre un glacon plante, objet cassable en icicle_hits coups, deplacable par les joueurs ; sur une unite du camp adverse, icicle_block_status pendant icicle_block_seconds, plus d objet), blizzard (vent d une des 4 directions annonce par une rangee de cases au bord d ou il souffle ; pendant blizzard_duration, toutes les blizzard_tick secondes, sur chaque ligne dans l axe du vent seul le PREMIER corps depuis ce bord est frappe s il est du camp adverse ; la Dame ne compte pas comme un corps, ses allies abritent sans etre frappes), spikes (spikes_on_players sous les adversaires les plus eloignes + spikes_near_boss autour d elle ; annonce, jaillissement degats + Froid a qui est sur la case, pic plante spike_lifetime s puis explosion en croix sur les 4 cases voisines, cassable en spike_hits coups, deplacable par les joueurs), link (Heroique : link_count cristaux, chacun entre deux joueurs, casse en link_hits coups ; si un lie bouge avant, explosion autour des deux ; sans rien au bout de link_lifetime, le lien s eteint sans degats, A VALIDER). Objets : object_status (barriere en coups). Toutes les valeurs A VALIDER au banc.",
+      "_comment": "Mecanique de la Dame du Lac (decisions Charleston du 30/11, fiche 05_grotte_lac_gele.md section 4) : la brique telegraphed_zones du Gardien, ETENDUE (C9), pas une brique parallele. (1) Cote joueurs : a chaque vague, des fissures (une case chacune, centree sur un joueur) sont annoncees ; qui y reste a l impact prend le coup ET le statut hit_status_id (Gel) pendant hit_status_seconds. Regle de la case sure du Gardien (C10). (2) Cote Dame : boss_zones cases LIBRES de SA rangee, a au plus boss_zone_max_distance colonnes d elle (jamais sa propre case), sont annoncees aussi ; pendant l annonce elle GLISSE sur sa rangee vers la colonne de sa cible (provocateur, sinon cible de son IA, sinon plus forte menace), d une case toutes les glide_step_seconds. Si elle est sur une fissure restante a l impact, elle tombe : boss_fall_stun_status pendant boss_fall_stun_seconds puis boss_fall_vulnerable_status (boss_fall_vulnerable_stacks charges, boss_fall_vulnerable_seconds). (3) Les fees (repairer_monster_ids) : a l annonce, une fee vivante, ni etourdie ni gelee ni reduite au silence, par fissure du camp de la Dame, chante repair_skill_id pendant repair_cast_seconds (interruptible) ; si le chant va au bout, la fissure est retiree. (4) Sous phase_hp_fraction des PV de la Dame : intervalle x phase_interval_multiplier et phase_extra_zones fissures de plus cote joueurs (C11, code de la mecanique, pas BossPhaseComponent). L enrage remplace ce multiplicateur. statuses_guaranteed : Gel et chute ne passent ni par la resistance ni par la tenacite (c est une chute dans l eau, pas un sort), l immunite aux controles tient toujours. interval_seconds = de l impact a l annonce suivante : la fiche donne le cycle complet (14 / 12 / 10 s) = interval_seconds + warning_seconds. Toutes les valeurs A VALIDER.",
+      "params": {
+        "first_delay_seconds": {
+          "_comment": "Secondes de combat avant la premiere vague.",
+          "story": 8.0,
+          "normal": 6.0,
+          "hard": 6.0,
+          "tower_1": 6.0,
+          "tower_2": 6.0,
+          "tower_3": 5.0,
+          "tower_4": 5.0
+        },
+        "interval_seconds": {
+          "_comment": "De l impact a l annonce suivante (fiche : vague toutes les 14 / 12 / 10 s, annonce comprise).",
+          "story": 10.0,
+          "normal": 9.0,
+          "hard": 7.5,
+          "tower_1": 9.0,
+          "tower_2": 7.5,
+          "tower_3": 7.0,
+          "tower_4": 6.5
+        },
+        "warning_seconds": {
+          "_comment": "Annonce (fiche : 4 / 3 / 2,5 s).",
+          "story": 4.0,
+          "normal": 3.0,
+          "hard": 2.5,
+          "tower_1": 3.0,
+          "tower_2": 2.5,
+          "tower_3": 2.5,
+          "tower_4": 2.5
+        },
+        "zones_min": {
+          "_comment": "Fissures cote joueurs (fiche : 2 / 3 / 4). Une fissure = une case (shapes single).",
+          "story": 2,
+          "normal": 3,
+          "hard": 4,
+          "tower_1": 3,
+          "tower_2": 4,
+          "tower_3": 4,
+          "tower_4": 4
+        },
+        "zones_max": {
+          "_comment": "Idem (nombre fixe).",
+          "story": 2,
+          "normal": 3,
+          "hard": 4,
+          "tower_1": 3,
+          "tower_2": 4,
+          "tower_3": 4,
+          "tower_4": 4
+        },
+        "hit_hp_fraction": {
+          "_comment": "Coup de qui tombe a l eau, en part des PV de reference (hit_reference), avant defense. A VALIDER au banc.",
+          "story": 0.3,
+          "normal": 0.45,
+          "hard": 0.6,
+          "tower_1": 0.45,
+          "tower_2": 0.6,
+          "tower_3": 0.65,
+          "tower_4": 0.7
+        },
+        "shapes": {
+          "_comment": "Une fissure = une case.",
+          "story": [
+            "single"
+          ],
+          "normal": [
+            "single"
+          ],
+          "hard": [
+            "single"
+          ],
+          "tower_1": [
+            "single"
+          ],
+          "tower_2": [
+            "single"
+          ],
+          "tower_3": [
+            "single"
+          ],
+          "tower_4": [
+            "single"
+          ]
+        },
+        "enrage_after_seconds": {
+          "_comment": "Enrage (fiche : Heroique apres 7 min).",
+          "story": null,
+          "normal": null,
+          "hard": 420.0,
+          "tower_1": null,
+          "tower_2": 420.0,
+          "tower_3": 360.0,
+          "tower_4": 300.0
+        },
+        "enrage_interval_multiplier": {
+          "_comment": "Une fois enragee : 7,5 s x 0,333 = 2,5 s + 2,5 s d annonce = une vague toutes les 5 s (fiche).",
+          "story": null,
+          "normal": null,
+          "hard": 0.333,
+          "tower_1": null,
+          "tower_2": 0.333,
+          "tower_3": 0.333,
+          "tower_4": 0.333
+        },
+        "hit_status_seconds": {
+          "_comment": "Gel des joueurs tombes a l eau (fiche : 3 s).",
+          "story": 3.0,
+          "normal": 3.0,
+          "hard": 3.0,
+          "tower_1": 3.0,
+          "tower_2": 3.0,
+          "tower_3": 3.0,
+          "tower_4": 3.0
+        },
+        "boss_zones": {
+          "_comment": "Fissures cote Dame (fiche : 2 / 1 / 1).",
+          "story": 2,
+          "normal": 1,
+          "hard": 1,
+          "tower_1": 1,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        },
+        "boss_zone_max_distance": {
+          "_comment": "Distance maximale (en colonnes, sur sa rangee) entre la Dame et une fissure de son camp. A VALIDER.",
+          "story": 2,
+          "normal": 2,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "glide_step_seconds": {
+          "_comment": "Glissade : une case toutes les N secondes vers la colonne de sa cible, pendant l annonce. A VALIDER.",
+          "story": 0.8,
+          "normal": 0.7,
+          "hard": 0.6,
+          "tower_1": 0.7,
+          "tower_2": 0.6,
+          "tower_3": 0.6,
+          "tower_4": 0.6
+        },
+        "boss_fall_stun_seconds": {
+          "_comment": "Dame tombee : etourdissement (fiche : 6 / 5 / 4 s ; la borne 2-4 s ne vaut que pour les sorts de joueur).",
+          "story": 6.0,
+          "normal": 5.0,
+          "hard": 4.0,
+          "tower_1": 5.0,
+          "tower_2": 4.0,
+          "tower_3": 4.0,
+          "tower_4": 4.0
+        },
+        "boss_fall_vulnerable_stacks": {
+          "_comment": "Dame tombee : charges de Vulnerable (fiche : 5, soit +25 % de degats subis).",
+          "story": 5,
+          "normal": 5,
+          "hard": 5,
+          "tower_1": 5,
+          "tower_2": 5,
+          "tower_3": 5,
+          "tower_4": 5
+        },
+        "boss_fall_vulnerable_seconds": {
+          "_comment": "Dame tombee : duree de Vulnerable (fiche : 8 / 8 / 6 s).",
+          "story": 8.0,
+          "normal": 8.0,
+          "hard": 6.0,
+          "tower_1": 8.0,
+          "tower_2": 6.0,
+          "tower_3": 6.0,
+          "tower_4": 6.0
+        },
+        "repair_cast_seconds": {
+          "_comment": "Chant de regel d une fee, toujours plus court que l annonce. A VALIDER.",
+          "story": 3.0,
+          "normal": 2.2,
+          "hard": 1.8,
+          "tower_1": 2.2,
+          "tower_2": 1.8,
+          "tower_3": 1.8,
+          "tower_4": 1.8
+        },
+        "phase_hp_fraction": {
+          "_comment": "Seuil de la phase (fiche : sous 50 % de ses PV).",
+          "story": 0.5,
+          "normal": 0.5,
+          "hard": 0.5,
+          "tower_1": 0.5,
+          "tower_2": 0.5,
+          "tower_3": 0.5,
+          "tower_4": 0.5
+        },
+        "phase_interval_multiplier": {
+          "_comment": "Intervalle sous le seuil (fiche : rien / x0,8 / x0,7).",
+          "story": 1.0,
+          "normal": 0.8,
+          "hard": 0.7,
+          "tower_1": 0.8,
+          "tower_2": 0.7,
+          "tower_3": 0.7,
+          "tower_4": 0.7
+        },
+        "phase_extra_zones": {
+          "_comment": "Fissures de plus cote joueurs sous le seuil (fiche : Heroique +1).",
+          "story": 0,
+          "normal": 0,
+          "hard": 1,
+          "tower_1": 0,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        },
+        "icicle_first_delay_seconds": {
+          "_comment": "Premier glacon.",
+          "story": 10.0,
+          "normal": 8.0,
+          "hard": 6.0,
+          "tower_1": 8.0,
+          "tower_2": 6.0,
+          "tower_3": 6.0,
+          "tower_4": 6.0
+        },
+        "icicle_interval_seconds": {
+          "_comment": "Un glacon toutes les N s (fiche : 6 / 4 / 3).",
+          "story": 6.0,
+          "normal": 5.0,
+          "hard": 5.0,
+          "tower_1": 4.0,
+          "tower_2": 3.0,
+          "tower_3": 3.0,
+          "tower_4": 3.0
+        },
+        "_reglage_02_12_glacons": "A VALIDER, decision Charleston du 02/12 (donjon faisable par la data, mecaniques gardees) : glacons Normal toutes les 4 s puis 5 s, bloc 5 s puis 4 s ; Heroique toutes les 3 s puis 5 s, bloc 6 s puis 4 s, 4 coups puis 3. Au banc, l Heroique enfermait les joueurs en continu (134 blocs pour 153 glacons sur 2 combats).",
+        "icicle_warning_seconds": {
+          "_comment": "Ombre au sol avant la chute.",
+          "story": 2.0,
+          "normal": 1.8,
+          "hard": 1.5,
+          "tower_1": 1.8,
+          "tower_2": 1.5,
+          "tower_3": 1.5,
+          "tower_4": 1.5
+        },
+        "icicle_hits": {
+          "_comment": "Coups pour briser un glacon plante.",
+          "story": 3,
+          "normal": 3,
+          "hard": 3,
+          "tower_1": 3,
+          "tower_2": 4,
+          "tower_3": 4,
+          "tower_4": 4
+        },
+        "icicle_block_seconds": {
+          "_comment": "Bloc de glace d une unite sur laquelle il tombe (statut ice_block).",
+          "story": 4.0,
+          "normal": 4.0,
+          "hard": 4.0,
+          "tower_1": 5.0,
+          "tower_2": 6.0,
+          "tower_3": 6.0,
+          "tower_4": 6.0
+        },
+        "icicle_max_planted": {
+          "_comment": "Glacons plantes au plus en meme temps (au-dela, il n en tombe plus).",
+          "story": 8,
+          "normal": 10,
+          "hard": 12,
+          "tower_1": 10,
+          "tower_2": 12,
+          "tower_3": 12,
+          "tower_4": 12
+        },
+        "blizzard_first_delay_seconds": {
+          "_comment": "Premier Blizzard.",
+          "story": 20.0,
+          "normal": 18.0,
+          "hard": 15.0,
+          "tower_1": 18.0,
+          "tower_2": 15.0,
+          "tower_3": 15.0,
+          "tower_4": 15.0
+        },
+        "blizzard_interval_seconds": {
+          "_comment": "De la fin d un Blizzard a l annonce du suivant (fiche : 40 / 30 / 25).",
+          "story": 40.0,
+          "normal": 30.0,
+          "hard": 25.0,
+          "tower_1": 30.0,
+          "tower_2": 25.0,
+          "tower_3": 25.0,
+          "tower_4": 25.0
+        },
+        "blizzard_warning_seconds": {
+          "_comment": "Annonce du vent (fiche : 4 / 3 / 3).",
+          "story": 4.0,
+          "normal": 3.0,
+          "hard": 3.0,
+          "tower_1": 3.0,
+          "tower_2": 3.0,
+          "tower_3": 3.0,
+          "tower_4": 3.0
+        },
+        "blizzard_duration_seconds": {
+          "_comment": "Duree de la tempete (kit definitif : 6 / 6 / 10 s).",
+          "story": 6.0,
+          "normal": 6.0,
+          "hard": 10.0,
+          "tower_1": 6.0,
+          "tower_2": 10.0,
+          "tower_3": 10.0,
+          "tower_4": 10.0
+        },
+        "blizzard_tick_seconds": {
+          "_comment": "Un coup toutes les 2 s (kit definitif).",
+          "story": 2.0,
+          "normal": 2.0,
+          "hard": 2.0,
+          "tower_1": 2.0,
+          "tower_2": 2.0,
+          "tower_3": 2.0,
+          "tower_4": 2.0
+        },
+        "blizzard_hit_hp_fraction": {
+          "_comment": "Coup de l expose, part des PV de reference avant defense (le tank tient, un mage seul non).",
+          "story": 0.05,
+          "normal": 0.08,
+          "hard": 0.12,
+          "tower_1": 0.08,
+          "tower_2": 0.12,
+          "tower_3": 0.13,
+          "tower_4": 0.14
+        },
+        "blizzard_chill_stacks": {
+          "_comment": "Froid par coup (fiche : Heroique + 1 charge).",
+          "story": 0,
+          "normal": 0,
+          "hard": 1,
+          "tower_1": 0,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        },
+        "spike_first_delay_seconds": {
+          "_comment": "Premiers pics.",
+          "story": 14.0,
+          "normal": 12.0,
+          "hard": 10.0,
+          "tower_1": 12.0,
+          "tower_2": 10.0,
+          "tower_3": 10.0,
+          "tower_4": 10.0
+        },
+        "spike_interval_seconds": {
+          "_comment": "De l explosion des pics a la vague suivante.",
+          "story": 18.0,
+          "normal": 15.0,
+          "hard": 12.0,
+          "tower_1": 15.0,
+          "tower_2": 12.0,
+          "tower_3": 12.0,
+          "tower_4": 12.0
+        },
+        "spike_warning_seconds": {
+          "_comment": "Annonce (fiche : ~1,5 s).",
+          "story": 1.5,
+          "normal": 1.5,
+          "hard": 1.5,
+          "tower_1": 1.5,
+          "tower_2": 1.5,
+          "tower_3": 1.5,
+          "tower_4": 1.5
+        },
+        "spikes_on_players": {
+          "_comment": "Pics sous les adversaires les plus eloignes (fiche : 1 / 2 / 2).",
+          "story": 1,
+          "normal": 2,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "spikes_near_boss": {
+          "_comment": "Pics autour de la Dame (fiche : Heroique 2).",
+          "story": 0,
+          "normal": 0,
+          "hard": 2,
+          "tower_1": 0,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "spike_lifetime_seconds": {
+          "_comment": "Duree du pic plante avant l explosion (fiche : ~8 s).",
+          "story": 8.0,
+          "normal": 8.0,
+          "hard": 8.0,
+          "tower_1": 8.0,
+          "tower_2": 8.0,
+          "tower_3": 8.0,
+          "tower_4": 8.0
+        },
+        "spike_hits": {
+          "_comment": "Coups pour briser un pic.",
+          "story": 3,
+          "normal": 3,
+          "hard": 4,
+          "tower_1": 3,
+          "tower_2": 4,
+          "tower_3": 4,
+          "tower_4": 4
+        },
+        "spike_hit_hp_fraction": {
+          "_comment": "Jaillissement : coup sur la case.",
+          "story": 0.2,
+          "normal": 0.3,
+          "hard": 0.4,
+          "tower_1": 0.3,
+          "tower_2": 0.4,
+          "tower_3": 0.45,
+          "tower_4": 0.5
+        },
+        "spike_burst_hp_fraction": {
+          "_comment": "Explosion en croix.",
+          "story": 0.2,
+          "normal": 0.3,
+          "hard": 0.4,
+          "tower_1": 0.3,
+          "tower_2": 0.4,
+          "tower_3": 0.45,
+          "tower_4": 0.5
+        },
+        "spike_chill_stacks": {
+          "_comment": "Froid du jaillissement.",
+          "story": 1,
+          "normal": 1,
+          "hard": 1,
+          "tower_1": 1,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        },
+        "link_first_delay_seconds": {
+          "_comment": "Premier lien.",
+          "story": 25.0,
+          "normal": 25.0,
+          "hard": 25.0,
+          "tower_1": 25.0,
+          "tower_2": 25.0,
+          "tower_3": 25.0,
+          "tower_4": 25.0
+        },
+        "link_interval_seconds": {
+          "_comment": "De la fin d un lien au suivant.",
+          "story": 30.0,
+          "normal": 30.0,
+          "hard": 30.0,
+          "tower_1": 30.0,
+          "tower_2": 30.0,
+          "tower_3": 30.0,
+          "tower_4": 30.0
+        },
+        "link_count": {
+          "_comment": "Liens a la fois (kit definitif : Heroique seulement ; 2 liens).",
+          "story": 0,
+          "normal": 0,
+          "hard": 2,
+          "tower_1": 0,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2
+        },
+        "link_hits": {
+          "_comment": "Coups pour briser le cristal (fiche : 6 en Heroique).",
+          "story": 4,
+          "normal": 4,
+          "hard": 6,
+          "tower_1": 4,
+          "tower_2": 6,
+          "tower_3": 6,
+          "tower_4": 6
+        },
+        "link_lifetime_seconds": {
+          "_comment": "Sans rien au bout de ce temps, le lien s eteint sans degats (A VALIDER, non precise par la fiche).",
+          "story": 15.0,
+          "normal": 15.0,
+          "hard": 15.0,
+          "tower_1": 15.0,
+          "tower_2": 15.0,
+          "tower_3": 15.0,
+          "tower_4": 15.0
+        },
+        "link_hit_hp_fraction": {
+          "_comment": "Explosion autour de chaque lie (fiche : enormes degats en zone).",
+          "story": 0.6,
+          "normal": 0.6,
+          "hard": 0.6,
+          "tower_1": 0.6,
+          "tower_2": 0.6,
+          "tower_3": 0.6,
+          "tower_4": 0.6
+        }
+      }
+    },
     "marionnettiste_sevik": {
       "type": "puppeteer",
       "name_fr": "Le marionnettiste",
