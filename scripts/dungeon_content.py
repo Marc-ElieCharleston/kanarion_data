@@ -19,6 +19,7 @@ Exit code 1 on any error. Never writes to a database.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -671,6 +672,49 @@ def validate_boss_mechanics(root, dungeons):
     return errors
 
 
+def validate_boss_previews(root, dungeons):
+    """Encart « Le boss » de la fenetre d'entree (0.23.39) : entities/boss_previews.json porte
+    les gabarits FR et EN. Chaque mecanique de boss d'un donjon ouvert et chaque sort de palier
+    de son boss (extra_skills) doit en avoir un, sinon l'encart n'en dit rien. Un sort numerote
+    (_1, _2, _3) prend le gabarit de son id sans le numero. Le remplissage des gabarits est
+    verifie par le service dungeon (tests/unit/test_boss_preview.cpp, vraie data)."""
+    path = root / 'entities/boss_previews.json'
+    if not path.exists():
+        return ['entities/boss_previews.json is missing (boss card of the dungeon entry window)']
+    previews = load(root, 'entities/boss_previews.json')
+    errors = []
+    mech_t = previews.get('mechanics', {})
+    skill_t = previews.get('skills', {})
+    for kind, table in (('mechanics', mech_t), ('skills', skill_t)):
+        for pid, t in table.items():
+            if pid.startswith('_'):
+                continue
+            for lang in ('text_fr', 'text_en'):
+                if not isinstance(t, dict) or not isinstance(t.get(lang), str) or not t[lang].strip():
+                    errors.append(f'boss_previews.json {kind}.{pid}: {lang} missing')
+                elif t[lang].count('{') != t[lang].count('}') or t[lang].count('[[') != t[lang].count(']]'):
+                    errors.append(f'boss_previews.json {kind}.{pid}.{lang}: unbalanced {{ }} or [[ ]]')
+
+    def skill_has(sid):
+        base = re.sub(r'_[0-9]+$', '', sid)
+        return sid in skill_t or base in skill_t
+
+    for d in dungeons:
+        boss = d.get('boss') or {}
+        bid = boss.get('id')
+        for mech in boss_mechanic_ids(boss):
+            if mech not in mech_t:
+                errors.append(f'{d["id"]}: boss mechanic {mech} has no template in entities/boss_previews.json')
+        for tier, spec in d.get('difficulties', {}).items():
+            if not isinstance(spec, dict):
+                continue
+            for sid in (spec.get('extra_skills') or {}).get(bid, []):
+                if not skill_has(sid):
+                    errors.append(f'{d["id"]} {tier}: boss tier skill {sid} has no template in '
+                                  f'entities/boss_previews.json')
+    return errors
+
+
 def validate(root, dungeon, front=None):
     errors = (validate_tiers(root, dungeon) + validate_tier_content(root, dungeon)
               + validate_floor_overrides(root, dungeon))
@@ -842,6 +886,7 @@ def main():
         errors += validate(args.data, d, args.front)
     errors += validate_key_drops(args.data, open_dungeons(content))
     errors += validate_boss_mechanics(args.data, open_dungeons(content))
+    errors += validate_boss_previews(args.data, open_dungeons(content))
     sql = '\n\n'.join(template_sql(d) for d in dungeons) + '\n'
     if args.check_sql:
         text = args.check_sql.read_text(encoding='utf-8').replace('\r\n', '\n')
