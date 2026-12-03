@@ -1,33 +1,31 @@
 {
   "set_signatures": {
-    "_comment": "Mecanique signature debloquee au top breakpoint (6p/8p) d'un gros set. Format proc reutilise celui des uniques (voir items/uniques.json). AUCUN lecteur runtime aujourd hui (ni combat ni economy). Quand ce sera branche : valeurs scalable:true = multiplicateur de la BANDE du set (courbe plate 1/1.5/2/2.8/4, courbe douce 1/1.25/1.5/1.75/2 pour les %), plus de stat_multiplier dans rank_system. Les chances, durees, once_per_combat sont fixes. [R] dans les desc = valeur scalee affichee.",
+    "_comment": "Effet de panoplie : joue au DERNIER palier (set complet) par le combat, hors de la limite de 3 uniques (server-combat UniqueItemRegistry::load_set_signatures_from_file, id setsig_<cle>, enregistre au spawn depuis active_panoplies d economy). Meme schema que les uniques (items/uniques.json) : declencheur, effets, target_rule. Valeurs FIXES (une panoplie vit dans une seule bande), pas de table de rang ni de jeton [R]. Les 10 effets historiques ont ete reecrits le 2026-12-03 avec des briques que le moteur joue (annexe A du document butin des donjons) ; avant, aucun n etait lu. A VALIDER au banc.",
     "shomer": {
       "breakpoint": 8,
       "name_fr": "Dernier Rempart",
       "name_en": "Last Bastion",
       "archetype": "main_tank",
       "effect": {
-        "description_fr": "Une fois par combat, un coup qui te tuerait te laisse à 1 PV et t'accorde un bouclier de [R]20% de tes PV max pendant 3s.",
-        "description_en": "Once per battle, a lethal blow leaves you at 1 HP and grants a shield of [R]20% max HP for 3s.",
+        "description_fr": "Une fois par combat, un coup qui te tuerait te laisse à 1 % de tes PV et t'accorde un bouclier de 20 % de tes PV max pendant 3 s.",
+        "description_en": "Once per battle, a blow that would kill you leaves you at 1% of your HP and grants you a shield worth 20% of your max HP for 3 s.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_lethal_damage",
-            "once_per_combat": true,
+            "trigger": "ally_reaches_zero_hp",
             "effects": [
               {
-                "apply": "survive_at_1hp"
-              },
-              {
-                "stat": "shield_percent_max_hp",
-                "value": 20,
-                "duration": 3.0,
-                "scalable": true
+                "revive_percent": 1,
+                "uses_per_combat": 1,
+                "revive_self": true,
+                "revive_shield_percent": 20,
+                "revive_shield_duration": 3.0
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "tzayad": {
       "breakpoint": 8,
@@ -35,24 +33,28 @@
       "name_en": "Critical Volley",
       "archetype": "crit_dps",
       "effect": {
-        "description_fr": "Tes coups critiques ont 30% de chance de frapper un second ennemi pour [R]60% des dégâts.",
-        "description_en": "Your critical hits have 30% chance to strike a second enemy for [R]60% damage.",
+        "description_fr": "Un coup critique rend ton prochain sort critique et te soigne de 3 % de tes PV max. Recharge 6 s.",
+        "description_en": "A critical hit makes your next spell a critical hit and heals you for 3% of your max HP. 6 s cooldown.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_crit",
-            "chance": 30,
+            "trigger": "on_critical_hit",
+            "cooldown": 6.0,
             "effects": [
               {
-                "apply": "bounce_hit",
-                "target": "second_enemy",
-                "damage_percent": 60,
-                "scalable": true
+                "type": "next_skill_crit",
+                "duration": 5.0,
+                "target_rule": "self"
+              },
+              {
+                "heal_percent_max_hp": 3,
+                "target_rule": "self"
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "adamah": {
       "breakpoint": 8,
@@ -60,19 +62,38 @@
       "name_en": "Telluric Rage",
       "archetype": "bruiser",
       "effect": {
-        "description_fr": "+1% de dégâts par tranche de 3% de PV manquants (max +[R]25%).",
-        "description_en": "+1% damage per 3% missing HP (max +[R]25%).",
-        "type": "passive_conditional",
-        "effects": [
+        "description_fr": "Quand tes PV passent sous 50 % : +15 % d'ATK, +10 % de vol de vie et +5 % de réduction des dégâts pendant 10 s. Recharge 20 s.",
+        "description_en": "When your HP drops below 50%: +15% ATK, +10% lifesteal and +5% damage reduction for 10 s. 20 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
           {
-            "apply": "missing_hp_damage",
-            "per_missing_pct": 3,
-            "value_per": 1,
-            "max": 25,
-            "scalable": true
+            "trigger": "on_hp_threshold",
+            "threshold": 0.5,
+            "cooldown": 20.0,
+            "effects": [
+              {
+                "apply_status": "atk_up",
+                "target_rule": "self",
+                "stacks_to_apply": 3,
+                "duration": 10.0
+              },
+              {
+                "apply_status": "lifesteal",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 10.0
+              },
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 1,
+                "duration": 10.0
+              }
+            ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "neshamah": {
       "breakpoint": 8,
@@ -80,18 +101,25 @@
       "name_en": "Shared Breath",
       "archetype": "support_sustain",
       "effect": {
-        "description_fr": "Ta régénération de PV et de Souffle soigne aussi les 2 alliés les plus proches pour [R]50%.",
-        "description_en": "Your HP and Breath regen also heals the 2 nearest allies for [R]50%.",
-        "type": "passive_aura",
-        "effects": [
+        "description_fr": "Tous les 5 sorts : toi et tes alliés régénérez 2 % de vos PV max par seconde pendant 5 s.",
+        "description_en": "Every 5 spells: you and your allies regenerate 2% of your max HP per second for 5 s.",
+        "type": "combat_proc",
+        "triggers": [
           {
-            "apply": "share_regen",
-            "targets": 2,
-            "percent": 50,
-            "scalable": true
+            "trigger": "every_n_skills",
+            "skill_count": 5,
+            "effects": [
+              {
+                "apply_status": "heal_over_time",
+                "target_rule": "all_allies",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              }
+            ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "tzel": {
       "breakpoint": 6,
@@ -99,20 +127,29 @@
       "name_en": "Shadow Dance",
       "archetype": "assassin",
       "effect": {
-        "description_fr": "Chaque ennemi tué réinitialise le temps de recharge de ton skill de déplacement.",
-        "description_en": "Each enemy killed resets your movement skill's cooldown.",
+        "description_fr": "Tuer un ennemi réduit de 50 % tes recharges en cours et te rend invisible 1,5 s (sans effet en duel, en arène et en tournoi). Recharge 10 s.",
+        "description_en": "Killing an enemy cuts your running cooldowns by 50% and turns you invisible for 1.5 s (no effect in duels, arenas and tournaments). 10 s cooldown.",
         "type": "combat_proc",
         "triggers": [
           {
             "trigger": "on_kill",
+            "cooldown": 10.0,
             "effects": [
               {
-                "apply": "reset_movement_cooldown"
+                "type": "cooldown_reduce_percent",
+                "value": 50
+              },
+              {
+                "apply_status": "invisible",
+                "target_rule": "self",
+                "duration": 1.5,
+                "pve_only": true
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "orim": {
       "breakpoint": 6,
@@ -120,23 +157,23 @@
       "name_en": "Lingering Light",
       "archetype": "healer",
       "effect": {
-        "description_fr": "Tes soins laissent un soin sur la durée égal à [R]20% du soin, sur 4s.",
-        "description_en": "Your heals leave a heal-over-time equal to [R]20% of the heal, over 4s.",
+        "description_fr": "Tes soins rendent aussi 25 % de leur valeur à l'allié le plus blessé.",
+        "description_en": "Your heals also restore 25% of their amount to the most wounded ally.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_heal",
+            "trigger": "on_heal_cast",
             "effects": [
               {
-                "apply": "hot_from_heal",
-                "percent_of_heal": 20,
-                "duration": 4.0,
-                "scalable": true
+                "type": "spread_heal",
+                "value": 25,
+                "require_effective_heal": true
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "eshal": {
       "breakpoint": 6,
@@ -144,25 +181,26 @@
       "name_en": "Conflagration",
       "archetype": "dot_mage",
       "effect": {
-        "description_fr": "Quand tu appliques Brûlure, [R]40% de chance de la propager à un ennemi adjacent.",
-        "description_en": "When you apply Burn, [R]40% chance to spread it to an adjacent enemy.",
+        "description_fr": "Frapper une cible en Brûlure lui ajoute 1 charge de Brûlure. Recharge 3 s.",
+        "description_en": "Hitting a Burning target adds 1 Burn stack to it. 3 s cooldown.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_status_apply",
-            "status": "burn",
-            "chance": 40,
+            "trigger": "on_hit",
+            "cooldown": 3.0,
             "effects": [
               {
-                "apply": "spread_status",
-                "status": "burn",
-                "target": "adjacent",
-                "scalable": true
+                "apply_status": "burn",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 6.0,
+                "required_target_status": "burn"
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "mayim": {
       "breakpoint": 6,
@@ -170,24 +208,26 @@
       "name_en": "Deep Freeze",
       "archetype": "control_mage",
       "effect": {
-        "description_fr": "Tes Ralentissements ont [R]25% de chance de Geler la cible 1.5s.",
-        "description_en": "Your Slows have [R]25% chance to Freeze the target for 1.5s.",
+        "description_fr": "Frapper une cible Ralentie : 25 % de chance de la Geler 1,5 s. Recharge 6 s.",
+        "description_en": "Hitting a Slowed target: 25% chance to Freeze it for 1.5 s. 6 s cooldown.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_status_apply",
-            "status": "slow",
-            "chance": 25,
+            "trigger": "on_hit",
+            "cooldown": 6.0,
             "effects": [
               {
                 "apply_status": "freeze",
+                "target_rule": "enemy",
                 "duration": 1.5,
-                "scalable": true
+                "chance": 25,
+                "required_target_status": "slow"
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "magen": {
       "breakpoint": 6,
@@ -195,23 +235,29 @@
       "name_en": "Shared Aegis",
       "archetype": "shield_tank",
       "effect": {
-        "description_fr": "Quand tu gagnes un bouclier, l'allié le plus proche en gagne un égal à [R]50%.",
-        "description_en": "When you gain a shield, the nearest ally gains one equal to [R]50%.",
+        "description_fr": "Bloquer ou parer te donne un bouclier de 10 % de tes PV max et à l'allié le plus proche un bouclier de 6 % de tes PV max, pendant 4 s. Recharge 8 s.",
+        "description_en": "Blocking or parrying grants you a shield worth 10% of your max HP and the nearest ally a shield worth 6% of your max HP, for 4 s. 8 s cooldown.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_shield_gain",
+            "trigger": "on_block_or_parry",
+            "cooldown": 8.0,
             "effects": [
               {
-                "apply": "share_shield",
-                "percent": 50,
-                "target": "nearest_ally",
-                "scalable": true
+                "apply_shield_percent_max_hp": 10,
+                "target_rule": "self",
+                "duration": 4.0
+              },
+              {
+                "apply_shield_percent_max_hp": 6,
+                "target_rule": "nearest_ally",
+                "duration": 4.0
               }
             ]
           }
         ]
-      }
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
     },
     "davar": {
       "breakpoint": 6,
@@ -219,26 +265,383 @@
       "name_en": "Harmony",
       "archetype": "buffer_utility",
       "effect": {
-        "description_fr": "Les buffs sur toi durent [R]25% plus longtemps. Au début du combat, gagne un bouclier de [R]10% de tes PV max (5s).",
-        "description_en": "Buffs on you last [R]25% longer. At battle start, gain a shield of [R]10% max HP (5s).",
+        "description_fr": "Les renforcements que tu poses durent 25 % plus longtemps. Au début du combat, tu gagnes un bouclier de 10 % de tes PV max pendant 5 s.",
+        "description_en": "The buffs you apply last 25% longer. At the start of the battle, you gain a shield worth 10% of your max HP for 5 s.",
         "type": "combat_proc",
-        "effects": [
-          {
-            "stat": "buff_duration",
-            "value": 25,
-            "duration": -1,
-            "scalable": true
-          }
-        ],
         "triggers": [
+          {
+            "trigger": "on_buff_applied",
+            "effects": [
+              {
+                "type": "buff_duration_percent",
+                "value": 25
+              }
+            ]
+          },
           {
             "trigger": "combat_start",
             "effects": [
               {
-                "stat": "shield_percent_max_hp",
-                "value": 10,
+                "apply_shield_percent_max_hp": 10,
+                "target_rule": "self",
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe)."
+    },
+    "biyuv": {
+      "breakpoint": 4,
+      "name_fr": "Mur des Égouts",
+      "name_en": "Sewer Wall",
+      "archetype": "dungeon_tank_block",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Bloquer une attaque te donne +10 % de réduction des dégâts pendant 4 s. Recharge 8 s.",
+        "description_en": "Blocking an attack grants you +10% damage reduction for 4 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_block",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 4.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rechitza": {
+      "breakpoint": 6,
+      "name_fr": "Eau Claire",
+      "name_en": "Clear Water",
+      "archetype": "dungeon_healer_shield",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Un soin qui rend des PV donne à sa cible un bouclier de 6 % de tes PV max pendant 5 s. Recharge 6 s.",
+        "description_en": "A heal that restores HP gives its target a shield worth 6% of your max HP for 5 s. 6 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_heal_cast",
+            "cooldown": 6.0,
+            "effects": [
+              {
+                "apply_shield_percent_max_hp": 6,
+                "target_rule": "ally",
                 "duration": 5.0,
-                "scalable": true
+                "require_effective_heal": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lahakah": {
+      "breakpoint": 4,
+      "name_fr": "Curée",
+      "name_en": "Quarry",
+      "archetype": "dungeon_melee_bruiser",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Tuer un ennemi te soigne de 6 % de tes PV max et te donne +10 % d'ATK pendant 6 s. Recharge 8 s.",
+        "description_en": "Killing an enemy heals you for 6% of your max HP and grants you +10% ATK for 6 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_kill",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "heal_percent_max_hp": 6,
+                "target_rule": "self"
+              },
+              {
+                "apply_status": "atk_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 6.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "keshet": {
+      "breakpoint": 6,
+      "name_fr": "Tir du Guetteur",
+      "name_en": "Lookout's Shot",
+      "archetype": "dungeon_ranged_crit",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Esquiver une attaque rend ton prochain sort critique et te donne +6 % d'esquive pendant 5 s. Recharge 8 s.",
+        "description_en": "Dodging an attack makes your next spell a critical hit and grants you +6% dodge for 5 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_dodge",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "type": "next_skill_crit",
+                "duration": 5.0,
+                "target_rule": "self"
+              },
+              {
+                "apply_status": "evasion_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sraf": {
+      "breakpoint": 4,
+      "name_fr": "Sève Vive",
+      "name_en": "Living Sap",
+      "archetype": "dungeon_healer_hot",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Un soin qui rend des PV fait régénérer sa cible de 2 % de ses PV max par seconde pendant 6 s. Recharge 6 s.",
+        "description_en": "A heal that restores HP makes its target regenerate 2% of its max HP per second for 6 s. 6 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_heal_cast",
+            "cooldown": 6.0,
+            "effects": [
+              {
+                "apply_status": "heal_over_time",
+                "target_rule": "ally",
+                "stacks_to_apply": 2,
+                "duration": 6.0,
+                "require_effective_heal": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "kmilah": {
+      "breakpoint": 6,
+      "name_fr": "Racine Pourrie",
+      "name_en": "Rotten Root",
+      "archetype": "dungeon_mage_poison",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Toucher une cible Empoisonnée lui ajoute 1 charge de Poison et te donne un bouclier de 5 % de tes PV max pendant 4 s. Recharge 4 s.",
+        "description_en": "Hitting a Poisoned target adds 1 Poison stack to it and grants you a shield worth 5% of your max HP for 4 s. 4 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hit",
+            "cooldown": 4.0,
+            "effects": [
+              {
+                "apply_status": "poison",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 6.0,
+                "required_target_status": "poison"
+              },
+              {
+                "apply_shield_percent_max_hp": 5,
+                "target_rule": "self",
+                "duration": 4.0,
+                "required_target_status": "poison"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "mokesh": {
+      "breakpoint": 4,
+      "name_fr": "Collé au Sol",
+      "name_en": "Stuck Fast",
+      "archetype": "dungeon_debuffer",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Placer un contrôle te donne +10 % de réduction des dégâts pendant 5 s et retire 10 % d'armure à la cible pendant 5 s. Recharge 8 s.",
+        "description_en": "Placing a control effect grants you +10% damage reduction for 5 s and removes 10% armor from the target for 5 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_cc_applied",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              },
+              {
+                "apply_status": "armor_down",
+                "target_rule": "enemy",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "bitzur": {
+      "breakpoint": 6,
+      "name_fr": "Palissade",
+      "name_en": "Palisade",
+      "archetype": "dungeon_tank_taunt",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Bloquer ou parer provoque l'attaquant pendant 3 s et te donne un bouclier de 8 % de tes PV max pendant 4 s. Recharge 8 s.",
+        "description_en": "Blocking or parrying taunts the attacker for 3 s and grants you a shield worth 8% of your max HP for 4 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_block_or_parry",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_status": "taunt",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 3.0
+              },
+              {
+                "apply_shield_percent_max_hp": 8,
+                "target_rule": "self",
+                "duration": 4.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "bdolach": {
+      "breakpoint": 6,
+      "name_fr": "Reflet de Glace",
+      "name_en": "Ice Reflection",
+      "archetype": "dungeon_support_buff",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Renforcer un allié lui donne un bouclier de 8 % de tes PV max pendant 5 s et +10 % de résistance magique pendant 5 s. Recharge 8 s.",
+        "description_en": "Buffing an ally gives them a shield worth 8% of your max HP for 5 s and +10% magic resistance for 5 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_buff_applied",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_shield_percent_max_hp": 8,
+                "target_rule": "ally",
+                "duration": 5.0
+              },
+              {
+                "apply_status": "magic_resist_up",
+                "target_rule": "ally",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "kfor": {
+      "breakpoint": 8,
+      "name_fr": "Hiver Tenace",
+      "name_en": "Lasting Winter",
+      "archetype": "dungeon_mage_control",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Placer un contrôle donne à toi et à tes alliés +10 % de réduction des dégâts pendant 5 s. Recharge 10 s.",
+        "description_en": "Placing a control effect grants you and your allies +10% damage reduction for 5 s. 10 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_cc_applied",
+            "cooldown": 10.0,
+            "effects": [
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "all_allies",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "netz": {
+      "breakpoint": 6,
+      "name_fr": "Pique du Faucon",
+      "name_en": "Hawk's Dive",
+      "archetype": "dungeon_assassin",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Tuer un ennemi te rend invisible 1,5 s (sans effet en duel, en arène et en tournoi) et te soigne de 8 % de tes PV max. Recharge 10 s.",
+        "description_en": "Killing an enemy turns you invisible for 1.5 s (no effect in duels, arenas and tournaments) and heals you for 8% of your max HP. 10 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_kill",
+            "cooldown": 10.0,
+            "effects": [
+              {
+                "apply_status": "invisible",
+                "target_rule": "self",
+                "duration": 1.5,
+                "pve_only": true
+              },
+              {
+                "heal_percent_max_hp": 8,
+                "target_rule": "self"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "migdal": {
+      "breakpoint": 8,
+      "name_fr": "Dernier Étage",
+      "name_en": "Last Floor",
+      "archetype": "dungeon_main_tank",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Quand tes PV passent sous 30 %, tu provoques ton attaquant pendant 4 s et tous tes alliés subissent 15 % de dégâts en moins pendant 6 s. Recharge 45 s.",
+        "description_en": "When your HP drops below 30%, you taunt your attacker for 4 s and all your allies take 15% less damage for 6 s. 45 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hp_threshold",
+            "threshold": 0.3,
+            "cooldown": 45.0,
+            "effects": [
+              {
+                "apply_status": "taunt",
+                "target_rule": "enemy",
+                "stacks_to_apply": 1,
+                "duration": 4.0
+              },
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "all_allies",
+                "stacks_to_apply": 3,
+                "duration": 6.0
               }
             ]
           }
@@ -250,7 +653,7 @@
     "version": "3.0",
     "last_updated": "2026-03-04",
     "description": "Panoplies (sets d'équipement). Modèle par bande (2026-09-28) : chaque set vit dans une seule bande de niveau (champ band), avec des bonus fixes.",
-    "total_sets": 38,
+    "total_sets": 46,
     "rank_system": {
       "_display": "AFFICHAGE (0.21.3, decision Charleston) : le joueur ne lit plus « rang I a V » pour les failles et les objets, mais la TRANCHE de niveau level_range ci-dessous (forme courte « niv. 41-60 » dans les titres, longue « niveau 41 a 60 » dans les phrases). Le client la lit via ItemDatabase.get_rank_bands() ; les textes de la data qui la citent (pierres de forge, Braises de Faille, interieurs de faille) sont recopies par scripts/gen_rank_level_texts.py, verifie en CI (--check). Changer une tranche ici = relancer ce script. Les rangs de metier restent « rang I a V ».",
       "_comment": "Bandes de niveau C->SS (lv1-20 ... 81-100), alignees sur equipment_scaling tier_system et uniques.json. MODELE PAR BANDE (2026-09-28) : chaque set porte un champ `band` ; ses pieces ne tombent que dans les combats de cette bande et portent le rang de la bande (level_req = debut de bande) ; ses bonus sont des valeurs FIXES, deja calculees (base x multiplicateur de la bande, courbe douce 1/1.25/1.5/1.75/2 pour toute stat en pourcentage, courbe 1/1.5/2/2.8/4 pour les stats plates). Plus aucune mise a l'echelle au niveau du joueur : stat_multiplier, percent_bonus_multiplier et percent_bonus_stats ont ete retires (plus de lecteur).",
@@ -1819,6 +2222,757 @@
         }
       }
     },
+    "_comment_donjon": "PANOPLIES DE DONJON (2026-12-03, Charleston, A VALIDER) : champ dungeon = {dungeon_id, mode, boss_id}. Elles ne tombent QUE sur le boss de leur donjon dans leur mode (items/loot_tables.json dungeon_panoplie_drops : un tirage par joueur, pot commun), jamais dans le tirage commun des panoplies. Pas d arme : ouvertes a toutes les classes. Effet au dernier palier dans set_signatures.",
+    "biyuv": {
+      "id": "set_biyuv",
+      "name_fr": "Biyuv",
+      "name_en": "Biyuv",
+      "meaning": "Égout / Sewer",
+      "pieces_count": 4,
+      "band": "B",
+      "identity": "dungeon_tank_block",
+      "armor_type": "heavy",
+      "dungeon": {
+        "dungeon_id": "dungeon_rat_den",
+        "mode": "fissure_2",
+        "boss_id": "mob_rat_rongeur"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Taillée dans les grilles des égouts de Havreden. Ceux qui tiennent les galeries ne reculent pas. Ne tombe que sur le boss du donjon Égouts de Havreden en mode Normal.",
+      "description_en": "Forged from the grates of the Havreden Sewers. Those who hold the tunnels do not step back. Only drops from the boss of Havreden Sewers in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_biyuv_helm",
+          "name_fr": "Heaume de Biyuv",
+          "name_en": "Biyuv Helm"
+        },
+        "chest": {
+          "id": "item_biyuv_chest",
+          "name_fr": "Cuirasse de Biyuv",
+          "name_en": "Biyuv Plate"
+        },
+        "belt": {
+          "id": "item_biyuv_belt",
+          "name_fr": "Ceinture de Biyuv",
+          "name_en": "Biyuv Belt"
+        },
+        "boots": {
+          "id": "item_biyuv_boots",
+          "name_fr": "Solerets de Biyuv",
+          "name_en": "Biyuv Sabatons"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "hp": 60
+        },
+        "4": {
+          "hp": 190,
+          "def_percent": 12,
+          "block_chance": 6
+        }
+      }
+    },
+    "rechitza": {
+      "id": "set_rechitza",
+      "name_fr": "Rechitza",
+      "name_en": "Rechitza",
+      "meaning": "Lavage / Washing",
+      "pieces_count": 6,
+      "band": "A",
+      "identity": "dungeon_healer_shield",
+      "armor_type": "light",
+      "dungeon": {
+        "dungeon_id": "dungeon_rat_den",
+        "mode": "fissure_3",
+        "boss_id": "mob_rat_rongeur"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Les lavandières des égouts lavaient les plaies de ceux qui remontaient. L'eau claire ne se perd pas. Ne tombe que sur le boss du donjon Égouts de Havreden en mode Héroïque.",
+      "description_en": "The Sewer washerwomen cleaned the wounds of those who came back up. Clear water is never wasted. Only drops from the boss of Havreden Sewers in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_rechitza_helm",
+          "name_fr": "Capuche de Rechitza",
+          "name_en": "Rechitza Hood"
+        },
+        "chest": {
+          "id": "item_rechitza_chest",
+          "name_fr": "Robe de Rechitza",
+          "name_en": "Rechitza Robe"
+        },
+        "cape": {
+          "id": "item_rechitza_cape",
+          "name_fr": "Cape de Rechitza",
+          "name_en": "Rechitza Cloak"
+        },
+        "legs": {
+          "id": "item_rechitza_legs",
+          "name_fr": "Jambières de Rechitza",
+          "name_en": "Rechitza Leggings"
+        },
+        "necklace": {
+          "id": "item_rechitza_pendant",
+          "name_fr": "Pendentif de Rechitza",
+          "name_en": "Rechitza Pendant"
+        },
+        "ring_1": {
+          "id": "item_rechitza_ring",
+          "name_fr": "Anneau de Rechitza",
+          "name_en": "Rechitza Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "heal_power": 3
+        },
+        "4": {
+          "shield_power": 4,
+          "cooldown_reduction": 2
+        },
+        "6": {
+          "heal_power": 14,
+          "mp": 110,
+          "cooldown_reduction": 4,
+          "effect_resist": 10
+        }
+      }
+    },
+    "lahakah": {
+      "id": "set_lahakah",
+      "name_fr": "Lahakah",
+      "name_en": "Lahakah",
+      "meaning": "Meute / Pack",
+      "pieces_count": 4,
+      "band": "B",
+      "identity": "dungeon_melee_bruiser",
+      "armor_type": "medium",
+      "dungeon": {
+        "dungeon_id": "dungeon_wolf_den",
+        "mode": "fissure_2",
+        "boss_id": "boss_alpha_wolf"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Portée par ceux qui ont chassé avec la meute plutôt que contre elle. Ne tombe que sur le boss du donjon Tanière des Loups en mode Normal.",
+      "description_en": "Worn by those who hunted with the pack rather than against it. Only drops from the boss of Wolf Den in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_lahakah_helm",
+          "name_fr": "Casque de Lahakah",
+          "name_en": "Lahakah Helmet"
+        },
+        "legs": {
+          "id": "item_lahakah_legs",
+          "name_fr": "Chausses de Lahakah",
+          "name_en": "Lahakah Leggings"
+        },
+        "boots": {
+          "id": "item_lahakah_boots",
+          "name_fr": "Bottes de Lahakah",
+          "name_en": "Lahakah Boots"
+        },
+        "ring_1": {
+          "id": "item_lahakah_ring",
+          "name_fr": "Anneau de Lahakah",
+          "name_en": "Lahakah Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "atk_percent": 6
+        },
+        "4": {
+          "atk_percent": 10,
+          "lifesteal": 8,
+          "hp": 120
+        }
+      }
+    },
+    "keshet": {
+      "id": "set_keshet",
+      "name_fr": "Keshet",
+      "name_en": "Keshet",
+      "meaning": "Arc / Bow",
+      "pieces_count": 6,
+      "band": "A",
+      "identity": "dungeon_ranged_crit",
+      "armor_type": "medium",
+      "dungeon": {
+        "dungeon_id": "dungeon_wolf_den",
+        "mode": "fissure_3",
+        "boss_id": "boss_alpha_wolf"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Les guetteurs de la Tanière tiraient depuis les rochers sans jamais se laisser toucher. Ne tombe que sur le boss du donjon Tanière des Loups en mode Héroïque.",
+      "description_en": "The Den's lookouts shot from the rocks and never let themselves be hit. Only drops from the boss of Wolf Den in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_keshet_helm",
+          "name_fr": "Casque de Keshet",
+          "name_en": "Keshet Helmet"
+        },
+        "cape": {
+          "id": "item_keshet_cape",
+          "name_fr": "Cape de Keshet",
+          "name_en": "Keshet Cloak"
+        },
+        "legs": {
+          "id": "item_keshet_legs",
+          "name_fr": "Chausses de Keshet",
+          "name_en": "Keshet Leggings"
+        },
+        "belt": {
+          "id": "item_keshet_belt",
+          "name_fr": "Ceinture de Keshet",
+          "name_en": "Keshet Belt"
+        },
+        "boots": {
+          "id": "item_keshet_boots",
+          "name_fr": "Bottes de Keshet",
+          "name_en": "Keshet Boots"
+        },
+        "ring_1": {
+          "id": "item_keshet_ring",
+          "name_fr": "Anneau de Keshet",
+          "name_en": "Keshet Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "crit": 4
+        },
+        "4": {
+          "armor_pen": 4,
+          "flee": 4
+        },
+        "6": {
+          "crit": 10,
+          "crit_dmg": 20,
+          "armor_pen": 8,
+          "flee": 6
+        }
+      }
+    },
+    "sraf": {
+      "id": "set_sraf",
+      "name_fr": "Sraf",
+      "name_en": "Sraf",
+      "meaning": "Sève / Sap",
+      "pieces_count": 4,
+      "band": "A",
+      "identity": "dungeon_healer_hot",
+      "armor_type": "light",
+      "dungeon": {
+        "dungeon_id": "dungeon_bois_fletri",
+        "mode": "fissure_2",
+        "boss_id": "boss_gardien_bois_fletri"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Tissée d'écorce encore vivante. La sève continue de couler quand la Floraison du Gardien étouffe les soins. Ne tombe que sur le boss du donjon Racines du Bois Flétri en mode Normal.",
+      "description_en": "Woven from still-living bark. The sap keeps flowing when the Guardian's Bloom smothers the heals. Only drops from the boss of Withered Wood Roots in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_sraf_helm",
+          "name_fr": "Capuche de Sraf",
+          "name_en": "Sraf Hood"
+        },
+        "chest": {
+          "id": "item_sraf_chest",
+          "name_fr": "Robe de Sraf",
+          "name_en": "Sraf Robe"
+        },
+        "cape": {
+          "id": "item_sraf_cape",
+          "name_fr": "Cape de Sraf",
+          "name_en": "Sraf Cloak"
+        },
+        "necklace": {
+          "id": "item_sraf_pendant",
+          "name_fr": "Pendentif de Sraf",
+          "name_en": "Sraf Pendant"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "heal_power": 4
+        },
+        "4": {
+          "heal_power": 10,
+          "healing_received": 10,
+          "mp": 80
+        }
+      }
+    },
+    "kmilah": {
+      "id": "set_kmilah",
+      "name_fr": "Kmilah",
+      "name_en": "Kmilah",
+      "meaning": "Flétrissure / Withering",
+      "pieces_count": 6,
+      "band": "A",
+      "identity": "dungeon_mage_poison",
+      "armor_type": "light",
+      "dungeon": {
+        "dungeon_id": "dungeon_bois_fletri",
+        "mode": "fissure_3",
+        "boss_id": "boss_gardien_bois_fletri"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Ce que le Bois Flétri a pris, il le rend en poison. Ne tombe que sur le boss du donjon Racines du Bois Flétri en mode Héroïque.",
+      "description_en": "What the Withered Wood took, it gives back as poison. Only drops from the boss of Withered Wood Roots in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_kmilah_helm",
+          "name_fr": "Capuche de Kmilah",
+          "name_en": "Kmilah Hood"
+        },
+        "chest": {
+          "id": "item_kmilah_chest",
+          "name_fr": "Robe de Kmilah",
+          "name_en": "Kmilah Robe"
+        },
+        "cape": {
+          "id": "item_kmilah_cape",
+          "name_fr": "Cape de Kmilah",
+          "name_en": "Kmilah Cloak"
+        },
+        "legs": {
+          "id": "item_kmilah_legs",
+          "name_fr": "Jambières de Kmilah",
+          "name_en": "Kmilah Leggings"
+        },
+        "belt": {
+          "id": "item_kmilah_belt",
+          "name_fr": "Ceinture de Kmilah",
+          "name_en": "Kmilah Belt"
+        },
+        "necklace": {
+          "id": "item_kmilah_pendant",
+          "name_fr": "Pendentif de Kmilah",
+          "name_en": "Kmilah Pendant"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "mag_percent": 4
+        },
+        "4": {
+          "debuff_duration": 5,
+          "magic_pen": 5
+        },
+        "6": {
+          "mag_percent": 14,
+          "damage_percent": 8,
+          "magic_pen": 10,
+          "hp": 150
+        }
+      }
+    },
+    "mokesh": {
+      "id": "set_mokesh",
+      "name_fr": "Mokesh",
+      "name_en": "Mokesh",
+      "meaning": "Piège / Trap",
+      "pieces_count": 4,
+      "band": "A",
+      "identity": "dungeon_debuffer",
+      "armor_type": "medium",
+      "dungeon": {
+        "dungeon_id": "dungeon_relais_coupe_routes",
+        "mode": "fissure_2",
+        "boss_id": "boss_gaspard_haute_meche"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Les Coupe-Routes posaient leurs pièges sur le chemin du relais. Celui qui y met le pied n'en repart pas. Ne tombe que sur le boss du donjon Relais des Coupe-Routes en mode Normal.",
+      "description_en": "The Highwaymen laid their traps on the road to the relay. Whoever steps in does not walk away. Only drops from the boss of Highwaymen's Relay in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_mokesh_helm",
+          "name_fr": "Casque de Mokesh",
+          "name_en": "Mokesh Helmet"
+        },
+        "cape": {
+          "id": "item_mokesh_cape",
+          "name_fr": "Cape de Mokesh",
+          "name_en": "Mokesh Cloak"
+        },
+        "boots": {
+          "id": "item_mokesh_boots",
+          "name_fr": "Bottes de Mokesh",
+          "name_en": "Mokesh Boots"
+        },
+        "ring_1": {
+          "id": "item_mokesh_ring",
+          "name_fr": "Anneau de Mokesh",
+          "name_en": "Mokesh Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "effect_chance": 4
+        },
+        "4": {
+          "debuff_duration": 8,
+          "effect_chance": 6,
+          "hp": 150
+        }
+      }
+    },
+    "bitzur": {
+      "id": "set_bitzur",
+      "name_fr": "Bitzur",
+      "name_en": "Bitzur",
+      "meaning": "Fortification / Fortification",
+      "pieces_count": 6,
+      "band": "S",
+      "identity": "dungeon_tank_taunt",
+      "armor_type": "heavy",
+      "dungeon": {
+        "dungeon_id": "dungeon_relais_coupe_routes",
+        "mode": "fissure_3",
+        "boss_id": "boss_gaspard_haute_meche"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Les madriers du relais, rabattus en armure. Gaspard n'a jamais réussi à les faire sauter. Ne tombe que sur le boss du donjon Relais des Coupe-Routes en mode Héroïque.",
+      "description_en": "The relay's beams, hammered into armor. Gaspard never managed to blow them up. Only drops from the boss of Highwaymen's Relay in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_bitzur_helm",
+          "name_fr": "Heaume de Bitzur",
+          "name_en": "Bitzur Helm"
+        },
+        "chest": {
+          "id": "item_bitzur_chest",
+          "name_fr": "Cuirasse de Bitzur",
+          "name_en": "Bitzur Plate"
+        },
+        "cape": {
+          "id": "item_bitzur_cape",
+          "name_fr": "Cape de Bitzur",
+          "name_en": "Bitzur Cloak"
+        },
+        "legs": {
+          "id": "item_bitzur_legs",
+          "name_fr": "Jambières de Bitzur",
+          "name_en": "Bitzur Greaves"
+        },
+        "belt": {
+          "id": "item_bitzur_belt",
+          "name_fr": "Ceinture de Bitzur",
+          "name_en": "Bitzur Belt"
+        },
+        "boots": {
+          "id": "item_bitzur_boots",
+          "name_fr": "Solerets de Bitzur",
+          "name_en": "Bitzur Sabatons"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "def_percent": 4
+        },
+        "4": {
+          "armor": 60,
+          "hp": 120
+        },
+        "6": {
+          "armor": 180,
+          "hp": 360,
+          "def_percent": 12,
+          "block_chance": 10,
+          "thorns": 20
+        }
+      }
+    },
+    "bdolach": {
+      "id": "set_bdolach",
+      "name_fr": "Bdolach",
+      "name_en": "Bdolach",
+      "meaning": "Cristal / Crystal",
+      "pieces_count": 6,
+      "band": "SS",
+      "identity": "dungeon_support_buff",
+      "armor_type": "light",
+      "dungeon": {
+        "dungeon_id": "dungeon_lac_gele",
+        "mode": "fissure_2",
+        "boss_id": "boss_dame_du_lac"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Taillée dans la glace claire du lac. Ce qu'elle protège, elle le reflète. Ne tombe que sur le boss du donjon Château englouti du Lac Gelé en mode Normal.",
+      "description_en": "Cut from the lake's clear ice. What it protects, it reflects. Only drops from the boss of Sunken Castle of the Frozen Lake in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_bdolach_helm",
+          "name_fr": "Capuche de Bdolach",
+          "name_en": "Bdolach Hood"
+        },
+        "chest": {
+          "id": "item_bdolach_chest",
+          "name_fr": "Robe de Bdolach",
+          "name_en": "Bdolach Robe"
+        },
+        "cape": {
+          "id": "item_bdolach_cape",
+          "name_fr": "Cape de Bdolach",
+          "name_en": "Bdolach Cloak"
+        },
+        "belt": {
+          "id": "item_bdolach_belt",
+          "name_fr": "Ceinture de Bdolach",
+          "name_en": "Bdolach Belt"
+        },
+        "necklace": {
+          "id": "item_bdolach_pendant",
+          "name_fr": "Pendentif de Bdolach",
+          "name_en": "Bdolach Pendant"
+        },
+        "ring_1": {
+          "id": "item_bdolach_ring",
+          "name_fr": "Anneau de Bdolach",
+          "name_en": "Bdolach Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "buff_duration": 4
+        },
+        "4": {
+          "hp": 300,
+          "mp": 150
+        },
+        "6": {
+          "buff_duration": 12,
+          "heal_power": 12,
+          "cooldown_reduction": 8,
+          "shield_power": 15
+        }
+      }
+    },
+    "kfor": {
+      "id": "set_kfor",
+      "name_fr": "Kfor",
+      "name_en": "Kfor",
+      "meaning": "Givre / Frost",
+      "pieces_count": 8,
+      "band": "SS",
+      "identity": "dungeon_mage_control",
+      "armor_type": "light",
+      "dungeon": {
+        "dungeon_id": "dungeon_lac_gele",
+        "mode": "fissure_3",
+        "boss_id": "boss_dame_du_lac"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "La Dame du Lac ne frappait pas : elle figeait. Ceux qui portent son givre ont appris à faire de même. Ne tombe que sur le boss du donjon Château englouti du Lac Gelé en mode Héroïque.",
+      "description_en": "The Lady of the Lake did not strike: she froze. Those who wear her frost learned to do the same. Only drops from the boss of Sunken Castle of the Frozen Lake in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_kfor_helm",
+          "name_fr": "Capuche de Kfor",
+          "name_en": "Kfor Hood"
+        },
+        "chest": {
+          "id": "item_kfor_chest",
+          "name_fr": "Robe de Kfor",
+          "name_en": "Kfor Robe"
+        },
+        "cape": {
+          "id": "item_kfor_cape",
+          "name_fr": "Cape de Kfor",
+          "name_en": "Kfor Cloak"
+        },
+        "legs": {
+          "id": "item_kfor_legs",
+          "name_fr": "Jambières de Kfor",
+          "name_en": "Kfor Leggings"
+        },
+        "belt": {
+          "id": "item_kfor_belt",
+          "name_fr": "Ceinture de Kfor",
+          "name_en": "Kfor Belt"
+        },
+        "boots": {
+          "id": "item_kfor_boots",
+          "name_fr": "Sandales de Kfor",
+          "name_en": "Kfor Sandals"
+        },
+        "necklace": {
+          "id": "item_kfor_pendant",
+          "name_fr": "Pendentif de Kfor",
+          "name_en": "Kfor Pendant"
+        },
+        "ring_1": {
+          "id": "item_kfor_ring",
+          "name_fr": "Anneau de Kfor",
+          "name_en": "Kfor Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "mag_percent": 6
+        },
+        "4": {
+          "effect_chance": 6,
+          "hp": 250
+        },
+        "6": {
+          "debuff_duration": 6,
+          "magic_resist": 8
+        },
+        "8": {
+          "mag_percent": 24,
+          "magic_pen": 20,
+          "effect_chance": 14,
+          "hp": 600
+        }
+      }
+    },
+    "netz": {
+      "id": "set_netz",
+      "name_fr": "Netz",
+      "name_en": "Netz",
+      "meaning": "Faucon / Hawk",
+      "pieces_count": 6,
+      "band": "S",
+      "identity": "dungeon_assassin",
+      "armor_type": "medium",
+      "dungeon": {
+        "dungeon_id": "dungeon_asher_tower",
+        "mode": "fissure_2",
+        "boss_id": "boss_sevik"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Les hommes-faucons de la Tour fondent sur leur proie et disparaissent avant qu'elle touche le sol. Ne tombe que sur le boss du donjon Tour d'Asher en mode Normal.",
+      "description_en": "The Tower's hawkmen dive on their prey and vanish before it hits the ground. Only drops from the boss of Asher's Tower in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_netz_helm",
+          "name_fr": "Casque de Netz",
+          "name_en": "Netz Helmet"
+        },
+        "cape": {
+          "id": "item_netz_cape",
+          "name_fr": "Cape de Netz",
+          "name_en": "Netz Cloak"
+        },
+        "legs": {
+          "id": "item_netz_legs",
+          "name_fr": "Chausses de Netz",
+          "name_en": "Netz Leggings"
+        },
+        "belt": {
+          "id": "item_netz_belt",
+          "name_fr": "Ceinture de Netz",
+          "name_en": "Netz Belt"
+        },
+        "boots": {
+          "id": "item_netz_boots",
+          "name_fr": "Bottes de Netz",
+          "name_en": "Netz Boots"
+        },
+        "ring_1": {
+          "id": "item_netz_ring",
+          "name_fr": "Anneau de Netz",
+          "name_en": "Netz Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "flee": 5
+        },
+        "4": {
+          "crit": 6,
+          "armor_pen": 3
+        },
+        "6": {
+          "crit": 12,
+          "crit_dmg": 28,
+          "armor_pen": 12,
+          "flee": 8
+        }
+      }
+    },
+    "migdal": {
+      "id": "set_migdal",
+      "name_fr": "Migdal",
+      "name_en": "Migdal",
+      "meaning": "Tour / Tower",
+      "pieces_count": 8,
+      "band": "SS",
+      "identity": "dungeon_main_tank",
+      "armor_type": "heavy",
+      "dungeon": {
+        "dungeon_id": "dungeon_asher_tower",
+        "mode": "fissure_3",
+        "boss_id": "boss_sevik"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-03, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Les pierres de la Tour d'Asher, portées par ceux qui ont tenu le dernier étage. Ne tombe que sur le boss du donjon Tour d'Asher en mode Héroïque.",
+      "description_en": "The stones of Asher's Tower, worn by those who held the last floor. Only drops from the boss of Asher's Tower in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_migdal_helm",
+          "name_fr": "Heaume de Migdal",
+          "name_en": "Migdal Helm"
+        },
+        "chest": {
+          "id": "item_migdal_chest",
+          "name_fr": "Cuirasse de Migdal",
+          "name_en": "Migdal Plate"
+        },
+        "cape": {
+          "id": "item_migdal_cape",
+          "name_fr": "Cape de Migdal",
+          "name_en": "Migdal Cloak"
+        },
+        "legs": {
+          "id": "item_migdal_legs",
+          "name_fr": "Jambières de Migdal",
+          "name_en": "Migdal Greaves"
+        },
+        "belt": {
+          "id": "item_migdal_belt",
+          "name_fr": "Ceinture de Migdal",
+          "name_en": "Migdal Belt"
+        },
+        "boots": {
+          "id": "item_migdal_boots",
+          "name_fr": "Solerets de Migdal",
+          "name_en": "Migdal Sabatons"
+        },
+        "necklace": {
+          "id": "item_migdal_pendant",
+          "name_fr": "Pendentif de Migdal",
+          "name_en": "Migdal Pendant"
+        },
+        "ring_1": {
+          "id": "item_migdal_ring",
+          "name_fr": "Anneau de Migdal",
+          "name_en": "Migdal Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "def_percent": 4
+        },
+        "4": {
+          "armor": 80,
+          "hp": 110
+        },
+        "6": {
+          "armor": 35,
+          "hp": 85
+        },
+        "8": {
+          "armor": 260,
+          "hp": 520,
+          "def_percent": 28,
+          "block_chance": 18,
+          "effect_resist": 20
+        }
+      }
+    },
     "set_tournoi_role_tank": {
       "id": "set_tournoi_role_tank",
       "name_fr": "Panoplie du Rempart",
@@ -2382,7 +3536,7 @@
     }
   },
   "_summary": {
-    "total_sets": 38,
+    "total_sets": 46,
     "by_size": {
       "2_pieces": [
         "kesher",
@@ -2401,7 +3555,11 @@
         "refuah",
         "even",
         "koach",
-        "gevurah"
+        "gevurah",
+        "biyuv",
+        "lahakah",
+        "sraf",
+        "mokesh"
       ],
       "6_pieces": [
         "tzel",
@@ -2421,13 +3579,21 @@
         "set_tournoi_role_healer",
         "set_tournoi_role_support",
         "set_tournoi_role_support_buff",
-        "set_tournoi_role_support_debuff"
+        "set_tournoi_role_support_debuff",
+        "rechitza",
+        "keshet",
+        "kmilah",
+        "bitzur",
+        "bdolach",
+        "netz"
       ],
       "8_pieces": [
         "shomer",
         "tzayad",
         "neshamah",
-        "adamah"
+        "adamah",
+        "kfor",
+        "migdal"
       ]
     },
     "by_armor_type": {
@@ -2438,7 +3604,11 @@
         "gevurah",
         "tzel",
         "tzayad",
-        "tournoi_medium"
+        "tournoi_medium",
+        "lahakah",
+        "keshet",
+        "mokesh",
+        "netz"
       ],
       "light": [
         "chayim",
@@ -2460,7 +3630,12 @@
         "set_tournoi_role_healer",
         "set_tournoi_role_support",
         "set_tournoi_role_support_buff",
-        "set_tournoi_role_support_debuff"
+        "set_tournoi_role_support_debuff",
+        "rechitza",
+        "sraf",
+        "kmilah",
+        "bdolach",
+        "kfor"
       ],
       "heavy": [
         "oz",
@@ -2470,7 +3645,10 @@
         "magen",
         "shomer",
         "adamah",
-        "tournoi_heavy"
+        "tournoi_heavy",
+        "biyuv",
+        "bitzur",
+        "migdal"
       ],
       "mixed": [
         "davar",
@@ -2580,7 +3758,57 @@
         "set_tournoi_role_support",
         "set_tournoi_role_support_buff",
         "set_tournoi_role_support_debuff"
+      ],
+      "dungeon_tank_block": [
+        "biyuv"
+      ],
+      "dungeon_healer_shield": [
+        "rechitza"
+      ],
+      "dungeon_melee_bruiser": [
+        "lahakah"
+      ],
+      "dungeon_ranged_crit": [
+        "keshet"
+      ],
+      "dungeon_healer_hot": [
+        "sraf"
+      ],
+      "dungeon_mage_poison": [
+        "kmilah"
+      ],
+      "dungeon_debuffer": [
+        "mokesh"
+      ],
+      "dungeon_tank_taunt": [
+        "bitzur"
+      ],
+      "dungeon_support_buff": [
+        "bdolach"
+      ],
+      "dungeon_mage_control": [
+        "kfor"
+      ],
+      "dungeon_assassin": [
+        "netz"
+      ],
+      "dungeon_main_tank": [
+        "migdal"
       ]
-    }
+    },
+    "dungeon_sets": [
+      "biyuv",
+      "rechitza",
+      "lahakah",
+      "keshet",
+      "sraf",
+      "kmilah",
+      "mokesh",
+      "bitzur",
+      "bdolach",
+      "kfor",
+      "netz",
+      "migdal"
+    ]
   }
 }
