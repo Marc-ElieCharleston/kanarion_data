@@ -38,6 +38,8 @@ tools/release_state.sh    # in kanarion_back; latest release/* per repo, waiting
 - Two rcs waiting: the lower number deploys first; the higher one rebases on it after it lands.
 - An rc that will not ship anymore: delete it and say so; its number is not reused (the next rc takes the following one).
 
+**Chain runner.** Step 3 is automated by `tools/release_chain.sh` in kanarion_back (`--dry-run`, `--once`, `--wait`; README there, "Release chain runner"): it releases the waiting `rc/*` one after another, in number order, each once the previous one has landed (rebase, tests, client web and Android packs, `deploy2.sh` when the backend changed, checks), and stops for a human on any conflict, failing test or failed check. Run only on its owner's go.
+
 # e.g. draft/loot-rework, draft/mobile-quests, draft/fix-dargo-skip
 ```
 
