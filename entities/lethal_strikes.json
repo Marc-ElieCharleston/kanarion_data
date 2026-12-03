@@ -1,0 +1,94 @@
+{
+  "_meta": {
+    "version": 1,
+    "_decision": "03/12/2026, decisions Charleston (mode Infernal, lots 1 et 2, _conception_donjons/09_mode_infernal_CONCEPTION.md section 3). A MESURER au banc. Coups mortels GENERIQUES : un coup n est lie a aucun donjon ; il est attache a un combat par les assignations ci-dessous (zone exacte ou motif avec *, donjon, palier, etage, salle du boss, monstres presents : un elite, un boss de monde). Le rangement par donjon du document est un EXEMPLE d assignation.",
+    "_regles": "Tue quelles que soient l armure, la RM, les reductions, le blocage, les boucliers et l esquive : seule la position sauve, ou une invulnerabilite (D1). Annonce d au moins rules.min_warning_seconds, case sure atteignable garantie pour chaque joueur et compagnon (chacun la sienne, calculee sur sa recharge de deplacement apres rules.reaction_seconds), jamais deux coups mortels a la fois (et rules.min_gap_seconds entre deux), reporte si une unite du camp vise est sous controle ou confuse, ou si un Melange (Sevik) tombe avant l impact ; une unite qui n a pas pu bouger pendant l annonce est epargnee. L IA serveur (familiers, mercenaires, combat automatique) sort des zones, et rejoint la cible marquee d une Curee.",
+    "_formes": "all_but_safe : tout le camp des joueurs sauf safe_min..safe_max cases sures (au moins une par unite). lines : lines_min..lines_max rangees (axis rows), colonnes (cols) ou au choix (any) entieres du camp des joueurs. zones : zones_min..zones_max motifs de combat/targeting.json (patterns) centres sur des unites. shared : une unite marquee ; total_hp_fraction x PV de reference (entities/boss_mechanics.json hit_reference, au niveau du porteur) partages entre les unites a radius cases (3x3 pour 1) de la cible a l impact, sans reduction.",
+    "_assignations": "when : zone_ids (liste exacte), zone_globs (motifs avec *), dungeon_ids, difficulties, floors, boss_floor (true = derniere salle), monster_ids (au moins un present cote ennemi ; il devient le porteur). Toutes les conditions donnees doivent tenir ; la premiere assignation qui correspond gagne. Porteur = le monstre nomme par monster_ids, sinon le boss ou le plus gros monstre du combat. Lu par server-combat (content/lethal_strike_catalog.cpp, combat/room_lethal_strikes.cpp)."
+  },
+  "rules": {
+    "min_warning_seconds": 4.0,
+    "control_grace_seconds": 1.5,
+    "reaction_seconds": 1.0,
+    "retry_seconds": 1.0,
+    "min_gap_seconds": 6.0
+  },
+  "strikes": {
+    "lethal_cataclysme": {
+      "name_fr": "Cataclysme",
+      "name_en": "Cataclysm",
+      "shape": "all_but_safe",
+      "safe_min": 2,
+      "safe_max": 4,
+      "warning_seconds": 4.5,
+      "first_delay_seconds": 25.0,
+      "interval_seconds": 40.0,
+      "_doc": "O1 du document. Habillage Egouts (lot 4) : la Grande Crue, les grilles sont les cases sures."
+    },
+    "lethal_curee": {
+      "name_fr": "Curée",
+      "name_en": "Feeding Frenzy",
+      "shape": "shared",
+      "radius": 1,
+      "total_hp_fraction": 3.0,
+      "warning_seconds": 5.0,
+      "first_delay_seconds": 20.0,
+      "interval_seconds": 30.0,
+      "_doc": "O2 du document : frappe partagee ; seul = mort, a 3 = survivable. Jamais la cible actuelle du porteur (le tank) s il y a un autre joueur."
+    },
+    "lethal_jugement": {
+      "name_fr": "Jugement",
+      "name_en": "Judgement",
+      "shape": "lines",
+      "lines_min": 2,
+      "lines_max": 3,
+      "axis": "any",
+      "warning_seconds": 4.0,
+      "first_delay_seconds": 20.0,
+      "interval_seconds": 30.0,
+      "_doc": "O4 du document : lignes ou colonnes entieres. Lot 4 : 4 s apres chaque Melange de Sevik ; ici sur minuterie."
+    },
+    "lethal_frappe_mortelle": {
+      "name_fr": "Frappe mortelle",
+      "name_en": "Deadly Blow",
+      "shape": "zones",
+      "zones_min": 1,
+      "zones_max": 2,
+      "patterns": ["rect_3x3", "cross"],
+      "warning_seconds": 4.0,
+      "first_delay_seconds": 30.0,
+      "interval_seconds": 45.0,
+      "_doc": "Zones annoncees mortelles, generiques (elite, boss de monde, salle quelconque)."
+    }
+  },
+  "assignments": [
+    {
+      "id": "infernal_egouts_boss",
+      "when": { "dungeon_ids": ["dungeon_rat_den"], "difficulties": ["fissure_4"], "boss_floor": true },
+      "strikes": ["lethal_cataclysme"]
+    },
+    {
+      "id": "infernal_taniere_boss",
+      "when": { "dungeon_ids": ["dungeon_wolf_den"], "difficulties": ["fissure_4"], "boss_floor": true },
+      "strikes": ["lethal_curee"]
+    },
+    {
+      "id": "infernal_bois_fletri_boss",
+      "when": { "dungeon_ids": ["dungeon_bois_fletri"], "difficulties": ["fissure_4"], "boss_floor": true },
+      "strikes": ["lethal_jugement"],
+      "_provisoire": "En attendant la Foret qui se referme (lot 3, front qui avance)."
+    },
+    {
+      "id": "infernal_relais_boss",
+      "when": { "dungeon_ids": ["dungeon_relais_coupe_routes"], "difficulties": ["fissure_4"], "boss_floor": true },
+      "strikes": ["lethal_cataclysme"],
+      "_provisoire": "En attendant le Baril infernal (lots 3 et 4)."
+    },
+    {
+      "id": "infernal_tour_asher_boss",
+      "when": { "dungeon_ids": ["dungeon_asher_tower"], "difficulties": ["fissure_4"], "boss_floor": true },
+      "strikes": ["lethal_jugement"]
+    }
+  ],
+  "_lac_gele": "Pas de coup mortel en Infernal au Lac Gele (kit deja le plus lourd du jeu) ; la Glace fine (O5) viendra avec les etats de case (lot 3)."
+}
