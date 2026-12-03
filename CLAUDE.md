@@ -29,6 +29,27 @@ cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
 ./scripts/gen_hash.sh && git add . && git commit -m "feat: add mob_dragon"
 ```
 
+## Delivering data and releases — read `origin/master` and the backend's `main` first
+
+Releases are cut by Charleston. An agent never decides on its own that a version is released, and never pushes to `master` without the owner of the work saying so in the current conversation.
+
+Before delivering, find out where the release stands. Read it from git, not from memory:
+
+```bash
+git fetch origin
+git log origin/master --format='%h %ad %an | %s' --date=short -20   # recent merge(X.Y.Z) / chore(X.Y.Z) commits
+git -C ../kanarion_back log origin/main --format='%h %s' -15 | grep 'pin kanarion-meta'   # commit the backend pins
+```
+
+- The player-facing version (`0.23.NN`) is the first entry of `_meta/changelog.json`. `_meta/version.json` (`4.x.y`) is this repo's own version: bump it and regenerate `content_hash` on every data change (see Content Hash System).
+- While a version is being assembled (changelog entry still moving, `merge(X.Y.Z)` commits arriving), do not push unrelated data to `master`: it gets reverted and postponed. Keep it on a branch.
+- Once the version is closed, rebase or re-merge your branch on the current `origin/master`, adapt to what changed (ids, renamed fields, values rebalanced since your branch started), regenerate the hash on the merged result, and target the next version.
+- A data change the backend reads is delivered in two steps: push here, then pin the new commit in `kanarion_back` (`data(X.Y.Z): pin kanarion-meta <short sha> (<why>)`). Never leave the backend pinned to a commit that is not on `origin/master`.
+- Postponed work is delivered later by reverting its revert on top of the current `master`, not by cherry-picking the old commits.
+- Player-visible changes need a `_meta/changelog.json` line (FR and EN) under the version they ship in. Doc-versus-code mismatches go in `_meta/DISCREPANCIES.md`.
+- Releases (README, "Release pipeline"): run `tools/release_state.sh` (kanarion_back) first. Work on `draft/<short-description>`; reserve the next number by pushing `rc/X.Y.Z` (next free = highest `release/*` or `rc/*` of the four repos plus one; the push is the reservation) after rebasing on the latest version and testing; create `release/X.Y.Z` only when the previous version has landed (one deploy at a time, in number order), rebase and test again, push, deploy, then delete the rc and drafts. Never deploy from `draft/*` or `rc/*`.
+- Commit messages never name an AI model.
+
 ## Content Hash System
 
 Every gameplay JSON edit requires regenerating `content_hash` in `_meta/version.json` via `gen_hash.sh`. The hash is SHA-256 of all JSON file paths + contents (sorted, deterministic), **excluding** metadata files: `version.json`, `statistics.json`, `index.json`, `changelog.json`, `ideas_to_integrate.json`.
