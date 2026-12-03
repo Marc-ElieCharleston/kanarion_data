@@ -377,6 +377,13 @@ Items de reroll skill (rerolls des skills aleatoires deja attribues) :
 - `cons_pet_skill_reroll_one` : `effect={type: "pet_reroll_skill", target: "random_one"}` (uncommon, 200g)
 - `cons_pet_skill_reroll_choose` : `effect={type: "pet_reroll_skill", target: "player_choice"}` (rare, 600g)
 
+### Coffres à choix (`items/consumables.json` section `choice_chests`, 03/12)
+Objet du sac (`item_type: "choice_chest"`, `effect.type: "choice_chest"`) qui liste des options ; le joueur en prend UNE, le serveur economy livre (aperçu `CHOICE_CHEST_PREVIEW` 0x04B0 -> 0x04B1, ouverture `CHOICE_CHEST_OPEN` 0x04B2 -> 0x04B3 ; USE_ITEM refusé, rien consommé). Conception : `_meta/carnet/packs_uniques.md`.
+- Option : `choice_id` (jamais `id`, réservé aux objets : le validateur ramasse tous les `id`), `name_fr/en`, `description_fr/en`, `icon_item_id` (l'icône de la carte = celle de cet objet), `grants`.
+- Grant fixe : `item_id`, `quantity`, `rarity` (équipement seulement : la pièce est tirée à cette rareté, sinon rareté de la data), `bound: true` (OBLIGATOIRE : tout objet livré est lié, indicateur `bound` du sac, pas de variante d'objet).
+- Grant au rang du niveau : `rank: "by_character_level"` + `item_ids_by_rank` (un objet par rang I..V, dans l'ordre de `items/equipment_scaling.json tier_system.tiers` : b1 = niv. 1-20 ... b5 = 81-100, la table des rangs d'équipement, pas une deuxième). Le serveur prend le rang du niveau de celui qui OUVRE.
+- Garde CI : `validate_cross_references.py` étape 12h2 (objets existants, 5 rangs, tout lié, pas de coffre dans un coffre, rareté seulement sur un équipement).
+
 ### Familiar Binding Modes (lore + technique)
 Deux modes coexistent V1 :
 - **`character`** : seul cas = rat du tutoriel (lien narratif specifique au perso liberant la creature des Fissures). Jamais transferable, ni au compte ni a un autre perso. Voir `world/lore.json` `les_familiers.le_tutoriel_du_rat`.
