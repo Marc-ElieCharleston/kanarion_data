@@ -266,6 +266,38 @@ def validate_key_drops(root, dungeons):
     return errors
 
 
+def tier_min_level(dungeon, difficulty):
+    """Entry level of a tier (mode Infernal, 03/12): difficulties.<tier>.min_level when given, never
+    under the dungeon min_level; else the dungeon min_level. Read by the dungeon service
+    (dungeon_catalog.hpp min_level_for) and by presence (zone level_range[0])."""
+    base = dungeon.get('min_level')
+    own = dungeon.get('difficulties', {}).get(difficulty, {}).get('min_level')
+    return max(base, own) if isinstance(own, int) and isinstance(base, int) else base
+
+
+def validate_tier_extras(dungeon):
+    """Tier settings added by the mode Infernal (03/12): min_level (entry level of the tier),
+    mob_level_fixed (every monster of every floor at this level, read by presence) and
+    skill_cooldown_multiplier (monster skill cooldowns, read by server-combat)."""
+    errors = []
+    did = dungeon['id']
+    for tier, settings in dungeon.get('difficulties', {}).items():
+        if tier.startswith('_') or not isinstance(settings, dict):
+            continue
+        for key in ('min_level', 'mob_level_fixed'):
+            v = settings.get(key)
+            if v is not None and not (isinstance(v, int) and not isinstance(v, bool) and 1 <= v <= 100):
+                errors.append(f'{did} {tier}: {key} must be an integer in 1..100')
+        v = settings.get('skill_cooldown_multiplier')
+        if v is not None and not (isinstance(v, (int, float)) and not isinstance(v, bool) and 0.1 <= v <= 5):
+            errors.append(f'{did} {tier}: skill_cooldown_multiplier must be a number in [0.1, 5]')
+        fixed = settings.get('mob_level_fixed')
+        lr = settings.get('level_range')
+        if isinstance(fixed, int) and isinstance(lr, list) and lr != [fixed, fixed]:
+            errors.append(f'{did} {tier}: level_range must be [{fixed}, {fixed}] with mob_level_fixed {fixed}')
+    return errors
+
+
 def validate_floor_overrides(root, dungeon):
     """Per-tier floor settings (2026-10-30, Story mode of the Sewers): difficulties.<tier>.
     floor_overrides."<floor>" may replace that floor's mob_level_range for THIS tier only,
@@ -278,7 +310,7 @@ def validate_floor_overrides(root, dungeon):
     did = dungeon['id']
     floors = {fl.get('floor'): fl for fl in dungeon.get('floors', [])}
     allowed = {'mob_level_range', 'stars', 'hp_multipliers', 'atk_multipliers', 'tier_multipliers',
-               'group_members'}
+               'group_members', 'tier_hp_multiplier', 'tier_atk_multiplier'}
     for tier, settings in dungeon.get('difficulties', {}).items():
         fos = settings.get('floor_overrides')
         if fos is None:
@@ -307,6 +339,13 @@ def validate_floor_overrides(root, dungeon):
             if tm is not None and not isinstance(tm, bool):
                 errors.append(f'{where}: tier_multipliers must be true or false (false = this floor '
                               f'ignores the tier hp_multiplier / atk_multiplier)')
+            for field in ('tier_hp_multiplier', 'tier_atk_multiplier'):
+                v = fo.get(field)
+                if v is not None and not (isinstance(v, (int, float)) and not isinstance(v, bool) and 0.1 <= v <= 50):
+                    errors.append(f'{where}: {field} must be a number in [0.1, 50] (replaces the tier multiplier '
+                                  f'on this floor, mode Infernal 03/12)')
+            if fo.get('tier_multipliers') is False and ('tier_hp_multiplier' in fo or 'tier_atk_multiplier' in fo):
+                errors.append(f'{where}: tier_multipliers false and tier_hp/atk_multiplier are exclusive')
             st = fo.get('stars')
             if st is not None and not (isinstance(st, int) and 0 <= st <= 5):
                 errors.append(f'{where}: stars must be an integer 0..5')
@@ -793,7 +832,7 @@ def validate_boss_mechanics(root, dungeons):
 
 def validate(root, dungeon, front=None):
     errors = (validate_tiers(root, dungeon) + validate_tier_content(root, dungeon)
-              + validate_floor_overrides(root, dungeon))
+              + validate_floor_overrides(root, dungeon) + validate_tier_extras(dungeon))
     zones = {z['id']: z for z in load(root, 'world/zones.json')['zones']}
     monsters = {m['id'] for m in load(root, 'entities/monsters.json')['monsters']}
     did = dungeon['id']
@@ -879,9 +918,10 @@ def validate(root, dungeon, front=None):
                 errors.append(f'{zid}: dungeon_id/floor must be {did}/{n}')
             if zone.get('type') != 'dungeon_open':
                 errors.append(f'{zid}: type must be dungeon_open')
-            if zone.get('level_range', [None])[0] != dungeon.get('min_level'):
+            gate = tier_min_level(dungeon, difficulty)
+            if zone.get('level_range', [None])[0] != gate:
                 errors.append(f'{zid}: level_range[0] is the player gate and must equal '
-                              f'min_level {dungeon.get("min_level")}')
+                              f'min_level {gate} (difficulties.{difficulty}.min_level, else the dungeon min_level)')
             for key in ('spawn_areas', 'mobs', 'scripted_spawns'):
                 if zone.get(key):
                     errors.append(f'{zid}: declares {key}; monsters come from dungeons.json only')
@@ -925,7 +965,7 @@ def template_sql(dungeon):
         values = [quote(dungeon['id'] + '_' + difficulty),
                   quote(dungeon.get('name_en', dungeon.get('name'))),
                   quote(difficulty),
-                  str(dungeon['min_level']),
+                  str(tier_min_level(dungeon, difficulty)),
                   str(max(dungeon['recommended_party_size'])),
                   str(dungeon['structure']['floor_count']),
                   str(dungeon['structure']['boss_floor_index']),

@@ -7,7 +7,8 @@
     "_echelles": "story = mode Histoire (fissure_1), normal = Normal (fissure_2), hard = Difficile (fissure_3), tower_1 a tower_4 = paliers de gardien de la Tour (proposition du catalogue du 2026-11-16 : tower_1 paliers 1-5 ~ Normal, tower_2 paliers 6-10 ~ Difficile, tower_3 11-15 Difficile renforce, tower_4 16-20). Chaque parametre d'une mecanique porte une valeur pour CHAQUE echelle de `scales`.",
     "_historique": "Versions 1 a 3 (2026-01, modele Reine Araignee, mise a l'echelle par nombre de joueurs) : jamais lues par aucun service ni aucun outil, remplacees le 2026-11-17 par ce catalogue (voir l'historique git du fichier).",
     "_garde_ci": "scripts/dungeon_content.py verifie que chaque boss.mechanic_id existe, que chaque palier d'un donjon a mecanique declare une echelle connue, et que chaque mecanique est complete (memes regles que le serveur).",
-    "_skill_rotation": "Type skill_rotation (etape E du boss de monde, 01/12/2026) : un boss qui enchaine les sorts de son kit dans un ordre fixe. Ses parametres n'ont PAS d'echelle (une seule valeur) : le boss de monde n'a ni mode de donjon ni palier de Tour. Il est porte par world/world_bosses.json instance.mechanic_id (jamais par un donjon). Les nombres de chaque sort (puissance, recharge, annonce) vivent dans skills/monster_skills.json ; ici seulement l'ordre, le placement et l'escalade."
+    "_skill_rotation": "Type skill_rotation (etape E du boss de monde, 01/12/2026) : un boss qui enchaine les sorts de son kit dans un ordre fixe. Ses parametres n'ont PAS d'echelle (une seule valeur) : le boss de monde n'a ni mode de donjon ni palier de Tour. Il est porte par world/world_bosses.json instance.mechanic_id (jamais par un donjon). Les nombres de chaque sort (puissance, recharge, annonce) vivent dans skills/monster_skills.json ; ici seulement l'ordre, le placement et l'escalade.",
+    "_infernal_03_12": "Echelle infernal ajoutee le 03/12 (palier fissure_4 des donjons ouverts)."
   },
   "scales": [
     "story",
@@ -16,7 +17,8 @@
     "tower_1",
     "tower_2",
     "tower_3",
-    "tower_4"
+    "tower_4",
+    "infernal"
   ],
   "hit_reference": {
     "_comment": "Reference des degats exprimes en part de PV (parametre hit_hp_fraction des zones annoncees) : les PV d'un personnage NON-tank bien equipe du niveau du boss (decision Charleston 2026-11-17 : « un gros coup met presque KO un non-tank »). Le serveur lit la courbe du build Equilibre gere (socle + passifs + equipement) deja calibree dans config/monster_scaling_model.json, au chemin ci-dessous, et l'interpole lineairement au niveau du boss (bornee aux ancres extremes). Pas de copie des chiffres ici : une seule source.",
@@ -45,7 +47,8 @@
           "tower_1": 6.0,
           "tower_2": 6.0,
           "tower_3": 5.0,
-          "tower_4": 5.0
+          "tower_4": 5.0,
+          "infernal": 5.0
         },
         "interval_seconds": {
           "_comment": "Secondes entre la fin d'une annonce (impact) et le debut de la suivante.",
@@ -55,7 +58,8 @@
           "tower_1": 9.0,
           "tower_2": 8.0,
           "tower_3": 7.0,
-          "tower_4": 6.0
+          "tower_4": 6.0,
+          "infernal": 6.0
         },
         "warning_seconds": {
           "_comment": "Duree de l'annonce (zone peinte au sol, barre d'incantation) avant l'impact. Decision Charleston : environ 4 / 3,5 / 3 s.",
@@ -65,7 +69,8 @@
           "tower_1": 3.5,
           "tower_2": 3.0,
           "tower_3": 3.0,
-          "tower_4": 2.5
+          "tower_4": 2.5,
+          "infernal": 2.5
         },
         "zones_min": {
           "_comment": "Nombre minimal de zones simultanees par annonce. Decision Charleston : 1 / 1 a 2 / 2.",
@@ -75,7 +80,8 @@
           "tower_1": 1,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 3
         },
         "zones_max": {
           "_comment": "Nombre maximal de zones simultanees par annonce (tirage uniforme entre min et max).",
@@ -85,7 +91,8 @@
           "tower_1": 2,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 3
+          "tower_4": 3,
+          "infernal": 3
         },
         "hit_hp_fraction": {
           "_comment": "Puissance du coup, en part des PV de reference (hit_reference : PV d'un non-tank bien equipe du niveau du boss), AVANT defense. Le coup est ensuite reduit comme un coup de monstre normal (armure, reductions de degats, blocage, boucliers ; critique selon la regle commune des monstres) : un joueur avec plus de PV et de defense survit, un joueur mal equipe peut tomber (decision Charleston 2026-11-17, pas de plafond). Decision du 17/11 : Histoire ~50 %, Normal ~75 %, Difficile ~90 %.",
@@ -95,7 +102,8 @@
           "tower_1": 0.75,
           "tower_2": 0.9,
           "tower_3": 0.9,
-          "tower_4": 0.95
+          "tower_4": 0.95,
+          "infernal": 1.0
         },
         "shapes": {
           "_comment": "Formes tirees pour chaque zone : motifs de combat/targeting.json (row_all = la rangee, col_all = la colonne, rect_3x3 = carre de 3x3, cross = croix de 5).",
@@ -135,6 +143,12 @@
             "col_all",
             "rect_3x3",
             "cross"
+          ],
+          "infernal": [
+            "row_all",
+            "col_all",
+            "rect_3x3",
+            "cross"
           ]
         },
         "enrage_after_seconds": {
@@ -145,7 +159,8 @@
           "tower_1": null,
           "tower_2": 120.0,
           "tower_3": 100.0,
-          "tower_4": 90.0
+          "tower_4": 90.0,
+          "infernal": 90.0
         },
         "enrage_interval_multiplier": {
           "_comment": "Multiplicateur de interval_seconds une fois enrage, dans ]0, 1]. null si et seulement si enrage_after_seconds est null.",
@@ -155,10 +170,12 @@
           "tower_1": null,
           "tower_2": 0.5,
           "tower_3": 0.5,
-          "tower_4": 0.4
+          "tower_4": 0.4,
+          "infernal": 0.4
         }
       },
-      "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11."
+      "_texts": "Textes du copywriting de Charleston (retour du 17/11) integres le 17/11.",
+      "_infernal_03_12": "03/12, mode Infernal (lot 1), A MESURER : colonne infernal = tower_4 sauf les valeurs de la section 4 de _conception_donjons/09_mode_infernal_CONCEPTION.md ; aucune annonce de coup sous 2,5 s."
     },
     "kit_wyverne_givre": {
       "type": "skill_rotation",
@@ -252,7 +269,8 @@
           "tower_1": 12.0,
           "tower_2": 12.0,
           "tower_3": 10.0,
-          "tower_4": 10.0
+          "tower_4": 10.0,
+          "infernal": 10.0
         },
         "interval_seconds": {
           "_comment": "Secondes entre un embrasement et la Salve suivante.",
@@ -262,7 +280,8 @@
           "tower_1": 12.0,
           "tower_2": 10.0,
           "tower_3": 9.0,
-          "tower_4": 8.0
+          "tower_4": 8.0,
+          "infernal": 8.0
         },
         "warning_seconds": {
           "_comment": "Duree de l annonce (poudre semee au sol) avant l embrasement.",
@@ -272,7 +291,8 @@
           "tower_1": 3.5,
           "tower_2": 3.0,
           "tower_3": 3.0,
-          "tower_4": 2.5
+          "tower_4": 2.5,
+          "infernal": 2.5
         },
         "zones_min": {
           "_comment": "Zones minimum par Salve.",
@@ -282,7 +302,8 @@
           "tower_1": 1,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 2
         },
         "zones_max": {
           "_comment": "Zones maximum par Salve.",
@@ -292,7 +313,8 @@
           "tower_1": 2,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 3
+          "tower_4": 3,
+          "infernal": 3
         },
         "hit_hp_fraction": {
           "_comment": "Puissance du coup en part des PV de reference (hit_reference), avant defense.",
@@ -302,7 +324,8 @@
           "tower_1": 0.6,
           "tower_2": 0.75,
           "tower_3": 0.8,
-          "tower_4": 0.85
+          "tower_4": 0.85,
+          "infernal": 0.85
         },
         "shapes": {
           "_comment": "Formes des zones (combat/targeting.json).",
@@ -344,6 +367,12 @@
             "cross",
             "col_all",
             "row_all"
+          ],
+          "infernal": [
+            "rect_3x3",
+            "cross",
+            "col_all",
+            "row_all"
           ]
         },
         "enrage_after_seconds": {
@@ -354,7 +383,8 @@
           "tower_1": null,
           "tower_2": 150.0,
           "tower_3": 120.0,
-          "tower_4": 100.0
+          "tower_4": 100.0,
+          "infernal": 360.0
         },
         "enrage_interval_multiplier": {
           "_comment": "Multiplicateur de l intervalle une fois enrage.",
@@ -364,9 +394,11 @@
           "tower_1": null,
           "tower_2": 0.6,
           "tower_3": 0.5,
-          "tower_4": 0.5
+          "tower_4": 0.5,
+          "infernal": 0.5
         }
-      }
+      },
+      "_infernal_03_12": "03/12, mode Infernal (lot 1), A MESURER : colonne infernal = tower_4 sauf les valeurs de la section 4 de _conception_donjons/09_mode_infernal_CONCEPTION.md ; aucune annonce de coup sous 2,5 s."
     },
     "pluie_de_poudre_gaspard": {
       "type": "powder_bombs",
@@ -387,7 +419,8 @@
           "tower_1": 5.0,
           "tower_2": 5.0,
           "tower_3": 5.0,
-          "tower_4": 5.0
+          "tower_4": 5.0,
+          "infernal": 5.0
         },
         "interval_seconds": {
           "_comment": "Recharge : secondes entre l explosion de la derniere bombe d un lancer et le lancer suivant (fiche : 20 / 15 / 15 s).",
@@ -397,7 +430,8 @@
           "tower_1": 15.0,
           "tower_2": 15.0,
           "tower_3": 15.0,
-          "tower_4": 15.0
+          "tower_4": 15.0,
+          "infernal": 12.0
         },
         "warning_seconds": {
           "_comment": "Ombre au sol (telegraphe court) avant que la bombe se pose.",
@@ -407,7 +441,8 @@
           "tower_1": 1.5,
           "tower_2": 1.5,
           "tower_3": 1.2,
-          "tower_4": 1.2
+          "tower_4": 1.2,
+          "infernal": 1.2
         },
         "bombs_per_throw": {
           "_comment": "Bombes par lancer : LE levier du palier (fiche : 1 / 2 / 3).",
@@ -417,7 +452,8 @@
           "tower_1": 2,
           "tower_2": 3,
           "tower_3": 3,
-          "tower_4": 3
+          "tower_4": 3,
+          "infernal": 4
         },
         "fuse_seconds": {
           "_comment": "Meche : secondes entre la pose et l explosion. Envoye au client (INVOCATION_SPAWNED.value, en ticks) pour le compte a rebours.",
@@ -427,7 +463,8 @@
           "tower_1": 10.0,
           "tower_2": 10.0,
           "tower_3": 10.0,
-          "tower_4": 10.0
+          "tower_4": 10.0,
+          "infernal": 10.0
         },
         "blast_shape": {
           "_comment": "Forme de l explosion (combat/targeting.json) : circle2 = losange rayon 2 (13 cases), circle3 = rayon 3 (25 cases).",
@@ -437,7 +474,8 @@
           "tower_1": "circle2",
           "tower_2": "circle3",
           "tower_3": "circle3",
-          "tower_4": "circle3"
+          "tower_4": "circle3",
+          "infernal": "circle3"
         },
         "hit_hp_fraction": {
           "_comment": "Degats en part des PV de reference (hit_reference), avant defense (fiche : 25 / 50 / 80 %).",
@@ -447,7 +485,8 @@
           "tower_1": 0.5,
           "tower_2": 0.8,
           "tower_3": 0.8,
-          "tower_4": 0.85
+          "tower_4": 0.85,
+          "infernal": 0.85
         },
         "stun_seconds": {
           "_comment": "Etourdissement de TOUT ce qui est dans la zone, deux camps (fiche : 6 s).",
@@ -457,7 +496,8 @@
           "tower_1": 6.0,
           "tower_2": 6.0,
           "tower_3": 6.0,
-          "tower_4": 6.0
+          "tower_4": 6.0,
+          "infernal": 6.0
         },
         "kick_cooldown_seconds": {
           "_comment": "Recharge de Frapper du pied, par joueur (fiche : courte, A VALIDER).",
@@ -467,9 +507,11 @@
           "tower_1": 2.0,
           "tower_2": 2.0,
           "tower_3": 2.0,
-          "tower_4": 2.0
+          "tower_4": 2.0,
+          "infernal": 2.0
         }
-      }
+      },
+      "_infernal_03_12": "03/12, mode Infernal (lot 1), A MESURER : colonne infernal = tower_4 sauf les valeurs de la section 4 de _conception_donjons/09_mode_infernal_CONCEPTION.md ; aucune annonce de coup sous 2,5 s (l ombre d atterrissage des bombes, qui ne frappe pas, garde 1,2 s)."
     },
     "glace_qui_craque_dame": {
       "type": "telegraphed_zones",
@@ -503,7 +545,8 @@
           "tower_1": 6.0,
           "tower_2": 6.0,
           "tower_3": 5.0,
-          "tower_4": 5.0
+          "tower_4": 5.0,
+          "infernal": 5.0
         },
         "interval_seconds": {
           "_comment": "De l impact a l annonce suivante (fiche : vague toutes les 14 / 12 / 10 s, annonce comprise).",
@@ -513,7 +556,8 @@
           "tower_1": 9.0,
           "tower_2": 7.5,
           "tower_3": 7.0,
-          "tower_4": 6.5
+          "tower_4": 6.5,
+          "infernal": 6.5
         },
         "warning_seconds": {
           "_comment": "Annonce (fiche : 4 / 3 / 2,5 s).",
@@ -523,7 +567,8 @@
           "tower_1": 3.0,
           "tower_2": 2.5,
           "tower_3": 2.5,
-          "tower_4": 2.5
+          "tower_4": 2.5,
+          "infernal": 2.5
         },
         "zones_min": {
           "_comment": "Fissures cote joueurs (fiche : 2 / 3 / 4). Une fissure = une case (shapes single).",
@@ -533,7 +578,8 @@
           "tower_1": 3,
           "tower_2": 4,
           "tower_3": 4,
-          "tower_4": 4
+          "tower_4": 4,
+          "infernal": 5
         },
         "zones_max": {
           "_comment": "Idem (nombre fixe).",
@@ -543,7 +589,8 @@
           "tower_1": 3,
           "tower_2": 4,
           "tower_3": 4,
-          "tower_4": 4
+          "tower_4": 4,
+          "infernal": 5
         },
         "hit_hp_fraction": {
           "_comment": "Coup de qui tombe a l eau, en part des PV de reference (hit_reference), avant defense. A VALIDER au banc.",
@@ -553,7 +600,8 @@
           "tower_1": 0.45,
           "tower_2": 0.6,
           "tower_3": 0.65,
-          "tower_4": 0.7
+          "tower_4": 0.7,
+          "infernal": 0.7
         },
         "shapes": {
           "_comment": "Une fissure = une case.",
@@ -577,6 +625,9 @@
           ],
           "tower_4": [
             "single"
+          ],
+          "infernal": [
+            "single"
           ]
         },
         "enrage_after_seconds": {
@@ -587,7 +638,8 @@
           "tower_1": null,
           "tower_2": 420.0,
           "tower_3": 360.0,
-          "tower_4": 300.0
+          "tower_4": 300.0,
+          "infernal": 360.0
         },
         "enrage_interval_multiplier": {
           "_comment": "Une fois enragee : 7,5 s x 0,333 = 2,5 s + 2,5 s d annonce = une vague toutes les 5 s (fiche).",
@@ -597,7 +649,8 @@
           "tower_1": null,
           "tower_2": 0.333,
           "tower_3": 0.333,
-          "tower_4": 0.333
+          "tower_4": 0.333,
+          "infernal": 0.333
         },
         "hit_status_seconds": {
           "_comment": "Gel des joueurs tombes a l eau (fiche : 3 s).",
@@ -607,7 +660,8 @@
           "tower_1": 3.0,
           "tower_2": 3.0,
           "tower_3": 3.0,
-          "tower_4": 3.0
+          "tower_4": 3.0,
+          "infernal": 3.0
         },
         "boss_zones": {
           "_comment": "Fissures cote Dame (fiche : 2 / 1 / 1).",
@@ -617,7 +671,8 @@
           "tower_1": 1,
           "tower_2": 1,
           "tower_3": 1,
-          "tower_4": 1
+          "tower_4": 1,
+          "infernal": 1
         },
         "boss_zone_max_distance": {
           "_comment": "Distance maximale (en colonnes, sur sa rangee) entre la Dame et une fissure de son camp. A VALIDER.",
@@ -627,7 +682,8 @@
           "tower_1": 2,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 2
         },
         "glide_step_seconds": {
           "_comment": "Glissade : une case toutes les N secondes vers la colonne de sa cible, pendant l annonce. A VALIDER.",
@@ -637,7 +693,8 @@
           "tower_1": 0.7,
           "tower_2": 0.6,
           "tower_3": 0.6,
-          "tower_4": 0.6
+          "tower_4": 0.6,
+          "infernal": 0.6
         },
         "boss_fall_stun_seconds": {
           "_comment": "Dame tombee : etourdissement (fiche : 6 / 5 / 4 s ; la borne 2-4 s ne vaut que pour les sorts de joueur).",
@@ -647,7 +704,8 @@
           "tower_1": 5.0,
           "tower_2": 4.0,
           "tower_3": 4.0,
-          "tower_4": 4.0
+          "tower_4": 4.0,
+          "infernal": 4.0
         },
         "boss_fall_vulnerable_stacks": {
           "_comment": "Dame tombee : charges de Vulnerable (fiche : 5, soit +25 % de degats subis).",
@@ -657,7 +715,8 @@
           "tower_1": 5,
           "tower_2": 5,
           "tower_3": 5,
-          "tower_4": 5
+          "tower_4": 5,
+          "infernal": 5
         },
         "boss_fall_vulnerable_seconds": {
           "_comment": "Dame tombee : duree de Vulnerable (fiche : 8 / 8 / 6 s).",
@@ -667,7 +726,8 @@
           "tower_1": 8.0,
           "tower_2": 6.0,
           "tower_3": 6.0,
-          "tower_4": 6.0
+          "tower_4": 6.0,
+          "infernal": 6.0
         },
         "repair_cast_seconds": {
           "_comment": "Chant de regel d une fee, toujours plus court que l annonce. A VALIDER.",
@@ -677,7 +737,8 @@
           "tower_1": 2.2,
           "tower_2": 1.8,
           "tower_3": 1.8,
-          "tower_4": 1.8
+          "tower_4": 1.8,
+          "infernal": 1.8
         },
         "phase_hp_fraction": {
           "_comment": "Seuil de la phase (fiche : sous 50 % de ses PV).",
@@ -687,7 +748,8 @@
           "tower_1": 0.5,
           "tower_2": 0.5,
           "tower_3": 0.5,
-          "tower_4": 0.5
+          "tower_4": 0.5,
+          "infernal": 0.5
         },
         "phase_interval_multiplier": {
           "_comment": "Intervalle sous le seuil (fiche : rien / x0,8 / x0,7).",
@@ -697,7 +759,8 @@
           "tower_1": 0.8,
           "tower_2": 0.7,
           "tower_3": 0.7,
-          "tower_4": 0.7
+          "tower_4": 0.7,
+          "infernal": 0.7
         },
         "phase_extra_zones": {
           "_comment": "Fissures de plus cote joueurs sous le seuil (fiche : Heroique +1).",
@@ -707,7 +770,8 @@
           "tower_1": 0,
           "tower_2": 1,
           "tower_3": 1,
-          "tower_4": 1
+          "tower_4": 1,
+          "infernal": 1
         },
         "icicle_first_delay_seconds": {
           "_comment": "Premier glacon.",
@@ -717,7 +781,8 @@
           "tower_1": 8.0,
           "tower_2": 6.0,
           "tower_3": 6.0,
-          "tower_4": 6.0
+          "tower_4": 6.0,
+          "infernal": 6.0
         },
         "icicle_interval_seconds": {
           "_comment": "Un glacon toutes les N s (fiche : 6 / 4 / 3).",
@@ -727,7 +792,8 @@
           "tower_1": 4.0,
           "tower_2": 3.0,
           "tower_3": 3.0,
-          "tower_4": 3.0
+          "tower_4": 3.0,
+          "infernal": 3.0
         },
         "_reglage_02_12_glacons": "A VALIDER, decision Charleston du 02/12 (donjon faisable par la data, mecaniques gardees) : glacons Normal toutes les 4 s puis 5 s, bloc 5 s puis 4 s ; Heroique toutes les 3 s puis 5 s, bloc 6 s puis 4 s, 4 coups puis 3. Au banc, l Heroique enfermait les joueurs en continu (134 blocs pour 153 glacons sur 2 combats).",
         "icicle_warning_seconds": {
@@ -738,7 +804,8 @@
           "tower_1": 1.8,
           "tower_2": 1.5,
           "tower_3": 1.5,
-          "tower_4": 1.5
+          "tower_4": 1.5,
+          "infernal": 2.5
         },
         "icicle_hits": {
           "_comment": "Coups pour briser un glacon plante.",
@@ -748,7 +815,8 @@
           "tower_1": 3,
           "tower_2": 4,
           "tower_3": 4,
-          "tower_4": 4
+          "tower_4": 4,
+          "infernal": 4
         },
         "icicle_block_seconds": {
           "_comment": "Bloc de glace d une unite sur laquelle il tombe (statut ice_block).",
@@ -758,7 +826,8 @@
           "tower_1": 5.0,
           "tower_2": 6.0,
           "tower_3": 6.0,
-          "tower_4": 6.0
+          "tower_4": 6.0,
+          "infernal": 6.0
         },
         "icicle_max_planted": {
           "_comment": "Glacons plantes au plus en meme temps (au-dela, il n en tombe plus).",
@@ -768,7 +837,8 @@
           "tower_1": 10,
           "tower_2": 12,
           "tower_3": 12,
-          "tower_4": 12
+          "tower_4": 12,
+          "infernal": 12
         },
         "blizzard_first_delay_seconds": {
           "_comment": "Premier Blizzard.",
@@ -778,7 +848,8 @@
           "tower_1": 18.0,
           "tower_2": 15.0,
           "tower_3": 15.0,
-          "tower_4": 15.0
+          "tower_4": 15.0,
+          "infernal": 15.0
         },
         "blizzard_interval_seconds": {
           "_comment": "De la fin d un Blizzard a l annonce du suivant (fiche : 40 / 30 / 25).",
@@ -788,7 +859,8 @@
           "tower_1": 30.0,
           "tower_2": 25.0,
           "tower_3": 25.0,
-          "tower_4": 25.0
+          "tower_4": 25.0,
+          "infernal": 20.0
         },
         "blizzard_warning_seconds": {
           "_comment": "Annonce du vent (fiche : 4 / 3 / 3).",
@@ -798,7 +870,8 @@
           "tower_1": 3.0,
           "tower_2": 3.0,
           "tower_3": 3.0,
-          "tower_4": 3.0
+          "tower_4": 3.0,
+          "infernal": 3.0
         },
         "blizzard_duration_seconds": {
           "_comment": "Duree de la tempete (kit definitif : 6 / 6 / 10 s).",
@@ -808,7 +881,8 @@
           "tower_1": 6.0,
           "tower_2": 10.0,
           "tower_3": 10.0,
-          "tower_4": 10.0
+          "tower_4": 10.0,
+          "infernal": 10.0
         },
         "blizzard_tick_seconds": {
           "_comment": "Un coup toutes les 2 s (kit definitif).",
@@ -818,7 +892,8 @@
           "tower_1": 2.0,
           "tower_2": 2.0,
           "tower_3": 2.0,
-          "tower_4": 2.0
+          "tower_4": 2.0,
+          "infernal": 2.0
         },
         "blizzard_hit_hp_fraction": {
           "_comment": "Coup de l expose, part des PV de reference avant defense (le tank tient, un mage seul non).",
@@ -828,7 +903,8 @@
           "tower_1": 0.08,
           "tower_2": 0.12,
           "tower_3": 0.13,
-          "tower_4": 0.14
+          "tower_4": 0.14,
+          "infernal": 0.14
         },
         "blizzard_chill_stacks": {
           "_comment": "Froid par coup (fiche : Heroique + 1 charge).",
@@ -838,7 +914,8 @@
           "tower_1": 0,
           "tower_2": 1,
           "tower_3": 1,
-          "tower_4": 1
+          "tower_4": 1,
+          "infernal": 1
         },
         "spike_first_delay_seconds": {
           "_comment": "Premiers pics.",
@@ -848,7 +925,8 @@
           "tower_1": 12.0,
           "tower_2": 10.0,
           "tower_3": 10.0,
-          "tower_4": 10.0
+          "tower_4": 10.0,
+          "infernal": 10.0
         },
         "spike_interval_seconds": {
           "_comment": "De l explosion des pics a la vague suivante.",
@@ -858,7 +936,8 @@
           "tower_1": 15.0,
           "tower_2": 12.0,
           "tower_3": 12.0,
-          "tower_4": 12.0
+          "tower_4": 12.0,
+          "infernal": 12.0
         },
         "spike_warning_seconds": {
           "_comment": "Annonce (fiche : ~1,5 s).",
@@ -868,7 +947,8 @@
           "tower_1": 1.5,
           "tower_2": 1.5,
           "tower_3": 1.5,
-          "tower_4": 1.5
+          "tower_4": 1.5,
+          "infernal": 2.5
         },
         "spikes_on_players": {
           "_comment": "Pics sous les adversaires les plus eloignes (fiche : 1 / 2 / 2).",
@@ -878,7 +958,8 @@
           "tower_1": 2,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 2
         },
         "spikes_near_boss": {
           "_comment": "Pics autour de la Dame (fiche : Heroique 2).",
@@ -888,7 +969,8 @@
           "tower_1": 0,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 2
         },
         "spike_lifetime_seconds": {
           "_comment": "Duree du pic plante avant l explosion (fiche : ~8 s).",
@@ -898,7 +980,8 @@
           "tower_1": 8.0,
           "tower_2": 8.0,
           "tower_3": 8.0,
-          "tower_4": 8.0
+          "tower_4": 8.0,
+          "infernal": 8.0
         },
         "spike_hits": {
           "_comment": "Coups pour briser un pic.",
@@ -908,7 +991,8 @@
           "tower_1": 3,
           "tower_2": 4,
           "tower_3": 4,
-          "tower_4": 4
+          "tower_4": 4,
+          "infernal": 4
         },
         "spike_hit_hp_fraction": {
           "_comment": "Jaillissement : coup sur la case.",
@@ -918,7 +1002,8 @@
           "tower_1": 0.3,
           "tower_2": 0.4,
           "tower_3": 0.45,
-          "tower_4": 0.5
+          "tower_4": 0.5,
+          "infernal": 0.5
         },
         "spike_burst_hp_fraction": {
           "_comment": "Explosion en croix.",
@@ -928,7 +1013,8 @@
           "tower_1": 0.3,
           "tower_2": 0.4,
           "tower_3": 0.45,
-          "tower_4": 0.5
+          "tower_4": 0.5,
+          "infernal": 0.5
         },
         "spike_chill_stacks": {
           "_comment": "Froid du jaillissement.",
@@ -938,7 +1024,8 @@
           "tower_1": 1,
           "tower_2": 1,
           "tower_3": 1,
-          "tower_4": 1
+          "tower_4": 1,
+          "infernal": 1
         },
         "link_first_delay_seconds": {
           "_comment": "Premier lien.",
@@ -948,7 +1035,8 @@
           "tower_1": 25.0,
           "tower_2": 25.0,
           "tower_3": 25.0,
-          "tower_4": 25.0
+          "tower_4": 25.0,
+          "infernal": 25.0
         },
         "link_interval_seconds": {
           "_comment": "De la fin d un lien au suivant.",
@@ -958,7 +1046,8 @@
           "tower_1": 30.0,
           "tower_2": 30.0,
           "tower_3": 30.0,
-          "tower_4": 30.0
+          "tower_4": 30.0,
+          "infernal": 30.0
         },
         "link_count": {
           "_comment": "Liens a la fois (kit definitif : Heroique seulement ; 2 liens).",
@@ -968,7 +1057,8 @@
           "tower_1": 0,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 3
         },
         "link_hits": {
           "_comment": "Coups pour briser le cristal (fiche : 6 en Heroique).",
@@ -978,7 +1068,8 @@
           "tower_1": 4,
           "tower_2": 6,
           "tower_3": 6,
-          "tower_4": 6
+          "tower_4": 6,
+          "infernal": 6
         },
         "link_lifetime_seconds": {
           "_comment": "Sans rien au bout de ce temps, le lien s eteint sans degats (A VALIDER, non precise par la fiche).",
@@ -988,7 +1079,8 @@
           "tower_1": 15.0,
           "tower_2": 15.0,
           "tower_3": 15.0,
-          "tower_4": 15.0
+          "tower_4": 15.0,
+          "infernal": 15.0
         },
         "link_hit_hp_fraction": {
           "_comment": "Explosion autour de chaque lie (fiche : enormes degats en zone).",
@@ -998,9 +1090,11 @@
           "tower_1": 0.6,
           "tower_2": 0.6,
           "tower_3": 0.6,
-          "tower_4": 0.6
+          "tower_4": 0.6,
+          "infernal": 0.6
         }
-      }
+      },
+      "_infernal_03_12": "03/12, mode Infernal (lot 1), A MESURER : colonne infernal = tower_4 sauf les valeurs de la section 4 de _conception_donjons/09_mode_infernal_CONCEPTION.md ; aucune annonce de coup sous 2,5 s."
     },
     "marionnettiste_sevik": {
       "type": "puppeteer",
@@ -1029,7 +1123,8 @@
           "tower_1": 8.0,
           "tower_2": 6.0,
           "tower_3": 6.0,
-          "tower_4": 6.0
+          "tower_4": 6.0,
+          "infernal": 6.0
         },
         "scramble_interval_seconds": {
           "_comment": "Melange toutes les (prompt : 30 / 22 / 16 s, a valider).",
@@ -1039,7 +1134,8 @@
           "tower_1": 22.0,
           "tower_2": 16.0,
           "tower_3": 16.0,
-          "tower_4": 16.0
+          "tower_4": 16.0,
+          "infernal": 14.0
         },
         "scramble_cast_seconds": {
           "_comment": "Incantation annoncee du Melange (prompt : ~2,5 s).",
@@ -1049,7 +1145,8 @@
           "tower_1": 2.5,
           "tower_2": 2.5,
           "tower_3": 2.5,
-          "tower_4": 2.5
+          "tower_4": 2.5,
+          "infernal": 2.5
         },
         "wave_cooldown_seconds": {
           "_comment": "Onde au plus une fois toutes les (A VALIDER, pas dans le prompt).",
@@ -1059,7 +1156,8 @@
           "tower_1": 10.0,
           "tower_2": 8.0,
           "tower_3": 8.0,
-          "tower_4": 8.0
+          "tower_4": 8.0,
+          "infernal": 6.0
         },
         "wave_push_cells": {
           "_comment": "Cases de poussee de l Onde (prompt : 5).",
@@ -1069,7 +1167,8 @@
           "tower_1": 5,
           "tower_2": 5,
           "tower_3": 5,
-          "tower_4": 5
+          "tower_4": 5,
+          "infernal": 5
         },
         "wave_stun_seconds": {
           "_comment": "Etourdissement de l Onde (prompt : Heroique 1 s, a valider ; 0 = aucun).",
@@ -1079,7 +1178,8 @@
           "tower_1": 0.0,
           "tower_2": 1.0,
           "tower_3": 1.0,
-          "tower_4": 1.0
+          "tower_4": 1.0,
+          "infernal": 1.5
         },
         "confusion_targets": {
           "_comment": "Joueurs confus a chaque fois (prompt : pas en Histoire, 1 en Normal, 2 en Heroique).",
@@ -1089,7 +1189,8 @@
           "tower_1": 1,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 2
         },
         "confusion_seconds": {
           "_comment": "Duree de la Confusion (prompt : 3 s).",
@@ -1099,7 +1200,8 @@
           "tower_1": 3.0,
           "tower_2": 3.0,
           "tower_3": 3.0,
-          "tower_4": 3.0
+          "tower_4": 3.0,
+          "infernal": 3.0
         },
         "confusion_interval_seconds": {
           "_comment": "Confusion toutes les (A VALIDER, pas dans le prompt).",
@@ -1109,7 +1211,8 @@
           "tower_1": 15.0,
           "tower_2": 12.0,
           "tower_3": 12.0,
-          "tower_4": 12.0
+          "tower_4": 12.0,
+          "infernal": 10.0
         },
         "teleport_cooldown_seconds": {
           "_comment": "Recharge de la teleportation (decision Charleston du 01/12 : 10 s).",
@@ -1119,7 +1222,8 @@
           "tower_1": 10.0,
           "tower_2": 10.0,
           "tower_3": 10.0,
-          "tower_4": 10.0
+          "tower_4": 10.0,
+          "infernal": 10.0
         },
         "teleport_trigger_adjacent": {
           "_comment": "Ennemis a son contact qui declenchent la teleportation (prompt : 2).",
@@ -1129,7 +1233,8 @@
           "tower_1": 2,
           "tower_2": 2,
           "tower_3": 2,
-          "tower_4": 2
+          "tower_4": 2,
+          "infernal": 2
         },
         "bond_mode": {
           "_comment": "Duo lie des faucons (decision Charleston du 01/12).",
@@ -1139,7 +1244,8 @@
           "tower_1": "fury",
           "tower_2": "revive_then_fury",
           "tower_3": "revive_then_fury",
-          "tower_4": "revive_then_fury"
+          "tower_4": "revive_then_fury",
+          "infernal": "revive_then_fury"
         },
         "bond_revive_hp_ratio": {
           "_comment": "Part des PV max au relevement (Heroique seulement ; comme la Taniere, A VALIDER).",
@@ -1149,7 +1255,8 @@
           "tower_1": 0.5,
           "tower_2": 0.5,
           "tower_3": 0.5,
-          "tower_4": 0.5
+          "tower_4": 0.5,
+          "infernal": 0.5
         },
         "bond_revive_delay_seconds": {
           "_comment": "Delai du relevement (Heroique seulement ; comme la Taniere, A VALIDER).",
@@ -1159,9 +1266,11 @@
           "tower_1": 2.0,
           "tower_2": 2.0,
           "tower_3": 2.0,
-          "tower_4": 2.0
+          "tower_4": 2.0,
+          "infernal": 2.0
         }
-      }
+      },
+      "_infernal_03_12": "03/12, mode Infernal (lot 1), A MESURER : colonne infernal = tower_4 sauf les valeurs de la section 4 de _conception_donjons/09_mode_infernal_CONCEPTION.md ; aucune annonce de coup sous 2,5 s."
     }
   }
 }
