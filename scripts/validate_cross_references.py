@@ -2494,6 +2494,111 @@ def validate_contract_chests(db: Path, all_item_ids: set) -> list:
     return errors
 
 
+# Coffres a choix (03/12, _meta/carnet/packs_uniques.md) : un objet du sac, X options,
+# le joueur en prend UNE, le serveur economy livre (CHOICE_CHEST_OPEN 0x04B2). Miroir des
+# refus de chargement du serveur (services/economy/src/choice_chests) : une data refusee
+# ici ne demarrerait pas les coffres en production.
+CHOICE_CHEST_RARITIES = {"common", "uncommon", "rare", "epic", "legendary"}
+
+
+def _equipment_ids(db: Path) -> set:
+    ids = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            if isinstance(o.get("id"), str) and "level_req" in o:
+                ids.add(o["id"])
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(load_json(db / "items" / "equipment.json").get("base_items", {}))
+    return ids
+
+
+def validate_choice_chests(db: Path, all_item_ids: set) -> list:
+    """items/consumables.json choice_chests : options, objets existants, rang par niveau, tout lie."""
+    errors = []
+    data = load_json(db / "items" / "consumables.json")
+    chests = data.get("choice_chests", [])
+    if not isinstance(chests, list):
+        return ["[consumables.json choice_chests] tableau attendu"]
+    tiers = load_json(db / "items" / "equipment_scaling.json").get("tier_system", {}).get("tiers", {})
+    n_ranks = len(tiers)
+    equipment = _equipment_ids(db)
+    chest_ids = {c.get("id") for c in chests if isinstance(c, dict)}
+    # Un coffre a choix ne vit que dans sa section (le serveur ne charge que celle-la).
+    for section, items in data.items():
+        if section in ("_meta", "choice_chests") or not isinstance(items, list):
+            continue
+        for it in items:
+            if isinstance(it, dict) and (it.get("item_type") == "choice_chest"
+                                         or (isinstance(it.get("effect"), dict) and it["effect"].get("type") == "choice_chest")):
+                errors.append(f"[consumables.json {section}] {it.get('id')} : coffre a choix hors de choice_chests")
+    for c in chests:
+        where = f"[consumables.json choice_chests] {c.get('id', '?')}"
+        if c.get("item_type") != "choice_chest":
+            errors.append(f"{where} : item_type doit valoir choice_chest")
+        if not isinstance(c.get("effect"), dict) or c["effect"].get("type") != "choice_chest":
+            errors.append(f"{where} : effect.type doit valoir choice_chest")
+        if c.get("tradeable", True) or c.get("hdv_listable", True):
+            errors.append(f"{where} : tradeable et hdv_listable doivent valoir false")
+        for k in ("name_fr", "name_en", "description_fr", "description_en"):
+            if not str(c.get(k, "")).strip():
+                errors.append(f"{where} : {k} vide")
+        choices = c.get("choices")
+        if not isinstance(choices, list) or len(choices) < 2:
+            errors.append(f"{where} : au moins 2 options (choices)")
+            continue
+        seen = set()
+        for ch in choices:
+            cid = ch.get("choice_id", "") if isinstance(ch, dict) else ""
+            w = f"{where} option '{cid}'"
+            if not cid or "id" in ch:
+                errors.append(f"{w} : choice_id obligatoire (jamais 'id', reserve aux objets)")
+            if cid in seen:
+                errors.append(f"{w} : choice_id en double")
+            seen.add(cid)
+            for k in ("name_fr", "name_en", "description_fr", "description_en"):
+                if not str(ch.get(k, "")).strip():
+                    errors.append(f"{w} : {k} vide")
+            if ch.get("icon_item_id") not in all_item_ids:
+                errors.append(f"{w} : icon_item_id inconnu '{ch.get('icon_item_id')}'")
+            grants = ch.get("grants")
+            if not isinstance(grants, list) or not grants:
+                errors.append(f"{w} : grants vide")
+                continue
+            for g in grants:
+                q = g.get("quantity")
+                if not isinstance(q, int) or isinstance(q, bool) or q < 1:
+                    errors.append(f"{w} : quantity entier >= 1 attendu")
+                if g.get("bound") is not True:
+                    errors.append(f"{w} : tout objet livre est LIE (bound: true)")
+                if "rank" in g:
+                    ids = g.get("item_ids_by_rank")
+                    if g["rank"] != "by_character_level" or "item_id" in g:
+                        errors.append(f"{w} : rank vaut by_character_level, sans item_id")
+                    if not isinstance(ids, list) or len(ids) != n_ranks:
+                        errors.append(f"{w} : item_ids_by_rank doit lister {n_ranks} objets (rangs de tier_system)")
+                        ids = ids if isinstance(ids, list) else []
+                else:
+                    ids = [g.get("item_id")]
+                for i in ids:
+                    if i not in all_item_ids:
+                        errors.append(f"{w} : objet inconnu '{i}'")
+                    if i in chest_ids:
+                        errors.append(f"{w} : un coffre a choix ne donne pas un coffre a choix ('{i}')")
+                    if "rarity" in g and i not in equipment:
+                        errors.append(f"{w} : rarity seulement pour un equipement ('{i}')")
+                if "rarity" in g and g["rarity"] not in CHOICE_CHEST_RARITIES:
+                    errors.append(f"{w} : rarete inconnue '{g['rarity']}'")
+                if g.get("rank") == "by_character_level" and "rarity" in g:
+                    errors.append(f"{w} : pas de rarity avec un rang par niveau")
+    return errors
+
+
 def validate_recipe_chain(db: Path) -> list:
     """Chainage des rangs (Albion sur les intermediaires, 2/2/1/1 sur l'equipement) et lots de fabrication."""
     import re as _re
@@ -4658,6 +4763,11 @@ def main():
 
     print("[12p/12] Validating PvP combat backdrops (systems/pvp.json presentation)...")
     errs = validate_pvp_presentation(db)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12h2/12] Validating choice chests (items/consumables.json choice_chests)...")
+    errs = validate_choice_chests(db, all_item_ids)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
