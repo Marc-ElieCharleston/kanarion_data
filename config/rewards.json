@@ -26,7 +26,8 @@
       "guild_level",
       "room_level_gap",
       "rift_rank",
-      "rift_level_gap"
+      "rift_level_gap",
+      "tower_place"
     ]
   },
   "inputs_declared_elsewhere": {
@@ -313,6 +314,17 @@
       },
       "_xp_2026_11_18": "Purification : xp 0.0 -> 1.0 (decision Charleston du 18/11/2026, constat en prod : deux joueurs niveau 47 et 49 dans une faille de niveau 28 gagnaient 0 XP sur des groupes de 8 a 9 monstres). L'or reste a 0 en purification, le butin et les seuils sont inchanges.",
       "_a_valider": "Purification a 10 niveaux d'ecart (decide) : 0 or par combat, XP pleine depuis le 18/11/2026. Butin par combat jamais penalise par l'ecart (purification et over a 1.0, decision Charleston du 2026-11-13 ; l'over etait a 0.5)."
+    },
+    "tower_place": {
+      "description": "XP des combats DANS la Tour d'Asher, par nature d'etage. Clefs = LootContext.place_tier (server-combat tower_room.hpp fight_loot_place, pose au seul site combat_host.cpp) : 'tower' = tout etage sans gardien, 'tower_guardian' = etage de gardien de palier (tous les guardian_every etages, systems/tower.json ; un etage est gardien exactement quand son groupe porte un boss). Hors de la Tour place_tier est vide et la famille vaut 1.0 : aucun autre contenu ne peut recevoir ces clefs. Clef absente = 1.0.",
+      "_why": "03/12, decision Charleston : la Tour n'est pas faite pour monter de niveau, elle est faite pour les ressources et le defi. Elle n'avait AUCUN multiplicateur d'XP ; ses millions venaient de la courbe de monstres (systems/tower.json difficulty : niveau 100 des l'etage 41) et des gardiens, qui sont de vrais boss (monster_threat_tier.xp 4.0) avec une etoile de plus. Mesure de prod du 02/12 : un niveau 100 hors de la Tour gagne 50 667 XP par combat en moyenne (54 combats) et 229 173 au mieux ; un etage ordinaire au plafond rendait 400 000 a 600 000 (x10) et un gardien de l'etage 40 et plus 3 400 000 a 5 100 000 (x70 a x100). Un personnage cree a 21:24 est passe du niveau 1 au niveau 100 en 3 h 30 par cette seule voie, en montant les gardiens des etages 5 a 60.",
+      "_effet_attendu": "A 0.15 et 0.05 : etage ordinaire 60 000 a 90 000 (un bon combat normal), gardien 170 000 a 260 000 (le meilleur combat normal du jeu). Une montee de l'etage 1 a 60 paie environ 4 millions au lieu de 33. Le gardien reste le meilleur combat de la Tour.",
+      "_ownership": "XP SEULEMENT. Le butin de la Tour est deja porte par fight_loot.dungeon (tower 1.8, tower_guardian 2.2), fight_loot.tower_item_level et fight_loot.tower_chest : ne JAMAIS appliquer cette famille au butin ni a l'or, ce serait compter deux fois. A lire par server-combat aux deux ecritures d'XP de loot_roller.cpp, sur le modele de get_rift_mult.",
+      "_a_valider": "0.15 et 0.05 sont des propositions de la mesure du 02/12, a remesurer apres la pose.",
+      "values": {
+        "tower": {"xp": 0.15},
+        "tower_guardian": {"xp": 0.05}
+      }
     }
   },
   "level_difference": {
