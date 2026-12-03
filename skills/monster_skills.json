@@ -7633,6 +7633,292 @@
           "_note": "NOM de la fuite de Sevik (entities/monsters.json boss_sevik.escape_on_defeat.skill_id). Dans aucun kit. Duree : escape_on_defeat.seconds."
         }
       ]
+    },
+    "lion_fendu": {
+      "_comment": "Elite errant n.1, le Lion Fendu (boss_lion_fendu, decisions Charleston du 03/12/2026, prompt _conception_donjons/08_elite_lion_fendu_PROMPT_AGENT.md). Griffe fendue = son sort de base (kit du monstre). Rayon, Bond et Orbe = mecanique kit_lion_fendu (entities/boss_mechanics.json, skill_rotation) que server-combat lance lui-meme ; les variantes _p2 remplacent les sorts sous 50 % des PV (hp_phases). Nombres = ICI. A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench.",
+      "pool": [
+        {
+          "id": "skill_mob_lion_griffe_fendue",
+          "source_scope": "MONSTER",
+          "name_fr": "Griffe fendue",
+          "name_en": "Sundering Claw",
+          "tier": "basic",
+          "target": "enemies",
+          "pattern": "row_3",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 110,
+          "mana_cost": 0,
+          "cooldown": 3.0,
+          "cast_time": 1.0,
+          "range": 1,
+          "vfx_type": "slash",
+          "description_fr": "Gros coup de griffe sur les 3 cases devant le Lion : dégâts physiques et Saignement. Pas de vol de vie.",
+          "description_en": "A heavy claw swipe on the 3 cells in front of the Lion: physical damage and Bleed. No life steal.",
+          "tags": [
+            "damage",
+            "aoe",
+            "melee",
+            "bleed",
+            "boss"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "bleed",
+              "stacks_to_apply": 2,
+              "duration": 4.0
+            }
+          ],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "row_3"
+          },
+          "_note": "Sort de base du Lion (son IA le lance entre deux etapes de son kit). C'est ce que le tank encaisse. A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench."
+        },
+        {
+          "id": "skill_mob_lion_rayon_fissure",
+          "source_scope": "MONSTER",
+          "name_fr": "Rayon de la Fissure",
+          "name_en": "Rift Beam",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "pierce_column",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 200,
+          "mana_cost": 0,
+          "cooldown": 15.0,
+          "cast_time": 2.5,
+          "range": "board",
+          "vfx_type": "wave",
+          "description_fr": "Le Lion charge 2,5 s, la colonne s'allume jusqu'au bord du plateau, puis un rayon violet la traverse : gros dégâts magiques et Vulnérabilité. Il se soigne d'une part des dégâts, et la colonne reste brûlante (Brûlure de Faille).",
+          "description_en": "The Lion charges for 2.5 s, the column lights up to the edge of the board, then a violet beam crosses it: heavy magic damage and Vulnerability. It heals for part of the damage, and the column keeps burning (Rift Burn).",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "vulnerable",
+              "stacks_to_apply": 2,
+              "duration": 6.0
+            },
+            {
+              "type": "utility",
+              "stat": "lifesteal",
+              "value": 25,
+              "_a_valider": "Vol de vie : le Lion se soigne de 25 % des degats infliges par ce sort (decision 5 a trancher)."
+            }
+          ],
+          "ground_zone": {
+            "summon_template_id": "lion_sol_fendu_rayon",
+            "cells": "hit_cells"
+          },
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "pierce_column"
+          },
+          "_note": "Lance par la mecanique kit_lion_fendu (brique beam, un seul rayon le long de la colonne). Recharge 15 s > duree du sol (regle dure : jamais deux colonnes brulees). Phase 1. A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench."
+        },
+        {
+          "id": "skill_mob_lion_rayon_fissure_p2",
+          "source_scope": "MONSTER",
+          "name_fr": "Rayon de la Fissure",
+          "name_en": "Rift Beam",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "pierce_column",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 200,
+          "mana_cost": 0,
+          "cooldown": 15.0,
+          "cast_time": 2.5,
+          "range": "board",
+          "vfx_type": "wave",
+          "description_fr": "Le Lion charge 2,5 s, la colonne s'allume jusqu'au bord du plateau, puis un rayon violet la traverse : gros dégâts magiques et Vulnérabilité. Il se soigne d'une part des dégâts, et la colonne reste brûlante (Brûlure de Faille).",
+          "description_en": "The Lion charges for 2.5 s, the column lights up to the edge of the board, then a violet beam crosses it: heavy magic damage and Vulnerability. It heals for part of the damage, and the column keeps burning (Rift Burn).",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "vulnerable",
+              "stacks_to_apply": 2,
+              "duration": 6.0
+            },
+            {
+              "type": "utility",
+              "stat": "lifesteal",
+              "value": 25,
+              "_a_valider": "Vol de vie : le Lion se soigne de 25 % des degats infliges par ce sort (decision 5 a trancher)."
+            }
+          ],
+          "ground_zone": {
+            "summon_template_id": "lion_sol_fendu_rayon_p2",
+            "cells": "hit_cells"
+          },
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "pierce_column"
+          },
+          "_note": "Lance par la mecanique kit_lion_fendu (brique beam, un seul rayon le long de la colonne). Recharge 15 s > duree du sol (regle dure : jamais deux colonnes brulees). Phase 2 (sous 50 % des PV, hp_phases de kit_lion_fendu) : sol de 13 s. A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench."
+        },
+        {
+          "id": "skill_mob_lion_bond_fendant",
+          "source_scope": "MONSTER",
+          "name_fr": "Bond fendant",
+          "name_en": "Sundering Leap",
+          "tier": "ultimate",
+          "target": "enemy",
+          "pattern": "rect_3x3",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 150,
+          "mana_cost": 0,
+          "cooldown": 18.0,
+          "cast_time": 2.0,
+          "range": 4,
+          "vfx_type": "falling",
+          "description_fr": "Le Lion s'accroupit 2 s (l'arrivée 3x3 est annoncée), bondit au contact de sa cible et retombe : dégâts physiques et Étourdissement (2 s) sur le carré. Il se soigne d'une part des dégâts ; 3 cases de sol fendu restent quelques secondes.",
+          "description_en": "The Lion crouches for 2 s (the 3x3 landing is marked), leaps next to its target and crashes down: physical damage and Stun (2 s) on the square. It heals for part of the damage; 3 cells of split ground remain for a few seconds.",
+          "tags": [
+            "damage",
+            "aoe",
+            "stun",
+            "cc",
+            "leap",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "stun",
+              "duration": 2.0
+            },
+            {
+              "type": "utility",
+              "stat": "lifesteal",
+              "value": 25,
+              "_a_valider": "Vol de vie : le Lion se soigne de 25 % des degats infliges par ce sort (decision 5 a trancher)."
+            }
+          ],
+          "ground_zone": {
+            "summon_template_id": "lion_sol_fendu_bond",
+            "cells": "row_3"
+          },
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "rect_3x3"
+          },
+          "_note": "Lance par kit_lion_fendu (brique leap) : cible choisie par le score de la zone (target_weights), a egalite la plus ELOIGNEE ; il atterrit sur la case libre voisine de la cible la plus proche de lui, puis la zone frappe. Pas de bloc movement (la brique fait le saut). A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench."
+        },
+        {
+          "id": "skill_mob_lion_orbe_faille",
+          "source_scope": "MONSTER",
+          "name_fr": "Orbe de la Faille",
+          "name_en": "Rift Orb",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_3x3",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 300,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 3.0,
+          "range": "board",
+          "vfx_type": "falling",
+          "description_fr": "Une sphère violette grossit 3 s au-dessus des joueurs, la zone est annoncée tout du long, puis elle retombe : énormes dégâts magiques sur toute la zone.",
+          "description_en": "A violet sphere swells for 3 s above the players, the area is marked the whole time, then it falls: huge magic damage on the whole area.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_3x3"
+          },
+          "_note": "Lance par kit_lion_fendu (brique zone_on_target : centree sur le joueur dont la zone en couvre le plus). Phase 1 : 3x3. A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench."
+        },
+        {
+          "id": "skill_mob_lion_orbe_faille_p2",
+          "source_scope": "MONSTER",
+          "name_fr": "Orbe de la Faille",
+          "name_en": "Rift Orb",
+          "tier": "ultimate",
+          "target": "enemies",
+          "pattern": "rect_4x4",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 300,
+          "mana_cost": 0,
+          "cooldown": 20.0,
+          "cast_time": 3.0,
+          "range": "board",
+          "vfx_type": "falling",
+          "description_fr": "Une sphère violette grossit 3 s au-dessus des joueurs, la zone est annoncée tout du long, puis elle retombe : énormes dégâts magiques sur toute la zone.",
+          "description_en": "A violet sphere swells for 3 s above the players, the area is marked the whole time, then it falls: huge magic damage on the whole area.",
+          "tags": [
+            "damage",
+            "aoe",
+            "telegraph",
+            "boss",
+            "boss_mechanic"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "rect_4x4"
+          },
+          "_note": "Lance par kit_lion_fendu (brique zone_on_target : centree sur le joueur dont la zone en couvre le plus). Phase 2 (sous 50 % des PV) : 4x4. A VALIDER (Lion Fendu, elite errant n.1, decisions Charleston du 03/12/2026) : proposition par defaut, mesuree au banc server-combat WorldLowLevelSimulation.LionFenduKitBench."
+        }
+      ]
     }
   }
 }
