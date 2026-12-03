@@ -4443,6 +4443,35 @@ def validate_world_bosses(db: Path) -> list:
     return errors
 
 
+def validate_familiar_breeders(db: Path) -> list:
+    """Eleveurs de familiers (03/12) : tout PNJ dont `services` porte "familiar" stabilise
+    les empreintes, et l'economie ne l'accepte que dans SA zone (npcs.json zone_id, sinon
+    interior_zone). Un eleveur sans zone, ou dans une zone inconnue de world/zones.json,
+    refuserait toutes les stabilisations : on le signale ici plutot qu'en jeu."""
+    errors = []
+    npcs = load_json(db / "entities" / "npcs.json")
+    zones_doc = load_json(db / "world" / "zones.json")
+    zones = zones_doc.get("zones", zones_doc) if isinstance(zones_doc, dict) else zones_doc
+    zone_ids = {z.get("id") for z in (zones if isinstance(zones, list) else zones.values()) if isinstance(z, dict)}
+    breeders = 0
+    for group in npcs.values():
+        if not isinstance(group, list):
+            continue
+        for npc in group:
+            if not isinstance(npc, dict) or "familiar" not in (npc.get("services") or []):
+                continue
+            breeders += 1
+            zone = npc.get("zone_id") or npc.get("interior_zone") or ""
+            if not zone:
+                errors.append(f"[npcs.json] eleveur '{npc.get('id')}' sans zone_id ni interior_zone : "
+                              "aucune empreinte ne pourrait y etre stabilisee")
+            elif zone not in zone_ids:
+                errors.append(f"[npcs.json] eleveur '{npc.get('id')}' : zone '{zone}' absente de world/zones.json")
+    if breeders == 0:
+        errors.append("[npcs.json] aucun PNJ ne porte le service 'familiar' : les empreintes ne se stabilisent nulle part")
+    return errors
+
+
 def main():
     # Find database root
     db_root = os.environ.get("DB_ROOT", "")
@@ -4694,6 +4723,11 @@ def main():
 
     print("[12zz/12] Validating daily rewards (calendar 1..28, playtime tiers, item ids, imprint rarities)...")
     errs = validate_daily_rewards(db, all_item_ids)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12zzz/12] Validating familiar breeders (service familiar, zone known)...")
+    errs = validate_familiar_breeders(db)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
