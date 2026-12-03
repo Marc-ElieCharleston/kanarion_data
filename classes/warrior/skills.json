@@ -1831,20 +1831,54 @@
           "damage_type": "physical",
           "scaling_stat": "atk",
           "base_power": 0,
-          "scaling_percent": 90,
-          "percent_per_level": 3,
+          "scaling_percent": 32,
+          "percent_per_level": 1,
           "mana_cost": 38,
           "cooldown": 21.0,
+          "cast_time": 0,
+          "channel": {
+            "interval": 1.0,
+            "pulses": 4,
+            "extra_pulse_at_ranks": [
+              2,
+              5
+            ]
+          },
+          "effects": [
+            {
+              "type": "debuff",
+              "stat": "bleed",
+              "stacks_to_apply": 1,
+              "duration": 6.0
+            }
+          ],
+          "rank_milestones": [
+            {
+              "rank": 5,
+              "bonus": "extra_stacks",
+              "stat": "bleed",
+              "value": 1
+            },
+            {
+              "rank": 10,
+              "bonus": "extra_stacks",
+              "stat": "bleed",
+              "value": 1
+            }
+          ],
           "range": 0,
           "_range_note": "Centre sur le lanceur. Sans range explicite, le plancher AOE (max(base_range, 5), room.cpp) laisserait poser la zone a 5 cases, ce que la description contredit. Le moteur prevoit ce cas : un tourbillon centre sur soi pose range 0-1.",
           "vfx_type": "whirlwind",
-          "description_fr": "Inflige 90% ATQ (+3 points par rang) aux ennemis autour du lanceur. Zone centrée sur soi, sans ligne de vue.",
-          "description_en": "Deals 90% ATK (+3 percentage points per rank) to enemies around the caster. Self-centered area, ignoring line of sight.",
+          "description_fr": "Inflige 32% ATQ (+1 point par rang) chaque seconde pendant 4s (+1s au rang 2 et au rang 5) aux ennemis autour du lanceur et leur pose 1 charge de Saignement. Pendant ce temps, le lanceur reste sur place et ne lance aucun autre sort ; un étourdissement ou un silence l'interrompt. Zone centrée sur soi, sans ligne de vue.",
+          "description_en": "Deals 32% ATK (+1 percentage point per rank) every second for 4s (+1s at rank 2 and at rank 5) to enemies around the caster and applies 1 Bleed stack to them. Meanwhile, the caster stays in place and casts no other skill; a stun or a silence interrupts it. Self-centered area, ignoring line of sight.",
           "tags": [
             "damage",
             "aoe",
-            "melee"
+            "melee",
+            "channel",
+            "bleed"
           ],
+          "_a_valider": "A VALIDER (2026-12-03, decision Charleston, Berserker v2) : canalisation, un coup par seconde (channel.interval 1 s), 4 coups au rang 1, +1 au rang 2, +1 au rang 5 (channel.extra_pulse_at_ranks), chaque coup 32 % ATQ +1 point par rang (fourchette 30 a 35 % a valider au banc) et 1 charge de Saignement (6 s, plafond 3 charges du statut : les coups 4 a 6 rafraichissent seulement). Recharge 21 s et Souffle inchanges. Interrompue par tout statut runtime.interrupts_cast (etourdissement, silence...), rien rembourse (combat.json cast_interrupt). Ancien sort : 90 % ATQ +3 points par rang en un coup.",
           "base_class_id": "warrior",
           "subclass_id": "berserker",
           "tier3_id": "",
@@ -2840,8 +2874,8 @@
       },
       "signature_movement": {
         "id": "skill_warrior_berserker_maneuver",
-        "name_fr": "Percée furieuse",
-        "name_en": "Furious Advance",
+        "name_fr": "Bond furieux",
+        "name_en": "Furious Leap",
         "tier": "signature",
         "target": "self",
         "pattern": "single",
@@ -2856,16 +2890,23 @@
         "consumes_gcd": false,
         "unlock_at_level": 20,
         "max_level": 1,
-        "range": 2,
+        "range": 3,
         "movement": {
           "type": "self_move",
           "mode": "free",
-          "range": 2,
+          "range": 3,
+          "animations": {
+            "depart": "leap_takeoff",
+            "arrive": "leap_land"
+          },
+          "arrival_pull_radius": 2,
+          "arrival_pull_animation": "pull_arrive",
           "arrival_radius": 1,
           "arrival_targets": "enemies"
         },
-        "description_fr": "Déplace-toi jusqu’à 2 cases avec ligne de vue. À l’arrivée, inflige 60% ATQ aux ennemis adjacents.",
-        "description_en": "Move up to 2 tiles with line of sight. On arrival, deal 60% ATK to adjacent enemies.",
+        "description_fr": "Bondis jusqu’à 3 cases sans ligne de vue et attire à ton contact les ennemis à 2 cases ou moins. Inflige ensuite 60% ATQ aux ennemis adjacents.",
+        "description_en": "Leap up to 3 tiles ignoring line of sight and pull enemies within 2 tiles to you. Then deal 60% ATK to adjacent enemies.",
+        "_a_valider": "A VALIDER (2026-12-03, decision Charleston, Berserker v2, remplace Percee furieuse) : bond de 3 cases sans ligne de vue, puis attraction au contact des ennemis du losange de rayon 2 (movement.arrival_pull_radius, Room::execute_movement_skill). Regle serveur des deplacements : un boss EST attire (decision du 02/12), une unite insensible aux controles (hors boss), une invocation ou une unite Ancree ne bouge pas. Les 60 % ATQ aux adjacents de l'ancien sort sont gardes (frappent les ennemis attires) : a confirmer. Recharge 25 s inchangee.",
         "tags": [
           "movement",
           "maneuver",
@@ -2879,7 +2920,7 @@
         "targeting": {
           "selection_mode": "tile",
           "valid_target_team": "self",
-          "requires_line_of_sight": true,
+          "requires_line_of_sight": false,
           "bypasses_los": false,
           "requires_entity_on_target_tile": false
         },
