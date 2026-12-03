@@ -1907,12 +1907,12 @@
       "description_fr": "Le heaume d'un capitaine qui ne frappait qu'une fois, au bon moment. Le reste du temps, il regardait.",
       "description_en": "The helm of a captain who struck only once, at the right moment. The rest of the time, he watched.",
       "effect": {
-        "description_fr": "Après ton ultime : +[R]5 % de dégâts, d'ATK et de MAG pendant 10 s et tu regagnes [R]15 % de ton Souffle max. Recharge 60 s.",
-        "description_en": "After your ultimate: +[R]5% damage, ATK and MAG for 10 s and restores [R]15% of your max Breath. 60 s cooldown.",
+        "description_fr": "Tous les 6 sorts lancés : +[R]5 % de dégâts, d'ATK et de MAG pendant 10 s et tu regagnes [R]15 % de ton Souffle max. Recharge 60 s.",
+        "description_en": "Every 6 skills you cast: +[R]5% damage, ATK and MAG for 10 s and restores [R]15% of your max Breath. 60 s cooldown.",
         "type": "combat_proc",
         "triggers": [
           {
-            "trigger": "on_ultimate_use",
+            "trigger": "every_n_skills",
             "cooldown": 60.0,
             "effects": [
               {
@@ -1941,7 +1941,8 @@
                 "target_rule": "self",
                 "scalable": true
               }
-            ]
+            ],
+            "skill_count": 6
           }
         ]
       },
@@ -1983,7 +1984,8 @@
         "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis.",
         "description_en": "Global unique pool: any fight whose level reaches the required level."
       },
-      "level_req": 85
+      "level_req": 85,
+      "_ultime_retire": "2026-12-03 (Charleston) : plus de notion d'ultime dans le jeu (aucun sort au palier ultimate), on_ultimate_use ne partait jamais. Declencheur passe a every_n_skills (6 sorts), comme la keystone Esprit Tactique qu'il paie."
     },
     {
       "id": "unique_gachelet",
@@ -2667,8 +2669,8 @@
       "description_fr": "Des jambières taillées dans une pierre de source. Elles gardent le Souffle au frais pour les grands moments.",
       "description_en": "Greaves carved from spring stone. They keep Breath cool for the big moments.",
       "effect": {
-        "description_fr": "+[R]3 régén. Souffle (le triple toutes les 5 s en combat, cette valeur chaque seconde hors combat). Après ton ultime : tu regagnes [R]40 % de ton Souffle max. Recharge 60 s.",
-        "description_en": "+[R]3 Breath regen (triple that every 5 s in combat, that much every second out of combat). After your ultimate: restores [R]40% of your max Breath. 60 s cooldown.",
+        "description_fr": "+[R]3 régén. Souffle (le triple toutes les 5 s en combat, cette valeur chaque seconde hors combat). Quand ton Souffle passe sous 20 % : tu regagnes [R]40 % de ton Souffle max. Recharge 60 s.",
+        "description_en": "+[R]3 Breath regen (triple that every 5 s in combat, that much every second out of combat). When your Breath drops below 20%: restores [R]40% of your max Breath. 60 s cooldown.",
         "type": "combat_proc",
         "effects": [
           {
@@ -2680,7 +2682,7 @@
         ],
         "triggers": [
           {
-            "trigger": "on_ultimate_use",
+            "trigger": "souffle_below_pct",
             "cooldown": 60.0,
             "effects": [
               {
@@ -2688,7 +2690,8 @@
                 "target_rule": "self",
                 "scalable": true
               }
-            ]
+            ],
+            "threshold": 0.2
           }
         ]
       },
@@ -2723,7 +2726,8 @@
         "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis.",
         "description_en": "Global unique pool: any fight whose level reaches the required level."
       },
-      "level_req": 45
+      "level_req": 45,
+      "_ultime_retire": "2026-12-03 (Charleston) : plus de notion d'ultime dans le jeu (aucun sort au palier ultimate), on_ultimate_use ne partait jamais. Declencheur passe a souffle_below_pct (20 %)."
     },
     {
       "id": "unique_omed",
