@@ -461,16 +461,23 @@ def _monster_skill_ids(root):
 # Type skill_rotation (boss de monde, etape E, 2026-12-01) : parametres SANS echelle, une rotation
 # de briques (meme contrat que BossMechanicCatalog::load_from_json cote serveur).
 ROTATION_PARAMS = {'first_delay_seconds', 'gap_seconds', 'steps', 'escalation'}
+# Elites errants (Lion Fendu, 2026-12-03) : hp_phases facultatif (remplacement de sorts sous un
+# seuil de PV), briques beam / leap / zone_on_target.
+ROTATION_OPTIONAL_PARAMS = {'hp_phases'}
 ROTATION_BRICKS = {
     'telegraphed_cells': {'brick', 'skill_id', 'cells', 'cells_max'},
     'summon': {'brick', 'skill_id'},
     'relocate_beams': {'brick', 'skill_id', 'flight_skill_id'},
     'cast_on_primary': {'brick', 'skill_id'},
+    'beam': {'brick', 'skill_id'},
+    'leap': {'brick', 'skill_id'},
+    'zone_on_target': {'brick', 'skill_id'},
 }
 ESCALATION_KEYS = {'after_seconds', 'cooldown_multiplier', 'extra_cells', 'beams'}
 # Cles facultatives par brique. relocate_beams.target_weights (02/12) : le score des cibles du
 # Rayon de givre (meme contrat que le serveur) ; absent = chaque cible vaut 1.
-ROTATION_OPTIONAL = {'relocate_beams': {'target_weights'}}
+ROTATION_OPTIONAL = {'relocate_beams': {'target_weights'}, 'beam': {'target_weights', 'axes'},
+                     'leap': {'target_weights'}, 'zone_on_target': {'target_weights'}}
 TARGET_WEIGHT_KEYS = {'per_target', 'low_hp_below_percent', 'low_hp_bonus', 'fragile_bonus', 'fragile_classes'}
 
 
@@ -495,8 +502,8 @@ def validate_skill_rotation(root, where, params):
     errors = []
     skills = _monster_skills_by_id(root)
     got = {k for k in params if not k.startswith('_')}
-    if got != ROTATION_PARAMS:
-        return [f'{where}: params {sorted(got)} != {sorted(ROTATION_PARAMS)}']
+    if not (ROTATION_PARAMS <= got <= ROTATION_PARAMS | ROTATION_OPTIONAL_PARAMS):
+        return [f'{where}: params {sorted(got)} != {sorted(ROTATION_PARAMS)} (+ optional {sorted(ROTATION_OPTIONAL_PARAMS)})']
     if not (_is_num(params['first_delay_seconds']) and params['first_delay_seconds'] > 0):
         errors.append(f'{where}: first_delay_seconds must be > 0')
     if not (_is_num(params['gap_seconds']) and params['gap_seconds'] >= 0):
@@ -534,10 +541,32 @@ def validate_skill_rotation(root, where, params):
         sk = skills.get(st['skill_id'], {})
         if brick == 'summon' and not sk.get('summon_template_id'):
             errors.append(f'{w}: a summon step needs a skill with summon_template_id')
+        if 'axes' in st and st['axes'] not in ('column', 'any'):
+            errors.append(f'{w}: axes must be column or any')
         if brick == 'telegraphed_cells':
             c, cm = st['cells'], st['cells_max']
             if not (isinstance(c, int) and isinstance(cm, int) and 1 <= c <= cm <= 16):
                 errors.append(f'{w}: need integers 1 <= cells <= cells_max <= 16')
+    step_skills = {st.get('skill_id') for st in steps if isinstance(st, dict)}
+    last_pct = 100
+    for i, ph in enumerate(params.get('hp_phases', [])):
+        w = f'{where}.hp_phases[{i}]'
+        pct = ph.get('below_hp_percent') if isinstance(ph, dict) else None
+        if not (_is_num(pct) and 0 < pct < last_pct):
+            errors.append(f'{w}: below_hp_percent in ]0, 100[ and strictly decreasing')
+        else:
+            last_pct = pct
+        rep = ph.get('replace') if isinstance(ph, dict) else None
+        if not (isinstance(rep, dict) and rep):
+            errors.append(f'{w}: replace must be a non-empty object')
+            continue
+        for frm, to in rep.items():
+            if frm.startswith('_'):
+                continue
+            if frm not in step_skills:
+                errors.append(f'{w}.replace: {frm!r} is not a step skill')
+            if to not in skills:
+                errors.append(f'{w}.replace: {to!r} is not in skills/monster_skills.json')
     esc = params['escalation']
     if not (isinstance(esc, list) and esc):
         return errors + [f'{where}: escalation must be a non-empty list']

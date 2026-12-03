@@ -1,0 +1,97 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "last_updated": "2026-12-03",
+    "description": "Elites errants (decisions Charleston du 03/12/2026, prompt _conception_donjons/08_elite_lion_fendu_PROMPT_AGENT.md). Format GENERIQUE, reutilise tel quel par les prochains elites : un seul exemplaire par elite sur toute la carte, pose sur un point de passage tire au sort, qui marche le long de ses points de passage (aller-retour), s'arrete pendant qu'un groupe le combat (un groupe a la fois, verrou des monstres du monde), reste avec tous ses PV si le groupe perd, et reapparait respawn_seconds apres sa mort. Son apparition poste une ligne dans le General. Lu par presence (services/presence/src/world/wandering_elite.hpp, lecture stricte : une cle inconnue coupe les elites errants). Le kit de combat est celui du monstre (entities/monsters.json kit_mechanic_id).",
+    "fields": {
+      "id": "we_<nom>, unique",
+      "monster_id": "gabarit de entities/monsters.json",
+      "zone_id": "zone de world/zones.json",
+      "level / star_level": "niveau et etoiles du monstre",
+      "hp_multiplier / atk_multiplier": "appliques par combat APRES le modele (post_*), bornes [0.1, 50]",
+      "combat_backdrop": "facultatif : fond du combat (id de fond comme spawn_areas[].combat_backdrop), vide = fond de l'aire du point de passage le plus proche, sinon de la zone",
+      "waypoints": "points de passage en pixels monde, dans l'ordre du trajet (aller-retour) ; area = aire de world/zones.json nommee dans l'annonce. Chaque point et chaque segment ont ete verifies MARCHABLES sur world/walkability/<zone>.json (rayon 48 px)",
+      "speed_px_per_second": "vitesse de marche du point d'ancrage (le client marche a 70 px/s : rester en dessous)",
+      "patrol_radius": "rayon de promenade du sprite autour du point d'ancrage (client)",
+      "respawn_seconds": "[min, max] secondes entre sa mort et la prochaine apparition (date gardee dans Redis, survit a un redemarrage de presence)",
+      "first_spawn_delay_seconds": "premiere apparition apres le demarrage de presence quand Redis n'a aucune date",
+      "announce": "key = cle de traduction du client (translations/messages.csv) postee dans channel (global = General), parametres elite, monster, area"
+    }
+  },
+  "elites": [
+    {
+      "id": "we_lion_fendu",
+      "monster_id": "boss_lion_fendu",
+      "zone_id": "village",
+      "level": 85,
+      "star_level": 0,
+      "hp_multiplier": 1.0,
+      "atk_multiplier": 1.0,
+      "combat_backdrop": "",
+      "waypoints": [
+        {
+          "x": 5300,
+          "y": 17300,
+          "area": "mz_plaine_fendue_72_80"
+        },
+        {
+          "x": 4800,
+          "y": 17700,
+          "area": "mz_plaine_fendue_72_80"
+        },
+        {
+          "x": 4200,
+          "y": 18250,
+          "area": "mz_plaine_fendue_72_80"
+        },
+        {
+          "x": 4300,
+          "y": 19200,
+          "area": "mz_champ_des_ossuaires_70_78"
+        },
+        {
+          "x": 4900,
+          "y": 20200,
+          "area": "mz_champ_des_ossuaires_70_78"
+        },
+        {
+          "x": 4300,
+          "y": 21200,
+          "area": "mz_champ_des_ossuaires_70_78"
+        },
+        {
+          "x": 3150,
+          "y": 20800,
+          "area": "mz_chaussee_brisee_78_88"
+        },
+        {
+          "x": 3000,
+          "y": 19600,
+          "area": "mz_chaussee_brisee_78_88"
+        },
+        {
+          "x": 2950,
+          "y": 18300,
+          "area": "mz_chaussee_brisee_78_88"
+        },
+        {
+          "x": 3050,
+          "y": 16900,
+          "area": "mz_chaussee_brisee_78_88"
+        }
+      ],
+      "speed_px_per_second": 30,
+      "patrol_radius": 48,
+      "respawn_seconds": [
+        7200,
+        14400
+      ],
+      "first_spawn_delay_seconds": 300,
+      "announce": {
+        "key": "WANDERING_ELITE_SPAWNED",
+        "channel": "global"
+      },
+      "_a_valider": "A VALIDER (decisions 1 a 4 du prompt 08) : niveau 85 ; trajet Plaine Fendue -> Champ des Ossuaires -> Chaussee Brisee, aller-retour (10 points, ~8 000 px, environ 4 min 30 a 30 px/s dans chaque sens) ; reapparition 2 a 4 h ; annonce dans le General. Aucun niveau minimum en plus de ses degats. PASSIF (comme le boss de monde) : on l'engage en cliquant, il n'agresse pas un joueur qui passe."
+    }
+  ]
+}
