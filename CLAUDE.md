@@ -40,6 +40,20 @@ Validation happens at three levels:
 
 **Trap:** If `content_hash` is set to a placeholder like `"sha256:merged"`, CI will fail. Always run `gen_hash.sh` to compute the real hash.
 
+## Règles du changelog joueur (`_meta/changelog.json`)
+
+- Une entrée par version posée, datée du jour de la pose, avec un titre court en FR et en EN.
+- Une ligne par modification, deux au grand maximum, en français (source) puis en anglais.
+- Tutoiement (« tu ») et ton neutre : ce qui change pour le joueur, jamais comment c'est codé.
+- Types : `content`, `feat`, `balance`, `fix`, `perf` ; rien d'interne (refactor, tests, outils, journaux).
+- Jamais de tiret cadratin, de nom de code, d'identifiant, de chemin de fichier ni de chiffre « à valider ».
+- Boutique : une ligne neutre au plus, jamais de prix réel, jamais dire que le web est moins cher.
+- Vocabulaire du jeu : Souffle / Breath (jamais Mana), noms de classe en anglais, rangs affichés D à S.
+- Ne jamais réécrire l'entrée d'une version déjà posée : une correction va dans la version suivante.
+- Avant de choisir un numéro : `git fetch`, puis vérifier `origin/release/*` et la prod, car un autre développeur pose en parallèle.
+- Le changelog est hors `content_hash` : le modifier ne demande pas de régénérer le hash.
+- Discord : une note par version, silencieuse, avec ces mêmes lignes courtes.
+
 ## Database Structure
 
 - **`_meta/`** — Version info (`version.json`), changelog joueur (`changelog.json`), ideas backlog (`ideas_to_integrate.json`), 14 design suggestions in `suggestions/` (`.txt`), carnet de conception (`carnet/`, `conception_*/`). Pas de `ROADMAP.md` (absent du depot ; `_meta/index.json` le cite encore). Les plans et audits livres sortent vers l'archive hors depot (`Old_fichier_md_a_ne_pas_suivre/cleanup_<date>/`).
