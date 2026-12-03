@@ -1679,6 +1679,23 @@
     "_signature_monsters": "Crochet pour plus tard, NON PEUPLE. Un unique peut porter dans items/uniques.json source.signature_monsters = {\"monster_ids\": [...], \"weight_multiplier\": N}. Si un de ces monstres a ete tue dans le combat, le POIDS de cet unique dans le tirage est multiplie par N. Ne change pas la chance qu'un unique tombe, seulement lequel tombe.",
     "_removed_2026_09_28": "star_multiplier (courbe deplacee dans config/rewards.json fight_loot.stars.unique_chance), monster_state_multiplier (remplace par le bonus de presence borne), rank_by_danger (le rang vient du niveau), examples, formula : tous charges ou documentes mais jamais lus."
   },
+  "dungeon_panoplie_drops": {
+    "_comment": "PANOPLIES DE DONJON (2026-12-03, Charleston, A VALIDER). A PART du tirage commun des panoplies (panoplie_drops) : un tirage PAR JOUEUR quand le boss d un donjon (items/panoplies.json sets.<cle>.dungeon.boss_id) est tue dans le palier de sa panoplie (dungeon.mode). Chance FIXE par palier ci-dessous : ni etoiles, ni presence, ni count_factor, ni fight_loot.dungeon, ni evenement ; elle ne remplace aucun autre tirage. Une piece tiree au hasard dans le set, rarete et stats comme panoplie_drops (piece_stat_scale). Ce qui tombe va dans le POT COMMUN du combat (distribue au hasard comme les uniques). Ces sets sont retires du tirage commun des panoplies. Rien en Histoire (fissure_1). Echangeable, aucun bind_on. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_dungeon_panoplie).",
+    "by_tier": {
+      "fissure_2": 0.15,
+      "fissure_3": 0.2
+    }
+  },
+  "exclusive_unique_drops": {
+    "_comment": "EXCLUSIFS DE DONJON (2026-12-03, Charleston). A PART du pool global (unique_drops) : les uniques exclusive = true de items/uniques.json n y sont jamais. Un tirage PAR JOUEUR quand le boss source.exclusive_boss est tue dans un palier de donjon ouvert. Chance FIXE par palier ci-dessous (0,1 % Histoire, 1 % Normal, 2 % Heroique), partagee entre les exclusifs du boss dont level_req <= niveau du combat (choix uniforme) : ni etoiles, ni presence, ni count_factor, ni max_drop_chance des uniques, et ni max_unique_per_combat. Construit comme un unique (rang = tranche du niveau du combat) avec des stats stat_rarity x stat_scale (1.0 : un exclusif tire ses stats en legendaire plein, les communs a x0.80). Resultat dans le POT COMMUN du combat. Aucun bind_on. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_exclusive_unique). Une incoherence (palier inconnu, boss sans exclusif, exclusif sans boss) refuse le demarrage du combat.",
+    "stat_rarity": "legendary",
+    "stat_scale": 1.0,
+    "by_tier": {
+      "fissure_1": 0.001,
+      "fissure_2": 0.01,
+      "fissure_3": 0.02
+    }
+  },
   "rift_drops": {
     "_comment": "Ressources de faille tirees PAR MONSTRE TUE dans un INTERIEUR de faille (salle avec rift_rank > 0), pour CHAQUE joueur du combat (pas seulement le Chasseur de Failles), comme les materiaux communs (modele Dofus : le commun par monstre). Chance par rang de faille ; seules les familles de faille de config/rewards.json la multiplient (rift_rank et rift_level_gap, neutres : drop_chance 1.0 a tout ecart depuis le 2026-11-13, purification comprise) : ni etoiles, ni etat, ni groupe, ni evenement. Jamais sur un monstre no_loot (2026-12-02). Lu par server-combat (loot/drop_config_parser.cpp, loot_roller.cpp roll_rift_drops) ; entree invalide = le combat refuse de demarrer.",
     "_why": "Charleston 2026-10-26 : « ajouter les ressources de faille dans les failles, j en ai pas loot ». Les Braises (mat_rift_ember_r<rang>) restent la ressource du Chasseur de Failles (metier de recolte : XP par Braise recueillie, systems/profession_xp.json ; config/rewards.json rift_closing) et ne tombent PAS ici. Tombent ici les materiaux de monstre de faille : Griffe de Faille, Plaque de Faille, Eclat de Fissure (recettes de rang V, coffres de quete et de guilde).",
