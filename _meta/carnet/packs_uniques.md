@@ -125,6 +125,21 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
 - Beaucoup d'autres choses en plus, à trouver (titre « Fondateur », couleur de pseudo, cadre...).
 - Uniquement du cosmétique, introuvable après l'alpha.
 
+## Décisions et idées du 2026-12-04
+
+- **Packs par compte** (recommandé, à confirmer) : un achat par compte, livré par courrier, ouvert
+  sur le personnage au choix. Par personnage = faille (5 personnages, 5 packs, empreintes sur le
+  même compte) et produit « consommable » côté boutiques.
+- **Pack Compagnon II** (idée, ~800 diamants) : 5 empreintes au tirage NORMAL (épique 4 %,
+  légendaire 1 % possibles par chance, décision Charleston), 1 rare garantie, dès le niveau 20.
+  Sur 5 tirages : ~23 % d'avoir au moins une épique ou mieux, ~5 % une légendaire. Chances à
+  afficher dans la fiche (obligation des boutiques).
+- **Idée : doublons de familier (+1, +2... +10)**, proposée à Charleston pour que les communs
+  gardent une utilité. Pas décidé. Garde-fou proposé : plafond de « + » selon la rareté (commun
+  +10, peu commun +8, rare +6, épique +4, légendaire +2), +3 % de stats par « + », pour qu'un
+  commun +10 vaille une épique de base et qu'une légendaire ne s'envole pas. Marque visuelle du
+  « + » (étoiles, liseré) pour qu'un rat +10 ait de l'allure.
+
 ## Écarté
 
 - Pack Voyageur : jugé pas assez utile (remplacé par l'idée du Pack Aventurier).
