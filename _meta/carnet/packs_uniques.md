@@ -134,11 +134,16 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
   légendaire 1 % possibles par chance, décision Charleston), 1 rare garantie, dès le niveau 20.
   Sur 5 tirages : ~23 % d'avoir au moins une épique ou mieux, ~5 % une légendaire. Chances à
   afficher dans la fiche (obligation des boutiques).
-- **Idée : doublons de familier (+1, +2... +10)**, proposée à Charleston pour que les communs
-  gardent une utilité. Pas décidé. Garde-fou proposé : plafond de « + » selon la rareté (commun
-  +10, peu commun +8, rare +6, épique +4, légendaire +2), +3 % de stats par « + », pour qu'un
-  commun +10 vaille une épique de base et qu'une légendaire ne s'envole pas. Marque visuelle du
-  « + » (étoiles, liseré) pour qu'un rat +10 ait de l'allure.
+- **Idée : doublons de familier (+1 à +10)**, en réflexion (Charleston : « bonne idée, on continue
+  d'y réfléchir »). Pistes retenues le 04/12 : même plafond +10 pour toutes les raretés (c'est la
+  rareté qui rend les doublons difficiles) ; bonus ADDITIF (+0,02 au multiplicateur par « + » :
+  commun 1,00 -> 1,20, légendaire 1,50 -> 1,70), jamais multiplicatif (×1,95 casserait l'arène) ;
+  doublons en POINTS selon leur rareté (commun 1, peu commun 2, rare 4, épique 10, légendaire 25),
+  toute rareté de la même famille sert, coût du « + » selon la rareté du familier amélioré ;
+  possibilité d'ignorer les « + » en arène classée ; marque visuelle du « + ». Valeurs à régler sur
+  le vrai taux de drop des empreintes.
+- **Pack d'équipement rang I rare** (demandé le 03/12, nom et prix à fixer, ~300 diamants proposé) :
+  coffre « poids d'armure » (6 pièces) + coffre d'arme, tout lié.
 
 ## Écarté
 
