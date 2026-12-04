@@ -61,6 +61,20 @@
           "brute": "non_tank"
         },
         "_a_valider": "A VALIDER (decisions Charleston 2026-11-07 et 2026-11-08, 0.20.40). Le mercenaire ne grandissait presque pas (classe x hp_multiplier : tank niveau 18 = 342 PV). Cible : un juste milieu, qu'on ne prefere pas un mercenaire a un joueur mais qu'il reste utile, soit environ 80 % d'un joueur median du meme role et du meme niveau (medianes prod des joueurs actifs sur 30 jours : guerrier ~126 PV au niveau ~5, ~234 au niveau ~10, ~1168 au niveau ~20 ; non-tanks ~85-110, ~130-200, ~180-690). PV max = table d'ancres ([niveau, PV]) du role : tank_anchors pour les tanks, non_tank_anchors partagee par attaque, soin et utilitaire (role_by_ai_profile). Interpolation lineaire entre deux ancres, au-dela de la derniere la derniere pente prolongee (tank 46 PV par niveau, non-tank 27,6). Les ancres tank 30 et 50 suivent le profil tank du familier x0,6 (config/familiar_balance.json role_profiles.tank). Non-tanks (08/11) : 1->75, 5->80, 10->130 pour ne plus tomber sous la cible aux bas niveaux (un ratio de 0,6 du tank donnait 54-60 PV), puis les valeurs d'avant (0,6 x tank) a partir du niveau 15. hp_multiplier n'est plus lu pour ce profil, sauf pour un ai_profile absent de role_by_ai_profile. Seuls les PV changent (atk, armure, Souffle : formule de classe x multiplicateurs ci-dessus). Calcul unique : shared/gameplay/mercenary_hp.hpp, lu par server-combat (try_spawn_mercenary_for) et le service mercenaire (embauche, suivi de niveau). Un bloc mal forme empeche les deux de demarrer. Les recrues d'arene (pvp_balance_profile) et les bots du tutoriel ne lisent pas ce bloc."
+      },
+      "atk_by_level": {
+        "tank_anchors": [[1, 33], [5, 41], [10, 70], [20, 155], [30, 250], [45, 350], [60, 350], [85, 600], [100, 790]],
+        "physical_anchors": [[1, 30], [5, 40], [10, 68], [20, 104], [30, 148], [45, 222], [60, 340], [85, 450], [100, 632]],
+        "caster_anchors": [[1, 46], [5, 52], [10, 95], [20, 149], [30, 240], [45, 341], [60, 600], [85, 1000], [100, 1480]],
+        "role_by_ai_profile": {
+          "tank": "tank",
+          "artillery": "physical",
+          "assassin": "physical",
+          "brute": "physical",
+          "bruiser": "physical",
+          "caster": "caster"
+        },
+        "_a_valider": "A VALIDER (decision Charleston du 04/12 : un mercenaire fait 50 % des degats par seconde d'un joueur du meme niveau, a tous les niveaux ; ses PV ne changent pas). Meme modele que hp_by_level : ancres [niveau, valeur], lineaire entre deux ancres, derniere pente prolongee au-dela. La valeur est la stat offensive PRINCIPALE du mercenaire (la plus haute de l'ATQ et de la MAG de sa classe a ce niveau) ; l'autre suit dans la meme proportion. Remplace 'stat de classe x damage_multiplier' pour les ai_profile listes ; les autres (healer, support, controller : leur metier n'est pas le degat) gardent l'ancien calcul. Calibre au banc en vraie salle (server-combat WorldLowLevelSimulation.DISABLED_CompanionDpsVersusPlayer, rangs de sorts du niveau compris) contre le joueur de la meme classe : physical = archer et voleur, caster = mage, tank = gardien contre guerrier. Lu par server-combat (try_spawn_mercenary_for) et verifie au demarrage du service mercenary ; les recrues d'arene (pvp_balance_profile) ne le lisent pas."
       }
     },
     "tutorial_sparring_ally_v1": {
