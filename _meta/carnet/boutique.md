@@ -11,3 +11,4 @@ Statut : **à discuter**, rien n'est décidé.
   joueurs qui paient alimentent le marché sans acheter la puissance directement.
 - Existant : `ui/cosmetics.json` (26 titres, 10 couleurs de nom), `ui/emotes.json` (72 emotes
   premium à 100 diamants).
+- Packs à achat unique (Débutant, Aventurier, Artisan, Compagnon, Fondateur) : voir [packs_uniques.md](packs_uniques.md).
