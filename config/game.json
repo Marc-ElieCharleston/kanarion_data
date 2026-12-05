@@ -333,7 +333,7 @@
     ],
     "star_roll_weights_note": "MIROIR pour le client, NON LU par le serveur. Poids (pas des pourcentages) de 0-star a 5-star, normalises a leur somme (100 aujourd'hui) : 5-star = 3% des packs. La source est entities/monster_variants.json star_system.roll_weights ; scripts/validate_cross_references.py exige l'egalite.",
     "respawn_seconds": {
-      "_comment": "SOURCE UNIQUE du delai de reapparition des groupes de monstres du monde persistant, lue par presence (kanarion_back services/presence/src/world/respawn_window.hpp). Delai tire uniformement dans [min, max] secondes. world = groupes du monde ouvert (tires des spawn_areas de world/zones.json, ou d'une zone plate). dungeon_and_scripted = groupes d'etage de donjon ouvert (fixed_groups) et apparitions scriptees de quete avec respawn_on_death. Regle de priorite, la seule : fenetre du type de groupe, puis, pour un groupe du monde d'une aire envahie seulement, le facteur world/fissure_invasions.json effects.respawn_time_multiplier. Aucun override par zone ni par aire. Ne reapparaissent jamais : interieurs de faille, apparitions scriptees sans respawn_on_death. Cle absente ou mal formee = presence refuse de demarrer (aucune valeur de repli dans le code). Remplace le 2026-11-08 : presence.json respawn_time_min/max_seconds (60/180, la valeur reellement lue jusque-la), spawner.respawn_time_min/max (90/180, aucun lecteur) et zones.json spawn_config.respawn_delay_ms (aucun lecteur).",
+      "_comment": "SOURCE UNIQUE du delai de reapparition des groupes de monstres du monde persistant, lue par presence (kanarion_back services/presence/src/world/respawn_window.hpp). Delai tire uniformement dans [min, max] secondes. world = groupes du monde ouvert (tires des spawn_areas de world/zones.json, ou d'une zone plate). dungeon_and_scripted = groupes d'etage de donjon ouvert (fixed_groups) et apparitions scriptees de quete avec respawn_on_death. Regle de priorite, la seule : fenetre du type de groupe, puis, pour un groupe du monde d'une aire envahie seulement, le facteur world/fissure_invasions.json effects.respawn_time_multiplier. Aucun override par zone ni par aire. Since the next version, for world groups only: then spawner.population_scaling (crowd factor and floor, see that block). Ne reapparaissent jamais : interieurs de faille, apparitions scriptees sans respawn_on_death. Cle absente ou mal formee = presence refuse de demarrer (aucune valeur de repli dans le code). Remplace le 2026-11-08 : presence.json respawn_time_min/max_seconds (60/180, la valeur reellement lue jusque-la), spawner.respawn_time_min/max (90/180, aucun lecteur) et zones.json spawn_config.respawn_delay_ms (aucun lecteur).",
       "world": {
         "min": 30,
         "max": 90
@@ -343,6 +343,19 @@
         "min": 60,
         "max": 180
       }
+    },
+    "population_scaling": {
+      "_comment": "Population-scaled respawn of OPEN-WORLD area groups (owner decision, next version; values to validate in play). Read by presence (kanarion_back services/presence/src/world/respawn_population.hpp). Applied on top of respawn_seconds.world, never to dungeon floor groups, scripted spawns or rift interiors. Pressure of a spawn area in [0, 1] = the larger of (players standing in the area - 1) / (players_for_min - 1) and (group deaths of the area in the last kill_rate_window_s) / kills_for_min. Crowd factor = max_factor - (max_factor - min_factor) x pressure: a lone player or a quiet area keeps the base window (max_factor 1.0), a crowded one goes down to min_factor. Combined with the Fissure factor (world/fissure_invasions.json effects.respawn_time_multiplier): delay = max(base x fissure x crowd, min(base x fissure, floor_seconds)), so the crowd factor never takes a delay under floor_seconds and never shortens a delay the Fissure alone already put under it. Player counts are refreshed every respawn tick (2 s); the factor is decided when the group dies. Absent block = disabled; malformed block = presence refuses to start.",
+      "enabled": true,
+      "players_for_min": 6,
+      "_players_for_min_note": "Players in one spawn area at which the crowd factor reaches min_factor. 1 player = no change; 6 players = full pressure (30-90 s becomes 12-36 s with the values below).",
+      "kills_for_min": 12,
+      "kill_rate_window_s": 180,
+      "_kill_rate_note": "12 group deaths of one area in 180 s = full pressure even if the players are not counted in the area (fights started from its edge). A lone player clearing a group every 30 s reaches 6 / 12 = half pressure (factor 0.7).",
+      "min_factor": 0.4,
+      "max_factor": 1.0,
+      "_max_factor_note": "1.0 = an empty area respawns exactly as before. Above 1.0 would slow down empty areas (not wanted for now).",
+      "floor_seconds": 12
     },
     "max_active_monsters": 40,
     "lazy_load_distance": 600.0,
