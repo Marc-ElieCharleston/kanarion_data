@@ -281,18 +281,18 @@
       "_producer": "services/presence (presence_events.cpp) : calendrier world/event_calendar.json + drapeau server_flags 'weekly_events'. Lecteurs : server-combat (xp, gold, drop_chance, capture_chance), economy (profession_xp), quest (arena_tokens), presence (rift_frequency). Garde CI : validate_cross_references.py, etape evenements."
     },
     "room_level_gap": {
-      "description": "Anti power-leveling (2026-10-17, revu le 03/12). Dans une salle de combat, si le plus haut niveau de JOUEUR present depasse le niveau d'un joueur de plus de max_level_gap, ce joueur est PORTE et son XP de combat est multipliee selon les MONSTRES : plus haut monstre du combat au plus a son niveau + monster_margin_levels -> values.carried_same_level.xp ; au-dela -> values.carried_above.xp. Les familiers et mercenaires ne comptent pas (leur niveau suit celui de leur maitre). L'or et le butin ne sont pas touches.",
+      "description": "Anti power-leveling (2026-10-17, revu le 03/12 puis le 05/12). Dans une salle de combat, si le plus haut niveau de JOUEUR present depasse le niveau d'un joueur de plus de max_level_gap, ce joueur est PORTE et son XP de combat est multipliee selon les MONSTRES : plus haut monstre du combat au plus a son niveau + monster_margin_levels -> values.carried_same_level.xp ; au-dela -> values.carried_above.xp. EXEMPTION (05/12) : un joueur dont le niveau depasse de plus de monster_margin_levels le plus haut monstre du combat n'est PAS porte, quel que soit son ecart avec le plus haut joueur de la salle. Il tape des monstres gris, combat_xp.level_gap l'a deja ramene a son plancher, et une seconde penalite par-dessus serait une double peine. Les familiers et mercenaires ne comptent pas (leur niveau suit celui de leur maitre). L'or et le butin ne sont pas touches.",
       "why": "L'aggro des monstres du monde (config/monster_aggro.json) empeche un bas niveau de TRAVERSER une zone haute, mais pas de se faire porter en groupe : le joueur niveau 1 invite par un niveau 60 prenait environ 4 niveaux par combat, car chaque joueur recoit toute l'XP du pack et l'ecart de niveau ne penalise que le joueur trop HAUT (level_difference). Cette famille est la penalite symetrique, vers le bas.",
       "applies_to": "Tous les ecrivains d'XP de combat de server-combat (LootRoller::roll_loot, via LootContext.room_max_player_level) : victoire PvE, joueurs morts pendant le combat, combat abandonne, familiers (chemin publish_combat_results supprime le 2026-12-02, il n avait aucun appelant). PAS les quetes, contrats ni l'arene (un autre lot).",
-      "_a_valider": "Decision Charleston du 03/12 : porte contre des monstres a son niveau ou en dessous x0.9, contre des monstres bien au-dessus x0.7 (avant : x0.25 dans tous les cas). monster_margin_levels 5 A VALIDER ; max_level_gap 10 inchange. Or et butin non touches.",
+      "_a_valider": "Decision Charleston du 05/12 : porte contre des monstres a son niveau ou en dessous x0.25, contre des monstres bien au-dessus x0.2 (03/12 : x0.9 et x0.7 ; 17/10 : x0.25 partout). Mesure de prod du 05/12 13:26-13:48, groupe de quatre (niveaux 43, 61, 64 et 100) : SEIZE combats en vingt-deux minutes, et le porte est passe du niveau 37 au niveau 74. Le facteur fixe ne voit pas la CADENCE : porte par trois hauts niveaux il enchaine quatre a cinq fois plus de combats sans aucun risque, et x0.9 ne compensait rien. L'EXEMPTION ajoutee le meme jour corrige la cible : dans ce meme combat les niveaux 61 et 64 prenaient le x0.9 alors qu'ils etaient deja au plancher de 2 % des monstres gris, soit une double peine, pendant que le seul joueur reellement porte gardait 90 %. monster_margin_levels 5 A VALIDER ; max_level_gap 10 inchange. Or et butin non touches.",
       "max_level_gap": 10,
       "monster_margin_levels": 5,
       "values": {
         "carried_same_level": {
-          "xp": 0.9
+          "xp": 0.25
         },
         "carried_above": {
-          "xp": 0.7
+          "xp": 0.2
         }
       }
     },
