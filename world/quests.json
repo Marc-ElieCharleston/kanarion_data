@@ -81,8 +81,9 @@
       "description": "Be a rewarded contributor of a world event that succeeded. event: 'fissure_invasion' (a Fissure closed in time: since 2026-10-17 the rift interior, world/rift_events.json, which replaced the invasions) or 'rift_interior' (same ledger). A player in purification is not credited. One credit per event."
     }
   },
-  "main_story": ["q_onb_arene", "q_onb_premiere_chasse", "q_onb_forces", "q_main_rey_rencontre", "q_rey_lisiere", "q_rey_traces", "q_main_ezra_retrouvailles", "q_main_ezra_egouts", "q_main_ezra_blessure", "q_rey_nouvelles", "q_tobin_au_dela", "q_act2_wolves_silence", "q_act2_wolves_tracks", "q_act2_wolves_den", "q_main_ezra_nouvelles", "q_act2_withered_woods", "q_act2_green_trees"],
+  "main_story": ["q_onb_arene", "q_onb_premiere_chasse", "q_onb_forces", "q_main_rey_rencontre", "q_havreden_preparatifs_2", "q_rey_lisiere", "q_rey_traces", "q_main_ezra_retrouvailles", "q_main_ezra_egouts", "q_main_ezra_blessure", "q_rey_nouvelles", "q_tobin_au_dela", "q_act2_wolves_silence", "q_act2_wolves_tracks", "q_act2_wolves_den", "q_main_ezra_nouvelles", "q_act2_withered_woods", "q_act2_green_trees"],
   "_main_story_note": "2026-11-03 (Charleston, fil principal toujours visible) : etapes de l'histoire DANS L'ORDRE. Lu par services/quest (quest.state, QuestStateResponse champs 13-15) : quand aucune etape n'est active, le serveur envoie la suivante (id, niveau requis, PNJ) et le client l'affiche grisee, « <titre> : atteins le niveau X » ou « <titre> : va voir <PNJ> ». Une etape interdite (forbids_quests) est sautee. La liste s'arrete a q_act2_green_trees (niveau 21) : aucune quete principale active au-dela dans la data (la Tour et l'Acte III sont parques), le suivi est vide apres. Un id inconnu = erreur de chargement.",
+  "_note_level_gap": "2026-12-05 (fix level gaps): q_havreden_preparatifs_2 inserted after q_main_rey_rencontre. With quest XP only, the player is level 11 after Preparing for the Expedition and q_rey_lisiere needs 12; the tracker showed 'Requires level 12' with nothing to do. Now, once Rey is met, the tracker points to More Preparations (go see Tobin) until it is done, then to q_rey_lisiere. The quest stays optional (not a prerequisite). Old-route characters past Rey are unaffected (the server shows the step after the LAST done or active step).",
   "quests": [
     {
       "id": "q_main_zone01",
@@ -3695,8 +3696,9 @@
       "dialogue_give_en": "Captain Rey is looking for volunteers. You should go and see him.",
       "dialogue_progress_fr": "Rey t'attend.",
       "dialogue_progress_en": "Rey is waiting for you.",
-      "dialogue_complete_fr": "Un volontaire ? Pas encore. Gagne un peu en force et reviens me voir au niveau 12.",
-      "dialogue_complete_en": "A volunteer? Not yet. Get a little stronger and come back to me at level 12.",
+      "dialogue_complete_fr": "Un volontaire ? Pas encore. Termine les préparatifs de Tobin, jette un œil au tableau des contrats de Varn, et reviens me voir au niveau 12.",
+      "dialogue_complete_en": "A volunteer? Not yet. Finish Tobin's preparations, check Varn's contract board, and come back to me at level 12.",
+      "_note_level_gap": "2026-12-05 (fix level gaps): dialogue_complete now names what to do before level 12 (Tobin's More Preparations, Varn's contract board) instead of only the level.",
       "_dialogues_a_ecrire": "2026-11-03 : textes PROVISOIRES, section 14.1 de textes_a_reecrire_onboarding_0_20_31.md (« Titre FR/EN », « Objectif FR/EN », « Message du suivi a la reception » = dialogue_give, « dialogue_complete »). Quete donnee par le serveur (pas de dialogue de remise) ; dialogue_give sert de message du suivi. Replique de Rey : cle q_main_rey_rencontre_obj_0 de npcs.json.",
       "completed_by": [
         "q_rey_lisiere",
@@ -5052,10 +5054,11 @@
         }
       ],
       "rewards": {
-        "xp": 300,
+        "xp": 850,
         "gold": 50
       },
       "_rewards_a_valider": "2026-11-03 : a valider.",
+      "_note_level_gap": "2026-12-05 (fix level gaps): xp 300 -> 850 (same as the Act I steps). Quest XP from creation reaches 3,645 after Preparing for the Expedition (level 11); 3,645 + 850 = 4,495 >= 4,458 (level 12), so this quest lands the player on q_rey_lisiere's min_level 12 even without fight XP. It also closes the quest-only gap at q_act2_withered_woods (level 21). Also listed in main_story after q_main_rey_rencontre.",
       "_note": "2026-11-03 (spec finale) : Preparatifs II, niveau 9, proposes par Tobin. Facultatifs. La quete de contrat de Varn (q_varn_premier_contrat) est ANNEXE et le tableau est accessible sans ces Preparatifs. Metiers presentes a part."
     },
     {
