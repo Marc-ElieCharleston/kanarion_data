@@ -41,3 +41,33 @@ Static code reading unless "verified by test". Every FIX-BRANCH row has a test o
 | 32 | High | back `status_manager.cpp` apply_effect, data `stats/status_effects.json` | Bosses are not controllable (owner, 2026-12-02): stun, freeze, fear, root, silence, confusion, disarm must not land | Before: a boss was immune only while carrying a `cc_immune` status; every hard control landed on it otherwise. Now `_meta.hard_cc_immunity` (bosses: true, monster_ids) refuses every `runtime.is_hard_cc` effect, STATUS_RESISTED "immune". Forced moves already spared bosses | FIXED 2026-12-02. DESIGN: Charleston to say which other monster kinds join `monster_ids` (elites, champions, specific monsters?) and whether soft controls (slow, blind, taunt) stay allowed on bosses |
 | 33 | Low | data `stats/definitions.json` `defensive.damage_reduction` | "BUFF UNIQUEMENT - pas une stat de base ni d'equipement" | Granted by 17 passives, gear (equipment_stats pool, affix), sets, food buffs and elixirs; all applied in combat. The description or those sources is wrong | DESIGN (Charleston: keep the sources and fix the text, or remove them) |
 | 34 | Med | back `components.hpp:314`, `damage_calculator.cpp:203` | Block efficiency as a stat (owner request 2026-12-02) | A block always cut 50% (`block_reduction = 50`, a code default); no data key, no source. Now `defensive.block_reduction` in definitions.json (base 50, cap placeholder 75), readable from items and passives (combat + stats sheet), capped at use | RECONCILED 2026-12-02 (reprise): one source, `defensive.block_reduction` of the 0.23.38 (default 50 = base of every combatant, cap 80, both required, combat refuses to start otherwise). Combat's `StatsComponent.block_reduction` is the BONUS (gear field 48, passives, familiars), total = default + bonus capped at use; the sheet shows the total. The provisional cap 75 is dropped. DESIGN: which items / passives grant a bonus (none do yet) |
+
+## Skill descriptions vs skill data (rewrite of 2026-12-05)
+
+Found while rewriting every player and companion skill description in plain words
+(`docs/SKILL_DESCRIPTIONS.md`). The new text follows the DATA in every case below; the old
+text is quoted for reference. Engine readings are static (`server-combat/src/combat/room.cpp`).
+
+| # | Where | Old text | Data / engine | Status |
+|---|-------|----------|---------------|--------|
+| S1 | `skill_warrior_hammer_lord_forge_stance` | the cost of the stance is accuracy | `damage_percent_up` 5 and `damage_percent_down` 5 on yourself: they cancel out | DESIGN (probable data bug) |
+| S2 | `skill_familiar_savage_strike`, `skill_familiar_vampiric_bite` | the companion gains crit chance / Lifesteal | the self buff has no `target: self`, so the engine puts it on the enemy hit | DESIGN (probable data bug: add `target: self`) |
+| S3 | `skill_familiar_power_aura`, `sig_pack_howl`, `vital_breath`, `salve`, `war_cry`, `sig_stone_guard` | mixed | `applies_to: self` is ignored by the engine (only read for conditional bonuses): the effect goes to the skill's target. `sig_stone_guard` has `target: self` on an ally skill | DESIGN |
+| S4 | `skill_familiar_revitalize`, `sig_phalene_brume`, `calming_embrace` | removes all harmful effects | `cleanse` value 1 = one effect removed | DESIGN |
+| S5 | `skill_familiar_rescue_instinct`, `breath_screen`, `guarding_lick` | shield of 80 / 60 / 40% of max HP | `shield_mag`: % of the companion's Magic | text fixed |
+| S6 | bloodrage `bloodletting`, `carnage`, `relentless`, `bloody_reckoning`; healer `intercessor_bleeding_strike`, `intercessor_martyrs_cry` | 5% lifesteal | lifesteal `value` 25 / 30 / 50 = percent of damage dealt healed | text fixed |
+| S7 | healer `light_pulse`, `lifewarden_regrowth`, `lightbringer_sanctuary`, `lifewarden_regeneration`, `natures_blessing`, `absolution`, `martyr_redemptive_wave`; artisan `quick_patch`, `resource_share`, `forged_retaliation`, `metalguard`, `warming_broth`, `tempo_shift`, `grand_performance` | "after 1s / 1.5s / 2s" | `cast_time` 2.5 (shown by the sheet) | text fixed (delay removed) |
+| S8 | `skill_familiar_sig_brise_herse`, `sig_serre_d_airain` | 10% less damage taken | `damage_reduction_up` 1 stack = 5% | text fixed |
+| S9 | `skill_warrior_bulwark_stone_form`, `skill_artisan_forgemaster_stoicism` | costs accuracy | `damage_percent_down` on yourself (less damage dealt) | text fixed |
+| S10 | `skill_archer_striker_frantic_cadence` | every arrow may hide a second one | only `damage_percent_up`; no extra attack in data | text fixed |
+| S11 | `skill_mage_battlemage_arcane_detonation` | throws enemies back | no forced move in data | text fixed |
+| S12 | `skill_artisan_war_drummer_rolling_rhythm` | slows their attacks | no slow in data | text fixed |
+| S13 | `skill_mage_elem_elemental_bolt`, `elem_elemental_storm` | FR "Gel" (Freeze) | applies `chill` (Froid) | text fixed |
+| S14 | `berserker_frenzy`, `weaponmaster_sweeping_line`, `occ_curse_of_weakness` | Armor -15% | `def_down` is flat (5 per stack): -15 points | text fixed |
+| S15 | `skill_rogue_trickster_misdirection` vs status `taunt_redirect` | attacks turned toward the caster | the status tooltip says "toward an ally" | DESIGN (one of the two texts is wrong) |
+| S16 | `skill_familiar_mana_steal`, `mana_drain` | no amount | `pct` 20 / `value` 30 (+5 per rank) with no documented unit | DESIGN (unit to state before the text can show it) |
+| S17 | `skill_rogue_cutthroat_run_through` | n/a | `execute_threshold` 0.25 where every other skill writes 25 (the engine accepts both) | Low (consistency) |
+
+Many more descriptions simply lacked a data value (status durations, execute thresholds,
+per-stack bonuses, damage transfer shares, per-rank growth); those were added from the data
+without contradiction and are not listed here.

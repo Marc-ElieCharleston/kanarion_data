@@ -94,6 +94,7 @@ Validation happens at three levels:
 ### Bilingual Text (i18n)
 - FR is the **source language**; EN is the translation
 - Fields: `name_fr` / `name_en`, `description_fr` / `description_en`
+- **Skill descriptions** (player and companion skills): follow `docs/SKILL_DESCRIPTIONS.md` (plain words, the target named, numbers from the data, exact status names, no cost/cooldown/cast time).
 - `correction_traduction.md` contains the canonical FR/EN glossary for stats, status effects, and internal terms — internal code terms (e.g. `row_3`, `rect_2x3`) must NEVER appear in player-facing text
 - Panoplies' Hebrew names are intentional lore — do not translate
 - **Resource:** The universal resource is called **Souffle** (FR) / **Breath** (EN), NOT "Mana". Field key `mp` and `mana_cost` remain as technical abbreviations but all player-facing text uses Souffle/Breath.
