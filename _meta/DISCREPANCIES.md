@@ -71,3 +71,29 @@ text is quoted for reference. Engine readings are static (`server-combat/src/com
 Many more descriptions simply lacked a data value (status durations, execute thresholds,
 per-stack bonuses, damage transfer shares, per-rank growth); those were added from the data
 without contradiction and are not listed here.
+
+## Living world bots work (2026-12-04, back `feat/living-world-bots`, data 9a671497)
+
+Rows B1-B18 (numbered 22-39 before the rebase on master 0.23.55, where the stats table took 22-34).
+
+| # | Sev | Where | Expected (doc/data) | Actual (code) | Status |
+|---|-----|-------|---------------------|---------------|--------|
+| B1 | Med | back `services/guild/src/db/queries.cpp` (~1035, ~1066) | Guild bank list / withdraw read the deposit time | The SQL reads `guild_bank.created_at`; the column is `deposited_at` (init.sql, no later rename): every list/withdraw query fails. Hidden because `bank_enabled` is false by default. Verified on a DB with all migrations | OPEN (one-word fix, not on the bots branch) |
+| B2 | Med | back `tools/db-migrate/116_telemetry.sql` `rollup_kpis` | 045: dashboards read `*_real` views (test data excluded) | `rollup_kpis` reads raw `accounts` / `player_sessions_log`: test accounts count in DAU/WAU/MAU, retention, new accounts. Migration 188 adds only the bot exclusion | DESIGN (exclude is_test_data too?) |
+| B3 | Low | back `services/telemetry` collector | One account = one `player_key` | Pseudonymisation is case-sensitive: the same account id in another letter case gives another key | OPEN |
+| B4 | Low | back `CLAUDE.md` Rift Tower "Ranking" | `too_few_humans (< min_humans 3)` | `systems/tower.json` min_humans 1 since Charleston 2026-12-01 | FIXED on the bots branch (CLAUDE.md) |
+| B5 | Low | back `CLAUDE.md` Layout + Config | Migrations run to `150_password_reset_tokens.sql` | main runs to 186 (188 on the bots branch) | FIXED on the bots branch (CLAUDE.md) |
+| B6 | Low | client `tower_display.gd` | Unranked reasons the server sends | Maps `checkpoint_start`, which the server no longer produces since Tour v1 removed resume points | STALE-DOC (harmless) |
+| B7 | Low | back `tools/loadtest/skill/SKILL.md` "Results so far" | Headline capacity of a KVM 8 | Says ~750 players; the later sections of the same file (after the presence / gateway fixes now on main) measure ~2,800 | STALE-DOC |
+| B8 | Low | back `CLAUDE.md` "Monster AI" | `behaviors/` holds 8 role behaviors | Only `KitBehavior` since 2026-08-24 (`behavior_factory.cpp` always returns it) | FIXED on the bots branch (CLAUDE.md) |
+| B9 | Low | back `room.cpp` `process_ai` comment | "MOVE consumes GCD" | `execute_move` only starts the movement cooldown ("Reposition cooldown is independent of the skill GCD") | STALE-DOC |
+| B10 | Med | back `ai/behaviors/kit_behavior.cpp` | Monsters / familiars / mercenaries cast their kit | Top-level DoT skills (`dot_type` / `dot_percent`, e.g. Living Brambles) are priced 0, so a unit carrying one never casts it. Fixed for bot fighters only (`BotScoringHooks`) | OPEN for non-bot units |
+| B11 | Low | back `ai/behaviors/kit_behavior.cpp` | Buffs priced on what they change | Outside the arena an IMMUNITY is priced 0.6 x output x actions whatever the pressure, and an ATK buff on a magic unit is priced on its MAG. Fixed for bot fighters only | OPEN for non-bot units |
+| B12 | Med | back social / gateway | A player can decline a pending friend request | The client declines with FRIEND_REMOVE; social answers NOT_FOUND for a pending request (it only removes friendships). `kanarion.social.friend.request.decline` exists but no client opcode is routed to it: pending requests can never be declined | FIXED on main (back f0da6abf, 2026-12-05): FRIEND_REMOVE declines a pending invitation, 24 h re-invite cooldown |
+| B13 | Low | back `party.fbs` `InviteReceivedNotification` field 2 | `party_id` | Carries the invitation id (party_service "Bug 2 quick fix"; the client reads it that way) | STALE-DOC (schema name) |
+| B14 | Low | back `common.fbs` `ErrorCode` | Every server error code has a name | NAME_TAKEN 0x0901 exists only in `error_codes.hpp`, not in the generated enum | OPEN |
+| B15 | Low | back economy TRADE_REQUEST_RECEIVED | Protocol tables live in .fbs | Built by hand `{from_id, from_name, trade_id}`, no .fbs table | OPEN |
+| B16 | Low | back `PLAN_LIVING_WORLD_BOTS.md`, wsload comments | wsload starts fresh characters at (0,0) | Presence already places a fresh character at (4096,1872) with use_saved_position; the (0,0) start never happened on this build | FIXED (plan / library) |
+| B17 | Med | back `tools/wsload` (before P4) | Messages reach the gateway in seq order | The seq was taken before the write lock: concurrent sends could go out of order and the gateway silently drops a lower seq | FIXED in tools/wsclient (P4) |
+| B18 | Low | back `tools/wsload` (before P4) | Load-test bots take part in aggro fights | Town / idle bots never joined aggro-started fights; pve bots only when the ack answered their own click | FIXED in tools/wsclient (behaviour of wsload kept, counter added) |
+| B19 | Low | data `systems/progression.json` `passive_allocation`, `classes/<class>/passives.json` | Class passives are active (`class_passives_max_selected: 2`, "5 class_passives", `levelable_passives_total` 20; `class_passives` blocks) | Since 0.23.58 (back migration 190) the server neither loads nor accepts class passives; points go to the tree only | STALE-DOC |
