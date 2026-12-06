@@ -1742,7 +1742,7 @@
             "y_max": 2150
           },
           "_a_valider": "Rectangle propose sur la carte de la release 0.20.26, carte non modifiee : a confirmer par le proprietaire avec les captures du fragment front artifacts/act2_withered_woods.",
-          "_note": "Acte II lot 2 : premier objectif reach_area de q_act2_green_trees (« un coin tout sec »)."
+          "_note": "Acte II lot 2 : premier objectif reach_area de q_act2_green_trees (« un coin tout sec »). V3 (05/12) : premier objectif de q_act2_withered_woods (06 et 07 fusionnees)."
         },
         {
           "id": "bois_fletri_coin_vert",
@@ -1755,7 +1755,20 @@
             "y_max": 1900
           },
           "_a_valider": "Rectangle propose sur la carte de la release 0.20.26, carte non modifiee : a confirmer par le proprietaire avec les captures du fragment front artifacts/act2_withered_woods.",
-          "_note": "Acte II lot 2 : second objectif reach_area de q_act2_green_trees (« l'autre encore vert »), a quelques pas du coin sec."
+          "_note": "Acte II lot 2 : second objectif reach_area de q_act2_green_trees (« l'autre encore vert »), a quelques pas du coin sec. V3 (05/12) : second objectif de q_act2_withered_woods (06 et 07 fusionnees)."
+        },
+        {
+          "id": "havreden_porte_ezra",
+          "name_fr": "Porte d'Ezra",
+          "name_en": "Ezra's Door",
+          "bounds": {
+            "x_min": 1370,
+            "x_max": 1490,
+            "y_min": 1640,
+            "y_max": 1740
+          },
+          "_a_valider": "Rectangle autour du point de sortie de la maison d'Ezra (ezra_house return_position 1430, 1690, devant la porte du repere ezra_home de havreden_map.tscn). A recopier si la porte bouge.",
+          "_note": "Acte II V3 (05/12) : objectif reach_area de q_act2_familiar_mark (« Chercher Ezra chez lui »)."
         }
       ]
     },
@@ -2088,6 +2101,24 @@
         ],
         "refusal_text_key": "ZONE_CLOSED_EZRA_HOUSE"
       },
+      "entry_closed_while_also": [
+        {
+          "requires_flags": [
+            "ezra_absent_act2"
+          ],
+          "forbids_flags": [
+            "ezra_back_woods"
+          ],
+          "refusal_text_key": "ZONE_CLOSED_EZRA_HOUSE_ABSENT"
+        },
+        {
+          "requires_flags": [
+            "ezra_gone_act2"
+          ],
+          "refusal_text_key": "ZONE_CLOSED_EZRA_HOUSE_ABSENT"
+        }
+      ],
+      "_entry_closed_while_also_note": "Acte II V3 (05/12) : deux periodes de plus ou la porte est fermee, en OU avec entry_closed_while : (1) Ezra absent, de l'acceptation de q_act2_familiar_mark a celle de q_act2_ezra_return_woods ; (2) apres le rendu de q_act2_ezra_return_woods (jusqu'aux actes IV/V). Refus « Personne ne répond. » (ZONE_CLOSED_EZRA_HOUSE_ABSENT, kanarion_front translations/messages.csv). CODE A FAIRE : presence (world_transfer_rules) et client (zone_entry_rules.gd) ne lisent aujourd'hui que entry_closed_while ; sans ce code, la porte reste ouverte sur ces periodes (maison vide), rien ne casse.",
       "_entry_closed_while_note": "Decision Charleston du 2026-11-12 : entre la remise du fragment (rift_fragment_handed_in, rendu de q_main_ezra_egouts, suivi de la cinematique des Egouts) et l'acceptation de q_main_ezra_nouvelles (ezra_home_visit), presence REFUSE le WORLD_TRANSFER vers cette zone (code 0x0404 ZONE_ENTRY_CLOSED). La porte est fermee quand les drapeaux serveur du personnage satisfont requires_flags ET forbids_flags de ce bloc, ouverte sinon. rift_fragment_handed_in plutot que ezra_accident_seen : c'est le drapeau qui cache la forme 1 (npcs.json forbids_flags), donc exactement la periode ou la maison est vide ; il couvre aussi les anciens personnages qui ont rendu les Egouts sans voir la cinematique. refusal_text_key : texte du refus cote client (kanarion_front translations/messages.csv). Drapeaux illisibles (service quete muet) : la porte reste ouverte, journalise par presence.",
       "respawn_zone": "village",
       "name_fr": "Maison d'Ezra",
