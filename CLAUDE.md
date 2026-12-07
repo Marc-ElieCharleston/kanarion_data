@@ -378,11 +378,15 @@ Items de reroll skill (rerolls des skills aleatoires deja attribues) :
 - `cons_pet_skill_reroll_choose` : `effect={type: "pet_reroll_skill", target: "player_choice"}` (rare, 600g)
 
 ### Coffres à choix (`items/consumables.json` section `choice_chests`, 03/12)
-Objet du sac (`item_type: "choice_chest"`, `effect.type: "choice_chest"`) qui liste des options ; le joueur en prend UNE, le serveur economy livre (aperçu `CHOICE_CHEST_PREVIEW` 0x04B0 -> 0x04B1, ouverture `CHOICE_CHEST_OPEN` 0x04B2 -> 0x04B3 ; USE_ITEM refusé, rien consommé). Conception : `_meta/carnet/packs_uniques.md`.
+Objet du sac (`item_type: "choice_chest"`, `effect.type: "choice_chest"`) qui liste des options ; le joueur en prend UNE, le serveur economy livre (aperçu `CHOICE_CHEST_PREVIEW` 0x04C0 -> 0x04C1, ouverture `CHOICE_CHEST_OPEN` 0x04C2 -> 0x04C3 ; USE_ITEM refusé, rien consommé ; sac plein : le contenu part au courrier, le coffre est quand même ouvert). Conception : `_meta/carnet/packs_uniques.md`.
 - Option : `choice_id` (jamais `id`, réservé aux objets : le validateur ramasse tous les `id`), `name_fr/en`, `description_fr/en`, `icon_item_id` (l'icône de la carte = celle de cet objet), `grants`.
 - Grant fixe : `item_id`, `quantity`, `rarity` (équipement seulement : la pièce est tirée à cette rareté, sinon rareté de la data), `bound: true` (OBLIGATOIRE : tout objet livré est lié, indicateur `bound` du sac, pas de variante d'objet).
 - Grant au rang du niveau : `rank: "by_character_level"` + `item_ids_by_rank` (un objet par rang I..V, dans l'ordre de `items/equipment_scaling.json tier_system.tiers` : b1 = niv. 1-20 ... b5 = 81-100, la table des rangs d'équipement, pas une deuxième). Le serveur prend le rang du niveau de celui qui OUVRE.
-- Garde CI : `validate_cross_references.py` étape 12h2 (objets existants, 5 rangs, tout lié, pas de coffre dans un coffre, rareté seulement sur un équipement).
+- Garde CI : `validate_cross_references.py` étape 12h2 (objets existants, 5 rangs, tout lié, pas de coffre dans un coffre, rareté seulement sur un équipement ou un outil).
+- Une SEULE option = coffre à contenu fixe (`cons_chest_gathering_tools_r1_rare`, `cons_chest_crafting_tools_r1_rare`, 08/12) : même fenêtre, une carte. Outil (`tool_*`) avec `rarity` = qualité tirée comme une fabrication (sous-stats `tool_substats`).
+
+### Boutique : packs et consommables (`systems/shop_packs.json`, 08/12)
+Packs à achat unique par COMPTE (registre `shop_pack_purchases`, migration back 197, qui survit au wipe et garde `refund_value_diamonds`), livrés par courrier du compte, tout lié. `price.currency` = `diamonds` (prix ici) ou `store` (produit Play `systems/store_products.json` de `grant.type: pack`, AUCUN prix en argent réel dans la data). Contenus : `item`, `familiar_imprint` (poids de rareté, chances affichées), `pet_book` (rôle de l'empreinte), `premium` (jours), `bank_slots`, `bag_slots` (pas codé : pack fermé seulement). `enabled: false` = pack fermé, jamais envoyé au client. Onglet Consommables : `consumables.offers` (potions vendues en or chez les marchands, jamais de nourriture). Garde CI : étape 12h3.
 
 ### Familiar Binding Modes (lore + technique)
 Deux modes coexistent V1 :
