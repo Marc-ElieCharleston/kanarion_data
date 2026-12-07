@@ -2521,6 +2521,11 @@ def _equipment_ids(db: Path) -> set:
 def validate_choice_chests(db: Path, all_item_ids: set) -> list:
     """items/consumables.json choice_chests : options, objets existants, rang par niveau, tout lie."""
     errors = []
+    # Outils de recolte et objets de metier (profession_recipes.json new_items) : le Pack de
+    # recolte donne les outils de rang I (08/12).
+    pr = db / "items" / "profession_recipes.json"
+    if pr.exists():
+        all_item_ids = set(all_item_ids) | {i["id"] for i in load_json(pr).get("new_items", []) if "id" in i}
     data = load_json(db / "items" / "consumables.json")
     chests = data.get("choice_chests", [])
     if not isinstance(chests, list):
@@ -2549,8 +2554,9 @@ def validate_choice_chests(db: Path, all_item_ids: set) -> list:
             if not str(c.get(k, "")).strip():
                 errors.append(f"{where} : {k} vide")
         choices = c.get("choices")
-        if not isinstance(choices, list) or len(choices) < 2:
-            errors.append(f"{where} : au moins 2 options (choices)")
+        # Une seule option = coffre a contenu fixe (Pack de recolte, 08/12), meme fenetre.
+        if not isinstance(choices, list) or len(choices) < 1:
+            errors.append(f"{where} : au moins 1 option (choices)")
             continue
         seen = set()
         for ch in choices:
@@ -2590,12 +2596,112 @@ def validate_choice_chests(db: Path, all_item_ids: set) -> list:
                         errors.append(f"{w} : objet inconnu '{i}'")
                     if i in chest_ids:
                         errors.append(f"{w} : un coffre a choix ne donne pas un coffre a choix ('{i}')")
-                    if "rarity" in g and i not in equipment:
-                        errors.append(f"{w} : rarity seulement pour un equipement ('{i}')")
+                    # Outil de recolte (08/12) : rarete = qualite tiree comme une fabrication.
+                    if "rarity" in g and i not in equipment and not str(i).startswith("tool_"):
+                        errors.append(f"{w} : rarity seulement pour un equipement ou un outil ('{i}')")
                 if "rarity" in g and g["rarity"] not in CHOICE_CHEST_RARITIES:
                     errors.append(f"{w} : rarete inconnue '{g['rarity']}'")
                 if g.get("rank") == "by_character_level" and "rarity" in g:
                     errors.append(f"{w} : pas de rarity avec un rang par niveau")
+    return errors
+
+
+def validate_shop_packs(db: Path, all_item_ids: set) -> list:
+    """systems/shop_packs.json : packs (contenu existant, prix, produit Play) et consommables (08/12)."""
+    errors = []
+    path = db / "systems" / "shop_packs.json"
+    if not path.exists():
+        return errors
+    data = load_json(path)
+    pr = db / "items" / "profession_recipes.json"
+    if pr.exists():
+        all_item_ids = set(all_item_ids) | {i["id"] for i in load_json(pr).get("new_items", []) if "id" in i}
+    tiers = load_json(db / "systems" / "premium.json").get("tiers", {})
+    products = load_json(db / "systems" / "store_products.json").get("google_play", {}).get("products", {})
+    books = load_json(db / "items" / "pet_books.json").get("pet_books", [])
+    book_ranks = {b.get("rank") for b in books}
+    rarities = {"common", "uncommon", "rare", "epic", "legendary"}
+    known = {"item", "familiar_imprint", "pet_book", "premium", "bank_slots", "bag_slots"}
+    implemented = known - {"bag_slots"}
+    seen = set()
+    for p in data.get("packs", []):
+        pid = p.get("id", "?")
+        w = f"[shop_packs.json packs] {pid}"
+        if pid in seen:
+            errors.append(f"{w} : id en double")
+        seen.add(pid)
+        for k in ("name_fr", "name_en", "icon"):
+            if not str(p.get(k, "")).strip():
+                errors.append(f"{w} : {k} vide")
+        if not isinstance(p.get("enabled"), bool):
+            errors.append(f"{w} : enabled booleen obligatoire")
+        price = p.get("price", {})
+        if price.get("currency") == "diamonds":
+            if not isinstance(price.get("amount"), int) or price["amount"] <= 0:
+                errors.append(f"{w} : prix en diamants entier > 0")
+        elif price.get("currency") == "store":
+            prod = products.get(price.get("store_product_id", ""))
+            if not prod:
+                errors.append(f"{w} : produit Play inconnu '{price.get('store_product_id')}' (systems/store_products.json)")
+            elif prod.get("grant", {}).get("type") != "pack" or prod["grant"].get("pack_id") != pid:
+                errors.append(f"{w} : le produit Play doit livrer ce pack (grant.type pack, pack_id {pid})")
+            if "amount" in price:
+                errors.append(f"{w} : aucun prix en argent reel dans la data")
+        else:
+            errors.append(f"{w} : price.currency diamonds | store")
+        if not isinstance(p.get("refund_value_diamonds"), int) or p["refund_value_diamonds"] <= 0:
+            errors.append(f"{w} : refund_value_diamonds entier > 0 (remboursement du wipe)")
+        contents = p.get("contents", [])
+        if not contents:
+            errors.append(f"{w} : contents vide")
+        has_imprint = any(c.get("type") == "familiar_imprint" for c in contents)
+        for c in contents:
+            t = c.get("type")
+            if t not in known:
+                errors.append(f"{w} : type de contenu inconnu '{t}'")
+                continue
+            if p.get("enabled") and t not in implemented:
+                errors.append(f"{w} : '{t}' pas encore code, le pack doit rester ferme")
+            if t == "item":
+                if c.get("item_id") not in all_item_ids:
+                    errors.append(f"{w} : objet inconnu '{c.get('item_id')}'")
+                if not isinstance(c.get("quantity"), int) or c["quantity"] < 1:
+                    errors.append(f"{w} : quantity entier >= 1")
+            elif t == "familiar_imprint":
+                wts = c.get("rarity_weights", {})
+                if not wts or any(r not in rarities or not isinstance(v, int) or v < 0 for r, v in wts.items()) \
+                        or sum(wts.values()) <= 0:
+                    errors.append(f"{w} : rarity_weights {{rarete: poids entier}} invalide")
+            elif t == "pet_book":
+                if c.get("rank") not in book_ranks:
+                    errors.append(f"{w} : rang de grimoire inconnu '{c.get('rank')}'")
+                if c.get("role") != "same_as_imprint" or not has_imprint:
+                    errors.append(f"{w} : pet_book role same_as_imprint exige une empreinte dans le pack")
+            elif t == "premium":
+                if c.get("tier") not in tiers or not isinstance(c.get("days"), int) or c["days"] <= 0:
+                    errors.append(f"{w} : premium {{tier connu, days > 0}}")
+            elif t in ("bank_slots", "bag_slots"):
+                if not isinstance(c.get("amount"), int) or c["amount"] <= 0:
+                    errors.append(f"{w} : {t} amount entier > 0")
+    for pid, prod in products.items():
+        g = prod.get("grant", {})
+        if g.get("type") == "pack" and g.get("pack_id") not in seen:
+            errors.append(f"[store_products.json] {pid} : pack inconnu '{g.get('pack_id')}'")
+    oseen = set()
+    for o in data.get("consumables", {}).get("offers", []):
+        oid = o.get("id", "?")
+        w = f"[shop_packs.json consumables] {oid}"
+        if oid in oseen:
+            errors.append(f"{w} : id en double")
+        oseen.add(oid)
+        if o.get("item_id") not in all_item_ids:
+            errors.append(f"{w} : objet inconnu '{o.get('item_id')}'")
+        if not isinstance(o.get("price_diamonds"), int) or o["price_diamonds"] <= 0:
+            errors.append(f"{w} : price_diamonds entier > 0")
+        if not isinstance(o.get("quantity"), int) or o["quantity"] < 1:
+            errors.append(f"{w} : quantity entier >= 1")
+        if str(o.get("item_id", "")).startswith("food_"):
+            errors.append(f"{w} : jamais de nourriture (bonus en combat)")
     return errors
 
 
@@ -4768,6 +4874,11 @@ def main():
 
     print("[12h2/12] Validating choice chests (items/consumables.json choice_chests)...")
     errs = validate_choice_chests(db, all_item_ids)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12h3/12] Validating shop packs and consumables (systems/shop_packs.json)...")
+    errs = validate_shop_packs(db, all_item_ids)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
