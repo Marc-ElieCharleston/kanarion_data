@@ -174,6 +174,16 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
   coffre « pièce au niveau de celui qui ouvre » (`gear_chest`, cadeaux quotidiens). Les packs et
   les coffres à choix doivent s'appuyer dessus, pas refaire.
 
+## Décision du 2026-12-08 sur le wipe (remplace celle du 03/12)
+
+- Après le wipe du 15/01/2027, un pack acheté avant est rendu au **DOUBLE de sa valeur en
+  diamants**. Plus de relivraison en double des objets. Le registre des achats garde le prix
+  payé. Pack en argent réel : 100 diamants pour 1 € de référence (à confirmer).
+- Noms joueur validés : Pack de départ, Pack de récolte, Pack d'équipement, Pack Aventurier,
+  Pack Familier (I et II), « Pack de fabrication » proposé pour l'ancien Artisan II. Pas de phrase
+  d'accroche. Brief de textes : `_handoff/BRIEF_boutique_FR_EN_2026-12-08.md` (racine du
+  workspace), prompt d'intégration : `_handoff/PROMPT_boutique_packs_coffres_2026-12-08.md`.
+
 ## Écarté
 
 - Pack Voyageur : jugé pas assez utile (remplacé par l'idée du Pack Aventurier).
