@@ -154,8 +154,25 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
   consommé, équipé, vendu, aucune empreinte déposée). Il faut donc un **journal des objets de
   pack** : chaque objet livré garde la trace de l'achat d'origine et de son état.
 - **Pack Fondateur retiré.**
-- **Packs mensuels** : à l'étude, voir la réponse du 08/12 (un pack mensuel dédié, plus léger que
-  les packs de départ, plutôt que rendre les packs de départ rachetables chaque mois).
+
+## Décisions du 2026-12-08 (suite)
+
+- **Pas de pack mensuel** : le Premium tient déjà ce rôle. Les packs de départ restent en achat
+  unique.
+- **Onglet « Consommables » dans la boutique** : uniquement des potions déjà vendues en or chez
+  les marchands, pour ceux qui ne veulent pas attendre. Rachetable. Vérifié dans le code le
+  08/12 : le sac n'est pas accessible en combat (economy_service.cpp, « pas d'acces au sac en
+  combat ») et le soin d'une potion passe par le circuit hors combat (HealthCoordinator), donc
+  une potion ne sert qu'ENTRE deux combats : gain de temps, pas de puissance. ⚠ Ne PAS y mettre
+  la nourriture (ses bonus durent 10 min et agissent EN combat). Proposé : lots au rang du
+  niveau, liés au compte, 200 à 300 diamants les 1000.
+- **Auras cosmétiques** : un artiste les fera. Emplacement « aura » géré par le serveur, visible
+  des autres joueurs, prix en diamants.
+- **Serveur, bonne nouvelle** : la livraison d'un lot d'objets EXISTE déjà
+  (`services/economy/src/grants/grant_bundle.hpp`, depuis l'audit butin du 02/12 : atomique, une
+  clé d'idempotence par ligne, débordement vers le courrier si le sac est plein), ainsi qu'un
+  coffre « pièce au niveau de celui qui ouvre » (`gear_chest`, cadeaux quotidiens). Les packs et
+  les coffres à choix doivent s'appuyer dessus, pas refaire.
 
 ## Écarté
 
