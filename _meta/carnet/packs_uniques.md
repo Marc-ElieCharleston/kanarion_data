@@ -13,7 +13,8 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
 | Artisan | 400 diamants | les 50 places de banque valent 500 diamants |
 | Artisan II | 300 diamants | à revoir quand les outils de fabrication existeront |
 | Compagnon | 500 diamants | 3 empreintes dont 1 rare, 2 grimoires, 2 Brindilles |
-| Fondateur | 1500 diamants | 1 apparence au choix sur 10 + extras cosmétiques |
+| Équipement (nom à trouver) | 400 diamants | 6 pièces d'armure rang I rares + 1 arme |
+| Compagnon II | 800 diamants | 5 empreintes au tirage normal, 1 rare garantie, dès le niveau 20 |
 | Aventurier | 3,99 € | les 50 places de sac valent à elles seules 500 diamants |
 
 ## Décisions du 2026-12-03
@@ -119,12 +120,6 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
 - 20 Potions de Rappel.
 - 100 potions de soin, coffre à choix (type au choix), rang = niveau du personnage.
 
-## Pack Fondateur (alpha seulement) : 1500 diamants
-
-- **10 apparences** (skins) proposées, le joueur en **choisit 1**.
-- Beaucoup d'autres choses en plus, à trouver (titre « Fondateur », couleur de pseudo, cadre...).
-- Uniquement du cosmétique, introuvable après l'alpha.
-
 ## Décisions et idées du 2026-12-04
 
 - **Packs par compte** (recommandé, à confirmer) : un achat par compte, livré par courrier, ouvert
@@ -145,10 +140,28 @@ Message aux joueurs, sur chaque pack : **ces packs permettent de bien débuter.*
 - **Pack d'équipement rang I rare** (demandé le 03/12, nom et prix à fixer, ~300 diamants proposé) :
   coffre « poids d'armure » (6 pièces) + coffre d'arme, tout lié.
 
+## Décisions du 2026-12-08 (Charleston)
+
+- **Un achat par compte** : confirmé.
+- **Prix** : Pack Équipement 400 diamants, Pack Compagnon II 800 diamants.
+- **Premium+ : +5 % de butin PARTOUT** (tout le butin, rare compris). Décidé malgré la réserve
+  notée le 03/12. Conséquences à traiter en même temps : corriger la règle de
+  `systems/premium.json` (« aucune stat, aucun bonus en combat ») et le texte public des
+  diamants (« jamais un avantage de jeu ») ; écrire le bonus dans `config/rewards.json`
+  (propriétaire unique des multiplicateurs), jamais ailleurs.
+- **Remboursement** : en principe aucun remboursement une fois le pack acheté. Si une boutique
+  rembourse quand même, on reprend le pack SEULEMENT si rien n'a été utilisé (aucun objet
+  consommé, équipé, vendu, aucune empreinte déposée). Il faut donc un **journal des objets de
+  pack** : chaque objet livré garde la trace de l'achat d'origine et de son état.
+- **Pack Fondateur retiré.**
+- **Packs mensuels** : à l'étude, voir la réponse du 08/12 (un pack mensuel dédié, plus léger que
+  les packs de départ, plutôt que rendre les packs de départ rachetables chaque mois).
+
 ## Écarté
 
 - Pack Voyageur : jugé pas assez utile (remplacé par l'idée du Pack Aventurier).
 - Packs de palier (niveaux 20, 40, 60) : retirés le 2026-11-28.
+- Pack Fondateur (1 apparence sur 10, 1500 diamants) : retiré le 2026-12-08.
 
 ## Icônes
 
