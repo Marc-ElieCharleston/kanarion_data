@@ -2672,6 +2672,8 @@ def validate_shop_packs(db: Path, all_item_ids: set) -> list:
                 if not wts or any(r not in rarities or not isinstance(v, int) or v < 0 for r, v in wts.items()) \
                         or sum(wts.values()) <= 0:
                     errors.append(f"{w} : rarity_weights {{rarete: poids entier}} invalide")
+                if c.get("family_scope", "") not in ("", "world"):
+                    errors.append(f"{w} : family_scope vide ou world")
             elif t == "pet_book":
                 if c.get("rank") not in book_ranks:
                     errors.append(f"{w} : rang de grimoire inconnu '{c.get('rank')}'")
