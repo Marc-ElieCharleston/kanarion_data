@@ -9,7 +9,7 @@
       "packs[].price": "{currency: diamonds, amount} = paye en diamants dans le jeu (debit atomique de accounts.diamonds) ; {currency: store, store_product_id} = produit d'une boutique de plateforme (Google Play aujourd'hui), JAMAIS de prix en argent reel ici : le client affiche le prix que la boutique lui rend, deja dans la devise du joueur. Sans produit sur la plateforme (web, Steam) : affiche 'bientot disponible'.",
       "packs[].refund_value_diamonds": "valeur du pack en diamants, ecrite au registre a l'achat (shop_pack_purchases.refund_value_diamonds, migration 197). Sert au remboursement du wipe du 15/01/2027 : chaque pack achete avant est rendu au DOUBLE de cette valeur en diamants (rules.wipe_refund), sans relivraison des objets. Pack en diamants = son prix ; pack en argent reel = 100 diamants pour 1 euro de reference (A CONFIRMER par Charleston).",
       "packs[].min_level": "niveau minimum du personnage qui achete (0 = aucun).",
-      "packs[].contents": "lignes du pack, livrees par COURRIER DE COMPTE (ouvert sur le personnage choisi, objets crees a la collecte, LIES). Types : item {item_id, quantity} ; familiar_imprint {rarity_weights} = une empreinte de Souffle tiree a l'achat (rarete selon les poids, famille uniforme parmi les familles qui ont cette rarete, puis voie uniforme : meme tirage que les cadeaux quotidiens, memes familles exclues) ; pet_book {rank, role: same_as_imprint} = un grimoire de familier du rang interne `rank` (pet_books.json rank, affiche un cran plus bas) et du role de l'empreinte du meme pack, competence uniforme ; premium {tier, days} = jours de pass ajoutes au compte a l'achat (sans diamants reverses) ; bank_slots {amount} = places de la banque de COMPTE ajoutees a l'achat (dans le plafond systems/economy.json storage.bank.max_slots) ; bag_slots {amount} = PAS ENCORE CODE (pack ferme seulement).",
+      "packs[].contents": "lignes du pack, livrees par COURRIER DE COMPTE (ouvert sur le personnage choisi, objets crees a la collecte, LIES). Types : item {item_id, quantity} ; familiar_imprint {rarity_weights} = une empreinte de Souffle tiree a l'achat (rarete selon les poids, famille uniforme parmi les familles qui ont cette rarete, puis voie uniforme : meme tirage que les cadeaux quotidiens, memes familles exclues) ; pet_book {rank, role: same_as_imprint} = un grimoire de familier du rang interne `rank` (pet_books.json rank, affiche un cran plus bas) et du role de l'empreinte du meme pack, competence uniforme ; premium {tier, days} = jours de pass ajoutes au compte a l'achat (sans diamants reverses) ; bank_slots {amount} = places de la banque de COMPTE ajoutees a l'achat (dans le plafond systems/economy.json storage.bank.max_slots) ; bag_slots {amount} = PAS ENCORE CODE (pack ferme seulement). familiar_imprint {family_scope: world} = seulement les familles du monde (zones jouables de world/zones.json, jamais boss ni donjon).",
       "consumables": "onglet Consommables : SHOP_CONSUMABLE_BUY 0x04C8 -> 0x04C9. Seulement les potions que les marchands vendent deja en or, jamais la nourriture (ses bonus agissent en combat). Livre dans le sac du personnage qui achete (sac plein : le surplus part au courrier), LIE.",
       "rules": "rules.* : lues par economy (un achat par compte, invite refuse, tout lie) et affichees par le client (texte du wipe, multiplicateur)."
     },
@@ -49,7 +49,9 @@
             "epic": 10,
             "legendary": 1
           },
-          "_note": "Decision Charleston du 08/12 : 89 % rare, 10 % epique, 1 % legendaire, chances affichees avant l achat."
+          "_note": "Decision Charleston du 08/12 : 89 % rare, 10 % epique, 1 % legendaire, chances affichees avant l achat.",
+          "family_scope": "world",
+          "_family_scope": "Decision Charleston du 08/12 : seulement les familles capturables dans les zones de monstres jouables (world/zones.json spawn_areas, zones avec map_path), jamais une famille de boss ou de donjon."
         },
         {
           "type": "pet_book",
@@ -279,7 +281,7 @@
     },
     {
       "id": "pack_crafting",
-      "enabled": false,
+      "enabled": true,
       "order": 7,
       "name_fr": "Pack de fabrication",
       "name_en": "Crafting Pack",
@@ -290,14 +292,14 @@
       },
       "refund_value_diamonds": 300,
       "min_level": 0,
-      "_ferme": "Ancien « Artisan II », nom propose le 08/12 (A VALIDER). Les 9 outils de fabrication de rang I existent depuis le 25/11 (coffre cons_chest_crafting_tools_r1_rare pret) : ouverture a decider par Charleston.",
       "contents": [
         {
           "type": "item",
           "item_id": "cons_chest_crafting_tools_r1_rare",
           "quantity": 1
         }
-      ]
+      ],
+      "_ouvert": "Ouvert le 08/12 (decision Charleston) : prix 300 et contenu de la fiche packs_uniques.md (outils de fabrication rang I, rares, lies). Nom « Pack de fabrication » a valider."
     }
   ],
   "consumables": {
