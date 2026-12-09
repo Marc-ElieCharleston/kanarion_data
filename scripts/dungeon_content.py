@@ -408,7 +408,8 @@ MECHANIC_PARAMS = {
                   'confusion_seconds', 'confusion_interval_seconds', 'teleport_cooldown_seconds',
                   'teleport_trigger_adjacent', 'bond_mode', 'bond_revive_hp_ratio', 'bond_revive_delay_seconds'),
     # Caldeira de Braise (2026-12-09) : brique lava_ground. Same contract as the combat server.
-    'lava_ground': ('start_front_row_lava', 'boss_lava_active', 'boss_heal_percent_per_second', 'boss_dot_heals',
+    'lava_ground': ('start_front_row_lava', 'boss_lava_active', 'boss_heal_mag_ratio_per_second',
+                    'boss_heal_max_hp_percent_per_second', 'boss_dot_heals',
                     'pushed_lock_seconds',
                     'player_hp_percent_per_second', 'player_stacks_per_second', 'status_seconds',
                     'rain_first_delay_seconds', 'rain_interval_seconds', 'rain_warning_seconds', 'rain_balls',
@@ -733,7 +734,7 @@ def validate_boss_mechanics(root, dungeons):
                 for p in ('start_front_row_lava', 'boss_lava_active', 'boss_dot_heals'):
                     if not isinstance(v[p], bool):
                         errors.append(f'{w}: {p} must be true or false')
-                for p, hi in (('boss_heal_percent_per_second', 100), ('player_hp_percent_per_second', 100), ('pushed_lock_seconds', 60),
+                for p, hi in (('boss_heal_mag_ratio_per_second', 20), ('boss_heal_max_hp_percent_per_second', 100), ('player_hp_percent_per_second', 100), ('pushed_lock_seconds', 60),
                               ('status_seconds', 600), ('rain_first_delay_seconds', 600), ('rain_interval_seconds', 600),
                               ('rain_warning_seconds', 60), ('rain_boss_ball_chance', 1), ('rain_mag_ratio', 20),
                               ('rain_puddle_seconds', 600), ('rain_boss_heal_percent', 100)):
@@ -744,8 +745,8 @@ def validate_boss_mechanics(root, dungeons):
                         errors.append(f'{w}: {p} must be an integer 0..{hi}')
                 if v['rain_blast_shape'] not in patterns:
                     errors.append(f'{w}: rain_blast_shape {v["rain_blast_shape"]!r} is not a combat/targeting.json pattern')
-                if (_is_num(v['boss_heal_percent_per_second']) and v['boss_heal_percent_per_second'] > 0 or v['boss_dot_heals'] is True) and v['boss_lava_active'] is not True:
-                    errors.append(f'{w}: boss_heal_percent_per_second / boss_dot_heals need boss_lava_active')
+                if (_is_num(v['boss_heal_mag_ratio_per_second']) and v['boss_heal_mag_ratio_per_second'] > 0 or v['boss_dot_heals'] is True) and v['boss_lava_active'] is not True:
+                    errors.append(f'{w}: boss_heal_mag_ratio_per_second / boss_dot_heals need boss_lava_active')
                 continue
             if 'enabled' in groups:
                 if not isinstance(v['enabled'], bool):

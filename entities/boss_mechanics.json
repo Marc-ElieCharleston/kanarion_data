@@ -1558,7 +1558,7 @@
       "_comment": "Brique lava_ground (cases de lave au sol), mecaniques 3 et 4 du Taureau de Braise (Charleston, 09/12) : il commence sur la premiere rangee de son camp et RESTE sur la lave (il ne se deplace que de lave en lave et, pousse dehors, retourne sur une case de lave a sa portee ; decision du 09/12 au soir, invulnerabilite non bornee dans le temps) ; a partir de l Heroique cette rangee est en lave, et sur la lave il est invulnerable (mais ciblable : on le pousse), se soigne chaque seconde et les degats sur la duree le soignent. La lave ne remonte pas sous lui. Pluie de feu des le Normal : boules sur les joueurs (% de sa MAG, Brulure, flaque de lave) et, avec une chance, une boule sur lui qui le soigne et met de la lave sous lui. Joueur sur la lave : % de ses PV max par seconde et 1 charge de Brulure par seconde. A VALIDER au banc (Caldeira de Braise, decisions Charleston du 09/12/2026, 10_caldeira_PROMPT_agent_data_serveur.md).",
       "_question_normal": "Brulure d un joueur sur la lave en NORMAL : la fiche ne donne que l Heroique (6 %) et l Infernal (10 %). Pose ici 4 % par seconde, a trancher par Charleston.",
       "_question_flaque": "Flaque de la Pluie de feu : posee sur la case d impact seulement (pas sur les 9 cases du coup), a confirmer.",
-      "_infernal_a_venir": "Mode Infernal : rangee de lave au depart, invulnerable sur la lave, soin 2 %/s, DoT qui soignent, joueur sur la lave 10 %/s + 1 charge/s ; blocage apres une poussee 4 s ; pluie 3 boules toutes les 12 s, ombre 1,5 s, 180 % MAG, 2 charges, flaque 20 s, boule sur lui 100 % (soin 5 %).",
+      "_infernal_a_venir": "Mode Infernal : rangee de lave au depart, invulnerable sur la lave, soin sur la lave 1 % des PV max par seconde (boss_heal_max_hp_percent_per_second 1, boss_heal_mag_ratio_per_second 0, decision du 09/12, on ajustera), DoT qui soignent, joueur sur la lave 10 %/s + 1 charge/s ; blocage apres une poussee 4 s ; pluie 3 boules toutes les 12 s, ombre 1,5 s, 180 % MAG, 2 charges, flaque 20 s, boule sur lui 100 % (soin 5 %).",
       "params": {
         "start_front_row_lava": {
           "story": false,
@@ -1578,14 +1578,25 @@
           "tower_3": true,
           "tower_4": true
         },
-        "boss_heal_percent_per_second": {
+        "boss_heal_mag_ratio_per_second": {
           "story": 0,
           "normal": 0,
-          "hard": 1.0,
-          "tower_1": 1.0,
-          "tower_2": 1.0,
-          "tower_3": 1.0,
-          "tower_4": 1.0
+          "hard": 0.5,
+          "tower_1": 0.5,
+          "tower_2": 0.5,
+          "tower_3": 0.5,
+          "tower_4": 0.5,
+          "_a_valider": "Decision Charleston du 09/12 au soir : le soin sur la lave est une part de la MAG du Taureau par seconde (plus un % de ses PV max), un peu plus faible qu avant : 0,5 x MAG par seconde en Heroique (MAG 640 -> 320 PV/s, avant 1 % de 67 811 = 678 PV/s). Reduit par l anti-soin des joueurs comme tout soin. A valider."
+        },
+        "boss_heal_max_hp_percent_per_second": {
+          "story": 0,
+          "normal": 0,
+          "hard": 0,
+          "tower_1": 0,
+          "tower_2": 0,
+          "tower_3": 0,
+          "tower_4": 0,
+          "_note": "Soin sur la lave en % des PV max par seconde, ajoute a la part de MAG (les deux a 0 sauf besoin). Reserve a l Infernal (decision Charleston du 09/12 : 1 %/s, on ajustera) : a son arrivee, echelle infernal avec boss_heal_max_hp_percent_per_second 1 et boss_heal_mag_ratio_per_second 0, sans code a ajouter."
         },
         "boss_dot_heals": {
           "story": false,
