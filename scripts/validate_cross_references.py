@@ -4627,6 +4627,36 @@ def validate_world_bosses(db: Path) -> list:
                     for c in t.get("categories", []):
                         if c not in ("equipment", "panoplie", "unique", "keystone", "stones", "pet_book", "koro"):
                             errors.append(f"{w}.rewards.tiers[].categories: unknown '{c}'")
+                # Invariants du butin (brief du 09/12, section 0) : la forme ne suffit pas.
+                # (2) un palier plus haut ne donne jamais moins qu'un palier plus bas.
+                for lo_t, hi_t in zip(tiers, tiers[1:]):
+                    for k in ("guaranteed_equipment", "passes"):
+                        a, b2 = lo_t.get(k), hi_t.get(k)
+                        if isinstance(a, int) and isinstance(b2, int) and b2 < a:
+                            errors.append(f"{w}.rewards.tiers: {k} decreases from min_share "
+                                          f"{lo_t.get('min_share')} ({a}) to {hi_t.get('min_share')} ({b2})")
+                item_level = rw.get("item_level")
+                if isinstance(item_level, int) and any("unique" in (t.get("categories") or []) for t in tiers):
+                    # Meme pool que server-combat parse_unique_pool : uniques.json moins
+                    # loot_tables.json unique_drops.pool_exclusions, sans les exclusifs ni les
+                    # uniques sans emplacement ; roll_unique ecarte level_req > item_level.
+                    excl = (load_json(db / "items" / "loot_tables.json").get("unique_drops") or {}).get(
+                        "pool_exclusions") or {}
+                    pool = [u for u in load_json(db / "items" / "uniques.json").get("uniques", [])
+                            if isinstance(u, dict) and u.get("id") and u.get("id") not in excl
+                            and u.get("slot") and not u.get("exclusive", False)]
+                    candidates = [u for u in pool if u.get("level_req", 1) <= item_level]
+                    # (1) une categorie unique qui ne peut rien payer est une erreur de data.
+                    if not candidates:
+                        errors.append(f"{w}.rewards: category 'unique' but no unique of the global pool has "
+                                      f"level_req <= item_level {item_level} (it never pays anything)")
+                    # (3) intention de _butin_rang_a_09_12 : aucun unique de la bande interne SS
+                    # (affichee S) n'est candidat au coffre.
+                    ss = sorted(u["id"] for u in candidates if u.get("band") == "SS")
+                    if ss:
+                        errors.append(f"{w}.rewards.item_level {item_level}: SS-band unique(s) {ss} have "
+                                      "level_req <= item_level, the chest would pay rank S uniques "
+                                      "(intention _butin_rang_a_09_12: rank A at most)")
             fam = rw.get("familiar") or {}
             consumables = load_json(db / "items" / "consumables.json")
             trace_ids = set()
