@@ -172,33 +172,38 @@
         "pressentiment de la prochaine Fissure (zone, puis aire, puis position)"
       ],
       "forecast": {
-        "_rule": "Ce que le chasseur apprend de la prochaine Fissure, par palier de niveau (le palier le plus haut atteint s'applique). Source : la planification par rang de world/rift_events.json (prochaine faille de chaque rang). time_window_min = largeur de la fenetre annoncee qui CONTIENT l'heure d'ouverture ; la prevision ne montre une faille que si elle s'ouvre avant la fin de cette fenetre.",
+        "_rule": "Ce que le chasseur apprend de la prochaine Fissure, par BANDE de niveau de metier (le palier de la bande la plus haute atteinte s'applique). Les bandes ont un seul proprietaire : items/panoplies.json _meta.rank_system.rang_N.level_range (band N commence a level_range[0] de rang_N) ; presence les y lit au chargement et refuse les regles si une bande manque. La sous-stat de lanterne refined_forecast s'ajoute au niveau AVANT le choix de la bande. Source : la planification par rang de world/rift_events.json (prochaine faille de chaque rang). lead_time_min = preavis : la prevision ne montre une faille planifiee que si elle s'ouvre dans ce delai. time_window_min = largeur de la fenetre annoncee qui CONTIENT l'heure d'ouverture.",
         "source": "world/rift_events.json schedule (prochaine faille de chaque rang)",
         "tiers": [
           {
-            "from_level": 1,
+            "band": 1,
             "reveals": "zone",
-            "time_window_min": 60
+            "lead_time_min": 30,
+            "time_window_min": 30
           },
           {
-            "from_level": 25,
+            "band": 2,
             "reveals": "zone",
+            "lead_time_min": 40,
             "time_window_min": 20
           },
           {
-            "from_level": 50,
+            "band": 3,
             "reveals": "area",
+            "lead_time_min": 50,
             "time_window_min": 10
           },
           {
-            "from_level": 75,
+            "band": 4,
             "reveals": "area",
-            "time_window_min": 3
+            "lead_time_min": 60,
+            "time_window_min": 5
           },
           {
-            "from_level": 100,
+            "band": 5,
             "reveals": "exact_position",
-            "time_window_min": 1
+            "lead_time_min": 90,
+            "time_window_min": 2
           }
         ]
       },
@@ -1802,9 +1807,9 @@
         "source": "crafted_items_sold",
         "threshold": 10,
         "reward": {
-          "xp": 3600
+          "xp": 2580
         },
-        "_expected_char_level": 25
+        "_expected_char_level": 21
       },
       {
         "id": "ach_crafted_sold_250",
@@ -1862,9 +1867,9 @@
         "source": "koro_reveals",
         "threshold": 10,
         "reward": {
-          "xp": 15000
+          "xp": 9720
         },
-        "_expected_char_level": 50
+        "_expected_char_level": 41
       }
     ]
   },
@@ -2133,7 +2138,7 @@
           "by_quality": {
             "SS": [5, 15]
           },
-          "_by_quality": "En NIVEAUX entiers, pas en fraction (unit levels). Reservee au rang S affiche (interne SS), comme le propose la proposition : elle touche une information, pas une ressource. Le palier de fissure_hunter.forecast.tiers est choisi comme si le niveau etait plus haut de la valeur ; le niveau du metier, l'XP et les autres regles ne changent pas."
+          "_by_quality": "En NIVEAUX entiers, pas en fraction (unit levels). Reservee au rang S affiche (interne SS), comme le propose la proposition : elle touche une information, pas une ressource. La bande de fissure_hunter.forecast.tiers est choisie comme si le niveau etait plus haut de la valeur ; le niveau du metier, l'XP et les autres regles ne changent pas."
         },
         "material_saving": {
           "name_fr": "Économie de matériaux",
