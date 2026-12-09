@@ -4137,6 +4137,439 @@
         }
       ],
       "_comment_points_arrivee": "Lecon du donjon 4 (01/12) : entry_position et post_boss_position placent les PIEDS du joueur (collision 26 px sous l origine, scenes/actors/player.tscn) a au moins 16 px DANS area_limit (ici 24 px). Verifie par C:/r133000/tools_lac/check_feet_lac.py. fit_dungeon_backdrops.py convertit l entree dessinee en ORIGINE et la remonte de 26 px a tort : recontroler apres un releve au labo."
+    },
+    {
+      "id": "dungeon_caldeira_braise",
+      "zone_prefix": "dungeon_caldeira_braise",
+      "zone_id_pattern": "{zone_prefix}_f{floor}_{difficulty}",
+      "name": "The Ember Caldera",
+      "name_fr": "La Caldeira de Braise",
+      "name_en": "The Ember Caldera",
+      "description_fr": "Sous les Terres de Braise, un volcan endormi se réveille : la Fissure a ouvert son cœur. Traverse les coulées, la vieille forge et le lac de magma, puis affronte le Taureau de Braise sur sa lave.",
+      "description_en": "Beneath the Ember Lands, a sleeping volcano is waking: the Rift has opened its heart. Cross the flows, the old forge and the magma lake, then face the Ember Bull on its lava.",
+      "_lore_a_valider": "Texte provisoire, a faire relire par le proprietaire du lore.",
+      "recommended_level": 72,
+      "level_range": [
+        70,
+        74
+      ],
+      "min_level": 1,
+      "_comment_niveaux": "Decision Charleston du 08/12 (08_donjons_du_sud_7_a_11.md) : contenu 70-74 en Histoire. Normal +15 (regle du 25/11). Heroique : +30 voulu (regle du 02/12), BORNE a +26 pour que la salle du boss (74) reste au niveau 100 maximum (dungeon_content.py : niveau 100 au plus). Entree libre (min_level 1). Rang de cle IV.",
+      "recommended_party_size": [
+        3,
+        5
+      ],
+      "type": "open_instance",
+      "entry_location": "village",
+      "duration_estimate_minutes": [
+        15,
+        25
+      ],
+      "structure": {
+        "floor_count": 5,
+        "groups_needed_to_advance": 1,
+        "boss_floor_index": 4,
+        "spawn_model": "fixed_groups",
+        "star_weights": {
+          "3": 30,
+          "4": 40,
+          "5": 30
+        },
+        "_comment": "Gabarit du Chateau englouti : groupes fixes de 8, etoiles 30/40/30 %, boss a la salle 5. Monstres de la zone (Chien de Braise, Cheval Cauchemar, Cerf Cauchemar, Sanglier de Braise) + fee rouge en salles 3 (1 par groupe), 4 (2 par groupe) et 5 (2 avec le Taureau). Decisions Charleston du 09/12."
+      },
+      "difficulties": {
+        "fissure_1": {
+          "story_mode": true,
+          "mechanic_scale": "story",
+          "key_required": null,
+          "description_fr": "Descends dans la caldeira et apprends à éviter les coulées du Taureau de Braise.",
+          "description_en": "Go down into the caldera and learn to dodge the Ember Bull's lava flows.",
+          "floor_overrides": {
+            "5": {
+              "tier_multipliers": false,
+              "_raison": "Exception documentee (regle du 25/11) : la salle du boss ne prend PAS les multiplicateurs de PV et d attaque du palier ; la difficulte du Taureau vient de sa mecanique et de boss_stat_multipliers (reglage propre a ce donjon, Charleston 09/12).",
+              "stars": 4
+            }
+          },
+          "boss_stat_multipliers": {
+            "hp": 1.0,
+            "atk": 1.0,
+            "mag": 1.0,
+            "def": 1.0,
+            "magic_resist": 1.0,
+            "_calcul": "Reference : le mode Histoire (x1 partout)."
+          }
+        },
+        "fissure_2": {
+          "key_required": "key_caldeira_braise",
+          "requires_cleared": "fissure_1",
+          "mechanic_scale": "normal",
+          "level_range": [
+            85,
+            89
+          ],
+          "mob_level_offset": 15,
+          "hp_multiplier": 1.3,
+          "atk_multiplier": 1.1,
+          "star_weights": {
+            "4": 50,
+            "5": 50
+          },
+          "floor_overrides": {
+            "5": {
+              "tier_multipliers": false,
+              "_raison": "Exception documentee (regle du 25/11) : la salle du boss ne prend PAS les multiplicateurs de PV et d attaque du palier ; la difficulte du Taureau vient de sa mecanique et de boss_stat_multipliers (reglage propre a ce donjon, Charleston 09/12)."
+            }
+          },
+          "boss_stat_multipliers": {
+            "hp": 1.1828,
+            "atk": 1.0,
+            "mag": 1.0379,
+            "def": 0.8311,
+            "magic_resist": 0.8324,
+            "_calcul": "Cible (Charleston 09/12) par rapport a l Histoire, niveau compris : PV x1,6, MAG x1,3, DEF et RM x1,1. Le niveau (89) et les 5 etoiles seuls donnent PV x1,3527 (54 105 / 39 998), MAG x1,2525 (501 / 400), DEF x1,3235 (450 / 340), RM x1,3214 (370 / 280), releve au banc CaldeiraBullStatsFollowTheTierTargets. Multiplicateur = cible / effet du niveau : PV 1,6 / 1,3527 = 1,1828 ; MAG 1,3 / 1,2525 = 1,0379 ; DEF 1,1 / 1,3235 = 0,8311 ; RM 1,1 / 1,3214 = 0,8324 (le niveau seul monte deja plus que la cible : la decision fait BAISSER DEF et RM, question posee). ATK : pas de cible, x1. Decision Charleston du 09/12 au soir : PV au rapport x1,6 (pas de reglage au banc ; un essai a 0,98 donnait 132 s et 6/12, abandonne)."
+          },
+          "description_fr": "Le damier s'embrase et la pluie de feu commence : chaque case compte.",
+          "description_en": "The checkerboard flares and the fire rain begins: every cell counts.",
+          "_palier_25_11": "Regle unique du palier Normal du 25/11 : +15 niveaux, PV x1,3, attaque x1,1. A MESURER."
+        },
+        "fissure_3": {
+          "key_required": "key_caldeira_braise",
+          "requires_cleared": "fissure_2",
+          "mechanic_scale": "hard",
+          "level_range": [
+            96,
+            100
+          ],
+          "mob_level_offset": 26,
+          "hp_multiplier": 1.5,
+          "atk_multiplier": 1.2,
+          "star_weights": {
+            "4": 30,
+            "5": 70
+          },
+          "extra_skills": {
+            "boss_taureau_braise": [
+              "skill_mob_taureau_corne_brulante_2",
+              "skill_mob_taureau_coup_de_sabot_2",
+              "skill_mob_taureau_souffle_de_feu_2"
+            ]
+          },
+          "floor_overrides": {
+            "5": {
+              "tier_multipliers": false,
+              "_raison": "Exception documentee (regle du 25/11) : la salle du boss ne prend PAS les multiplicateurs de PV et d attaque du palier ; la difficulte du Taureau vient de sa mecanique et de boss_stat_multipliers (reglage propre a ce donjon, Charleston 09/12)."
+            }
+          },
+          "boss_stat_multipliers": {
+            "hp": 1.9610,
+            "atk": 1.0,
+            "mag": 1.1594,
+            "def": 0.8063,
+            "magic_resist": 0.8077,
+            "_calcul": "Cible (Charleston 09/12) par rapport a l Histoire, niveau compris : PV x3, MAG x1,6, DEF et RM x1,2. Le niveau (100) et les 5 etoiles seuls donnent PV x1,5298 (61 190 / 39 998), MAG x1,38 (552 / 400), DEF x1,4882 (506 / 340), RM x1,4857 (416 / 280), releve au banc CaldeiraBullStatsFollowTheTierTargets. Multiplicateur = cible / effet du niveau : PV 3 / 1,5298 = 1,9610 ; MAG 1,6 / 1,38 = 1,1594 ; DEF 1,2 / 1,4882 = 0,8063 ; RM 1,2 / 1,4857 = 0,8077 (la decision fait BAISSER DEF et RM sous le niveau seul, question posee). ATK : pas de cible, x1. Decision Charleston du 09/12 au soir : PV au rapport x3, contenu de specialistes (poussees, attractions, familiers Belier / Bouc), pas de reglage au banc pour faire passer le banc. Banc DISABLED_CaldeiraBossFightByComposition : voir le rapport. Infernal (x4,5 / x1,9 / x1,3) quand le mode existera."
+          },
+          "description_fr": "Le Taureau se tient sur la lave : poussez-le hors de la lave pour le blesser.",
+          "description_en": "The Bull stands on the lava: push it off the lava to hurt it.",
+          "_palier_heroique": "Regle du 02/12 (Heroique +30 niveaux, PV x1,5, attaque x1,2), +30 borne a +26 (niveau 100 au plus). A MESURER."
+        }
+      },
+      "_comment_difficulties": "Trois paliers : fissure_1 = Histoire (entree libre), fissure_2 = Normal, fissure_3 = Heroique, avec la cle. Le mode Infernal (prevu par la fiche) N EXISTE PAS encore sur origin/master : ses valeurs sont consignees dans entities/boss_mechanics.json (_infernal_a_venir). mechanic_scale = echelle des mecaniques du Taureau. boss_stat_multipliers = reglage du BOSS seul, par mode (Charleston 09/12), lu par server-combat (content/boss_mechanic_catalog.cpp).",
+      "_comment_keys": "Cle unique key_caldeira_braise pour fissure_2 et fissure_3. Sources : items/loot_tables.json dungeon_key_drops (rang IV, 1 % ; 20 % sur le Taureau, un tirage par joueur) et la recette Runiste recipe_rune_key_caldeira_braise. Valeurs reprises des autres donjons, A VALIDER.",
+      "boss": {
+        "id": "boss_taureau_braise",
+        "name_fr": "Le Taureau de Braise",
+        "name_en": "The Ember Bull",
+        "mechanic_ids": [
+          "coulee_de_lave_taureau",
+          "damier_eruptions_taureau",
+          "lave_taureau"
+        ],
+        "_comment_mechanic": "Trois mecaniques (entities/boss_mechanics.json) : la Coulee de lave (telegraphed_zones principale, prend son incantation), le Damier d eruptions (deuxieme telegraphed_zones, a partir du Normal) et la lave (lava_ground : rangee de lave, invulnerabilite sur la lave en Heroique, pluie de feu a partir du Normal). Server-combat les attache au Taureau dans la zone d etage du boss (dungeon_caldeira_braise_f5_<palier>)."
+      },
+      "exit_zone": "village",
+      "exit_position": [
+        4450,
+        15929
+      ],
+      "_comment_exit_position": "2026-12-09 : sortie validee par l agent des entrees (porte de la Caldeira, repere (4320.5, 15875.6) ; disque sans aggro entree_caldeira_braise dans world/zones.json village no_aggro_areas). A verifier en jeu.",
+      "post_boss_zone": "dungeon_caldeira_braise_fissure_room",
+      "post_boss_position": [-267, 142],
+      "_comment_post_boss": "Salle apres le boss, sans monstres, zone distincte dungeon_caldeira_braise_fissure_room. Sortie par npc_caldeira_braise_exit (service dungeon_exit). Scene client a creer.",
+      "_comment_layout": "TODO fonds de salle : les 5 fonds du donjon ne sont pas livres. Scene client provisoire a creer au map_path ; contour et positions PROVISOIRES repris du Chateau englouti du Lac Gele ; combat_backdrop = fond de COMBAT propre au donjon (dungeon_caldeira_braise, fond + sol C, livraison du 09/12, kanarion_front bake_donjons_sud_20261209.py), distinct du fond de salle.",
+      "floors": [
+        {
+          "floor": 1,
+          "name_fr": "Le Seuil de cendre",
+          "name_en": "The Ash Threshold",
+          "mob_level_range": [
+            70,
+            70
+          ],
+          "entry_position": [-267, 142],
+          "monster_groups": [
+            {
+              "id": "f1_galerie",
+              "position": [300, 60],
+              "members": [
+                "mob_ember_hound",
+                "mob_ember_hound",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_ember_hound"
+              ]
+            },
+            {
+              "id": "f1_cendres",
+              "position": [
+                60,
+                214
+              ],
+              "members": [
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_nightmare_horse"
+              ]
+            },
+            {
+              "id": "f1_roche_noire",
+              "position": [
+                -36,
+                -2
+              ],
+              "members": [
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_nightmare_horse"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 2,
+          "name_fr": "Les Coulées refroidies",
+          "name_en": "The Cooled Flows",
+          "mob_level_range": [
+            71,
+            71
+          ],
+          "entry_position": [-267, 142],
+          "monster_groups": [
+            {
+              "id": "f2_fumerolles",
+              "position": [300, 60],
+              "members": [
+                "mob_sanglier_braise",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_nightmare_stag",
+                "mob_nightmare_horse",
+                "mob_nightmare_horse",
+                "mob_ember_hound",
+                "mob_ember_hound"
+              ]
+            },
+            {
+              "id": "f2_vagues_noires",
+              "position": [
+                42,
+                223
+              ],
+              "members": [
+                "mob_taureau_cendre",
+                "mob_sanglier_braise",
+                "mob_nightmare_horse",
+                "mob_nightmare_stag",
+                "mob_sanglier_braise",
+                "mob_ember_hound",
+                "mob_nightmare_horse",
+                "mob_nightmare_stag"
+              ]
+            },
+            {
+              "id": "f2_croute",
+              "position": [
+                -48,
+                1
+              ],
+              "members": [
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_sanglier_braise",
+                "mob_nightmare_horse",
+                "mob_nightmare_stag",
+                "mob_ember_hound",
+                "mob_sanglier_braise",
+                "mob_nightmare_horse"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 3,
+          "name_fr": "La Forge abandonnée",
+          "name_en": "The Abandoned Forge",
+          "mob_level_range": [
+            72,
+            72
+          ],
+          "entry_position": [-267, 142],
+          "monster_groups": [
+            {
+              "id": "f3_enclumes",
+              "position": [
+                336,
+                73
+              ],
+              "members": [
+                "mob_fee_rouge",
+                "mob_sanglier_braise",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_nightmare_stag",
+                "mob_ember_hound",
+                "mob_ember_hound",
+                "mob_nightmare_horse"
+              ]
+            },
+            {
+              "id": "f3_chaines",
+              "position": [
+                42,
+                223
+              ],
+              "members": [
+                "mob_fee_rouge",
+                "mob_taureau_cendre",
+                "mob_sanglier_braise",
+                "mob_ember_hound",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_nightmare_horse",
+                "mob_ember_hound"
+              ]
+            },
+            {
+              "id": "f3_soufflet",
+              "position": [
+                -48,
+                1
+              ],
+              "members": [
+                "mob_fee_rouge",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_nightmare_horse",
+                "mob_sanglier_braise",
+                "mob_ember_hound",
+                "mob_nightmare_stag",
+                "mob_nightmare_horse"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 4,
+          "name_fr": "Le Lac de magma",
+          "name_en": "The Magma Lake",
+          "mob_level_range": [
+            73,
+            73
+          ],
+          "entry_position": [-267, 142],
+          "monster_groups": [
+            {
+              "id": "f4_ponts_basalte",
+              "position": [300, 60],
+              "members": [
+                "mob_fee_rouge",
+                "mob_fee_rouge",
+                "mob_sanglier_braise",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_nightmare_horse",
+                "mob_nightmare_horse",
+                "mob_nightmare_stag"
+              ]
+            },
+            {
+              "id": "f4_rive_ardente",
+              "position": [
+                42,
+                223
+              ],
+              "members": [
+                "mob_fee_rouge",
+                "mob_fee_rouge",
+                "mob_taureau_cendre",
+                "mob_sanglier_braise",
+                "mob_nightmare_horse",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_ember_hound"
+              ]
+            },
+            {
+              "id": "f4_ilot",
+              "position": [
+                -48,
+                1
+              ],
+              "members": [
+                "mob_fee_rouge",
+                "mob_fee_rouge",
+                "mob_sanglier_braise",
+                "mob_nightmare_stag",
+                "mob_sanglier_braise",
+                "mob_nightmare_horse",
+                "mob_nightmare_stag",
+                "mob_nightmare_horse"
+              ]
+            }
+          ]
+        },
+        {
+          "floor": 5,
+          "name_fr": "Le Cœur du volcan",
+          "name_en": "The Heart of the Volcano",
+          "mob_level_range": [
+            74,
+            74
+          ],
+          "entry_position": [-267, 142],
+          "is_boss_room": true,
+          "monster_groups": [
+            {
+              "id": "f5_boss_taureau",
+              "stars": 5,
+              "is_boss": true,
+              "position": [
+                -36,
+                -2
+              ],
+              "members": [
+                "boss_taureau_braise",
+                "mob_fee_rouge",
+                "mob_fee_rouge"
+              ],
+              "_note": "Salle du boss (Charleston, 09/12) : le Taureau de Braise (boss.id, chef du groupe) et 2 fees rouges, dans tous les modes. Le Taureau commence sur la premiere rangee de son camp (brique lava_ground)."
+            }
+          ]
+        }
+      ]
     }
   ]
 }

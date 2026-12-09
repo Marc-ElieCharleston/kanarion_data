@@ -69,6 +69,15 @@ Un boss peut porter une mécanique du catalogue `entities/boss_mechanics.json` (
 
 Le combat (server-combat) attache la mécanique au boss quand il apparaît dans la zone d'étage du boss de ce donjon et de ce palier. Une mécanique inconnue, une échelle absente ou un paramètre manquant : le service de combat refuse de démarrer, et `scripts/dungeon_content.py` le refuse en CI. Premier donjon à mécanique : Racines du Bois Flétri (`dungeon_bois_fletri`, zones annoncées sans limite de portée).
 
+**Plusieurs mécaniques, lave au sol, réglage du boss par mode (Caldeira de Braise, 2026-12-09).**
+
+| Règle | Où |
+|---|---|
+| `boss.mechanic_ids` peut porter **plusieurs** `telegraphed_zones` : la première est la principale (elle prend l'incantation du boss, tous ses groupes) ; les suivantes ne portent que `hit_status`, `hit_stacks`, `second_wave`, `lava`, `enabled` (annonce et impact résolus par le serveur, pose `cast_eruption`). Toute autre brique au plus une fois. | `server-combat` `content/boss_mechanic_catalog.cpp`, `scripts/dungeon_content.py` |
+| Groupe `enabled` : `false` à une échelle = la mécanique ne tourne pas à ce mode (ses autres valeurs peuvent être `null`). | idem |
+| Brique `lava_ground` : cases de lave tenues par le combat (`BOSS_SCRIPT` `lava_cell` / `lava_cell_end` / `boss_lava`), boss épinglé sur la première rangée de son camp, invulnérable mais ciblable sur la lave, soin, DoT qui soignent, pluie de feu. Une `telegraphed_zones` qui laisse de la lave exige cette brique sur le même boss. | `server-combat/src/combat/room_lava_ground.cpp` |
+| `difficulties.<palier>.boss_stat_multipliers` `{hp, atk, mag, def, magic_resist}` : le **boss seul**, dans la salle du boss du palier, appliqué en dernier (après niveau, étoiles et tout autre multiplicateur). Les cinq clés, chacune dans [0,1 ; 50]. Absent = x1, les autres donjons ne changent pas. | `server-combat` `RoomManager::apply_boss_stat_multipliers` |
+
 ## Où vit chaque donnée
 
 `world/dungeons.json` est la **seule** source des monstres d'un donjon. `world/zones.json` ne porte que les zones d'étage (porte d'entrée, contour, décor) et **ne redéclare jamais** de monstres.

@@ -152,6 +152,18 @@ def validate_tier_content(root, dungeon):
             errors.append(f'{where}: level_range must be [min, max]')
         # Regle unique du palier (25/11, decision Charleston) : PV et attaque de tous les monstres
         # de tous les etages, lus par presence (world/dungeon_fixed_groups.cpp), bornes du combat.
+        # boss_stat_multipliers (Caldeira, decision Charleston 2026-12-09): the BOSS of the boss floor only,
+        # read by server-combat (content/boss_mechanic_catalog.cpp). Absent = x1.
+        bsm = settings.get('boss_stat_multipliers')
+        if bsm is not None:
+            keys = {k for k in bsm if not k.startswith('_')} if isinstance(bsm, dict) else set()
+            if not isinstance(bsm, dict) or keys != {'hp', 'atk', 'mag', 'def', 'magic_resist'}:
+                errors.append(f'{where}: boss_stat_multipliers needs exactly hp, atk, mag, def, magic_resist')
+            else:
+                for k in keys:
+                    v = bsm[k]
+                    if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0.1 <= v <= 50:
+                        errors.append(f'{where}: boss_stat_multipliers.{k} = {v!r} must be in [0.1, 50]')
         for field in ('hp_multiplier', 'atk_multiplier'):
             mult = settings.get(field)
             if mult is not None and (isinstance(mult, bool) or not isinstance(mult, (int, float))
@@ -377,7 +389,9 @@ MECHANIC_KEYS = {'type', 'name_fr', 'name_en', 'boss_of_origin', 'skill_id', 'pa
 MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'},
                        # Sevik's puppeteer (Tour d'Asher, 2026-12-01): names and monster lists, no scale.
                        'puppeteer': {'wave_skill_id', 'confusion_skill_id', 'confusion_status', 'teleport_skill_id',
-                                     'scramble_exempt_monster_ids', 'bond_monster_ids'}}
+                                     'scramble_exempt_monster_ids', 'bond_monster_ids'},
+                       # Caldeira de Braise (le Taureau, 2026-12-09) : cases de lave au sol + pluie de feu.
+                       'lava_ground': {'status_id', 'rain_skill_id', 'boss_starts_front_row', 'pushed_lock_status'}}
 PUPPETEER_BOND_MODES = ('none', 'fury', 'revive_then_fury')
 MECHANIC_PARAMS = {
     'telegraphed_zones': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'zones_min',
@@ -393,6 +407,14 @@ MECHANIC_PARAMS = {
                   'wave_cooldown_seconds', 'wave_push_cells', 'wave_stun_seconds', 'confusion_targets',
                   'confusion_seconds', 'confusion_interval_seconds', 'teleport_cooldown_seconds',
                   'teleport_trigger_adjacent', 'bond_mode', 'bond_revive_hp_ratio', 'bond_revive_delay_seconds'),
+    # Caldeira de Braise (2026-12-09) : brique lava_ground. Same contract as the combat server.
+    'lava_ground': ('start_front_row_lava', 'boss_lava_active', 'boss_heal_mag_ratio_per_second',
+                    'boss_heal_max_hp_percent_per_second', 'boss_dot_heals',
+                    'pushed_lock_seconds',
+                    'player_hp_percent_per_second', 'player_stacks_per_second', 'status_seconds',
+                    'rain_first_delay_seconds', 'rain_interval_seconds', 'rain_warning_seconds', 'rain_balls',
+                    'rain_boss_ball_chance', 'rain_mag_ratio', 'rain_stacks', 'rain_puddle_seconds',
+                    'rain_boss_heal_percent', 'rain_blast_shape'),
 }
 
 
@@ -420,7 +442,14 @@ ZONE_GROUPS = {
     'link': ({'link_skill_id'},
              ('link_first_delay_seconds', 'link_interval_seconds', 'link_count', 'link_hits', 'link_lifetime_seconds',
               'link_hit_hp_fraction')),
+    # Caldeira de Braise (2026-12-09) : charges du statut, deuxieme vague, lave laissee, mecanique coupee a une echelle.
+    'hit_stacks': (set(), ('hit_status_stacks',)),
+    'second_wave': ({'second_wave_kind'}, ('second_wave_delay_seconds',)),
+    'lava': (set(), ('lava_seconds',)),
+    'enabled': (set(), ('enabled',)),
 }
+# Groups a FURTHER telegraphed_zones mechanic of the same boss may carry (server: kExtraZoneGroups).
+EXTRA_ZONE_GROUPS = {'hit_status', 'hit_stacks', 'second_wave', 'lava', 'enabled'}
 ZONE_GROUP_KEYS = set().union(*(k for k, _ in ZONE_GROUPS.values())) | {'statuses_guaranteed', 'object_status'}
 
 
@@ -438,6 +467,10 @@ def zone_groups(m, params):
         present.add(g)
     if 'repair' in present and 'boss_side' not in present:
         errors.append('group repair needs group boss_side')
+    if 'hit_stacks' in present and 'hit_status' not in present:
+        errors.append('group hit_stacks needs group hit_status')
+    if 'second_wave' in present and m.get('second_wave_kind') not in ('other_zone', 'complement'):
+        errors.append('second_wave_kind must be other_zone or complement')
     needs_flag = bool(present & {'hit_status', 'boss_side'})
     if needs_flag != ('statuses_guaranteed' in m) or ('statuses_guaranteed' in m and not isinstance(m['statuses_guaranteed'], bool)):
         errors.append('statuses_guaranteed (true/false) is required exactly with hit_status or boss_side')
@@ -684,9 +717,48 @@ def validate_boss_mechanics(root, dungeons):
             have = {k for k in vals if not k.startswith('_')}
             if have != set(scales):
                 errors.append(f'{where}.{p}: scales {sorted(have)} != {sorted(scales)}')
+        if m.get('type') == 'lava_ground':
+            for k in ('status_id', 'pushed_lock_status'):
+                st_ids = set()
+                for cat_ in load(root, 'stats/status_effects.json').get('effects', {}).values():
+                    if isinstance(cat_, dict):
+                        st_ids.update(cat_)
+                if m.get(k) not in st_ids:
+                    errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
+            if not isinstance(m.get('boss_starts_front_row'), bool):
+                errors.append(f'{where}: boss_starts_front_row must be true or false')
         for s in scales:
             v = {p: params[p].get(s) for p in names}
             w = f'{where} [{s}]'
+            if m.get('type') == 'lava_ground':
+                for p in ('start_front_row_lava', 'boss_lava_active', 'boss_dot_heals'):
+                    if not isinstance(v[p], bool):
+                        errors.append(f'{w}: {p} must be true or false')
+                for p, hi in (('boss_heal_mag_ratio_per_second', 20), ('boss_heal_max_hp_percent_per_second', 100), ('player_hp_percent_per_second', 100), ('pushed_lock_seconds', 60),
+                              ('status_seconds', 600), ('rain_first_delay_seconds', 600), ('rain_interval_seconds', 600),
+                              ('rain_warning_seconds', 60), ('rain_boss_ball_chance', 1), ('rain_mag_ratio', 20),
+                              ('rain_puddle_seconds', 600), ('rain_boss_heal_percent', 100)):
+                    if not (_is_num(v[p]) and 0 <= v[p] <= hi):
+                        errors.append(f'{w}: {p} must be a number in [0, {hi}]')
+                for p, hi in (('player_stacks_per_second', 10), ('rain_balls', 8), ('rain_stacks', 10)):
+                    if not (isinstance(v[p], int) and not isinstance(v[p], bool) and 0 <= v[p] <= hi):
+                        errors.append(f'{w}: {p} must be an integer 0..{hi}')
+                if v['rain_blast_shape'] not in patterns:
+                    errors.append(f'{w}: rain_blast_shape {v["rain_blast_shape"]!r} is not a combat/targeting.json pattern')
+                if (_is_num(v['boss_heal_mag_ratio_per_second']) and v['boss_heal_mag_ratio_per_second'] > 0 or v['boss_dot_heals'] is True) and v['boss_lava_active'] is not True:
+                    errors.append(f'{w}: boss_heal_mag_ratio_per_second / boss_dot_heals need boss_lava_active')
+                continue
+            if 'enabled' in groups:
+                if not isinstance(v['enabled'], bool):
+                    errors.append(f'{w}: enabled must be true or false')
+                    continue
+                if v['enabled'] is False:
+                    continue   # off at this scale: nothing else is read (values may be null)
+            if 'hit_stacks' in groups and not (isinstance(v['hit_status_stacks'], int) and not isinstance(v['hit_status_stacks'], bool) and 1 <= v['hit_status_stacks'] <= 10):
+                errors.append(f'{w}: hit_status_stacks must be an integer 1..10')
+            for p in ('second_wave_delay_seconds', 'lava_seconds'):
+                if p in names and not (_is_num(v[p]) and v[p] >= 0):
+                    errors.append(f'{w}: {p} must be a number >= 0')
             if m.get('type') == 'puppeteer':
                 for p in ('first_delay_seconds', 'scramble_interval_seconds', 'scramble_cast_seconds',
                           'wave_cooldown_seconds', 'confusion_seconds', 'confusion_interval_seconds',
@@ -801,8 +873,21 @@ def validate_boss_mechanics(root, dungeons):
             if mechanics[mech].get('type') == 'skill_rotation':
                 errors.append(f'{did}: boss mechanic {mech!r} is a skill_rotation (no scale): world bosses only')
             types.append(mechanics[mech].get('type'))
-        if len(set(types)) != len(types):
+        # Caldeira (2026-12-09): several telegraphed_zones on one boss; the first is the main one, the next
+        # ones carry only EXTRA_ZONE_GROUPS. Any other type at most once.
+        dup = [t for t in set(types) if types.count(t) > 1 and t != 'telegraphed_zones']
+        if dup:
             errors.append(f'{did}: boss.mechanic_ids carries two mechanics of the same type {types}')
+        zone_ids = [x for x in mechs if isinstance(x, str) and mechanics.get(x, {}).get('type') == 'telegraphed_zones']
+        for extra_id in zone_ids[1:]:
+            present, _ = zone_groups(mechanics[extra_id], mechanics[extra_id].get('params', {}))
+            if present - EXTRA_ZONE_GROUPS:
+                errors.append(f'{did}: further telegraphed_zones {extra_id} cannot carry {sorted(present - EXTRA_ZONE_GROUPS)}')
+        leaves_lava = any(_is_num(val) and val > 0 for x in zone_ids
+                          for sc, val in mechanics[x].get('params', {}).get('lava_seconds', {}).items()
+                          if not sc.startswith('_'))
+        if leaves_lava and 'lava_ground' not in types:
+            errors.append(f'{did}: a zone mechanic leaves lava but the boss carries no lava_ground')
         for tier, spec in tiers.items():
             if not isinstance(spec, dict):
                 continue
