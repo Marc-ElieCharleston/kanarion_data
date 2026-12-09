@@ -391,7 +391,13 @@ MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'},
                        'puppeteer': {'wave_skill_id', 'confusion_skill_id', 'confusion_status', 'teleport_skill_id',
                                      'scramble_exempt_monster_ids', 'bond_monster_ids'},
                        # Caldeira de Braise (le Taureau, 2026-12-09) : cases de lave au sol + pluie de feu.
-                       'lava_ground': {'status_id', 'rain_skill_id', 'boss_starts_front_row', 'pushed_lock_status'}}
+                       'lava_ground': {'status_id', 'rain_skill_id', 'boss_starts_front_row', 'pushed_lock_status'},
+                       # Coeur du Marais de la Faille (la Gueule, 2026-12-10) : bulles, grand saut, coup sur le
+                       # plus proche, bouclier a coups (et son eclat de bave).
+                       'bubbles': {'status_id'},
+                       'great_leap': {'status_id', 'summon_monster_id'},
+                       'nearest_strike': set(),
+                       'hit_shield': {'status_id', 'burst_skill_id', 'burst_status_id'}}
 PUPPETEER_BOND_MODES = ('none', 'fury', 'revive_then_fury')
 MECHANIC_PARAMS = {
     'telegraphed_zones': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'zones_min',
@@ -415,7 +421,62 @@ MECHANIC_PARAMS = {
                     'rain_first_delay_seconds', 'rain_interval_seconds', 'rain_warning_seconds', 'rain_balls',
                     'rain_boss_ball_chance', 'rain_mag_ratio', 'rain_stacks', 'rain_puddle_seconds',
                     'rain_boss_heal_percent', 'rain_blast_shape'),
+    # Coeur du Marais de la Faille (2026-12-10). Same contract as the combat server's loader.
+    'bubbles': ('enabled', 'first_delay_seconds', 'interval_seconds', 'warning_seconds', 'targets', 'hits',
+                'heal_on_death_percent'),
+    'great_leap': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'flight_seconds', 'hit_hp_fraction',
+                   'blast_shape', 'status_stacks', 'status_seconds', 'push_on_land', 'push_cells', 'summons_per_leap'),
+    'nearest_strike': ('first_delay_seconds', 'interval_seconds'),
+    'hit_shield': ('enabled', 'first_delay_seconds', 'hits', 'vulnerable_seconds', 'burst_enabled', 'burst_shape',
+                   'burst_cell_seconds', 'burst_stacks_per_second', 'burst_status_seconds'),
 }
+
+
+def validate_marais_brick(kind, v, w, patterns):
+    """Per-scale values of the Marais bricks (bubbles, great_leap, nearest_strike, hit_shield), the
+    same rules as server-combat content/boss_mechanic_catalog.cpp."""
+    errors = []
+    def num(p, lo=0.0, hi=None, strict=True):
+        x = v[p]
+        ok = _is_num(x) and (x > lo if strict else x >= lo) and (hi is None or x <= hi)
+        if not ok:
+            errors.append(f'{w}: {p} must be a number {">" if strict else ">="} {lo}' + (f' and <= {hi}' if hi is not None else ''))
+        return ok
+    def integer(p, lo, hi):
+        x = v[p]
+        ok = isinstance(x, int) and not isinstance(x, bool) and lo <= x <= hi
+        if not ok:
+            errors.append(f'{w}: {p} must be an integer {lo}..{hi}')
+        return ok
+    def flag(p):
+        if not isinstance(v[p], bool):
+            errors.append(f'{w}: {p} must be true or false')
+            return False
+        return True
+    if kind in ('bubbles', 'hit_shield'):
+        if not flag('enabled') or v['enabled'] is False:
+            return errors      # off at this scale: nothing else is read (values may be null)
+    if kind == 'bubbles':
+        num('first_delay_seconds'); num('interval_seconds'); num('warning_seconds')
+        integer('targets', 1, 5); integer('hits', 1, 100); num('heal_on_death_percent', 0, 100, strict=False)
+    elif kind == 'great_leap':
+        num('first_delay_seconds'); num('interval_seconds'); num('warning_seconds'); num('hit_hp_fraction', 0, 1)
+        if num('flight_seconds') and _is_num(v['warning_seconds']) and v['flight_seconds'] > v['warning_seconds']:
+            errors.append(f'{w}: flight_seconds must not exceed warning_seconds')
+        if v['blast_shape'] not in patterns:
+            errors.append(f'{w}: blast_shape {v["blast_shape"]!r} is not a combat/targeting.json pattern')
+        if integer('status_stacks', 0, 10) and v['status_stacks'] > 0:
+            num('status_seconds')
+        flag('push_on_land'); integer('push_cells', 0, 5); integer('summons_per_leap', 0, 6)
+    elif kind == 'nearest_strike':
+        num('first_delay_seconds'); num('interval_seconds')
+    elif kind == 'hit_shield':
+        num('first_delay_seconds'); integer('hits', 1, 200); num('vulnerable_seconds')
+        if flag('burst_enabled') and v['burst_enabled']:
+            if v['burst_shape'] not in patterns:
+                errors.append(f'{w}: burst_shape {v["burst_shape"]!r} is not a combat/targeting.json pattern')
+            num('burst_cell_seconds'); integer('burst_stacks_per_second', 1, 10); num('burst_status_seconds')
+    return errors
 
 
 # Optional groups of the telegraphed_zones brick (the Lady of the Lake, 2026-12-01). A group is all
@@ -727,9 +788,23 @@ def validate_boss_mechanics(root, dungeons):
                     errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
             if not isinstance(m.get('boss_starts_front_row'), bool):
                 errors.append(f'{where}: boss_starts_front_row must be true or false')
+        if m.get('type') in ('bubbles', 'great_leap', 'hit_shield'):
+            st_ids = set()
+            for cat_ in load(root, 'stats/status_effects.json').get('effects', {}).values():
+                if isinstance(cat_, dict):
+                    st_ids.update(cat_)
+            for k in ('status_id', 'burst_status_id'):
+                if k in MECHANIC_EXTRA_KEYS[m['type']] and m.get(k) not in st_ids:
+                    errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
+            if m.get('type') == 'great_leap' and m.get('summon_monster_id') not in {
+                    x['id'] for x in load(root, 'entities/monsters.json')['monsters']}:
+                errors.append(f'{where}: summon_monster_id {m.get("summon_monster_id")!r} is not in entities/monsters.json')
         for s in scales:
             v = {p: params[p].get(s) for p in names}
             w = f'{where} [{s}]'
+            if m.get('type') in ('bubbles', 'great_leap', 'nearest_strike', 'hit_shield'):
+                errors += validate_marais_brick(m['type'], v, w, patterns)
+                continue
             if m.get('type') == 'lava_ground':
                 for p in ('start_front_row_lava', 'boss_lava_active', 'boss_dot_heals'):
                     if not isinstance(v[p], bool):
