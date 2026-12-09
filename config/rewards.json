@@ -527,11 +527,11 @@
       "fissure_3": 0
     },
     "dungeon_rarity_grid": {
-      "_decision": "05/12, decision Charleston : la rarete de l equipement tombe en donjon suit une grille FIXE par palier, la meme dans tous les donjons et a tous les rangs T1 a T5. Pour mille (commun / peu commun / rare / epique / legendaire) : Normal (fissure_2) 200 / 200 / 500 / 90 / 10, soit 20 / 20 / 50 / 9 / 1 % ; Heroique (fissure_3) 130 / 180 / 520 / 150 / 20, soit 13 / 18 / 52 / 15 / 2 % (chiffres revus et valides par Charleston le 05/12, au lieu de 10 / 16 / 52 / 20 / 2). Histoire (fissure_1), monde ouvert et Tour n ont PAS de grille : ils gardent la ligne du rang (items/loot_tables.json equipment_drops.rarity_weights_by_tier). La grille REMPLACE la ligne du rang pour l equipement par combat, la piece garantie du boss (fight_loot.dungeon_boss_equipment, a 0 aujourd hui) et les pieces de panoplie (panoplie par combat et panoplie de donjon). Elle ne touche ni aux uniques (toujours legendaires), ni aux keystones, ni au nombre de pieces tombees (fight_loot.dungeon).",
-      "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp parse_fight_loot_multipliers ; loot_roller.cpp roll_loot -> FightSummary.dungeon_grid -> roll_rarity_for_tier). Bloc OPTIONNEL ; palier absent = ligne du rang. Chaque palier present : les cinq raretes OBLIGATOIRES, entiers de 0 a 1000000, total > 0, aucune autre clef (les clefs en _ sont des commentaires), palier connu de fight_loot.dungeon. Sinon le combat refuse de demarrer. Seule source de la rarete d un palier de donjon : il n y a plus de multiplicateurs.",
-      "_ancien_format_retire": "RETIRE le 05/12 : fight_loot.dungeon_rarity (02/12), des MULTIPLICATEURS des poids rare / epique / legendaire de la ligne du rang (fissure_3 : rare x1.25, epique x1.5, legendaire x1.5), le poids ajoute etant retire au commun et au peu commun au prorata (loot_types.hpp shift_rarity_weights, supprime). La repartition dependait donc du rang (Heroique T3 29,2 / 25,1 / 34,3 / 10,2 / 1,2 %, T4 23,5 / 22,8 / 39,1 / 12,8 / 1,8 %). Le bloc dungeon_rarity est REFUSE au chargement : le combat ne demarre pas tant qu il traine.",
+      "_decision": "09/12, decision Charleston : le MODE fait la rarete, et le legendaire existe des le Normal, faible, et monte avec le RANG du combat (pris sur le commun). Une ligne par palier ET par rang (T2 a T5 = rangs affiches C a S), la meme dans tous les donjons. Pour mille (commun / peu commun / rare / epique / legendaire). Normal (fissure_2, le rare monte : 50 %) : T2 205 / 200 / 500 / 90 / 5, T3 200 / 200 / 500 / 90 / 10, T4 195 / 200 / 500 / 90 / 15, T5 190 / 200 / 500 / 90 / 20, soit 0,5 / 1 / 1,5 / 2 % de legendaire. Heroique (fissure_3, l epique monte : 15 %) : T2 135 / 180 / 520 / 150 / 15, T3 130 / 180 / 520 / 150 / 20, T4 120 / 180 / 520 / 150 / 30, T5 110 / 180 / 520 / 150 / 40, soit 1,5 / 2 / 3 / 4 % de legendaire. La ligne T3 (rang affiche B) est exactement la grille unique du 05/12 (Normal 200 / 200 / 500 / 90 / 10, Heroique 130 / 180 / 520 / 150 / 20). Histoire (fissure_1), monde ouvert et Tour n ont PAS de grille : ils gardent la ligne du rang (items/loot_tables.json equipment_drops.rarity_weights_by_tier). La grille REMPLACE la ligne du rang pour l equipement par combat, la piece garantie du boss (fight_loot.dungeon_boss_equipment, a 0 aujourd hui) et les pieces de panoplie (panoplie par combat et panoplie de donjon). Elle ne touche ni aux uniques (toujours legendaires), ni aux keystones, ni au nombre de pieces tombees (fight_loot.dungeon).",
+      "_ownership": "Lu par server-combat (loot/drop_config_parser.cpp parse_fight_loot_multipliers ; loot_roller.cpp roll_loot -> FightSummary.dungeon_grid -> roll_rarity_for_tier). Rang du combat = loot_rank (niveau du monstre le plus haut, bandes de items/uniques.json _meta.rank_system : T1 1-20, T2 21-40, T3 41-60, T4 61-80, T5 81-100). Bloc OPTIONNEL ; palier absent = ligne du rang. Chaque palier present : lignes T2, T3, T4 et T5 OBLIGATOIRES (T1 facultative : aucun palier au-dessus de l Histoire ne descend sous le niveau 23 ; un combat T1 sans ligne prend la ligne du rang, avec un avertissement au journal), aucun autre rang ; dans chaque ligne les cinq raretes OBLIGATOIRES, entiers de 0 a 1000000, total > 0, aucune autre clef (les clefs en _ sont des commentaires) ; palier connu de fight_loot.dungeon. Sinon le combat refuse de demarrer. Seule source de la rarete d un palier de donjon : il n y a plus de multiplicateurs.",
+      "_ancien_format_retire": "RETIRE le 05/12 : fight_loot.dungeon_rarity (02/12), des MULTIPLICATEURS des poids rare / epique / legendaire de la ligne du rang (fissure_3 : rare x1.25, epique x1.5, legendaire x1.5), le poids ajoute etant retire au commun et au peu commun au prorata (loot_types.hpp shift_rarity_weights, supprime). La repartition dependait donc du rang (Heroique T3 29,2 / 25,1 / 34,3 / 10,2 / 1,2 %, T4 23,5 / 22,8 / 39,1 / 12,8 / 1,8 %). Le bloc dungeon_rarity est REFUSE au chargement : le combat ne demarre pas tant qu il traine. RETIRE le 09/12 : la grille unique par palier du 05/12 (les cinq raretes directement sous le palier, la meme a tous les rangs) ; cette forme est REFUSEE au chargement.",
       "_a_venir": {
-        "_note": "Mode INFERNAL, PAS ENCORE CREE (aucun palier de donjon ne le porte). Ligne consignee ici seulement, non lue par le serveur. A sa creation : ajouter une clef de palier ici avec ces poids, et le palier dans fight_loot.dungeon.",
+        "_note": "Mode INFERNAL, PAS ENCORE CREE (aucun palier de donjon ne le porte). Ligne consignee ici seulement, non lue par le serveur. Tout combat Infernal est au niveau 100, donc au rang S (T5). A sa creation : ajouter une clef de palier ici avec ces poids aux rangs exiges (T2 a T5, les memes poids : seule T5 sert), et le palier dans fight_loot.dungeon.",
         "infernal": {
           "common": 0,
           "uncommon": 100,
@@ -541,18 +541,64 @@
         }
       },
       "fissure_2": {
-        "common": 200,
-        "uncommon": 200,
-        "rare": 500,
-        "epic": 90,
-        "legendary": 10
+        "T2": {
+          "common": 205,
+          "uncommon": 200,
+          "rare": 500,
+          "epic": 90,
+          "legendary": 5
+        },
+        "T3": {
+          "common": 200,
+          "uncommon": 200,
+          "rare": 500,
+          "epic": 90,
+          "legendary": 10
+        },
+        "T4": {
+          "common": 195,
+          "uncommon": 200,
+          "rare": 500,
+          "epic": 90,
+          "legendary": 15
+        },
+        "T5": {
+          "common": 190,
+          "uncommon": 200,
+          "rare": 500,
+          "epic": 90,
+          "legendary": 20
+        }
       },
       "fissure_3": {
-        "common": 130,
-        "uncommon": 180,
-        "rare": 520,
-        "epic": 150,
-        "legendary": 20
+        "T2": {
+          "common": 135,
+          "uncommon": 180,
+          "rare": 520,
+          "epic": 150,
+          "legendary": 15
+        },
+        "T3": {
+          "common": 130,
+          "uncommon": 180,
+          "rare": 520,
+          "epic": 150,
+          "legendary": 20
+        },
+        "T4": {
+          "common": 120,
+          "uncommon": 180,
+          "rare": 520,
+          "epic": 150,
+          "legendary": 30
+        },
+        "T5": {
+          "common": 110,
+          "uncommon": 180,
+          "rare": 520,
+          "epic": 150,
+          "legendary": 40
+        }
       }
     },
     "tower_item_level": {

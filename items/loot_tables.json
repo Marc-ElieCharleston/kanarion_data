@@ -1689,20 +1689,31 @@
     "_removed_2026_09_28": "star_multiplier (courbe deplacee dans config/rewards.json fight_loot.stars.unique_chance), monster_state_multiplier (remplace par le bonus de presence borne), rank_by_danger (le rang vient du niveau), examples, formula : tous charges ou documentes mais jamais lus."
   },
   "dungeon_panoplie_drops": {
-    "_comment": "PANOPLIES DE DONJON (2026-12-03, Charleston, A VALIDER). A PART du tirage commun des panoplies (panoplie_drops) : un tirage PAR JOUEUR quand le boss d un donjon (items/panoplies.json sets.<cle>.dungeon.boss_id) est tue dans le palier de sa panoplie (dungeon.mode). Chance FIXE par palier ci-dessous : ni etoiles, ni presence, ni count_factor, ni fight_loot.dungeon, ni evenement ; elle ne remplace aucun autre tirage. Une piece tiree au hasard dans le set, rarete et stats comme panoplie_drops (piece_stat_scale). Ce qui tombe va dans le POT COMMUN du combat (distribue au hasard comme les uniques). Ces sets sont retires du tirage commun des panoplies. Rien en Histoire (fissure_1). Echangeable, aucun bind_on. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_dungeon_panoplie).",
-    "by_tier": {
-      "fissure_2": 0.15,
-      "fissure_3": 0.2
+    "_comment": "PANOPLIES DE DONJON (2026-12-03, Charleston, A VALIDER). A PART du tirage commun des panoplies (panoplie_drops) : un tirage PAR JOUEUR quand le boss d un donjon (items/panoplies.json sets.<cle>.dungeon.boss_id) est tue dans le palier de sa panoplie (dungeon.mode). Chance FIXE selon le RANG du combat ci-dessous : ni etoiles, ni presence, ni count_factor, ni fight_loot.dungeon, ni evenement ; elle ne remplace aucun autre tirage. Une piece tiree au hasard dans le set, rarete et stats comme panoplie_drops (piece_stat_scale, rarete sur la grille du palier et du rang, config/rewards.json fight_loot.dungeon_rarity_grid). Ce qui tombe va dans le POT COMMUN du combat (distribue au hasard comme les uniques). Ces sets sont retires du tirage commun des panoplies. Rien en Histoire (fissure_1, aucune panoplie n y vit). Echangeable, aucun bind_on. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_dungeon_panoplie).",
+    "_decision": "09/12, decision Charleston : le mode fait la rarete, le niveau du boss fait le taux, les MEMES taux dans tous les donjons et dans tous les modes (Normal, Heroique, Infernal a venir) ; rien n est propre a un donjon. by_rank = rang du combat (loot_rank : T1 1-20, T2 21-40, T3 41-60, T4 61-80, T5 81-100 ; rangs affiches D, C, B, A, S) : T2 (C) 15 %, T3 (B) 12 %, T4 (A) 9 %, T5 (S) 6 %. T1 (D) sans objet (aucun boss de Normal ou d Heroique sous le niveau 23). Remplace by_tier du 03/12 (15 % Normal, 20 % Heroique), REFUSE au chargement s il revient. T2 a T5 obligatoires, nombres de 0 a 0.95, sinon le combat refuse de demarrer ; le rang de chaque panoplie de donjon (band) doit avoir sa chance.",
+    "by_rank": {
+      "T2": 0.15,
+      "T3": 0.12,
+      "T4": 0.09,
+      "T5": 0.06
     }
   },
   "exclusive_unique_drops": {
-    "_comment": "EXCLUSIFS DE DONJON (2026-12-03, Charleston). A PART du pool global (unique_drops) : les uniques exclusive = true de items/uniques.json n y sont jamais. Un tirage PAR JOUEUR quand le boss source.exclusive_boss est tue dans un palier de donjon ouvert. Chance FIXE par palier ci-dessous (0,1 % Histoire, 1 % Normal, 2 % Heroique), partagee entre les exclusifs du boss dont level_req <= niveau du combat (choix uniforme) : ni etoiles, ni presence, ni count_factor, ni max_drop_chance des uniques, et ni max_unique_per_combat. Construit comme un unique (rang = tranche du niveau du combat) avec des stats stat_rarity x stat_scale (1.0 : un exclusif tire ses stats en legendaire plein, les communs a x0.80). Resultat dans le POT COMMUN du combat. Aucun bind_on. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_exclusive_unique). Une incoherence (palier inconnu, boss sans exclusif, exclusif sans boss) refuse le demarrage du combat.",
+    "_comment": "EXCLUSIFS DE DONJON (2026-12-03, Charleston). A PART du pool global (unique_drops) : les uniques exclusive = true de items/uniques.json n y sont jamais. Un tirage PAR JOUEUR quand le boss source.exclusive_boss est tue dans un palier de donjon ouvert. Chance = by_rank[rang du combat] x factor_by_mode[palier], partagee entre les exclusifs du boss dont level_req <= niveau du combat (choix uniforme) : ni etoiles, ni presence, ni count_factor, ni max_drop_chance des uniques, et ni max_unique_per_combat. Construit comme un unique (rang = tranche du niveau du combat) avec des stats stat_rarity x stat_scale (1.0 : un exclusif tire ses stats en legendaire plein, les communs a x0.80). Resultat dans le POT COMMUN du combat. Aucun bind_on. Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_exclusive_unique). Une incoherence (rang manquant ou inconnu, palier manquant ou inconnu dans factor_by_mode, boss sans exclusif, exclusif sans boss) refuse le demarrage du combat.",
+    "_decision": "09/12, decision Charleston : le niveau du boss fait le taux, les MEMES taux dans tous les donjons ; plus de x2 en Heroique (l Heroique paie en epiques). by_rank = rang du combat (loot_rank : T1 1-20 ... T5 81-100 ; rangs affiches D a S) : T1 (D) 1 %, T2 (C) 1 %, T3 (B) 0,8 %, T4 (A) 0,6 %, T5 (S) 0,5 %, les cinq obligatoires. factor_by_mode : Histoire (fissure_1) x0.1, Normal et Heroique x1 ; il nomme EXACTEMENT les paliers des donjons ouverts (world/dungeons.json), un palier absent ne tirerait jamais d exclusif. Remplace by_tier du 03/12 (0,1 % Histoire, 1 % Normal, 2 % Heroique), REFUSE au chargement s il revient. A la creation de l Infernal : ajouter son palier ici (x1).",
     "stat_rarity": "legendary",
     "stat_scale": 1.0,
-    "by_tier": {
-      "fissure_1": 0.001,
-      "fissure_2": 0.01,
-      "fissure_3": 0.02
+    "by_rank": {
+      "T1": 0.01,
+      "T2": 0.01,
+      "T3": 0.008,
+      "T4": 0.006,
+      "T5": 0.005
+    },
+    "factor_by_mode": {
+      "fissure_1": 0.1,
+      "fissure_2": 1.0,
+      "fissure_3": 1.0
     }
   },
   "rift_drops": {
