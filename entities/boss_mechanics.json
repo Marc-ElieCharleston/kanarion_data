@@ -1553,11 +1553,12 @@
       "skill_id": "skill_mob_taureau_lave",
       "status_id": "burn",
       "rain_skill_id": "skill_mob_taureau_pluie_de_feu",
+      "pushed_lock_status": "root",
       "boss_starts_front_row": true,
-      "_comment": "Brique lava_ground (cases de lave au sol), mecaniques 3 et 4 du Taureau de Braise (Charleston, 09/12) : il commence sur la premiere rangee de son camp et ne bouge jamais de lui-meme ; a partir de l Heroique cette rangee est en lave, et sur la lave il est invulnerable (mais ciblable : on le pousse), se soigne chaque seconde et les degats sur la duree le soignent. La lave ne remonte pas sous lui. Pluie de feu des le Normal : boules sur les joueurs (% de sa MAG, Brulure, flaque de lave) et, avec une chance, une boule sur lui qui le soigne et met de la lave sous lui. Joueur sur la lave : % de ses PV max par seconde et 1 charge de Brulure par seconde. A VALIDER au banc (Caldeira de Braise, decisions Charleston du 09/12/2026, 10_caldeira_PROMPT_agent_data_serveur.md).",
+      "_comment": "Brique lava_ground (cases de lave au sol), mecaniques 3 et 4 du Taureau de Braise (Charleston, 09/12) : il commence sur la premiere rangee de son camp et RESTE sur la lave (il ne se deplace que de lave en lave et, pousse dehors, retourne sur une case de lave a sa portee ; decision du 09/12 au soir, invulnerabilite non bornee dans le temps) ; a partir de l Heroique cette rangee est en lave, et sur la lave il est invulnerable (mais ciblable : on le pousse), se soigne chaque seconde et les degats sur la duree le soignent. La lave ne remonte pas sous lui. Pluie de feu des le Normal : boules sur les joueurs (% de sa MAG, Brulure, flaque de lave) et, avec une chance, une boule sur lui qui le soigne et met de la lave sous lui. Joueur sur la lave : % de ses PV max par seconde et 1 charge de Brulure par seconde. A VALIDER au banc (Caldeira de Braise, decisions Charleston du 09/12/2026, 10_caldeira_PROMPT_agent_data_serveur.md).",
       "_question_normal": "Brulure d un joueur sur la lave en NORMAL : la fiche ne donne que l Heroique (6 %) et l Infernal (10 %). Pose ici 4 % par seconde, a trancher par Charleston.",
       "_question_flaque": "Flaque de la Pluie de feu : posee sur la case d impact seulement (pas sur les 9 cases du coup), a confirmer.",
-      "_infernal_a_venir": "Mode Infernal : rangee de lave au depart, invulnerable sur la lave, soin 2 %/s, DoT qui soignent, joueur sur la lave 10 %/s + 1 charge/s ; pluie 3 boules toutes les 12 s, ombre 1,5 s, 180 % MAG, 2 charges, flaque 20 s, boule sur lui 100 % (soin 5 %).",
+      "_infernal_a_venir": "Mode Infernal : rangee de lave au depart, invulnerable sur la lave, soin 2 %/s, DoT qui soignent, joueur sur la lave 10 %/s + 1 charge/s ; blocage apres une poussee 4 s ; pluie 3 boules toutes les 12 s, ombre 1,5 s, 180 % MAG, 2 charges, flaque 20 s, boule sur lui 100 % (soin 5 %).",
       "params": {
         "start_front_row_lava": {
           "story": false,
@@ -1594,6 +1595,16 @@
           "tower_2": true,
           "tower_3": true,
           "tower_4": true
+        },
+        "pushed_lock_seconds": {
+          "story": 5,
+          "normal": 5,
+          "hard": 5,
+          "tower_1": 5,
+          "tower_2": 5,
+          "tower_3": 5,
+          "tower_4": 5,
+          "_a_valider": "Decision Charleston du 09/12 : apres une POUSSEE des joueurs, le Taureau ne peut plus se DEPLACER pendant ce temps (il attaque et lance ses mecaniques) : son IA ne retourne pas sur la lave tout de suite. Chaque nouvelle poussee relance le blocage. Affiche par le statut existant pushed_lock_status (Entrave) et BOSS_SCRIPT pushed_lock. 5 s Heroique (et Histoire / Normal, ou une flaque de pluie peut l attirer), 4 s en Infernal (_infernal_a_venir). A valider au banc."
         },
         "player_hp_percent_per_second": {
           "story": 0,
