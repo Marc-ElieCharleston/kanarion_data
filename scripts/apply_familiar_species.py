@@ -66,6 +66,8 @@ FAMILIAR_TO_MONSTER = {
     "ours_fissure": "ours", "grande_ourse": "ours", "ours_givre": "cristal", "cerf_givre": "cristal",
     "wyverne_givre": "cristal",  # familier Dragon du boss de monde (2026-12-01, A VALIDER)
     "sanglier_braise": "braise", "taureau_braise": "braise", "chacal_faille": "hyene",
+    # Caldeira de Braise (2026-12-09) : Taureau de Cendre, fee rouge et Taureau de Braise (boss), espece du monstre.
+    "taureau_cendre": "braise", "fee_rouge": "braise", "boss_taureau_braise": "braise",
     # Boss de donjon capturables (2026-10-29) : famille a part (sprite du boss), espece du monstre.
     "rat_rongeur": "rat", "loup_alpha": "loup", "louve_matriarche": "loup",
     # Rats a role des Egouts rendus capturables (2026-11-13) : famille a part, espece rat.
