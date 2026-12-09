@@ -4657,6 +4657,30 @@ def validate_world_bosses(db: Path) -> list:
                         errors.append(f"{w}.rewards.item_level {item_level}: SS-band unique(s) {ss} have "
                                       "level_req <= item_level, the chest would pay rank S uniques "
                                       "(intention _butin_rang_a_09_12: rank A at most)")
+            # Montee de rang d'unique rare (09/12) : facultative, stricte si presente.
+            if "rare_unique_rank_up" in rw:
+                up = rw.get("rare_unique_rank_up")
+                if not isinstance(up, dict):
+                    errors.append(f"{w}.rewards.rare_unique_rank_up: object expected")
+                else:
+                    num(up, "chance", 0, 1, False, f"{w}.rewards.rare_unique_rank_up")
+                    num(up, "item_level", 1, 100, True, f"{w}.rewards.rare_unique_rank_up")
+                    ul, il = up.get("item_level"), rw.get("item_level")
+                    if isinstance(ul, int) and isinstance(il, int):
+                        if ul <= il:
+                            errors.append(f"{w}.rewards.rare_unique_rank_up.item_level {ul} must be above "
+                                          f"rewards.item_level {il}")
+                        elif isinstance(tiers, list) and any("unique" in (t.get("categories") or []) for t in tiers if isinstance(t, dict)):
+                            # Meme fenetre que server-combat roll_unique(level_req_above).
+                            excl = (load_json(db / "items" / "loot_tables.json").get("unique_drops") or {}).get(
+                                "pool_exclusions") or {}
+                            window = [u for u in load_json(db / "items" / "uniques.json").get("uniques", [])
+                                      if isinstance(u, dict) and u.get("id") and u.get("id") not in excl
+                                      and u.get("slot") and not u.get("exclusive", False)
+                                      and il < u.get("level_req", 1) <= ul]
+                            if not window:
+                                errors.append(f"{w}.rewards.rare_unique_rank_up: no unique of the global pool has "
+                                              f"{il} < level_req <= {ul} (the rank-up never pays anything)")
             fam = rw.get("familiar") or {}
             consumables = load_json(db / "items" / "consumables.json")
             trace_ids = set()
