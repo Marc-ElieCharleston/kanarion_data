@@ -647,13 +647,82 @@
           }
         ]
       }
+    },
+    "kivshan": {
+      "breakpoint": 6,
+      "name_fr": "Cœur de Fournaise",
+      "name_en": "Furnace Heart",
+      "archetype": "dungeon_bruiser",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Quand tes PV passent sous 50 % : +10 % de réduction des dégâts et +10 % de vol de vie pendant 8 s, et soin de 8 % de tes PV max. Recharge 25 s.",
+        "description_en": "When your HP drops below 50%: +10% damage reduction and +10% lifesteal for 8 s, and a heal worth 8% of your max HP. 25 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hp_threshold",
+            "threshold": 0.5,
+            "cooldown": 25.0,
+            "effects": [
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 8.0
+              },
+              {
+                "apply_status": "lifesteal",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 8.0
+              },
+              {
+                "heal_percent_max_hp": 8,
+                "target_rule": "self"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lahat": {
+      "breakpoint": 8,
+      "name_fr": "Braise Vive",
+      "name_en": "Living Ember",
+      "archetype": "dungeon_mage_fire",
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "effect": {
+        "description_fr": "Toucher une cible en Brûlure te rend 4 % de ton Souffle max et te donne +10 % de réduction des dégâts pendant 4 s. Recharge 5 s.",
+        "description_en": "Hitting a Burning target restores 4% of your max Breath and grants you +10% damage reduction for 4 s. 5 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hit",
+            "cooldown": 5.0,
+            "effects": [
+              {
+                "restore_souffle_pct": 4,
+                "target_rule": "self",
+                "required_target_status": "burn"
+              },
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 4.0,
+                "required_target_status": "burn"
+              }
+            ]
+          }
+        ]
+      }
     }
   },
   "_meta": {
     "version": "3.0",
     "last_updated": "2026-03-04",
     "description": "Panoplies (sets d'équipement). Modèle par bande (2026-09-28) : chaque set vit dans une seule bande de niveau (champ band), avec des bonus fixes.",
-    "total_sets": 46,
+    "total_sets": 48,
     "rank_system": {
       "_display": "AFFICHAGE (0.21.3, decision Charleston) : le joueur ne lit plus « rang I a V » pour les failles et les objets, mais la TRANCHE de niveau level_range ci-dessous (forme courte « niv. 41-60 » dans les titres, longue « niveau 41 a 60 » dans les phrases). Le client la lit via ItemDatabase.get_rank_bands() ; les textes de la data qui la citent (pierres de forge, Braises de Faille, interieurs de faille) sont recopies par scripts/gen_rank_level_texts.py, verifie en CI (--check). Changer une tranche ici = relancer ce script. Les rangs de metier restent « rang I a V ».",
       "_comment": "Bandes de niveau C->SS (lv1-20 ... 81-100), alignees sur equipment_scaling tier_system et uniques.json. MODELE PAR BANDE (2026-09-28) : chaque set porte un champ `band` ; ses pieces ne tombent que dans les combats de cette bande et portent le rang de la bande (level_req = debut de bande) ; ses bonus sont des valeurs FIXES, deja calculees (base x multiplicateur de la bande, courbe douce 1/1.25/1.5/1.75/2 pour toute stat en pourcentage, courbe 1/1.5/2/2.8/4 pour les stats plates). Plus aucune mise a l'echelle au niveau du joueur : stat_multiplier, percent_bonus_multiplier et percent_bonus_stats ont ete retires (plus de lecteur).",
@@ -2973,6 +3042,150 @@
         }
       }
     },
+    "kivshan": {
+      "id": "set_kivshan",
+      "name_fr": "Kivshan",
+      "name_en": "Kivshan",
+      "meaning": "Fournaise / Furnace",
+      "pieces_count": 6,
+      "band": "SS",
+      "identity": "dungeon_bruiser",
+      "armor_type": "heavy",
+      "dungeon": {
+        "dungeon_id": "dungeon_caldeira_braise",
+        "mode": "fissure_2",
+        "boss_id": "boss_taureau_braise"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Forgée dans la vieille forge de la caldeira, elle chauffe quand on la frappe et rend coup pour coup. Ne tombe que sur le boss du donjon Caldeira de Braise en mode Normal.",
+      "description_en": "Forged in the caldera's old forge, it heats up when struck and gives blow for blow. Only drops from the boss of Ember Caldera in Normal mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_kivshan_helm",
+          "name_fr": "Heaume de Kivshan",
+          "name_en": "Kivshan Helm"
+        },
+        "chest": {
+          "id": "item_kivshan_chest",
+          "name_fr": "Cuirasse de Kivshan",
+          "name_en": "Kivshan Plate"
+        },
+        "legs": {
+          "id": "item_kivshan_legs",
+          "name_fr": "Jambières de Kivshan",
+          "name_en": "Kivshan Greaves"
+        },
+        "belt": {
+          "id": "item_kivshan_belt",
+          "name_fr": "Ceinture de Kivshan",
+          "name_en": "Kivshan Belt"
+        },
+        "boots": {
+          "id": "item_kivshan_boots",
+          "name_fr": "Solerets de Kivshan",
+          "name_en": "Kivshan Sabatons"
+        },
+        "ring_1": {
+          "id": "item_kivshan_ring",
+          "name_fr": "Anneau de Kivshan",
+          "name_en": "Kivshan Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "hp": 250
+        },
+        "4": {
+          "atk_percent": 6,
+          "armor": 60
+        },
+        "6": {
+          "hp": 600,
+          "atk_percent": 14,
+          "lifesteal": 10,
+          "def_percent": 12
+        }
+      }
+    },
+    "lahat": {
+      "id": "set_lahat",
+      "name_fr": "Lahat",
+      "name_en": "Lahat",
+      "meaning": "Brasier / Blaze",
+      "pieces_count": 8,
+      "band": "SS",
+      "identity": "dungeon_mage_fire",
+      "armor_type": "light",
+      "dungeon": {
+        "dungeon_id": "dungeon_caldeira_braise",
+        "mode": "fissure_3",
+        "boss_id": "boss_taureau_braise"
+      },
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe).",
+      "description_fr": "Tissée près du lac de magma, elle garde la chaleur du Taureau. Plus la cible brûle, plus le feu rend. Ne tombe que sur le boss du donjon Caldeira de Braise en mode Héroïque.",
+      "description_en": "Woven by the magma lake, it keeps the Bull's heat. The more the target burns, the more the fire gives back. Only drops from the boss of Ember Caldera in Heroic mode.",
+      "pieces": {
+        "helmet": {
+          "id": "item_lahat_helm",
+          "name_fr": "Capuche de Lahat",
+          "name_en": "Lahat Hood"
+        },
+        "chest": {
+          "id": "item_lahat_chest",
+          "name_fr": "Robe de Lahat",
+          "name_en": "Lahat Robe"
+        },
+        "cape": {
+          "id": "item_lahat_cape",
+          "name_fr": "Cape de Lahat",
+          "name_en": "Lahat Cloak"
+        },
+        "legs": {
+          "id": "item_lahat_legs",
+          "name_fr": "Jambières de Lahat",
+          "name_en": "Lahat Leggings"
+        },
+        "belt": {
+          "id": "item_lahat_belt",
+          "name_fr": "Ceinture de Lahat",
+          "name_en": "Lahat Belt"
+        },
+        "boots": {
+          "id": "item_lahat_boots",
+          "name_fr": "Sandales de Lahat",
+          "name_en": "Lahat Sandals"
+        },
+        "necklace": {
+          "id": "item_lahat_pendant",
+          "name_fr": "Pendentif de Lahat",
+          "name_en": "Lahat Pendant"
+        },
+        "ring_1": {
+          "id": "item_lahat_ring",
+          "name_fr": "Anneau de Lahat",
+          "name_en": "Lahat Ring"
+        }
+      },
+      "bonuses": {
+        "2": {
+          "mag_percent": 6
+        },
+        "4": {
+          "magic_pen": 6,
+          "hp": 250
+        },
+        "6": {
+          "debuff_duration": 6,
+          "magic_resist": 8
+        },
+        "8": {
+          "mag_percent": 24,
+          "damage_percent": 12,
+          "magic_pen": 14,
+          "hp": 600
+        }
+      }
+    },
     "set_tournoi_role_tank": {
       "id": "set_tournoi_role_tank",
       "name_fr": "Panoplie du Rempart",
@@ -3536,7 +3749,7 @@
     }
   },
   "_summary": {
-    "total_sets": 46,
+    "total_sets": 48,
     "by_size": {
       "2_pieces": [
         "kesher",
@@ -3585,7 +3798,8 @@
         "kmilah",
         "bitzur",
         "bdolach",
-        "netz"
+        "netz",
+        "kivshan"
       ],
       "8_pieces": [
         "shomer",
@@ -3593,7 +3807,8 @@
         "neshamah",
         "adamah",
         "kfor",
-        "migdal"
+        "migdal",
+        "lahat"
       ]
     },
     "by_armor_type": {
@@ -3635,7 +3850,8 @@
         "sraf",
         "kmilah",
         "bdolach",
-        "kfor"
+        "kfor",
+        "lahat"
       ],
       "heavy": [
         "oz",
@@ -3648,7 +3864,8 @@
         "tournoi_heavy",
         "biyuv",
         "bitzur",
-        "migdal"
+        "migdal",
+        "kivshan"
       ],
       "mixed": [
         "davar",
@@ -3794,6 +4011,12 @@
       ],
       "dungeon_main_tank": [
         "migdal"
+      ],
+      "dungeon_bruiser": [
+        "kivshan"
+      ],
+      "dungeon_mage_fire": [
+        "lahat"
       ]
     },
     "dungeon_sets": [
@@ -3808,7 +4031,9 @@
       "bdolach",
       "kfor",
       "netz",
-      "migdal"
+      "migdal",
+      "kivshan",
+      "lahat"
     ]
   }
 }

@@ -3,7 +3,7 @@
     "version": "1.0",
     "last_updated": "2026-09-28",
     "description": "Objets uniques avec effets spéciaux fixes. Nommés en hébreu. Chaque unique a un effet fixe qui scale avec le rang + des substats aléatoires comme tout équipement.",
-    "total_uniques": 69,
+    "total_uniques": 71,
     "droppable_uniques": 53,
     "legacy_uniques": 4,
     "naming_convention": "Hébreu — cohérent avec les panoplies et l'univers de Kanarion",
@@ -61,7 +61,7 @@
       "Un seul unique équipé par slot (pas de double unique sur ring_1 + ring_2)",
       "Les uniques ne font PAS partie d'une panoplie (pas de bonus set)"
     ],
-    "exclusive_uniques": 12,
+    "exclusive_uniques": 14,
     "_exclusive": "EXCLUSIFS DE DONJON (2026-12-03, Charleston) : exclusive = true. Ils ne sont JAMAIS dans le tirage commun (server-combat parse_unique_pool les ecarte) : un tirage a part par joueur sur le boss source.exclusive_boss, chance par palier dans items/loot_tables.json exclusive_unique_drops (0,1 / 1 / 2 %), partagee entre les exclusifs du boss dont level_req <= niveau du combat ; resultat dans le pot commun. Stats en legendaire x1,0. Charges de statut 2/2/3/3/3 (au lieu de 1/1/2/2/3). Pas de limite propre aux exclusifs depuis la 0.23.46 (2026-12-04) : ils comptent seulement dans les 3 uniques equipes (economy). Echangeables, meme portes. level_req = niveau du boss en Histoire."
   },
   "uniques": [
@@ -4216,8 +4216,15 @@
       },
       "source": {
         "type": "global_pool",
-        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Caldeira de Braise (pas encore en jeu).",
-        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Ember Caldera (not in the game yet)."
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Plus probable quand le boss du donjon Caldeira de Braise fait partie du combat.",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. More likely when the boss of Ember Caldera is in the fight.",
+        "signature_monsters": {
+          "monster_ids": [
+            "boss_taureau_braise"
+          ],
+          "weight_multiplier": 15,
+          "_a_valider": "Unique favorise du donjon Caldeira de Braise (decision 2026-12-09, section 3 bis) : x15 quand le boss est dans le combat. La chance qu un unique tombe ne change pas, seulement lequel. A VALIDER."
+        }
       },
       "lore_note": "Dans la Caldeira, le Souffle brûle au lieu de geler. La cendre qui en retombe garde le goût du feu.",
       "level_req": 68
@@ -4302,8 +4309,15 @@
       },
       "source": {
         "type": "global_pool",
-        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Donjon de prédilection prévu : Caldeira de Braise (pas encore en jeu).",
-        "description_en": "Global unique pool: any fight whose level reaches the required level. Planned home dungeon: Ember Caldera (not in the game yet)."
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Plus probable quand le boss du donjon Caldeira de Braise fait partie du combat.",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. More likely when the boss of Ember Caldera is in the fight.",
+        "signature_monsters": {
+          "monster_ids": [
+            "boss_taureau_braise"
+          ],
+          "weight_multiplier": 15,
+          "_a_valider": "Unique favorise du donjon Caldeira de Braise (decision 2026-12-09, section 3 bis) : x15 quand le boss est dans le combat. La chance qu un unique tombe ne change pas, seulement lequel. A VALIDER."
+        }
       },
       "lore_note": "Le Taureau de Braise ne recule jamais. Il baisse la tête et charge plus fort.",
       "level_req": 70
@@ -5422,6 +5436,157 @@
       },
       "lore_note": "Au sommet de la Tour, Sevik gardait ses faucons attachés. Celui-ci s'est envolé avec sa cape.",
       "level_req": 62
+    },
+    {
+      "id": "unique_har",
+      "name_fr": "Har",
+      "name_en": "Har",
+      "meaning": "Montagne / Mountain",
+      "slot": "belt",
+      "armor_weight": "heavy",
+      "role": "defensive",
+      "band": "S",
+      "payoff_family": "generic_anti_cc",
+      "exclusive": true,
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe). Exclusif de donjon : x1,3 sur un unique commun du meme role, charges 2/2/3/3/3, stats legendaires x1,0.",
+      "description_fr": "Une ceinture de basalte refroidi, lourde comme un pan de montagne. Le Taureau peut charger : elle ne bouge pas.",
+      "description_en": "A belt of cooled basalt, heavy as a slab of mountain. The Bull may charge: it does not move.",
+      "effect": {
+        "description_fr": "Quand un contrôle te touche, tu te purges de [R]1 affaiblissement et gagnes un bouclier de [R]10 % de tes PV max pendant 4 s. Recharge 12 s.",
+        "description_en": "When a control effect hits you, you cleanse [R]1 debuff from yourself and gain a shield worth [R]10% of your max HP for 4 s. 12 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_cc_received",
+            "cooldown": 12.0,
+            "effects": [
+              {
+                "type": "cleanse",
+                "value": 1,
+                "target_rule": "self"
+              },
+              {
+                "apply_shield_percent_max_hp": 10,
+                "target_rule": "self",
+                "duration": 4.0
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "purge": 1,
+          "shield_pct": 8
+        },
+        "rang_2": {
+          "purge": 1,
+          "shield_pct": 10
+        },
+        "rang_3": {
+          "purge": 2,
+          "shield_pct": 12
+        },
+        "rang_4": {
+          "purge": 2,
+          "shield_pct": 14
+        },
+        "rang_5": {
+          "purge": 2,
+          "shield_pct": 16
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/value": "purge",
+        "/triggers/0/effects/1/apply_shield_percent_max_hp": "shield_pct"
+      },
+      "source": {
+        "type": "dungeon_exclusive",
+        "exclusive_boss": "boss_taureau_braise",
+        "description_fr": "Exclusif : ne tombe que sur le boss du donjon Caldeira de Braise, dans tous les modes (dix fois plus rare en Histoire), par joueur.",
+        "description_en": "Exclusive: only drops from the boss of Ember Caldera, in every mode (ten times rarer in Story), per player."
+      },
+      "lore_note": "Le Taureau de Braise a chargé ce rocher cent fois. Le rocher est toujours là.",
+      "level_req": 74
+    },
+    {
+      "id": "unique_kerur",
+      "name_fr": "Kerur",
+      "name_en": "Kerur",
+      "meaning": "Refroidissement / Cooling",
+      "slot": "necklace",
+      "role": "support",
+      "band": "S",
+      "payoff_family": "ks_support_relay",
+      "exclusive": true,
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe). Exclusif de donjon : x1,3 sur un unique commun du meme role, charges 2/2/3/3/3, stats legendaires x1,0.",
+      "description_fr": "Un pendentif de pierre froide trouvé au fond de la caldeira. La lave la contourne.",
+      "description_en": "A cold stone pendant found at the bottom of the caldera. The lava flows around it.",
+      "effect": {
+        "description_fr": "Un soin qui rend des PV donne à sa cible un bouclier de [R]9 % de tes PV max et +[R]10 % de résistance magique pendant 6 s. Recharge 8 s.",
+        "description_en": "A heal that restores HP gives its target a shield worth [R]9% of your max HP and +[R]10% magic resistance for 6 s. 8 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_heal_cast",
+            "cooldown": 8.0,
+            "effects": [
+              {
+                "apply_shield_percent_max_hp": 9,
+                "target_rule": "ally",
+                "duration": 6.0,
+                "require_effective_heal": true
+              },
+              {
+                "apply_status": "magic_resist_up",
+                "target_rule": "ally",
+                "stacks_to_apply": 2,
+                "duration": 6.0,
+                "require_effective_heal": true
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "shield_pct": 7,
+          "mr_up_charges": 2,
+          "mr_up_shown": 10
+        },
+        "rang_2": {
+          "shield_pct": 9,
+          "mr_up_charges": 2,
+          "mr_up_shown": 10
+        },
+        "rang_3": {
+          "shield_pct": 11,
+          "mr_up_charges": 3,
+          "mr_up_shown": 15
+        },
+        "rang_4": {
+          "shield_pct": 12,
+          "mr_up_charges": 3,
+          "mr_up_shown": 15
+        },
+        "rang_5": {
+          "shield_pct": 14,
+          "mr_up_charges": 3,
+          "mr_up_shown": 15
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/apply_shield_percent_max_hp": "shield_pct",
+        "/triggers/0/effects/1/stacks_to_apply": "mr_up_charges"
+      },
+      "source": {
+        "type": "dungeon_exclusive",
+        "exclusive_boss": "boss_taureau_braise",
+        "description_fr": "Exclusif : ne tombe que sur le boss du donjon Caldeira de Braise, dans tous les modes (dix fois plus rare en Histoire), par joueur.",
+        "description_en": "Exclusive: only drops from the boss of Ember Caldera, in every mode (ten times rarer in Story), per player."
+      },
+      "lore_note": "Au cœur du volcan, une seule case ne brûle jamais. Les guérisseurs y ramassent leurs pierres.",
+      "level_req": 74
     }
   ],
   "_summary": {
@@ -5466,7 +5631,8 @@
         "unique_kelipah",
         "unique_kotz",
         "unique_lev_kerach",
-        "unique_nesher"
+        "unique_nesher",
+        "unique_har"
       ],
       "support": [
         "unique_seter_halayla",
@@ -5487,7 +5653,8 @@
         "unique_tahor",
         "unique_tal",
         "unique_barad",
-        "unique_kanaf"
+        "unique_kanaf",
+        "unique_kerur"
       ],
       "utility": [
         "unique_tzel_hamidbar",
@@ -5524,7 +5691,8 @@
         "unique_hafraa",
         "unique_tzori",
         "unique_tahor",
-        "unique_barad"
+        "unique_barad",
+        "unique_kerur"
       ],
       "belt": [
         "unique_shoresh_oz",
@@ -5533,7 +5701,8 @@
         "unique_chevel_hatzala",
         "unique_eres",
         "unique_chomah",
-        "unique_kotz"
+        "unique_kotz",
+        "unique_har"
       ],
       "helmet": [
         "unique_magen_hasela",
@@ -5649,7 +5818,9 @@
         "unique_lev_kerach",
         "unique_barad",
         "unique_nesher",
-        "unique_kanaf"
+        "unique_kanaf",
+        "unique_har",
+        "unique_kerur"
       ],
       "SS": [
         "unique_ometz_lev",
@@ -5814,7 +5985,9 @@
       "unique_lev_kerach",
       "unique_barad",
       "unique_nesher",
-      "unique_kanaf"
+      "unique_kanaf",
+      "unique_har",
+      "unique_kerur"
     ]
   }
 }
