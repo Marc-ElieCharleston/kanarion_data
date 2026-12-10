@@ -1868,9 +1868,54 @@ def validate_rift_events(db: Path) -> list:
     if data.get("failure", {}).get("mode") not in ("close", "corruption", "corruption_then_overflow"):
         errors.append(f"{tag} failure.mode inconnu")
     st = data.get("hunter", {}).get("stabilize", {})
+    if "min_profession_level_by_rank" in st:
+        errors.append(f"{tag} hunter.stabilize.min_profession_level_by_rank est de retour : le niveau requis "
+                      f"vient des bandes (items/panoplies.json _meta.rank_system), min_profession_level "
+                      f"rank_band_start")
+    if st.get("min_profession_level") != "rank_band_start":
+        errors.append(f"{tag} hunter.stabilize.min_profession_level doit valoir rank_band_start (seule "
+                      f"valeur que presence sait resoudre)")
+    # Bandes de rang (proprietaire unique : items/panoplies.json _meta.rank_system.rang_N.level_range),
+    # lues par presence pour la stabilisation et la prevision du Chasseur.
+    rank_sys = load_json(db / "items" / "panoplies.json").get("_meta", {}).get("rank_system", {})
+    band_start = {}
     for r in ranks:
-        if not isinstance(st.get("min_profession_level_by_rank", {}).get(r), int):
-            errors.append(f"{tag} hunter.stabilize.min_profession_level_by_rank.{r} requis")
+        lr = rank_sys.get(f"rang_{r}", {}).get("level_range")
+        if not (isinstance(lr, list) and len(lr) == 2 and all(isinstance(x, int) for x in lr) and lr[0] <= lr[1]):
+            errors.append(f"{tag} items/panoplies.json _meta.rank_system.rang_{r}.level_range [debut, fin] requis")
+        else:
+            band_start[int(r)] = lr[0]
+    if len(band_start) == len(ranks) and [band_start[i] for i in sorted(band_start)] != sorted(band_start.values()):
+        errors.append(f"{tag} items/panoplies.json _meta.rank_system : debuts de bande non croissants")
+    # Prevision du Chasseur (systems/professions.json fissure_hunter.forecast.tiers) : une entree par
+    # bande 1..5 dans l'ordre, preavis strictement croissant, fenetre strictement decroissante.
+    prof = load_json(db / "systems" / "professions.json")
+    hunter = next((p for p in prof.get("professions", []) if isinstance(p, dict)
+                   and p.get("id") == "fissure_hunter"), {})
+    ftag = "[professions.json fissure_hunter.forecast]"
+    tiers = hunter.get("forecast", {}).get("tiers", [])
+    if not isinstance(tiers, list) or not tiers:
+        errors.append(f"{ftag} tiers absent")
+        tiers = []
+    for t in tiers:
+        if "from_level" in t:
+            errors.append(f"{ftag} from_level est de retour : un palier declare sa bande (band 1..5)")
+        if t.get("reveals") not in ("zone", "area", "exact_position"):
+            errors.append(f"{ftag} reveals inconnu : {t.get('reveals')}")
+        for k in ("lead_time_min", "time_window_min"):
+            if not (isinstance(t.get(k), (int, float)) and t[k] > 0):
+                errors.append(f"{ftag} band {t.get('band')} : {k} > 0 requis")
+    bands = [t.get("band") for t in tiers]
+    if bands != [int(r) for r in ranks]:
+        errors.append(f"{ftag} les paliers doivent declarer band 1, 2, 3, 4, 5 dans cet ordre (lu : {bands})")
+    else:
+        lead = [t.get("lead_time_min") for t in tiers]
+        win = [t.get("time_window_min") for t in tiers]
+        if all(isinstance(x, (int, float)) for x in lead + win):
+            if any(b <= a for a, b in zip(lead, lead[1:])):
+                errors.append(f"{ftag} lead_time_min doit croitre strictement d'une bande a l'autre : {lead}")
+            if any(b >= a for a, b in zip(win, win[1:])):
+                errors.append(f"{ftag} time_window_min doit decroitre strictement d'une bande a l'autre : {win}")
     if not (isinstance(st.get("extra_minutes"), (int, float)) and st["extra_minutes"] > 0
             and isinstance(st.get("max_per_rift"), int) and st["max_per_rift"] >= 0):
         errors.append(f"{tag} hunter.stabilize : extra_minutes (> 0) et max_per_rift (>= 0) requis")
