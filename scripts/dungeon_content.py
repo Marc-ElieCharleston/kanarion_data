@@ -397,7 +397,10 @@ MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'},
                        'bubbles': {'status_id'},
                        'great_leap': {'status_id', 'summon_monster_id'},
                        'nearest_strike': set(),
-                       'hit_shield': {'status_id', 'burst_skill_id', 'burst_status_id'}}
+                       'hit_shield': {'status_id', 'burst_skill_id', 'burst_status_id'},
+                       # Charge de braise du Taureau (10/12) : statuts et cles d animation, sans echelle.
+                       'line_charge': {'stun_status', 'lock_status', 'step_animation', 'push_animation',
+                                       'impact_animation'}}
 PUPPETEER_BOND_MODES = ('none', 'fury', 'revive_then_fury')
 MECHANIC_PARAMS = {
     'telegraphed_zones': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'zones_min',
@@ -429,6 +432,9 @@ MECHANIC_PARAMS = {
     'nearest_strike': ('first_delay_seconds', 'interval_seconds'),
     'hit_shield': ('enabled', 'first_delay_seconds', 'hits', 'vulnerable_seconds', 'burst_enabled', 'burst_shape',
                    'burst_cell_seconds', 'burst_stacks_per_second', 'burst_status_seconds'),
+    # Charge de braise du Taureau (10/12) : brique line_charge. Same contract as the combat server.
+    'line_charge': ('enabled', 'first_delay_seconds', 'interval_seconds', 'warning_seconds', 'hit_hp_fraction',
+                    'stun_seconds', 'lava_seconds', 'lock_seconds'),
 }
 
 
@@ -788,17 +794,25 @@ def validate_boss_mechanics(root, dungeons):
                     errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
             if not isinstance(m.get('boss_starts_front_row'), bool):
                 errors.append(f'{where}: boss_starts_front_row must be true or false')
-        if m.get('type') in ('bubbles', 'great_leap', 'hit_shield'):
+        if m.get('type') in ('bubbles', 'great_leap', 'hit_shield', 'line_charge'):
             st_ids = set()
             for cat_ in load(root, 'stats/status_effects.json').get('effects', {}).values():
                 if isinstance(cat_, dict):
                     st_ids.update(cat_)
-            for k in ('status_id', 'burst_status_id'):
-                if k in MECHANIC_EXTRA_KEYS[m['type']] and m.get(k) not in st_ids:
-                    errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
-            if m.get('type') == 'great_leap' and m.get('summon_monster_id') not in {
-                    x['id'] for x in load(root, 'entities/monsters.json')['monsters']}:
-                errors.append(f'{where}: summon_monster_id {m.get("summon_monster_id")!r} is not in entities/monsters.json')
+            if m.get('type') in ('bubbles', 'great_leap', 'hit_shield'):
+                for k in ('status_id', 'burst_status_id'):
+                    if k in MECHANIC_EXTRA_KEYS[m['type']] and m.get(k) not in st_ids:
+                        errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
+                if m.get('type') == 'great_leap' and m.get('summon_monster_id') not in {
+                        x['id'] for x in load(root, 'entities/monsters.json')['monsters']}:
+                    errors.append(f'{where}: summon_monster_id {m.get("summon_monster_id")!r} is not in entities/monsters.json')
+            if m.get('type') == 'line_charge':
+                for k in ('stun_status', 'lock_status'):
+                    if m.get(k) not in st_ids:
+                        errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
+                for k in ('step_animation', 'push_animation', 'impact_animation'):
+                    if not isinstance(m.get(k), str) or not m.get(k):
+                        errors.append(f'{where}: {k} must be a non-empty animation key')
         for s in scales:
             v = {p: params[p].get(s) for p in names}
             w = f'{where} [{s}]'
@@ -822,6 +836,20 @@ def validate_boss_mechanics(root, dungeons):
                     errors.append(f'{w}: rain_blast_shape {v["rain_blast_shape"]!r} is not a combat/targeting.json pattern')
                 if (_is_num(v['boss_heal_mag_ratio_per_second']) and v['boss_heal_mag_ratio_per_second'] > 0 or v['boss_dot_heals'] is True) and v['boss_lava_active'] is not True:
                     errors.append(f'{w}: boss_heal_mag_ratio_per_second / boss_dot_heals need boss_lava_active')
+                continue
+            if m.get('type') == 'line_charge':
+                if not isinstance(v['enabled'], bool):
+                    errors.append(f'{w}: enabled must be true or false')
+                    continue
+                if v['enabled'] is False:
+                    continue   # off at this scale (Story, Normal): the other values may be null
+                for p, hi in (('first_delay_seconds', 600), ('interval_seconds', 600), ('warning_seconds', 60),
+                              ('hit_hp_fraction', 5), ('stun_seconds', 10)):
+                    if not (_is_num(v[p]) and 0 < v[p] <= hi):
+                        errors.append(f'{w}: {p} must be a number in ]0, {hi}]')
+                for p, hi in (('lava_seconds', 600), ('lock_seconds', 60)):
+                    if not (_is_num(v[p]) and 0 <= v[p] <= hi):
+                        errors.append(f'{w}: {p} must be a number in [0, {hi}]')
                 continue
             if 'enabled' in groups:
                 if not isinstance(v['enabled'], bool):
@@ -961,6 +989,9 @@ def validate_boss_mechanics(root, dungeons):
         leaves_lava = any(_is_num(val) and val > 0 for x in zone_ids
                           for sc, val in mechanics[x].get('params', {}).get('lava_seconds', {}).items()
                           if not sc.startswith('_'))
+        leaves_lava = leaves_lava or any(
+            _is_num(val) and val > 0 for x in mechs if isinstance(x, str) and mechanics.get(x, {}).get('type') == 'line_charge'
+            for sc, val in mechanics[x].get('params', {}).get('lava_seconds', {}).items() if not sc.startswith('_'))
         if leaves_lava and 'lava_ground' not in types:
             errors.append(f'{did}: a zone mechanic leaves lava but the boss carries no lava_ground')
         for tier, spec in tiers.items():
