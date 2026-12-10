@@ -3,7 +3,7 @@
     "version": "1.0",
     "last_updated": "2026-09-28",
     "description": "Objets uniques avec effets spéciaux fixes. Nommés en hébreu. Chaque unique a un effet fixe qui scale avec le rang + des substats aléatoires comme tout équipement.",
-    "total_uniques": 69,
+    "total_uniques": 71,
     "droppable_uniques": 53,
     "legacy_uniques": 4,
     "naming_convention": "Hébreu — cohérent avec les panoplies et l'univers de Kanarion",
@@ -61,7 +61,7 @@
       "Un seul unique équipé par slot (pas de double unique sur ring_1 + ring_2)",
       "Les uniques ne font PAS partie d'une panoplie (pas de bonus set)"
     ],
-    "exclusive_uniques": 12,
+    "exclusive_uniques": 14,
     "_exclusive": "EXCLUSIFS DE DONJON (2026-12-03, Charleston) : exclusive = true. Ils ne sont JAMAIS dans le tirage commun (server-combat parse_unique_pool les ecarte) : un tirage a part par joueur sur le boss source.exclusive_boss, chance par palier dans items/loot_tables.json exclusive_unique_drops (0,1 / 1 / 2 %), partagee entre les exclusifs du boss dont level_req <= niveau du combat ; resultat dans le pot commun. Stats en legendaire x1,0. Charges de statut 2/2/3/3/3 (au lieu de 1/1/2/2/3). Pas de limite propre aux exclusifs depuis la 0.23.46 (2026-12-04) : ils comptent seulement dans les 3 uniques equipes (economy). Echangeables, meme portes. level_req = niveau du boss en Histoire."
   },
   "uniques": [
@@ -3263,8 +3263,15 @@
       },
       "source": {
         "type": "global_pool",
-        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis.",
-        "description_en": "Global unique pool: any fight whose level reaches the required level."
+        "description_fr": "Pool global des uniques : tout combat dont le niveau atteint le niveau requis. Plus probable quand le boss du donjon Cœur du Marais de la Faille fait partie du combat.",
+        "description_en": "Global unique pool: any fight whose level reaches the required level. More likely when the boss of The Heart of the Rift Marsh is in the fight.",
+        "signature_monsters": {
+          "monster_ids": [
+            "boss_gueule_faille"
+          ],
+          "weight_multiplier": 15,
+          "_a_valider": "Unique favorise du donjon Coeur du Marais de la Faille (decision 2026-12-09, section 3 bis) : x15 quand le boss est dans le combat. La chance qu un unique tombe ne change pas, seulement lequel. A VALIDER."
+        }
       },
       "level_req": 65
     },
@@ -5422,6 +5429,157 @@
       },
       "lore_note": "Au sommet de la Tour, Sevik gardait ses faucons attachés. Celui-ci s'est envolé avec sa cape.",
       "level_req": 62
+    },
+    {
+      "id": "unique_tefer",
+      "name_fr": "Tefer",
+      "name_en": "Tefer",
+      "meaning": "Couture / Seam",
+      "slot": "ring",
+      "role": "defensive",
+      "band": "S",
+      "payoff_family": "ks_tank_sacrifice",
+      "exclusive": true,
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe). Exclusif de donjon : x1,3 sur un unique commun du meme role, charges 2/2/3/3/3, stats legendaires x1,0. Brique damage_transfer posee par un proc : jamais portee par un objet avant Tefer. Lecture du code (origin/main) : proc_processor status_proc pose le statut sur l allie blesse (ally_hp_below_pct passe l allie en other_entity) avec value = pourcentage et source = porteur ; Room::apply_guardian_redirect lit source_entity comme protecteur et value comme pourcentage. A PROUVER par un test sur le vrai chemin (Room::submit_action) avant la mise en jeu (prompt butin, travail B).",
+      "description_fr": "Un anneau cousu de fil de Faille, pris sur l'établi des Recouseurs. Il relie celui qui le porte à l'allié qui tombe.",
+      "description_en": "A ring stitched with Rift thread, taken from the Stitchers' workbench. It binds its wearer to the ally who falls.",
+      "effect": {
+        "description_fr": "Quand un allié passe sous 30 % de PV, tu prends [R]25 % des dégâts qu'il subit pendant 5 s et gagnes +[R]10 % de réduction des dégâts. Recharge 20 s.",
+        "description_en": "When an ally drops below 30% HP, you take [R]25% of the damage they suffer for 5 s and gain +[R]10% damage reduction. 20 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "ally_hp_below_pct",
+            "threshold": 0.3,
+            "cooldown": 20.0,
+            "effects": [
+              {
+                "apply_status": "damage_transfer",
+                "target_rule": "ally",
+                "value": 25,
+                "duration": 5.0
+              },
+              {
+                "apply_status": "damage_reduction_up",
+                "target_rule": "self",
+                "stacks_to_apply": 2,
+                "duration": 5.0
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "transfer_pct": 20,
+          "dr_charges": 2,
+          "dr_shown": 10
+        },
+        "rang_2": {
+          "transfer_pct": 25,
+          "dr_charges": 2,
+          "dr_shown": 10
+        },
+        "rang_3": {
+          "transfer_pct": 30,
+          "dr_charges": 3,
+          "dr_shown": 15
+        },
+        "rang_4": {
+          "transfer_pct": 35,
+          "dr_charges": 3,
+          "dr_shown": 15
+        },
+        "rang_5": {
+          "transfer_pct": 40,
+          "dr_charges": 3,
+          "dr_shown": 15
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/value": "transfer_pct",
+        "/triggers/0/effects/1/stacks_to_apply": "dr_charges"
+      },
+      "source": {
+        "type": "dungeon_exclusive",
+        "exclusive_boss": "boss_gueule_faille",
+        "description_fr": "Exclusif : ne tombe que sur le boss du donjon Cœur du Marais de la Faille, dans tous les modes (dix fois plus rare en Histoire), par joueur.",
+        "description_en": "Exclusive: only drops from the boss of The Heart of the Rift Marsh, in every mode (ten times rarer in Story), per player."
+      },
+      "lore_note": "Les Recouseurs prennent la chair des autres pour boucher les trous de la leur. Cet anneau fait l'inverse.",
+      "level_req": 79
+    },
+    {
+      "id": "unique_agam",
+      "name_fr": "Agam",
+      "name_en": "Agam",
+      "meaning": "Étang / Pond",
+      "slot": "boots",
+      "armor_weight": "medium",
+      "role": "offensive",
+      "band": "S",
+      "payoff_family": "ks_util_venom",
+      "exclusive": true,
+      "_a_valider": "A VALIDER (conception butin des donjons du 2026-12-09, section 3 bis, Charleston) : valeurs a mesurer au banc (server-combat item_power_combat_probe). Exclusif de donjon : x1,3 sur un unique commun du meme role, charges 2/2/3/3/3, stats legendaires x1,0. Souffle : le moteur (drain_souffle) RETIRE le Souffle d un joueur sans le donner au porteur ; sur un monstre (sans Souffle) le porteur regagne une part de ses derniers degats. Le texte dit donc « retire », pas « vole » comme le document unique.",
+      "description_fr": "Des bottes trempées dans l'étang de la Faille. L'eau verte qui s'y accroche nourrit celui qui les porte.",
+      "description_en": "Boots soaked in the Rift pond. The green water clinging to them feeds whoever wears them.",
+      "effect": {
+        "description_fr": "Toucher une cible Empoisonnée lui retire [R]4 % de son Souffle max (sur un monstre, qui n'a pas de Souffle, tu regagnes du Souffle selon tes derniers dégâts) et te soigne de [R]5 % de tes PV max. Recharge 4 s.",
+        "description_en": "Hitting a Poisoned target drains [R]4% of its max Breath (on a monster, which has no Breath, you regain Breath based on your last damage) and heals you for [R]5% of your max HP. 4 s cooldown.",
+        "type": "combat_proc",
+        "triggers": [
+          {
+            "trigger": "on_hit",
+            "cooldown": 4.0,
+            "effects": [
+              {
+                "drain_souffle_pct": 4,
+                "target_rule": "enemy",
+                "required_target_status": "poison"
+              },
+              {
+                "heal_percent_max_hp": 5,
+                "target_rule": "self",
+                "required_target_status": "poison"
+              }
+            ]
+          }
+        ]
+      },
+      "rank_scaling": {
+        "rang_1": {
+          "souffle_pct": 3,
+          "heal_pct": 4
+        },
+        "rang_2": {
+          "souffle_pct": 4,
+          "heal_pct": 5
+        },
+        "rang_3": {
+          "souffle_pct": 5,
+          "heal_pct": 6
+        },
+        "rang_4": {
+          "souffle_pct": 5,
+          "heal_pct": 7
+        },
+        "rang_5": {
+          "souffle_pct": 6,
+          "heal_pct": 8
+        }
+      },
+      "rank_scaling_map": {
+        "/triggers/0/effects/0/drain_souffle_pct": "souffle_pct",
+        "/triggers/0/effects/1/heal_percent_max_hp": "heal_pct"
+      },
+      "source": {
+        "type": "dungeon_exclusive",
+        "exclusive_boss": "boss_gueule_faille",
+        "description_fr": "Exclusif : ne tombe que sur le boss du donjon Cœur du Marais de la Faille, dans tous les modes (dix fois plus rare en Histoire), par joueur.",
+        "description_en": "Exclusive: only drops from the boss of The Heart of the Rift Marsh, in every mode (ten times rarer in Story), per player."
+      },
+      "lore_note": "Au fond du marais, l'eau de la Faille ne noie pas : elle rend des forces à qui sait où marcher.",
+      "level_req": 79
     }
   ],
   "_summary": {
@@ -5443,7 +5601,8 @@
         "unique_zeev_afor",
         "unique_gannav",
         "unique_efer",
-        "unique_teref"
+        "unique_teref",
+        "unique_agam"
       ],
       "defensive": [
         "unique_shoresh_oz",
@@ -5466,7 +5625,8 @@
         "unique_kelipah",
         "unique_kotz",
         "unique_lev_kerach",
-        "unique_nesher"
+        "unique_nesher",
+        "unique_tefer"
       ],
       "support": [
         "unique_seter_halayla",
@@ -5511,7 +5671,8 @@
         "unique_zeev_afor",
         "unique_kerach",
         "unique_teref",
-        "unique_petil"
+        "unique_petil",
+        "unique_tefer"
       ],
       "weapon": [
         "unique_patish_edric"
@@ -5574,7 +5735,8 @@
         "unique_omed",
         "unique_avir",
         "unique_gannav",
-        "unique_lev_kerach"
+        "unique_lev_kerach",
+        "unique_agam"
       ],
       "chest": [
         "unique_lev_anak",
@@ -5649,7 +5811,9 @@
         "unique_lev_kerach",
         "unique_barad",
         "unique_nesher",
-        "unique_kanaf"
+        "unique_kanaf",
+        "unique_tefer",
+        "unique_agam"
       ],
       "SS": [
         "unique_ometz_lev",
@@ -5814,7 +5978,9 @@
       "unique_lev_kerach",
       "unique_barad",
       "unique_nesher",
-      "unique_kanaf"
+      "unique_kanaf",
+      "unique_tefer",
+      "unique_agam"
     ]
   }
 }
