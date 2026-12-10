@@ -1735,6 +1735,111 @@
           "tower_4": "rect_3x3"
         }
       }
+    },
+    "charge_taureau": {
+      "type": "line_charge",
+      "name_fr": "Charge de braise",
+      "name_en": "Ember Charge",
+      "boss_of_origin": "boss_taureau_braise",
+      "skill_id": "skill_mob_taureau_charge",
+      "stun_status": "stun",
+      "lock_status": "root",
+      "step_animation": "charge",
+      "push_animation": "push",
+      "impact_animation": "impact",
+      "_comment": "Charge du Taureau de Braise (demande de Charleston du 10/12/2026, _conception_donjons/10_caldeira_PROMPT_agent_charge_taureau.md). Brique line_charge : le boss charge en LIGNE DROITE (meme rangee ou meme colonne, jamais en diagonale) l unite adverse alignee la plus eloignee dont rien ne le separe (au moins une case a parcourir) ; sans cible alignee il ne charge pas et reessaie au tick suivant. La ligne est annoncee en rouge (AOE_TELEGRAPH) warning_seconds avant ; pendant l annonce il ne bouge pas, et s il est pousse la charge est annulee (nouvel essai 1 s apres). Le deplacement est celui de la charge_push du Breaker (Room::run_charge_push, une seule brique) : il fonce sur la ligne annoncee, le premier joueur rencontre est pousse devant lui jusqu a la case qui suit la fin de la ligne, le Taureau s arrete juste derriere ; un allie ou un objet l arrete avant. L unite rencontree prend hit_hp_fraction x hit_reference (degats physiques, attenues comme un coup de monstre) puis stun_status pendant stun_seconds. Toutes les cases parcourues, case de depart comprise et case d arrivee exclue, deviennent de la lave (brique lava_ground) pendant lava_seconds. Ensuite il ne peut plus se deplacer pendant lock_seconds (lock_status affiche, verrou de LavaSeekerComponent), pour ne pas remonter aussitot sur la lave qu il vient de poser. Absente en Histoire et en Normal (enabled false). Valeurs A VALIDER au banc.",
+      "_infernal_a_venir": {
+        "_note": "Mode Infernal pas encore cree (aucune echelle infernal) : valeurs a recopier dans une echelle infernal quand le mode existera. Le test serveur construit cette echelle a partir de ce bloc (seule source des chiffres Infernal).",
+        "enabled": true,
+        "first_delay_seconds": 10,
+        "interval_seconds": 15,
+        "warning_seconds": 1.2,
+        "hit_hp_fraction": 2.0,
+        "stun_seconds": 3,
+        "lava_seconds": 16,
+        "lock_seconds": 3
+      },
+      "params": {
+        "enabled": {
+          "story": false,
+          "normal": false,
+          "hard": true,
+          "tower_1": true,
+          "tower_2": true,
+          "tower_3": true,
+          "tower_4": true
+        },
+        "first_delay_seconds": {
+          "story": null,
+          "normal": null,
+          "hard": 12,
+          "tower_1": 12,
+          "tower_2": 12,
+          "tower_3": 12,
+          "tower_4": 12,
+          "_a_valider": "Premiere charge 12 s apres le debut (apres la premiere Coulee a 6 s et le premier Damier a 10 s). Proposition, a valider."
+        },
+        "interval_seconds": {
+          "story": null,
+          "normal": null,
+          "hard": 20,
+          "tower_1": 20,
+          "tower_2": 20,
+          "tower_3": 20,
+          "tower_4": 20,
+          "_a_valider": "Toutes les 20 s en Heroique (15 s en Infernal), compte d une charge a l annonce de la suivante. A valider au banc."
+        },
+        "warning_seconds": {
+          "story": null,
+          "normal": null,
+          "hard": 1.5,
+          "tower_1": 1.5,
+          "tower_2": 1.5,
+          "tower_3": 1.5,
+          "tower_4": 1.5,
+          "_a_valider": "Ligne rouge au sol 1,5 s avant la charge (1,2 s en Infernal). A valider au banc."
+        },
+        "hit_hp_fraction": {
+          "story": null,
+          "normal": null,
+          "hard": 1.5,
+          "tower_1": 1.5,
+          "tower_2": 1.5,
+          "tower_3": 1.5,
+          "tower_4": 1.5,
+          "_a_valider": "150 % de hit_reference en Heroique (200 % en Infernal), avant attenuation. A valider au banc."
+        },
+        "stun_seconds": {
+          "story": null,
+          "normal": null,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2,
+          "_a_valider": "Etourdissement (statut stun existant) 2 s en Heroique, 3 s en Infernal. A valider au banc."
+        },
+        "lava_seconds": {
+          "story": null,
+          "normal": null,
+          "hard": 12,
+          "tower_1": 12,
+          "tower_2": 12,
+          "tower_3": 12,
+          "tower_4": 12,
+          "_a_valider": "Lave laissee sur la ligne parcourue : 12 s en Heroique, 16 s en Infernal. A valider au banc."
+        },
+        "lock_seconds": {
+          "story": null,
+          "normal": null,
+          "hard": 3,
+          "tower_1": 3,
+          "tower_2": 3,
+          "tower_3": 3,
+          "tower_4": 3,
+          "_a_valider": "Proposition du 10/12 a faire valider par Charleston : apres la charge, il ne se deplace plus pendant 3 s (modele pushed_lock_seconds), sinon il remonterait aussitot sur la lave posee juste derriere lui et redeviendrait invulnerable."
+        }
+      }
     }
   }
 }
