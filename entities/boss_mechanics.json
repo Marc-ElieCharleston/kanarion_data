@@ -1747,7 +1747,7 @@
       "step_animation": "charge",
       "push_animation": "push",
       "impact_animation": "impact",
-      "_comment": "Charge du Taureau de Braise (demande de Charleston du 10/12/2026, _conception_donjons/10_caldeira_PROMPT_agent_charge_taureau.md). Brique line_charge : le boss charge en LIGNE DROITE (meme rangee ou meme colonne, jamais en diagonale) l unite adverse alignee la plus eloignee dont rien ne le separe (au moins une case a parcourir) ; sans cible alignee il ne charge pas et reessaie au tick suivant. La ligne est annoncee en rouge (AOE_TELEGRAPH) warning_seconds avant ; pendant l annonce il ne bouge pas, et s il est pousse la charge est annulee (nouvel essai 1 s apres). Le deplacement est celui de la charge_push du Breaker (Room::run_charge_push, une seule brique) : il fonce sur la ligne annoncee, le premier joueur rencontre est pousse devant lui jusqu a la case qui suit la fin de la ligne, le Taureau s arrete juste derriere ; un allie ou un objet l arrete avant. L unite rencontree prend hit_hp_fraction x hit_reference (degats physiques, attenues comme un coup de monstre) puis stun_status pendant stun_seconds. Toutes les cases parcourues, case de depart comprise et case d arrivee exclue, deviennent de la lave (brique lava_ground) pendant lava_seconds. Ensuite il ne peut plus se deplacer pendant lock_seconds (lock_status affiche, verrou de LavaSeekerComponent), pour ne pas remonter aussitot sur la lave qu il vient de poser. Absente en Histoire et en Normal (enabled false). Valeurs A VALIDER au banc.",
+      "_comment": "Charge du Taureau de Braise (demande de Charleston du 10/12/2026, _conception_donjons/10_caldeira_PROMPT_agent_charge_taureau.md). Brique line_charge : le boss charge en LIGNE DROITE (meme rangee ou meme colonne, jamais en diagonale) l unite adverse alignee la plus eloignee dont rien ne le separe (au moins une case a parcourir) ; sans cible alignee il ne charge pas et reessaie au tick suivant. La ligne est annoncee en rouge (AOE_TELEGRAPH) warning_seconds avant ; pendant l annonce il ne bouge pas, et s il est pousse la charge est PERDUE : pas de nouvel essai, elle repart sur sa recharge complete interval_seconds (decision Charleston du 10/12, sinon pousser ne sert a rien). Le deplacement est celui de la charge_push du Breaker (Room::run_charge_push, une seule brique) : il fonce sur la ligne annoncee, le premier joueur rencontre est pousse devant lui jusqu a la case qui suit la fin de la ligne, le Taureau s arrete juste derriere ; un allie ou un objet l arrete avant. L unite rencontree prend hit_hp_fraction x hit_reference (degats physiques, attenues comme un coup de monstre) puis stun_status pendant stun_seconds. Toutes les cases parcourues, case de depart comprise, deviennent de la lave ; la case d arrivee aussi si lava_on_arrival_cell (false aujourd hui : elle reste hors lave, question ouverte a Charleston) (brique lava_ground) pendant lava_seconds. Ensuite il ne peut plus se deplacer pendant lock_seconds (lock_status affiche, verrou de LavaSeekerComponent), pour ne pas remonter aussitot sur la lave qu il vient de poser. Absente en Histoire et en Normal (enabled false). Valeurs A VALIDER au banc.",
       "_infernal_a_venir": {
         "_note": "Mode Infernal pas encore cree (aucune echelle infernal) : valeurs a recopier dans une echelle infernal quand le mode existera. Le test serveur construit cette echelle a partir de ce bloc (seule source des chiffres Infernal).",
         "enabled": true,
@@ -1757,7 +1757,8 @@
         "hit_hp_fraction": 2.0,
         "stun_seconds": 3,
         "lava_seconds": 16,
-        "lock_seconds": 3
+        "lock_seconds": 3,
+        "lava_on_arrival_cell": false
       },
       "params": {
         "enabled": {
@@ -1837,7 +1838,17 @@
           "tower_2": 3,
           "tower_3": 3,
           "tower_4": 3,
-          "_a_valider": "Proposition du 10/12 a faire valider par Charleston : apres la charge, il ne se deplace plus pendant 3 s (modele pushed_lock_seconds), sinon il remonterait aussitot sur la lave posee juste derriere lui et redeviendrait invulnerable."
+          "_a_valider": "VALIDE par Charleston le 10/12 : apres la charge, il ne se deplace plus pendant 3 s (modele pushed_lock_seconds), sinon il remonterait aussitot sur la lave posee juste derriere lui et redeviendrait invulnerable."
+        },
+        "lava_on_arrival_cell": {
+          "story": null,
+          "normal": null,
+          "hard": false,
+          "tower_1": false,
+          "tower_2": false,
+          "tower_3": false,
+          "tower_4": false,
+          "_a_valider": "Question ouverte a Charleston (10/12) : false = la case ou il s arrete reste hors lave (comportement actuel : la charge lui ouvre une fenetre de frappe) ; true = elle devient lave aussi, il finit sa charge invulnerable."
         }
       }
     }
