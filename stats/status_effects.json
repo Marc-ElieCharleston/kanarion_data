@@ -2071,6 +2071,41 @@
           },
           "vfx_type": "freeze_effect"
         }
+      },
+      "bulle_faille": {
+        "dispellable": false,
+        "stealable": false,
+        "_dispellable_note": "Ni purge ni vol : seuls les COUPS la brisent (mecanique de boss du Coeur du Marais de la Faille). Lu par server-combat (StatusManager).",
+        "name_fr": "Bulle de bave",
+        "name_en": "Slime Bubble",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "impl": "done",
+        "formula": "Brisee par un nombre de coups d'allies fixe par la mecanique (le nombre de coups compte, pas les degats)",
+        "tooltip_fr": "Enfermé dans une bulle : ni action ni déplacement. Les alliés doivent la crever à coups répétés.",
+        "tooltip_en": "Trapped in a bubble: no action, no movement. Allies must burst it with repeated hits.",
+        "description_fr": "Une bulle de bave enferme le joueur : il ne peut ni agir, ni bouger, ni être déplacé, et cela ne s'arrête pas tout seul. Les coups de ses alliés frappent la bulle et non le joueur ; elle éclate au bout d'un certain nombre de coups, quels que soient leurs dégâts (un sort de zone compte un coup, un tic de dégâts sur la durée aussi). Les ennemis, eux, le blessent normalement : s'il meurt dans sa bulle, la Gueule se soigne.",
+        "description_en": "A slime bubble traps the player: they cannot act, move or be moved, and it never ends by itself. Their allies' hits strike the bubble, not the player; it bursts after a number of hits, whatever their damage (an area skill counts as one hit, a damage-over-time tick too). Enemies still hurt them normally: if they die inside, the Maw heals.",
+        "sources": [
+          "Gueule de la Faille (Coeur du Marais de la Faille, mecanique bulles_gueule)"
+        ],
+        "_is_hard_cc": "false voulu, comme le Bloc de glace : la bulle tombe a coup sur (statuses garantis par la mecanique) ; un joueur deja immunise ou invulnerable au moment du sort n est pas enferme.",
+        "_a_valider": "Coeur du Marais de la Faille (Charleston, 09/12) : nombre de coups par mode dans entities/boss_mechanics.json bulles_gueule.hits (5 / 10 / 20, Infernal 30). A VALIDER.",
+        "runtime": {
+          "blocks_movement": true,
+          "blocks_skills": true,
+          "cc_type": "stun",
+          "is_hard_cc": false,
+          "interrupts_cast": true,
+          "blocks_forced_movement": true,
+          "resist_animation": "bubble_hit",
+          "barrier": {
+            "hits": 5,
+            "holder_invulnerable": false,
+            "_comment": "Lu par server-combat (Room::hit_status_barrier), regle du Bloc de glace : un coup offensif de son PROPRE camp frappe la bulle (un coup par frappe, zone comprise, un tic de DoT compte un coup). holder_invulnerable false : les ennemis le blessent (il peut mourir dedans). `hits` n est que la valeur de chargement : la mecanique bulles_gueule cree la barriere a son nombre de coups par echelle. Evenement STATUS_BARRIER_CHANGED (34) : message set a la pose, hit a chaque coup (value = coups restants, position_x = coups pour la briser) ; a 0 STATUS_REMOVED shattered."
+          },
+          "vfx_type": "bubble_trap"
+        }
       }
     },
     "defensive": {
@@ -3349,26 +3384,55 @@
           "is_hard_cc": false,
           "interrupts_cast": false
         }
+      },
+      "bouclier_de_bave": {
+        "dispellable": false,
+        "stealable": false,
+        "_dispellable_note": "Ni purge ni vol : seuls les COUPS la brisent (mecanique de boss du Coeur du Marais de la Faille). Lu par server-combat (StatusManager).",
+        "name_fr": "Bouclier de bave",
+        "name_en": "Slime Shield",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "formula": "Brise par un nombre de coups du camp adverse fixe par la mecanique (le nombre de coups compte, pas les degats)",
+        "tooltip_fr": "Couverte de bave : aucun dégât tant que le bouclier tient. Chaque coup l'use.",
+        "tooltip_en": "Coated in slime: no damage while the shield holds. Every hit wears it down.",
+        "description_fr": "Un bouclier de bave couvre la Gueule de la Faille : elle ne subit aucun dégât. Chaque coup de ses ennemis compte pour un coup, quels que soient ses dégâts (un sort de zone compte un coup, un tic de dégâts sur la durée aussi) ; au bout d'un certain nombre de coups il éclate et elle devient vulnérable quelques secondes.",
+        "description_en": "A slime shield covers the Maw of the Rift: it takes no damage. Every enemy hit counts as one hit, whatever its damage (an area skill counts as one hit, a damage-over-time tick too); after a number of hits it bursts and the Maw is vulnerable for a few seconds.",
+        "sources": [
+          "Gueule de la Faille (Coeur du Marais de la Faille, mecanique bouclier_de_bave_gueule)"
+        ],
+        "_a_valider": "Coeur du Marais de la Faille (Charleston, 09/12) : coups par mode dans entities/boss_mechanics.json bouclier_de_bave_gueule.hits (25 en Heroique, 50 en Infernal). A VALIDER.",
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "barrier": {
+            "hits": 25,
+            "struck_by": "opposing",
+            "_comment": "Meme regle que le Bloc de glace (Room::hit_status_barrier), mais frappee par le camp ADVERSE (struck_by opposing, comme les objets de glace de la Dame) : le porteur est invulnerable tant qu elle tient. `hits` n est que la valeur de chargement : la mecanique bouclier_de_bave_gueule cree la barriere a son nombre de coups par echelle."
+          },
+          "vfx_type": "slime_shield"
+        }
       }
     }
   },
   "_summary": {
-    "total": 113,
+    "total": 115,
     "categories": 9,
     "by_polarity": {
-      "buff": 61,
-      "debuff": 52
+      "buff": 62,
+      "debuff": 53
     },
     "breakdown": {
       "dot": 9,
       "hot": 4,
       "stat_modifiers": 35,
       "tempo": 3,
-      "control": 12,
+      "control": 13,
       "defensive": 12,
       "immunity": 6,
       "aggro": 2,
-      "special": 30
+      "special": 31
     },
     "_audit_note": "2026-08-06: bloc recompte a partir du fichier. Il annoncait 104 effets pour 101 reels, et se trompait aussi sur tempo, defensive et special. Le total passe a 98 apres la fusion de trois doublons stricts: atk_percent_up absorbe par atk_up (meme 5%/stack, meme max 5, la grille le notait deja comme alias possible), heal_received_down absorbe par heal_reduction (meme -15%/stack, meme max 3, meme chemin runtime), et regen supprime (zero applicateur, identique a heal_over_time a 1% maxHP/s/charge)."
   }
