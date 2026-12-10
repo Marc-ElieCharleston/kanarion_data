@@ -434,7 +434,7 @@ MECHANIC_PARAMS = {
                    'burst_cell_seconds', 'burst_stacks_per_second', 'burst_status_seconds'),
     # Charge de braise du Taureau (10/12) : brique line_charge. Same contract as the combat server.
     'line_charge': ('enabled', 'first_delay_seconds', 'interval_seconds', 'warning_seconds', 'hit_hp_fraction',
-                    'stun_seconds', 'lava_seconds', 'lock_seconds'),
+                    'stun_seconds', 'lava_seconds', 'lock_seconds', 'lava_on_arrival_cell'),
 }
 
 
@@ -850,6 +850,8 @@ def validate_boss_mechanics(root, dungeons):
                 for p, hi in (('lava_seconds', 600), ('lock_seconds', 60)):
                     if not (_is_num(v[p]) and 0 <= v[p] <= hi):
                         errors.append(f'{w}: {p} must be a number in [0, {hi}]')
+                if not isinstance(v['lava_on_arrival_cell'], bool):
+                    errors.append(f'{w}: lava_on_arrival_cell must be true or false')
                 continue
             if 'enabled' in groups:
                 if not isinstance(v['enabled'], bool):
