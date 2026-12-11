@@ -10,21 +10,23 @@
     "id": "sp_ballmaster_ping_pong",
     "subclass_id": "ballmaster",
     "mechanic": "ballmaster_ping_pong",
-    "impl": "pending",
+    "impl": "done",
     "family": "reactive",
     "display": "charges",
     "name_fr": "Effet Ping-Pong",
     "name_en": "Ping-Pong Effect",
     "description_fr": "Une compétence qui touche plusieurs cibles fait rebondir la balle : ton tir suivant inflige 15% de dégâts en plus (jusqu'à 45%, 10 s). Si elle ne touche qu'une cible, la balle revient et réduit de 2 s la recharge de ton tir suivant.",
     "description_en": "A skill that hits several targets makes the ball bounce: your next shot deals 15% more damage (up to 45%, 10 s). If it hits a single target, the ball comes back and cuts the cooldown of your next shot by 2 s.",
+    "charges": {
+      "status_id": "ping_pong_bounce"
+    },
     "params": {
-      "max_charges": 3,
-      "charge_lifetime_s": 10,
-      "bounce_damage_bonus_pct": 15,
       "single_target_cooldown_cut_s": 2
     },
     "_a_valider": [
-      "bounce_damage_bonus_pct"
+      "ping_pong_bounce +15 % par rebond (stat_mods du statut)",
+      "single_target_cooldown_cut_s (secondes retirees, hors plafond de CDR 40 %, voulu)",
+      "striking_return +30 % et striking_return_pierce 12 points (Striker)"
     ],
     "vfx": {
       "trigger": "ball_return"
@@ -37,8 +39,10 @@
         "description_fr": "Sur cible unique, le retour donne aussi 30% de dégâts en plus au tir suivant et transperce 12% de l'armure.",
         "description_en": "On a single target, the return also gives your next shot 30% more damage and pierces 12% armor.",
         "params": {
-          "single_damage_bonus_pct": 30,
-          "single_armor_pierce_pct": 12
+          "single_return_statuses": [
+            "striking_return",
+            "striking_return_pierce"
+          ]
         }
       },
       "bouncer": {
