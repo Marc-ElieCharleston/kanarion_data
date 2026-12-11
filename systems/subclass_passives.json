@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "last_updated": "2026-12-11",
+    "description": "Regles communes des passifs ACTIFS de sous-classe (0.25). Un passif par sous-classe dans classes/<classe>/<sous-classe>_passives.json, cle subclass_passive. Lu par le combat (server-combat/src/combat/subclass_passives/). Valeurs a valider au test.",
+    "owner": "combat (SubclassPassiveDefs::load_from_directory)"
+  },
+  "_format": {
+    "subclass_passive.id": "sp_<sous-classe>_<nom>, unique dans toute la base.",
+    "subclass_passive.subclass_id": "id canonique de classes/class_registry.json. Le passif est actif d'office pour un JOUEUR de cette sous-classe (pas les recrues ni les mercenaires pour l'instant).",
+    "subclass_passive.mechanic": "nom de la mecanique C++ enregistree (server-combat/src/combat/subclass_passives/<classe>.cpp). Une mecanique non enregistree n'est pas chargee (impl pending), le combat le dit au demarrage.",
+    "subclass_passive.impl": "done = mecanique branchee au combat ; pending = texte et valeurs seulement.",
+    "subclass_passive.family": "counter | reactive | mark | cycle | alternate (classement de la fiche, informatif).",
+    "subclass_passive.display": "ce que le client dessine : charges (cases), gauge (jauge), mark (marque sur la cible), target_counter (chiffre sur la cible), card, stance, alternate, aura (cases couvertes au sol), none (s'allume puis montre sa recharge). Envoye au client dans SubclassPassiveState.display.",
+    "subclass_passive.charges.status_id": "les charges sont un VRAI statut (stats/status_effects.json) porte par le joueur : maximum = max_stacks, duree de vie = duration, rafraichie a chaque charge gagnee (stacking stackable). Aucune autre valeur de charge dans le passif.",
+    "subclass_passive.marks.status_id": "les marques sont un vrai statut pose sur la cible, source = le porteur du passif ; le combat envoie au client la liste des unites marquees.",
+    "subclass_passive.params": "valeurs de la mecanique, verifiees au demarrage du combat : une cle manquante = le combat refuse de demarrer (pas de valeur de secours). Suffixes : _s secondes, _pct pourcentage, _atk_pct / _mag_pct pourcentage de l'ATK / de la MAG du porteur.",
+    "subclass_passive.variants.<tier3_id>": "variante de la specialisation tier 3 : id, noms, descriptions, et params AJOUTES ou REMPLACES sur ceux du passif (fusion cle par cle). Une variante absente = le passif de base seul.",
+    "subclass_passive.vfx.trigger": "nom du declenchement envoye au client (SubclassPassiveState.trigger) au moment ou l'effet part, pour jouer le VFX. Une variante peut le remplacer.",
+    "subclass_passive._a_valider": "valeurs inventees ou a regarder au test, pour la passe d'equilibrage.",
+    "pending": "les passifs impl pending portent encore max_charges / charge_lifetime_s dans params : au lot de leur classe, ces deux valeurs partent dans un statut de charges (charges.status_id) et sortent des params."
+  },
+  "skill_classes": {
+    "_note": "Comment le combat classe une competence pour les passifs. melee : la competence inflige des degats ET (porte un des tags OU a une portee de data <= max_range). defensive : porte un des tags.",
+    "melee": {
+      "requires_damage": true,
+      "tags_any": ["melee"],
+      "max_range": 2
+    },
+    "defensive": {
+      "requires_damage": false,
+      "tags_any": ["defense", "shield"]
+    }
+  },
+  "cooldown_cuts": {
+    "_note": "Decision Charleston 11/12 : les reductions de recharge des passifs (Weapon Master, Guardian, Commander, Battlemage, Corsair...) retirent des SECONDES a la recharge en cours. Elles ne passent pas par cooldown_reduction et echappent donc au plafond de 40 % de CDR (stats/definitions.json). C'est voulu ; a surveiller au test."
+  }
+}

@@ -1,71 +1,57 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "mage",
     "subclass": "occultist",
-    "description": "Occultist subclass passives: 3 stat-based (max 10 levels each). Focus: debuff control, spell vamp, dark survivability."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_occult_abyssal_corruption",
-      "name_fr": "Corruption Abyssale",
-      "name_en": "Abyssal Corruption",
-      "max_level": 10,
-      "description_fr": "+1.2 durée des affaiblissements et +0.5% MAG par niveau. Ce que l'Abysse touche met du temps à s'en défaire.",
-      "description_en": "+1.2 debuff duration and +0.5% MAG per level. What the Abyss touches is slow to shake it off.",
-      "effects": [
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_occultist_void_echo",
+    "subclass_id": "occultist",
+    "mechanic": "occultist_void_echo",
+    "impl": "pending",
+    "family": "counter",
+    "display": "target_counter",
+    "name_fr": "Écho du Vide",
+    "name_en": "Void Echo",
+    "description_fr": "Tes compétences offensives posent 1 Fragment d'Âme sur la cible (3 au maximum, 10 s). À 3, ils implosent : dégâts magiques bonus (70% MAG) et 5% de Souffle. Si la cible meurt avant, les Fragments passent à l'ennemi le plus proche (une fois toutes les 4 s).",
+    "description_en": "Your offensive skills place 1 Soul Fragment on the target (3 max, 10 s). At 3, they implode: bonus magic damage (70% MAG) and 5% Breath. If the target dies first, the Fragments pass to the nearest enemy (once every 4 s).",
+    "params": {
+      "max_charges": 3,
+      "charge_lifetime_s": 10,
+      "implosion_damage_mag_pct": 70,
+      "implosion_breath_pct": 5,
+      "transfer_icd_s": 4
     },
-    {
-      "id": "p_occult_dark_harvest",
-      "name_fr": "Moisson Sombre",
-      "name_en": "Dark Harvest",
-      "max_level": 10,
-      "description_fr": "+1 vampirisme magique et +0.5% dégâts infligés par niveau. La plaie d'en face nourrit qui l'a ouverte.",
-      "description_en": "+1 spell vamp and +0.5% damage dealt per level. The wound feeds whoever opened it.",
-      "effects": [
-        {
-          "stat": "spell_vamp",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "implosion_damage_mag_pct",
+      "charges a declarer en statut (sur la cible) au lot Mage"
+    ],
+    "vfx": {
+      "trigger": "void_implosion"
     },
-    {
-      "id": "p_occult_veil_of_shadows",
-      "name_fr": "Voile d'Ombres",
-      "name_en": "Veil of Shadows",
-      "max_level": 10,
-      "description_fr": "+0.8% résistance magique et +0.8 esquive par niveau. À force d'étudier l'ombre, on apprend à s'y tenir.",
-      "description_en": "+0.8% magic resist and +0.8 evasion per level. Study the dark long enough and you learn to stand in it.",
-      "effects": [
-        {
-          "stat": "magic_resist",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 0.8
+    "variants": {
+      "sorcerer": {
+        "id": "sp_occultist_sorcerer",
+        "name_fr": "Implosion Maudite",
+        "name_en": "Cursed Implosion",
+        "description_fr": "L'implosion inflige 25% de dégâts en plus.",
+        "description_en": "The implosion deals 25% more damage.",
+        "params": {
+          "implosion_damage_bonus_pct": 25
         }
-      ]
+      },
+      "summoner": {
+        "id": "sp_occultist_summoner",
+        "name_fr": "Appel du Vide",
+        "name_en": "Call of the Void",
+        "description_fr": "L'implosion ordonne à tes invocations une attaque immédiate sur la cible.",
+        "description_en": "The implosion orders your summons to attack the target at once.",
+        "params": {
+          "implosion_commands_summons": true
+        }
+      }
     }
-  ]
+  }
 }

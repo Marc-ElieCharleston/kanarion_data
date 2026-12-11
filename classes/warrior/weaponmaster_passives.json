@@ -1,71 +1,64 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "warrior",
     "subclass": "weaponmaster",
-    "description": "Weapon Master subclass passives: 3 stat-based (max 10 levels each). Focus: armor pen, crit, CDR/speed."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_wm_shattered_defenses",
-      "name_fr": "Défenses Brisées",
-      "name_en": "Shattered Defenses",
-      "max_level": 10,
-      "description_fr": "+1.2 pénétration d'armure et +0.3 pénétration magique par niveau. Aucune garde n'est faite pour tenir indéfiniment.",
-      "description_en": "+1.2 armor penetration and +0.3 magic penetration per level. No guard is built to hold forever.",
-      "effects": [
-        {
-          "stat": "armor_pen",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "magic_pen",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_weaponmaster_steel_tempo",
+    "subclass_id": "weaponmaster",
+    "mechanic": "weaponmaster_steel_tempo",
+    "impl": "done",
+    "family": "counter",
+    "display": "charges",
+    "name_fr": "Tempo d'Acier",
+    "name_en": "Steel Tempo",
+    "description_fr": "Chaque compétence de mêlée qui touche donne 1 Tempo (3 au maximum, 10 s). À 3 Tempo, la compétence de mêlée suivante déclenche un Écho d'Arme : dégâts physiques bonus (60% ATK) et armure de la cible réduite de 15% pendant 8 s. Chaque compétence de mêlée qui touche réduit aussi de 0,5 s les recharges de tes autres compétences de mêlée.",
+    "description_en": "Each melee skill that hits grants 1 Tempo (3 max, 10 s). At 3 Tempo, your next melee skill triggers a Weapon Echo: bonus physical damage (60% ATK) and the target's armor reduced by 15% for 8 s. Each melee skill that hits also cuts the cooldowns of your other melee skills by 0.5 s.",
+    "charges": {
+      "status_id": "steel_tempo"
     },
-    {
-      "id": "p_wm_precision_strikes",
-      "name_fr": "Frappes de Précision",
-      "name_en": "Precision Strikes",
-      "max_level": 10,
-      "description_fr": "+0.8% dégâts critiques et +0.3% chance critique par niveau. Frapper fort s'apprend vite. Frapper juste, non.",
-      "description_en": "+0.8% crit damage and +0.3% crit chance per level. Hitting hard is learned quickly. Hitting right is not.",
-      "effects": [
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        }
-      ]
+    "params": {
+      "echo_damage_atk_pct": 60,
+      "echo_sunder_status": "armor_down",
+      "echo_sunder_stacks": 3,
+      "echo_sunder_duration_s": 8,
+      "melee_cooldown_cut_s": 0.5
     },
-    {
-      "id": "p_wm_fluid_technique",
-      "name_fr": "Technique Fluide",
-      "name_en": "Fluid Technique",
-      "max_level": 10,
-      "description_fr": "+1,5 armure et +0,5% armure par rang. La garde ne se rompt jamais entre deux gestes.",
-      "description_en": "+1.5 armor and +0.5% armor per rank. The guard never breaks between two motions.",
-      "effects": [
-        {
-          "stat": "armor",
-          "op": "add_flat",
-          "value_per_level": 1.5
+    "_a_valider": [
+      "echo_damage_atk_pct",
+      "melee_cooldown_cut_s (secondes retirees, hors plafond de CDR 40 %, voulu)"
+    ],
+    "vfx": {
+      "trigger": "weapon_echo"
+    },
+    "variants": {
+      "hammer_lord": {
+        "id": "sp_weaponmaster_hammer_lord",
+        "name_fr": "Écho Sismique",
+        "name_en": "Seismic Echo",
+        "description_fr": "L'Écho d'Arme fissure aussi le sol en cône derrière la cible : les ennemis touchés subissent des dégâts physiques (40% ATK) et perdent 15% d'armure pendant 8 s.",
+        "description_en": "The Weapon Echo also cracks the ground in a cone behind the target: enemies hit take physical damage (40% ATK) and lose 15% armor for 8 s.",
+        "params": {
+          "crack_pattern": "cone_2x3",
+          "crack_damage_atk_pct": 40
         },
-        {
-          "stat": "armor",
-          "op": "add_percent",
-          "value_per_level": 0.5
+        "vfx": {
+          "trigger": "weapon_echo_crack"
         }
-      ]
+      },
+      "dual_axe_reaver": {
+        "id": "sp_weaponmaster_dual_axe_reaver",
+        "name_fr": "Double Écho",
+        "name_en": "Twin Echo",
+        "description_fr": "L'Écho d'Arme frappe une seconde fois si la cible a moins de 50% de ses PV.",
+        "description_en": "The Weapon Echo strikes a second time if the target is below 50% HP.",
+        "params": {
+          "second_echo_below_hp_pct": 50
+        }
+      }
     }
-  ]
+  }
 }

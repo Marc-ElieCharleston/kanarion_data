@@ -1,71 +1,57 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "artisan",
     "subclass": "alchemist",
-    "description": "Alchemist subclass passives: 3 stat-based (max 10 levels each). Focus: DoT damage, debuff, survivability."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_alch_concentrated_toxins",
-      "name_fr": "Toxines Concentrées",
-      "name_en": "Concentrated Toxins",
-      "max_level": 10,
-      "description_fr": "+1.2% dégâts infligés et +0.5 durée des affaiblissements par niveau. Un poison qui agit vite est un poison mal dosé.",
-      "description_en": "+1.2% damage dealt and +0.5 debuff duration per level. A poison that acts fast is a poison badly measured.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_alchemist_chain_reaction",
+    "subclass_id": "alchemist",
+    "mechanic": "alchemist_chain_reaction",
+    "impl": "pending",
+    "family": "mark",
+    "display": "mark",
+    "name_fr": "Réaction en Chaîne",
+    "name_en": "Chain Reaction",
+    "description_fr": "Cumuler 2 altérations d'état distinctes sur une même cible déclenche une Catalyse (une fois toutes les 10 s) : une flaque d'acide s'étend sur les cases voisines, inflige des dégâts (30% MAG) et propage le poison.",
+    "description_en": "Stacking 2 distinct status ailments on the same target triggers a Catalysis (once every 10 s): an acid pool spreads over the neighbouring tiles, deals damage (30% MAG) and spreads poison.",
+    "params": {
+      "distinct_ailments": 2,
+      "catalysis_icd_s": 10,
+      "pool_damage_mag_pct": 30,
+      "pool_pattern": "ring_1_center"
     },
-    {
-      "id": "p_alch_volatile_reactions",
-      "name_fr": "Réactions Volatiles",
-      "name_en": "Volatile Reactions",
-      "max_level": 10,
-      "description_fr": "+0.8 pénétration magique et +0.5 chance d'effet par niveau. Deux flacons inoffensifs, un seul mélange.",
-      "description_en": "+0.8 magic penetration and +0.5 effect chance per level. Two harmless flasks, one mixture.",
-      "effects": [
-        {
-          "stat": "magic_pen",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "effect_chance",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "pool_damage_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "catalysis"
     },
-    {
-      "id": "p_alch_hardened_constitution",
-      "name_fr": "Constitution Endurcie",
-      "name_en": "Hardened Constitution",
-      "max_level": 10,
-      "description_fr": "+0.8% PV max et +0.5% résistance aux affaiblissements par niveau. On finit par tout supporter quand on a tout goûté.",
-      "description_en": "+0.8% max HP and +0.5% debuff resistance per level. You end up tolerating everything once you have tasted everything.",
-      "effects": [
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "effect_resist",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "plague_brewer": {
+        "id": "sp_alchemist_plague_brewer",
+        "name_fr": "Peste Catalysée",
+        "name_en": "Catalysed Plague",
+        "description_fr": "La Catalyse augmente de 25% les dégâts du poison propagé et le prolonge de 2 s.",
+        "description_en": "The Catalysis increases the spread poison's damage by 25% and extends it by 2 s.",
+        "params": {
+          "poison_damage_bonus_pct": 25,
+          "poison_extend_s": 2
         }
-      ]
+      },
+      "reactionist": {
+        "id": "sp_alchemist_reactionist",
+        "name_fr": "Catalyse Corrosive",
+        "name_en": "Corrosive Catalysis",
+        "description_fr": "La Catalyse réduit la résistance magique des cibles touchées de 12% pendant 8 s.",
+        "description_en": "The Catalysis reduces the magic resist of targets hit by 12% for 8 s.",
+        "params": {
+          "mr_down_pct": 12,
+          "mr_down_duration_s": 8
+        }
+      }
     }
-  ]
+  }
 }

@@ -1,71 +1,60 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "artisan",
     "subclass": "chef",
-    "description": "Chef subclass passives: 3 stat-based (max 10 levels each). Focus: heal power, burn DoT, HP sustain."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_chef_invigorating_cuisine",
-      "name_fr": "Cuisine Revigorante",
-      "name_en": "Invigorating Cuisine",
-      "max_level": 10,
-      "description_fr": "+1 puissance de soin et +0.5 durée des améliorations par niveau. Un repas chaud tient plus longtemps qu'un discours.",
-      "description_en": "+1 healing power and +0.5 buff duration per level. A hot meal lasts longer than a speech.",
-      "effects": [
-        {
-          "stat": "heal_power",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "buff_duration",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_chef_dish_of_the_day",
+    "subclass_id": "chef",
+    "mechanic": "chef_dish_of_the_day",
+    "impl": "pending",
+    "family": "counter",
+    "display": "charges",
+    "name_fr": "Menu du Jour",
+    "name_en": "Dish of the Day",
+    "description_fr": "Chaque compétence ajoute 1 Ingrédient (3 au maximum, 10 s). À 3, ta compétence suivante sert un plat. Sur un allié, Plat Chaud : soin sur la durée et 5% de Souffle sur 10 s. Sur un ennemi, Plat Épicé : dégâts de feu (50% MAG) et incantation ralentie de 15% pendant 6 s.",
+    "description_en": "Each skill adds 1 Ingredient (3 max, 10 s). At 3, your next skill serves a dish. On an ally, Hot Dish: a heal over time and 5% Breath over 10 s. On an enemy, Spicy Dish: fire damage (50% MAG) and casting slowed by 15% for 6 s.",
+    "params": {
+      "max_charges": 3,
+      "charge_lifetime_s": 10,
+      "hot_dish_hot_mag_pct": 30,
+      "hot_dish_breath_pct": 5,
+      "hot_dish_duration_s": 10,
+      "spicy_damage_mag_pct": 50,
+      "spicy_cast_slow_pct": 15,
+      "spicy_cast_slow_duration_s": 6
     },
-    {
-      "id": "p_chef_burning_spices",
-      "name_fr": "Épices Brûlantes",
-      "name_en": "Burning Spices",
-      "max_level": 10,
-      "description_fr": "+1% dégâts infligés et +0.5% MAG par niveau. Il y a une limite au piment. Elle n'a pas encore été trouvée.",
-      "description_en": "+1% damage dealt and +0.5% MAG per level. There is a limit to spice. It has not been found yet.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "hot_dish_hot_mag_pct",
+      "spicy_damage_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "dish_served"
     },
-    {
-      "id": "p_chef_hearty_meals",
-      "name_fr": "Plats Consistants",
-      "name_en": "Hearty Meals",
-      "max_level": 10,
-      "description_fr": "+0.8% PV max et +0.5% soins reçus par niveau. On tient mieux le choc le ventre plein.",
-      "description_en": "+0.8% max HP and +0.5% healing received per level. You take a hit better on a full stomach.",
-      "effects": [
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "healing_received",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "battle_cook": {
+        "id": "sp_chef_battle_cook",
+        "name_fr": "Part du Chef",
+        "name_en": "Chef's Share",
+        "description_fr": "Tu reçois aussi 50% du Plat Chaud.",
+        "description_en": "You also receive 50% of the Hot Dish.",
+        "params": {
+          "self_share_pct": 50
         }
-      ]
+      },
+      "spice_master": {
+        "id": "sp_chef_spice_master",
+        "name_fr": "Plat Explosif",
+        "name_en": "Explosive Dish",
+        "description_fr": "Le Plat Épicé explose en zone 3x3.",
+        "description_en": "The Spicy Dish explodes in a 3x3 area.",
+        "params": {
+          "spicy_pattern": "rect_3x3"
+        }
+      }
     }
-  ]
+  }
 }

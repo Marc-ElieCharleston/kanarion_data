@@ -1,71 +1,61 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "warrior",
     "subclass": "berserker",
-    "description": "Berserker subclass passives: 3 stat-based (max 10 levels each). Focus: lifesteal, raw damage, bruiser survivability."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_berserker_sanguine_rage",
-      "name_fr": "Rage Sanguinaire",
-      "name_en": "Sanguine Rage",
-      "max_level": 10,
-      "description_fr": "+1% vol de vie et +0.3% ATK par niveau. La blessure d'en face vaut mieux qu'un pansement.",
-      "description_en": "+1% lifesteal and +0.3% ATK per level. The wound across from you beats a bandage.",
-      "effects": [
-        {
-          "stat": "lifesteal",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.3
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_berserker_ember_heart",
+    "subclass_id": "berserker",
+    "mechanic": "berserker_ember_heart",
+    "impl": "done",
+    "family": "reactive",
+    "display": "gauge",
+    "name_fr": "Cœur de Braise",
+    "name_en": "Ember Heart",
+    "description_fr": "20% des dégâts subis remplissent ta Rage, jusqu'à 15% de tes PV max. La Rage retombe après 8 s sans subir de dégâts. Frapper un ennemi avec une compétence consomme la Rage et te donne un Bouclier de Braise égal pendant 6 s (une fois toutes les 4 s).",
+    "description_en": "20% of the damage you take fills your Rage, up to 15% of your max HP. Rage fades after 8 s without taking damage. Hitting an enemy with a skill consumes the Rage and grants an equal Ember Shield for 6 s (once every 4 s).",
+    "params": {
+      "rage_from_damage_pct": 20,
+      "rage_cap_max_hp_pct": 15,
+      "rage_decay_after_s": 8,
+      "shield_status": "ember_shield",
+      "shield_icd_s": 4
     },
-    {
-      "id": "p_berserker_pain_is_power",
-      "name_fr": "La Douleur est Force",
-      "name_en": "Pain is Power",
-      "max_level": 10,
-      "description_fr": "+1% ATK et +0.5% chance critique par niveau. Ce qui fait mal indique au moins qu'on est encore là.",
-      "description_en": "+1% ATK and +0.5% crit chance per level. Pain at least tells you that you are still here.",
-      "effects": [
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 1
-        },
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "rage_from_damage_pct",
+      "rage_cap_max_hp_pct",
+      "pas de vol de vie de remplacement (decision 11/12, a revoir au test)"
+    ],
+    "vfx": {
+      "trigger": "ember_shield"
     },
-    {
-      "id": "p_berserker_thick_skin",
-      "name_fr": "Peau Épaisse",
-      "name_en": "Thick Skin",
-      "max_level": 10,
-      "description_fr": "+0.8% réduction de dégâts et +0.8% PV max par niveau. À force d'encaisser, on finit par moins sentir.",
-      "description_en": "+0.8% damage reduction and +0.8% max HP per level. Take enough hits and you stop feeling them.",
-      "effects": [
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 0.8
+    "variants": {
+      "frenzied": {
+        "id": "sp_berserker_frenzied",
+        "name_fr": "Braise Furieuse",
+        "name_en": "Furious Ember",
+        "description_fr": "Consommer une jauge de Rage pleine te rend aussi insensible aux contrôles pendant 3 s (une fois toutes les 20 s).",
+        "description_en": "Consuming a full Rage gauge also makes you immune to crowd control for 3 s (once every 20 s).",
+        "params": {
+          "full_rage_status": "cc_immune",
+          "full_rage_status_duration_s": 3,
+          "full_rage_icd_s": 20
         }
-      ]
+      },
+      "bloodrage": {
+        "id": "sp_berserker_bloodrage",
+        "name_fr": "Braise Sanglante",
+        "name_en": "Bloody Ember",
+        "description_fr": "Sous 40% de tes PV, le Bouclier de Braise est 50% plus solide.",
+        "description_en": "Below 40% HP, the Ember Shield is 50% stronger.",
+        "params": {
+          "low_hp_threshold_pct": 40,
+          "low_hp_shield_bonus_pct": 50
+        }
+      }
     }
-  ]
+  }
 }

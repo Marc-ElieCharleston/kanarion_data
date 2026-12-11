@@ -1,71 +1,56 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "healer",
     "subclass": "cantor",
-    "description": "Cantor subclass passives: 3 stat-based (max 10 levels each). Focus: buff duration, offensive hymns, protective support."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_cantor_harmonic_voice",
-      "name_fr": "Voix Harmonique",
-      "name_en": "Harmonic Voice",
-      "max_level": 10,
-      "description_fr": "+1.2 durée des améliorations et +0.3 régén. Souffle par niveau (+0.9 toutes les 5 s en combat, +0.3 chaque seconde hors combat). Les mots anciens se soutiennent les uns les autres.",
-      "description_en": "+1.2 buff duration and +0.3 Breath regen per level (+0.9 every 5 s in combat, +0.3 every second out of combat). The old words hold each other up.",
-      "effects": [
-        {
-          "stat": "buff_duration",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "mp_regen",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_cantor_measure_in_harmony",
+    "subclass_id": "cantor",
+    "mechanic": "cantor_measure_in_harmony",
+    "impl": "pending",
+    "family": "alternate",
+    "display": "charges",
+    "name_fr": "Mesure en Harmonie",
+    "name_en": "Measure in Harmony",
+    "description_fr": "Enchaîner 3 compétences différentes déclenche un Crescendo : la 3e s'incante 25% plus vite, ou gagne 1 case de portée si elle est instantanée. Lancer deux fois la même compétence remet le compteur à zéro. Une fois toutes les 6 s.",
+    "description_en": "Chaining 3 different skills triggers a Crescendo: the 3rd casts 25% faster, or gains 1 tile of range if it is instant. Casting the same skill twice resets the count. Once every 6 s.",
+    "params": {
+      "distinct_skills": 3,
+      "crescendo_cast_speed_pct": 25,
+      "crescendo_range_bonus": 1,
+      "crescendo_icd_s": 6
     },
-    {
-      "id": "p_cantor_dissonant_requiem",
-      "name_fr": "Requiem Dissonant",
-      "name_en": "Dissonant Requiem",
-      "max_level": 10,
-      "description_fr": "+0.8% dégâts infligés et +0.5 pénétration magique par niveau. Toutes les prières ne sont pas des consolations.",
-      "description_en": "+0.8% damage dealt and +0.5 magic penetration per level. Not every prayer is a comfort.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "magic_pen",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "crescendo_cast_speed_pct"
+    ],
+    "vfx": {
+      "trigger": "crescendo"
     },
-    {
-      "id": "p_cantor_protective_hymn",
-      "name_fr": "Hymne Protecteur",
-      "name_en": "Protective Hymn",
-      "max_level": 10,
-      "description_fr": "+0.8 puissance de soin et +0.5% Souffle max par niveau. On chante plus fort à plusieurs, et plus longtemps.",
-      "description_en": "+0.8 healing power and +0.5% max Breath per level. A choir sings louder, and longer.",
-      "effects": [
-        {
-          "stat": "heal_power",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "mp",
-          "op": "add_percent",
-          "value_per_level": 0.5
+    "variants": {
+      "choirmaster": {
+        "id": "sp_cantor_choirmaster",
+        "name_fr": "Chœur Apaisant",
+        "name_en": "Soothing Choir",
+        "description_fr": "La 3e compétence pose aussi un soin sur la durée pendant 6 s.",
+        "description_en": "The 3rd skill also applies a heal over time for 6 s.",
+        "params": {
+          "crescendo_hot_duration_s": 6,
+          "crescendo_hot_mag_pct": 20
         }
-      ]
+      },
+      "requiem": {
+        "id": "sp_cantor_requiem",
+        "name_fr": "Onde du Requiem",
+        "name_en": "Requiem Wave",
+        "description_fr": "La 3e compétence libère une onde qui frappe l'ennemi le plus proche (40% MAG).",
+        "description_en": "The 3rd skill releases a wave that strikes the nearest enemy (40% MAG).",
+        "params": {
+          "wave_damage_mag_pct": 40
+        }
+      }
     }
-  ]
+  }
 }

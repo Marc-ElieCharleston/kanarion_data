@@ -1,71 +1,56 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "rogue",
     "subclass": "duelist",
-    "description": "Duelist subclass passives: 3 stat-based (max 10 levels each). Focus: parry/counter, agile fencing, finisher precision."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_duelist_perpetual_guard",
-      "name_fr": "En Garde Perpétuelle",
-      "name_en": "Perpetual Guard",
-      "max_level": 10,
-      "description_fr": "+0.8% chance de parade et +0.5% réduction de dégâts par niveau. La garde ne se baisse pas entre deux échanges.",
-      "description_en": "+0.8% parry chance and +0.5% damage reduction per level. The guard does not drop between exchanges.",
-      "effects": [
-        {
-          "stat": "parry_chance",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_duelist_fencing_cadence",
+    "subclass_id": "duelist",
+    "mechanic": "duelist_fencing_cadence",
+    "impl": "pending",
+    "family": "counter",
+    "display": "charges",
+    "name_fr": "Cadence d'Escrime",
+    "name_en": "Fencing Cadence",
+    "description_fr": "Enchaîner des compétences de mêlée donne 1 Cadence (3 au maximum, 10 s). Chaque Cadence ignore 10% des blocages adverses. À 3, tu pares la prochaine compétence ennemie (dégâts réduits de 50%) et le compteur repart à zéro.",
+    "description_en": "Chaining melee skills grants 1 Cadence (3 max, 10 s). Each Cadence ignores 10% of enemy blocks. At 3, you parry the next enemy skill (damage reduced by 50%) and the count starts over.",
+    "params": {
+      "max_charges": 3,
+      "charge_lifetime_s": 10,
+      "block_ignore_per_charge_pct": 10,
+      "parry_damage_reduction_pct": 50
     },
-    {
-      "id": "p_duelist_agile_fencer",
-      "name_fr": "Bretteur Agile",
-      "name_en": "Agile Fencer",
-      "max_level": 10,
-      "description_fr": "+0.6 esquive et +0.6% chance de parade par niveau. Un pas de côté vaut mieux qu'une plaque d'armure de plus.",
-      "description_en": "+0.6 evasion and +0.6% parry chance per level. A sidestep beats one more plate of armor.",
-      "effects": [
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 0.6
-        },
-        {
-          "stat": "parry_chance",
-          "op": "add_flat",
-          "value_per_level": 0.6
-        }
-      ]
+    "_a_valider": [
+      "parry_damage_reduction_pct"
+    ],
+    "vfx": {
+      "trigger": "cadence_parry"
     },
-    {
-      "id": "p_duelist_weak_spot",
-      "name_fr": "Point Faible",
-      "name_en": "Weak Spot",
-      "max_level": 10,
-      "description_fr": "+0.8% pénétration d'armure et +0.5% dégâts critiques par niveau. Toute garde a un trou. Il suffit d'attendre qu'il s'ouvre.",
-      "description_en": "+0.8% armor penetration and +0.5% crit damage per level. Every guard has a gap. You only wait for it to open.",
-      "effects": [
-        {
-          "stat": "armor_pen",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "blade_dancer": {
+        "id": "sp_duelist_blade_dancer",
+        "name_fr": "Estocade Dansée",
+        "name_en": "Dancing Thrust",
+        "description_fr": "Le 3e coup déclenche une estocade bonus qui ignore les boucliers (50% ATK).",
+        "description_en": "The 3rd strike triggers a bonus thrust that ignores shields (50% ATK).",
+        "params": {
+          "thrust_damage_atk_pct": 50
         }
-      ]
+      },
+      "countermaster": {
+        "id": "sp_duelist_countermaster",
+        "name_fr": "Riposte du Maître",
+        "name_en": "Master's Riposte",
+        "description_fr": "Une parade réussie riposte (une fois toutes les 4 s).",
+        "description_en": "A successful parry ripostes (once every 4 s).",
+        "params": {
+          "riposte_damage_atk_pct": 50,
+          "riposte_icd_s": 4
+        }
+      }
     }
-  ]
+  }
 }

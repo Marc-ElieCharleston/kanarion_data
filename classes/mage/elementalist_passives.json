@@ -1,71 +1,60 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "mage",
     "subclass": "elementalist",
-    "description": "Elementalist subclass passives: 3 stat-based (max 10 levels each). Focus: raw MAG, magic pen, DoT damage."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_elem_primal_power",
-      "name_fr": "Puissance Primaire",
-      "name_en": "Primal Power",
-      "max_level": 10,
-      "description_fr": "+1% MAG et +0.3% dégâts infligés par niveau. Le feu n'a pas eu besoin des Fissures pour brûler.",
-      "description_en": "+1% MAG and +0.3% damage dealt per level. Fire never needed the Fissures to burn.",
-      "effects": [
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_level": 1
-        },
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_elementalist_thermal_shock",
+    "subclass_id": "elementalist",
+    "mechanic": "elementalist_thermal_shock",
+    "impl": "pending",
+    "family": "mark",
+    "display": "mark",
+    "name_fr": "Choc Thermique",
+    "name_en": "Thermal Shock",
+    "description_fr": "Poser un effet élémentaire sur une cible qui en porte déjà un déclenche une réaction (une fois toutes les 8 s par cible). Brûlure et Brûlure : explosion en zone 3x3 (60% MAG). Gel et Gel : Éclat de Givre (50% MAG), même sur un boss immunisé au gel, et 5% de Souffle. Brûlure et Gel : Vapeur, résistance magique réduite de 12% pendant 8 s.",
+    "description_en": "Applying an elemental effect to a target already carrying one triggers a reaction (once every 8 s per target). Burn and Burn: explosion in a 3x3 area (60% MAG). Freeze and Freeze: Frost Shard (50% MAG), even on a boss immune to freeze, and 5% Breath. Burn and Freeze: Steam, magic resist reduced by 12% for 8 s.",
+    "params": {
+      "reaction_icd_per_target_s": 8,
+      "explosion_damage_mag_pct": 60,
+      "explosion_pattern": "rect_3x3",
+      "frost_shard_damage_mag_pct": 50,
+      "frost_shard_breath_pct": 5,
+      "steam_mr_down_pct": 12,
+      "steam_duration_s": 8
     },
-    {
-      "id": "p_elem_elemental_mastery",
-      "name_fr": "Maîtrise Élémentaire",
-      "name_en": "Elemental Mastery",
-      "max_level": 10,
-      "description_fr": "+0.8% pénétration magique et +0.5% chance critique par niveau. Les éléments obéissent mal, mais ils obéissent longtemps.",
-      "description_en": "+0.8% magic penetration and +0.5% crit chance per level. The elements obey poorly, but they obey for a long time.",
-      "effects": [
-        {
-          "stat": "magic_pen",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "explosion_damage_mag_pct",
+      "frost_shard_damage_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "thermal_reaction"
     },
-    {
-      "id": "p_elem_searing_persistence",
-      "name_fr": "Persistance Brûlante",
-      "name_en": "Searing Persistence",
-      "max_level": 10,
-      "description_fr": "+1.5% dégâts infligés et +0.5 durée des affaiblissements par niveau. Ce qui a pris feu ne s'éteint pas parce qu'on le demande.",
-      "description_en": "+1.5% damage dealt and +0.5 debuff duration per level. What caught fire does not go out on request.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 1.5
-        },
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "frostcaller": {
+        "id": "sp_elementalist_frostcaller",
+        "name_fr": "Givre Lent",
+        "name_en": "Slow Frost",
+        "description_fr": "L'Éclat de Givre ralentit l'incantation de la cible de 15% pendant 6 s.",
+        "description_en": "The Frost Shard slows the target's casting by 15% for 6 s.",
+        "params": {
+          "shard_cast_slow_pct": 15,
+          "shard_cast_slow_duration_s": 6
         }
-      ]
+      },
+      "magma_sage": {
+        "id": "sp_elementalist_magma_sage",
+        "name_fr": "Coulée de Magma",
+        "name_en": "Magma Flow",
+        "description_fr": "L'explosion de Brûlure propage le feu aux cases voisines.",
+        "description_en": "The Burn explosion spreads fire to neighbouring tiles.",
+        "params": {
+          "explosion_spreads_burn": true
+        }
+      }
     }
-  ]
+  }
 }

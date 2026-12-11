@@ -1,76 +1,62 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "warrior",
     "subclass": "guardian",
-    "description": "Guardian subclass passives: 3 stat-based (max 10 levels each). Focus: shields, damage reduction, HP sustain."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_guardian_iron_bastion",
-      "name_fr": "Bastion de Fer",
-      "name_en": "Iron Bastion",
-      "max_level": 10,
-      "description_fr": "+2 puissance de bouclier et +0.5% PV max par niveau. Le bouclier tient plus longtemps que le bras qui le porte.",
-      "description_en": "+2 shield power and +0.5% max HP per level. The shield outlasts the arm that holds it.",
-      "effects": [
-        {
-          "stat": "shield_power",
-          "op": "add_flat",
-          "value_per_level": 2
-        },
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_guardian_shield_shadow",
+    "subclass_id": "guardian",
+    "mechanic": "guardian_shield_shadow",
+    "impl": "done",
+    "family": "reactive",
+    "display": "aura",
+    "name_fr": "Ombre du Bouclier",
+    "name_en": "Shield's Shadow",
+    "description_fr": "Les alliés sur les cases voisines sont sous ta Couverture : ils subissent 10% de dégâts en moins. Chaque coup que tu subis réduit de 1 s les recharges de tes compétences défensives (une fois toutes les 4 s). Quand ton bouclier se brise, les ennemis voisins infligent 15% de dégâts en moins pendant 6 s.",
+    "description_en": "Allies on the neighbouring tiles are under your Cover: they take 10% less damage. Each hit you take cuts the cooldowns of your defensive skills by 1 s (once every 4 s). When your shield breaks, neighbouring enemies deal 15% less damage for 6 s.",
+    "params": {
+      "cover_aura_status": "shield_shadow_aura",
+      "hit_cooldown_cut_s": 1,
+      "hit_cut_icd_s": 4,
+      "break_debuff_status": "damage_percent_down",
+      "break_debuff_stacks": 3,
+      "break_debuff_duration_s": 6,
+      "break_radius": 1
     },
-    {
-      "id": "p_guardian_sacred_endurance",
-      "name_fr": "Endurance Sacrée",
-      "name_en": "Sacred Endurance",
-      "max_level": 10,
-      "description_fr": "+1% réduction de dégâts, +0.3% chance de blocage et +10% résistance magique par niveau. Tenir la ligne face aux armes comme aux sorts devient une habitude.",
-      "description_en": "+1% damage reduction, +0.3% block chance and +10% magic resistance per level. Holding the line against weapons and spells becomes a habit.",
-      "effects": [
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "block_chance",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        },
-        {
-          "stat": "magic_resist",
-          "op": "add_percent",
-          "value_per_level": 10
-        }
-      ]
+    "_a_valider": [
+      "shield_shadow_cover -10 % de degats subis (decision 11/12, a ajuster)",
+      "hit_cooldown_cut_s (secondes retirees, hors plafond de CDR 40 %, voulu)"
+    ],
+    "vfx": {
+      "trigger": "shield_shadow_break"
     },
-    {
-      "id": "p_guardian_unfaltering_will",
-      "name_fr": "Volonté Inaltérable",
-      "name_en": "Unfaltering Will",
-      "max_level": 10,
-      "description_fr": "+1% PV max et +0.5% soins reçus par niveau. Ce qui ne recule pas donne aux autres le temps d'agir.",
-      "description_en": "+1% max HP and +0.5% healing received per level. What does not give ground buys the others time to act.",
-      "effects": [
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 1
-        },
-        {
-          "stat": "healing_received",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "sentinel": {
+        "id": "sp_guardian_sentinel",
+        "name_fr": "Relève de la Sentinelle",
+        "name_en": "Sentinel's Relief",
+        "description_fr": "Quand ton bouclier se brise, chaque allié sous ta Couverture reçoit un bouclier d'urgence égal à 10% de tes PV max pendant 6 s.",
+        "description_en": "When your shield breaks, each ally under your Cover receives an emergency shield equal to 10% of your max HP for 6 s.",
+        "params": {
+          "break_ally_shield_status": "sentinel_emergency_shield",
+          "break_ally_shield_max_hp_pct": 10
         }
-      ]
+      },
+      "bulwark": {
+        "id": "sp_guardian_bulwark",
+        "name_fr": "Ancrage du Rempart",
+        "name_en": "Bulwark's Anchor",
+        "description_fr": "Immobile depuis 5 s, tu deviens insensible aux déplacements forcés.",
+        "description_en": "After standing still for 5 s, you become immune to forced movement.",
+        "params": {
+          "still_seconds": 5,
+          "still_status": "forced_move_immune",
+          "still_status_duration_s": 1
+        }
+      }
     }
-  ]
+  }
 }

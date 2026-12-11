@@ -1,71 +1,57 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "artisan",
     "subclass": "musician",
-    "description": "Musician subclass passives: 3 stat-based (max 10 levels each). Focus: debuff tempo, buff support, tanky sustain."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_music_relentless_tempo",
-      "name_fr": "Tempo Implacable",
-      "name_en": "Relentless Tempo",
-      "max_level": 10,
-      "description_fr": "+1 durée des affaiblissements et +0.5% précision par niveau. Le combat suit la mesure, qu'il le veuille ou non.",
-      "description_en": "+1 debuff duration and +0.5% accuracy per level. The fight keeps the beat, whether it wants to or not.",
-      "effects": [
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_musician_offbeat",
+    "subclass_id": "musician",
+    "mechanic": "musician_offbeat",
+    "impl": "pending",
+    "family": "alternate",
+    "display": "alternate",
+    "name_fr": "Contretemps",
+    "name_en": "Offbeat",
+    "description_fr": "Alterner une compétence offensive ou de contrôle et une compétence de soutien déclenche un Accord (une fois toutes les 4 s) : une impulsion sur 2 cases inflige des dégâts magiques légers aux ennemis (25% MAG) et soigne un peu tes alliés (20% MAG).",
+    "description_en": "Alternating an offensive or control skill and a support skill triggers a Chord (once every 4 s): a pulse over 2 tiles deals light magic damage to enemies (25% MAG) and heals your allies a little (20% MAG).",
+    "params": {
+      "chord_radius": 2,
+      "chord_damage_mag_pct": 25,
+      "chord_heal_mag_pct": 20,
+      "chord_icd_s": 4
     },
-    {
-      "id": "p_music_inspiring_melody",
-      "name_fr": "Mélodie Inspirante",
-      "name_en": "Inspiring Melody",
-      "max_level": 10,
-      "description_fr": "+1 durée des améliorations et +0.4 régén. Souffle par niveau (+1.2 toutes les 5 s en combat, +0.4 chaque seconde hors combat). Un air qu'on garde en tête continue de porter.",
-      "description_en": "+1 buff duration and +0.4 Breath regen per level (+1.2 every 5 s in combat, +0.4 every second out of combat). A tune you keep in your head keeps carrying you.",
-      "effects": [
-        {
-          "stat": "buff_duration",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "mp_regen",
-          "op": "add_flat",
-          "value_per_level": 0.4
-        }
-      ]
+    "_a_valider": [
+      "chord_damage_mag_pct",
+      "chord_heal_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "chord"
     },
-    {
-      "id": "p_music_protective_rhythm",
-      "name_fr": "Rythme Protecteur",
-      "name_en": "Protective Rhythm",
-      "max_level": 10,
-      "description_fr": "+0.8% réduction de dégâts et +0.5% Souffle max par niveau. Tant que la mesure tient, la ligne tient.",
-      "description_en": "+0.8% damage reduction and +0.5% max Breath per level. As long as the beat holds, the line holds.",
-      "effects": [
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "mp",
-          "op": "add_percent",
-          "value_per_level": 0.5
+    "variants": {
+      "war_drummer": {
+        "id": "sp_musician_war_drummer",
+        "name_fr": "Accord de Guerre",
+        "name_en": "War Chord",
+        "description_fr": "L'Accord libère une onde de choc à dégâts physiques accrus (45% ATK).",
+        "description_en": "The Chord releases a shockwave with increased physical damage (45% ATK).",
+        "params": {
+          "chord_physical_atk_pct": 45
         }
-      ]
+      },
+      "guitarist": {
+        "id": "sp_musician_guitarist",
+        "name_fr": "Accord Réconfortant",
+        "name_en": "Comforting Chord",
+        "description_fr": "L'Accord soigne 50% de plus l'allié ciblé s'il a moins de 40% de ses PV.",
+        "description_en": "The Chord heals the targeted ally 50% more if it is below 40% HP.",
+        "params": {
+          "low_hp_threshold_pct": 40,
+          "low_hp_heal_bonus_pct": 50
+        }
+      }
     }
-  ]
+  }
 }

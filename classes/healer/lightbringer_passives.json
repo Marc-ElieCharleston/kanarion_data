@@ -1,71 +1,56 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "healer",
     "subclass": "lightbringer",
-    "description": "Lightbringer subclass passives: 3 stat-based (max 10 levels each). Focus: burst heal, holy damage, shields, cleanse."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_light_radiant_grace",
-      "name_fr": "Grâce Radieuse",
-      "name_en": "Radiant Grace",
-      "max_level": 10,
-      "description_fr": "+1.2 puissance de soin et +0.3% dégâts infligés par niveau. La lumière qui soigne est la même que celle qui brûle.",
-      "description_en": "+1.2 healing power and +0.3% damage dealt per level. The light that heals is the light that burns.",
-      "effects": [
-        {
-          "stat": "heal_power",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_lightbringer_sacred_prism",
+    "subclass_id": "lightbringer",
+    "mechanic": "lightbringer_sacred_prism",
+    "impl": "pending",
+    "family": "reactive",
+    "display": "none",
+    "name_fr": "Prisme Sacré",
+    "name_en": "Sacred Prism",
+    "description_fr": "Un soin sur un allié déjà à fond, ou une dissipation réussie, ricoche en rayon de lumière sur l'ennemi le plus proche (40% MAG). Toucher un ennemi sous bouclier ou sous contrôle ricoche en soin sur l'allié le plus blessé. Une fois toutes les 4 s.",
+    "description_en": "A heal on an ally already at full health, or a successful dispel, bounces as a ray of light onto the nearest enemy (40% MAG). Hitting an enemy under a shield or crowd control bounces as a heal onto the most wounded ally. Once every 4 s.",
+    "params": {
+      "ray_damage_mag_pct": 40,
+      "ray_heal_mag_pct": 40,
+      "prism_icd_s": 4
     },
-    {
-      "id": "p_light_purifying_light",
-      "name_fr": "Lumière Purifiante",
-      "name_en": "Purifying Light",
-      "max_level": 10,
-      "description_fr": "+1% résistance aux affaiblissements et +0.5% précision par niveau. Ce qu'on éclaire n'a plus beaucoup de place où se tenir.",
-      "description_en": "+1% debuff resistance and +0.5% accuracy per level. What you light up has little room left to stand.",
-      "effects": [
-        {
-          "stat": "effect_resist",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "ray_damage_mag_pct",
+      "ray_heal_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "prism_ray"
     },
-    {
-      "id": "p_light_blessed_ward",
-      "name_fr": "Protection Bénie",
-      "name_en": "Blessed Ward",
-      "max_level": 10,
-      "description_fr": "+1.2 puissance de bouclier et +0.5 durée des améliorations par niveau. Arriver à temps compte plus qu'arriver fort.",
-      "description_en": "+1.2 shield power and +0.5 buff duration per level. Arriving in time matters more than arriving strong.",
-      "effects": [
-        {
-          "stat": "shield_power",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "buff_duration",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "sanctifier": {
+        "id": "sp_lightbringer_sanctifier",
+        "name_fr": "Prisme Protecteur",
+        "name_en": "Warding Prism",
+        "description_fr": "Le ricochet sur un allié lui donne aussi un bouclier pendant 6 s.",
+        "description_en": "The bounce onto an ally also grants it a shield for 6 s.",
+        "params": {
+          "ally_shield_mag_pct": 30,
+          "ally_shield_duration_s": 6
         }
-      ]
+      },
+      "battle_healer": {
+        "id": "sp_lightbringer_battle_healer",
+        "name_fr": "Prisme de Bataille",
+        "name_en": "Battle Prism",
+        "description_fr": "Le ricochet offensif frappe une zone de 2x2.",
+        "description_en": "The offensive bounce strikes a 2x2 area.",
+        "params": {
+          "ray_pattern": "rect_2x2"
+        }
+      }
     }
-  ]
+  }
 }

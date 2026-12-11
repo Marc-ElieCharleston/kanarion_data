@@ -1,71 +1,56 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "rogue",
     "subclass": "shadowblade",
-    "description": "Shadowblade subclass passives: 3 stat-based (max 10 levels each). Focus: crit burst, armor pierce, evasion."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_shadow_shadows_edge",
-      "name_fr": "Lame de l'Ombre",
-      "name_en": "Shadow's Edge",
-      "max_level": 10,
-      "description_fr": "+1% dégâts critiques et +0.5% pénétration d'armure par niveau. Un seul coup, mais placé là où ça compte.",
-      "description_en": "+1% crit damage and +0.5% armor penetration per level. One strike only, placed where it counts.",
-      "effects": [
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "armor_pen",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_shadowblade_shadow_sentence",
+    "subclass_id": "shadowblade",
+    "mechanic": "shadowblade_shadow_sentence",
+    "impl": "pending",
+    "family": "mark",
+    "display": "mark",
+    "name_fr": "Sentence d'Ombre",
+    "name_en": "Shadow Sentence",
+    "description_fr": "Frapper un ennemi juste après une téléportation, depuis l'invisibilité ou sur une cible déjà marquée pose une Sentence d'Ombre pendant 8 s (une fois toutes les 10 s). Elle accumule 15% des dégâts que tu infliges à la cible, puis explose. Si la cible meurt avant, tu récupères 5% de Souffle.",
+    "description_en": "Hitting an enemy right after a teleport, from stealth or on an already marked target places a Shadow Sentence for 8 s (once every 10 s). It stores 15% of the damage you deal to the target, then explodes. If the target dies first, you recover 5% Breath.",
+    "params": {
+      "sentence_duration_s": 8,
+      "sentence_icd_s": 10,
+      "stored_damage_pct": 15,
+      "early_death_breath_pct": 5
     },
-    {
-      "id": "p_shadow_silent_steps",
-      "name_fr": "Pas Silencieux",
-      "name_en": "Silent Steps",
-      "max_level": 10,
-      "description_fr": "+1 esquive et +0.4% chance de critique par niveau. On ne pare pas ce qu'on n'a pas entendu venir.",
-      "description_en": "+1 evasion and +0.4% critical chance per level. You cannot parry what you never heard coming.",
-      "effects": [
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.4
-        }
-      ]
+    "_a_valider": [
+      "stored_damage_pct"
+    ],
+    "vfx": {
+      "trigger": "sentence_explode"
     },
-    {
-      "id": "p_shadow_decisive_strike",
-      "name_fr": "Frappe Décisive",
-      "name_en": "Decisive Strike",
-      "max_level": 10,
-      "description_fr": "+0.8% ATK et +0.5% chance critique par niveau. Attendre longtemps pour ne frapper qu'une fois.",
-      "description_en": "+0.8% ATK and +0.5% crit chance per level. Wait a long time, strike once.",
-      "effects": [
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "assassin": {
+        "id": "sp_shadowblade_assassin",
+        "name_fr": "Sentence Exécutoire",
+        "name_en": "Executing Sentence",
+        "description_fr": "L'explosion inflige 40% de dégâts en plus si la cible a moins de 40% de ses PV.",
+        "description_en": "The explosion deals 40% more damage if the target is below 40% HP.",
+        "params": {
+          "low_hp_threshold_pct": 40,
+          "low_hp_damage_bonus_pct": 40
         }
-      ]
+      },
+      "nightstalker": {
+        "id": "sp_shadowblade_nightstalker",
+        "name_fr": "Sentence Siphonnante",
+        "name_en": "Siphoning Sentence",
+        "description_fr": "L'explosion te rend 3% de Souffle.",
+        "description_en": "The explosion restores 3% of your Breath.",
+        "params": {
+          "explosion_breath_pct": 3
+        }
+      }
     }
-  ]
+  }
 }

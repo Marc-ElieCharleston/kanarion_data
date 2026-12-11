@@ -1,71 +1,54 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "rogue",
     "subclass": "trickster",
-    "description": "Trickster subclass passives: 3 stat-based (max 10 levels each). Focus: debuff control, evasion, resource sustain."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_trick_chaos_master",
-      "name_fr": "Maître du Chaos",
-      "name_en": "Chaos Master",
-      "max_level": 10,
-      "description_fr": "+1.2 durée des affaiblissements et +0.5% précision par niveau. Un ennemi désorganisé le reste un peu plus longtemps.",
-      "description_en": "+1.2 debuff duration and +0.5% accuracy per level. A rattled enemy stays rattled a little longer.",
-      "effects": [
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_trickster_double_jeopardy",
+    "subclass_id": "trickster",
+    "mechanic": "trickster_double_jeopardy",
+    "impl": "pending",
+    "family": "reactive",
+    "display": "none",
+    "name_fr": "Double Peine",
+    "name_en": "Double Jeopardy",
+    "description_fr": "Quand tu déplaces un ennemi de force, ou quand l'un de tes malus est dissipé, un Éclat de Miroir le frappe (40% MAG) et te rend 5% de Souffle. Une fois toutes les 4 s par cible.",
+    "description_en": "When you forcibly move an enemy, or when one of your debuffs is dispelled, a Mirror Shard strikes it (40% MAG) and restores 5% Breath. Once every 4 s per target.",
+    "params": {
+      "shard_damage_mag_pct": 40,
+      "shard_breath_pct": 5,
+      "shard_icd_per_target_s": 4
     },
-    {
-      "id": "p_trick_sleight_of_hand",
-      "name_fr": "Tour de Passe-Passe",
-      "name_en": "Sleight of Hand",
-      "max_level": 10,
-      "description_fr": "+0.8 esquive et +0.5% résistance aux affaiblissements par niveau. Le coup rate, et le piège se retourne.",
-      "description_en": "+0.8 evasion and +0.5% debuff resistance per level. The blow misses, and the trap turns around.",
-      "effects": [
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "effect_resist",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "shard_damage_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "mirror_shard"
     },
-    {
-      "id": "p_trick_opportunistic_theft",
-      "name_fr": "Larcin Opportuniste",
-      "name_en": "Opportunistic Theft",
-      "max_level": 10,
-      "description_fr": "+0.8% ATK et +0.5% Souffle max par niveau. Ce qu'on prend à l'autre, on ne l'a pas dépensé.",
-      "description_en": "+0.8% ATK and +0.5% max Breath per level. What you take from someone else, you did not spend.",
-      "effects": [
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "mp",
-          "op": "add_percent",
-          "value_per_level": 0.5
+    "variants": {
+      "debuffer": {
+        "id": "sp_trickster_debuffer",
+        "name_fr": "Malus Tenace",
+        "name_en": "Stubborn Hex",
+        "description_fr": "Un malus dissipé réapplique un affaiblissement pendant 6 s.",
+        "description_en": "A dispelled debuff reapplies a weaken for 6 s.",
+        "params": {
+          "reapply_weaken_duration_s": 6
         }
-      ]
+      },
+      "blinker": {
+        "id": "sp_trickster_blinker",
+        "name_fr": "Miroir Fuyant",
+        "name_en": "Fleeting Mirror",
+        "description_fr": "Chaque Éclat de Miroir réduit de 1 s la recharge de ta téléportation.",
+        "description_en": "Each Mirror Shard cuts your teleport cooldown by 1 s.",
+        "params": {
+          "teleport_cooldown_cut_s": 1
+        }
+      }
     }
-  ]
+  }
 }

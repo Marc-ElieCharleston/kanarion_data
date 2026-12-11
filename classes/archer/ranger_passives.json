@@ -1,71 +1,57 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "archer",
     "subclass": "ranger",
-    "description": "Ranger subclass passives: 3 stat-based (max 10 levels each). Focus: crit, armor pen, evasion."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_ranger_predators_eye",
-      "name_fr": "Oeil du Prédateur",
-      "name_en": "Predator's Eye",
-      "max_level": 10,
-      "description_fr": "+0.5% chance critique et +0.8% dégâts critiques par niveau. Attendre le bon moment n'est pas de la lenteur.",
-      "description_en": "+0.5% crit chance and +0.8% crit damage per level. Waiting for the right moment is not slowness.",
-      "effects": [
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        },
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_ranger_tracker_stance",
+    "subclass_id": "ranger",
+    "mechanic": "ranger_tracker_stance",
+    "impl": "pending",
+    "family": "alternate",
+    "display": "stance",
+    "name_fr": "Posture de Traqueur",
+    "name_en": "Tracker Stance",
+    "description_fr": "Deux postures. Posé, immobile depuis 3 s : ton tir suivant gagne 25% de portée et ignore 12% des boucliers. Vif, quand un ennemi approche à 2 cases : un pas de recul gratuit d'une case, hors temps global (une fois toutes les 12 s).",
+    "description_en": "Two stances. Settled, after standing still for 3 s: your next shot gains 25% range and ignores 12% of shields. Nimble, when an enemy comes within 2 tiles: a free one-tile step back, outside the global cooldown (once every 12 s).",
+    "params": {
+      "settled_after_s": 3,
+      "settled_range_bonus_pct": 25,
+      "settled_shield_ignore_pct": 12,
+      "nimble_trigger_range": 2,
+      "nimble_step": 1,
+      "nimble_icd_s": 12
     },
-    {
-      "id": "p_ranger_sharpened_arrows",
-      "name_fr": "Flèches Affûtées",
-      "name_en": "Sharpened Arrows",
-      "max_level": 10,
-      "description_fr": "+1% pénétration d'armure et +0.3% précision par niveau. Une pointe bien préparée vaut trois tirs de plus.",
-      "description_en": "+1% armor penetration and +0.3% accuracy per level. A well-prepared point is worth three extra shots.",
-      "effects": [
-        {
-          "stat": "armor_pen",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.3
-        }
-      ]
+    "_a_valider": [
+      "settled_range_bonus_pct"
+    ],
+    "vfx": {
+      "trigger": "stance_change"
     },
-    {
-      "id": "p_ranger_hunters_instinct",
-      "name_fr": "Instinct du Chasseur",
-      "name_en": "Hunter's Instinct",
-      "max_level": 10,
-      "description_fr": "+0.8% ATK et +0.5 esquive par niveau. Savoir où sera la bête, c'est savoir où ne pas être.",
-      "description_en": "+0.8% ATK and +0.5 evasion per level. Knowing where the beast will be is knowing where not to stand.",
-      "effects": [
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "sharpshooter": {
+        "id": "sp_ranger_sharpshooter",
+        "name_fr": "Posture du Tireur d'Élite",
+        "name_en": "Sharpshooter Stance",
+        "description_fr": "En posture Posé, ton tir ignore 20% des boucliers.",
+        "description_en": "In Settled stance, your shot ignores 20% of shields.",
+        "params": {
+          "settled_shield_ignore_pct": 20
         }
-      ]
+      },
+      "skirmisher": {
+        "id": "sp_ranger_skirmisher",
+        "name_fr": "Tir Réflexe",
+        "name_en": "Reflex Shot",
+        "description_fr": "Le pas de recul déclenche un tir réflexe (40% ATK).",
+        "description_en": "The step back triggers a reflex shot (40% ATK).",
+        "params": {
+          "reflex_shot_atk_pct": 40
+        }
+      }
     }
-  ]
+  }
 }

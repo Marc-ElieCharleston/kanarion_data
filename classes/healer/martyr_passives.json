@@ -1,71 +1,62 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "healer",
     "subclass": "martyr",
-    "description": "Martyr subclass passives: 3 stat-based (max 10 levels each). Focus: sacrifice healing, melee sustain, tanky support."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_martyr_sacrificial_bond",
-      "name_fr": "Lien Sacrificiel",
-      "name_en": "Sacrificial Bond",
-      "max_level": 10,
-      "description_fr": "+1.5 puissance de soin et +0.5% PV max par niveau. Il faut tenir debout pour pouvoir se mettre devant.",
-      "description_en": "+1.5 healing power and +0.5% max HP per level. You have to stay standing to step in front.",
-      "effects": [
-        {
-          "stat": "heal_power",
-          "op": "add_flat",
-          "value_per_level": 1.5
-        },
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_martyr_scale_of_sacrifice",
+    "subclass_id": "martyr",
+    "mechanic": "martyr_scale_of_sacrifice",
+    "impl": "pending",
+    "family": "counter",
+    "display": "charges",
+    "name_fr": "Balance du Sacrifice",
+    "name_en": "Scale of Sacrifice",
+    "description_fr": "Chaque tranche de 10% de tes PV max absorbée pour un allié ou subie donne 1 Pénitence (3 au maximum, 10 s, une fois par seconde). À 3, ta compétence offensive suivante libère une onde lumineuse en zone 3x3 : dégâts aux ennemis (50% MAG) et soin pour toi. Une fois toutes les 8 s.",
+    "description_en": "Each 10% of your max HP absorbed for an ally or taken grants 1 Penance (3 max, 10 s, once per second). At 3, your next offensive skill releases a wave of light in a 3x3 area: damage to enemies (50% MAG) and healing for you. Once every 8 s.",
+    "params": {
+      "max_charges": 3,
+      "charge_lifetime_s": 10,
+      "hp_slice_pct": 10,
+      "charge_icd_s": 1,
+      "wave_damage_mag_pct": 50,
+      "wave_self_heal_mag_pct": 40,
+      "wave_pattern": "rect_3x3",
+      "wave_icd_s": 8
     },
-    {
-      "id": "p_martyr_restorative_blows",
-      "name_fr": "Frappes Réparatrices",
-      "name_en": "Restorative Blows",
-      "max_level": 10,
-      "description_fr": "+0.8% vol de vie et +0.5% ATK par niveau. Chaque coup rendu ramène un peu de ce qu'on a donné.",
-      "description_en": "+0.8% lifesteal and +0.5% ATK per level. Every blow returned brings back a little of what was given.",
-      "effects": [
-        {
-          "stat": "lifesteal",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "wave_damage_mag_pct",
+      "wave_self_heal_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "light_wave"
     },
-    {
-      "id": "p_martyr_burning_devotion",
-      "name_fr": "Dévotion Ardente",
-      "name_en": "Burning Devotion",
-      "max_level": 10,
-      "description_fr": "+1% réduction de dégâts et +0.3% dégâts d'épines par niveau. Se placer devant n'est pas se laisser faire.",
-      "description_en": "+1% damage reduction and +0.3% thorns damage per level. Standing in front is not standing still.",
-      "effects": [
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "thorns",
-          "op": "add_flat",
-          "value_per_level": 0.3
+    "variants": {
+      "covenant": {
+        "id": "sp_martyr_covenant",
+        "name_fr": "Onde du Pacte",
+        "name_en": "Pact Wave",
+        "description_fr": "L'onde rend 3% de Souffle à tes alliés liés.",
+        "description_en": "The wave restores 3% Breath to your bound allies.",
+        "params": {
+          "wave_bound_breath_pct": 3
         }
-      ]
+      },
+      "intercessor": {
+        "id": "sp_martyr_intercessor",
+        "name_fr": "Onde d'Intercession",
+        "name_en": "Intercession Wave",
+        "description_fr": "L'onde attire les ennemis à 2 cases et ralentit leur incantation de 12% pendant 6 s.",
+        "description_en": "The wave pulls enemies within 2 tiles and slows their casting by 12% for 6 s.",
+        "params": {
+          "wave_pull_range": 2,
+          "wave_cast_slow_pct": 12,
+          "wave_cast_slow_duration_s": 6
+        }
+      }
     }
-  ]
+  }
 }

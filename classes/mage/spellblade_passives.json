@@ -1,71 +1,59 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "mage",
     "subclass": "spellblade",
-    "description": "Spellblade subclass passives: 3 stat-based (max 10 levels each). Focus: hybrid ATK/MAG, melee survivability, attack speed."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_spellblade_arcane_edge",
-      "name_fr": "Fil Arcanique",
-      "name_en": "Arcane Edge",
-      "max_level": 10,
-      "description_fr": "+0.5% ATK et +0.5% MAG par niveau. Ni tout à fait un sort, ni tout à fait un coup.",
-      "description_en": "+0.5% ATK and +0.5% MAG per level. Not quite a spell, not quite a blow.",
-      "effects": [
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_spellblade_blade_and_spell",
+    "subclass_id": "spellblade",
+    "mechanic": "spellblade_blade_and_spell",
+    "impl": "pending",
+    "family": "counter",
+    "display": "charges",
+    "name_fr": "Lame et Sort",
+    "name_en": "Blade and Spell",
+    "description_fr": "Chaque compétence à distance donne 1 Rune (3 au maximum, 10 s). Une compétence de mêlée consomme 1 Rune pour des dégâts magiques bonus (25% MAG). À 3 Runes, la compétence de mêlée suivante les consomme toutes pour une explosion en croix (80% MAG).",
+    "description_en": "Each ranged skill grants 1 Rune (3 max, 10 s). A melee skill consumes 1 Rune for bonus magic damage (25% MAG). At 3 Runes, your next melee skill consumes them all in a cross-shaped explosion (80% MAG).",
+    "params": {
+      "max_charges": 3,
+      "charge_lifetime_s": 10,
+      "rune_damage_mag_pct": 25,
+      "cross_damage_mag_pct": 80,
+      "cross_pattern": "cross"
     },
-    {
-      "id": "p_spellblade_enchanted_guard",
-      "name_fr": "Garde Enchantée",
-      "name_en": "Enchanted Guard",
-      "max_level": 10,
-      "description_fr": "+0.8% armure et +0.8% résistance magique par niveau. Se battre au contact d'un mage apprend à parer les deux.",
-      "description_en": "+0.8% armor and +0.8% magic resist per level. Fighting a mage up close teaches you to parry both.",
-      "effects": [
-        {
-          "stat": "armor",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "magic_resist",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        }
-      ]
+    "_a_valider": [
+      "rune_damage_mag_pct",
+      "cross_damage_mag_pct",
+      "charges a declarer en statut au lot Mage"
+    ],
+    "vfx": {
+      "trigger": "rune_cross"
     },
-    {
-      "id": "p_spellblade_swift_caster",
-      "name_fr": "Surcharge Arcanique",
-      "name_en": "Arcane Overcharge",
-      "max_level": 10,
-      "description_fr": "+0.6% dégâts infligés et +0.5 pénétration magique par niveau. La lame ne quitte jamais vraiment le sort : chaque geste porte un surcroît d'arcane.",
-      "description_en": "+0.6% damage dealt and +0.5 magic penetration per level. The blade never quite leaves the spell: every motion carries an arcane surplus.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.6
-        },
-        {
-          "stat": "magic_pen",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "battlemage": {
+        "id": "sp_spellblade_battlemage",
+        "name_fr": "Rune de Bataille",
+        "name_en": "Battle Rune",
+        "description_fr": "Consommer une Rune réduit de 1 s les recharges de tes compétences de mêlée.",
+        "description_en": "Consuming a Rune cuts the cooldowns of your melee skills by 1 s.",
+        "params": {
+          "rune_cooldown_cut_s": 1
         }
-      ]
+      },
+      "runeknight": {
+        "id": "sp_spellblade_runeknight",
+        "name_fr": "Rune Gardienne",
+        "name_en": "Warding Rune",
+        "description_fr": "Consommer une Rune te donne un bouclier contre les dégâts magiques pendant 6 s.",
+        "description_en": "Consuming a Rune grants you a shield against magic damage for 6 s.",
+        "params": {
+          "rune_shield_duration_s": 6,
+          "rune_shield_mag_pct": 30
+        }
+      }
     }
-  ]
+  }
 }

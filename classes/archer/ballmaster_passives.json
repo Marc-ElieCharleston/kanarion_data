@@ -1,71 +1,56 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "archer",
     "subclass": "ballmaster",
-    "description": "Ball Master subclass passives: 3 stat-based (max 10 levels each). Focus: spell damage, disruption, Breath sustain."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_ballmaster_calculated_bounces",
-      "name_fr": "Rebonds Calculés",
-      "name_en": "Calculated Bounces",
-      "max_level": 10,
-      "description_fr": "+1% dégâts infligés et +0.5% précision par niveau. Le mur, le sol, le casque d'en face : tout est une surface de rebond.",
-      "description_en": "+1% damage dealt and +0.5% accuracy per level. The wall, the ground, the helmet across from you: everything is a bounce surface.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_ballmaster_ping_pong",
+    "subclass_id": "ballmaster",
+    "mechanic": "ballmaster_ping_pong",
+    "impl": "pending",
+    "family": "reactive",
+    "display": "charges",
+    "name_fr": "Effet Ping-Pong",
+    "name_en": "Ping-Pong Effect",
+    "description_fr": "Une compétence qui touche plusieurs cibles fait rebondir la balle : ton tir suivant inflige 15% de dégâts en plus (jusqu'à 45%, 10 s). Si elle ne touche qu'une cible, la balle revient et réduit de 2 s la recharge de ton tir suivant.",
+    "description_en": "A skill that hits several targets makes the ball bounce: your next shot deals 15% more damage (up to 45%, 10 s). If it hits a single target, the ball comes back and cuts the cooldown of your next shot by 2 s.",
+    "params": {
+      "max_charges": 3,
+      "charge_lifetime_s": 10,
+      "bounce_damage_bonus_pct": 15,
+      "single_target_cooldown_cut_s": 2
     },
-    {
-      "id": "p_ballmaster_chaotic_trajectories",
-      "name_fr": "Trajectoires Chaotiques",
-      "name_en": "Chaotic Trajectories",
-      "max_level": 10,
-      "description_fr": "+1 durée des affaiblissements et +0.5 esquive par niveau. Personne ne vise bien ce qui refuse la ligne droite.",
-      "description_en": "+1 debuff duration and +0.5 evasion per level. Nobody aims well at something that refuses a straight line.",
-      "effects": [
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "bounce_damage_bonus_pct"
+    ],
+    "vfx": {
+      "trigger": "ball_return"
     },
-    {
-      "id": "p_ballmaster_jugglers_endurance",
-      "name_fr": "Endurance du Jongleur",
-      "name_en": "Juggler's Endurance",
-      "max_level": 10,
-      "description_fr": "+0.8% Souffle max et +0.5% réduction de temps de recharge par niveau. Le numéro ne s'arrête pas tant que les balles sont en l'air.",
-      "description_en": "+0.8% max Breath and +0.5% cooldown reduction per level. The act does not stop while the balls are still up.",
-      "effects": [
-        {
-          "stat": "mp",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "cooldown_reduction",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "striker": {
+        "id": "sp_ballmaster_striker",
+        "name_fr": "Retour Frappant",
+        "name_en": "Striking Return",
+        "description_fr": "Sur cible unique, le retour donne aussi 30% de dégâts en plus au tir suivant et transperce 12% de l'armure.",
+        "description_en": "On a single target, the return also gives your next shot 30% more damage and pierces 12% armor.",
+        "params": {
+          "single_damage_bonus_pct": 30,
+          "single_armor_pierce_pct": 12
         }
-      ]
+      },
+      "bouncer": {
+        "id": "sp_ballmaster_bouncer",
+        "name_fr": "Rebond Infini",
+        "name_en": "Endless Bounce",
+        "description_fr": "Tous les 3 rebonds, un rebond supplémentaire se déclenche tout seul.",
+        "description_en": "Every 3 bounces, an extra bounce triggers on its own.",
+        "params": {
+          "free_bounce_every": 3
+        }
+      }
     }
-  ]
+  }
 }

@@ -1,71 +1,55 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "healer",
     "subclass": "lifewarden",
-    "description": "Lifewarden subclass passives: 3 stat-based (max 10 levels each). Focus: healing power, HoTs, thorns, HP regen."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_lifew_nurturing_touch",
-      "name_fr": "Toucher Nourricier",
-      "name_en": "Nurturing Touch",
-      "max_level": 10,
-      "description_fr": "+1.2 puissance de soin et +0.5% soins reçus par niveau. Ce qui pousse lentement pousse solidement.",
-      "description_en": "+1.2 healing power and +0.5% healing received per level. What grows slowly grows solid.",
-      "effects": [
-        {
-          "stat": "heal_power",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "healing_received",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_lifewarden_reactive_seeds",
+    "subclass_id": "lifewarden",
+    "mechanic": "lifewarden_reactive_seeds",
+    "impl": "pending",
+    "family": "reactive",
+    "display": "mark",
+    "name_fr": "Graines Réactives",
+    "name_en": "Reactive Seeds",
+    "description_fr": "Chaque soin sur la durée ou bouclier que tu poses met 1 Graine sur la cible (1 par cible). Avec une Graine active, tu incantes 15% plus vite (25% avec 2 Graines). Si le porteur subit un effet anti-soin ou un coup critique, la Graine devient un bouclier. Une fois toutes les 6 s.",
+    "description_en": "Each heal over time or shield you apply places 1 Seed on the target (1 per target). With one active Seed you cast 15% faster (25% with 2 Seeds). If the bearer suffers an anti-heal effect or a critical hit, the Seed becomes a shield. Once every 6 s.",
+    "params": {
+      "cast_speed_one_seed_pct": 15,
+      "cast_speed_two_seeds_pct": 25,
+      "seed_shield_mag_pct": 50,
+      "seed_icd_s": 6
     },
-    {
-      "id": "p_lifew_living_thorns",
-      "name_fr": "Épines Vivantes",
-      "name_en": "Living Thorns",
-      "max_level": 10,
-      "description_fr": "+1% dégâts d'épines et +0.5 puissance de bouclier par niveau. Le rosier ne demande rien, il se contente de piquer.",
-      "description_en": "+1% thorns damage and +0.5 shield power per level. The rose bush asks for nothing, it simply pricks.",
-      "effects": [
-        {
-          "stat": "thorns",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "shield_power",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "seed_shield_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "seed_bloom"
     },
-    {
-      "id": "p_lifew_deep_roots",
-      "name_fr": "Racines Profondes",
-      "name_en": "Deep Roots",
-      "max_level": 10,
-      "description_fr": "+1% PV max et +0.8 régén PV/s par niveau. On ne déracine pas ce qui a pris le temps de descendre.",
-      "description_en": "+1% max HP and +0.8 HP regen/s per level. What took time to go down does not get pulled up.",
-      "effects": [
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 1
-        },
-        {
-          "stat": "hp_regen",
-          "op": "add_flat",
-          "value_per_level": 0.8
+    "variants": {
+      "druidic_healer": {
+        "id": "sp_lifewarden_druidic_healer",
+        "name_fr": "Graine Voyageuse",
+        "name_en": "Wandering Seed",
+        "description_fr": "Une Graine qui expire passe à l'allié le plus proche.",
+        "description_en": "A Seed that expires moves on to the nearest ally.",
+        "params": {
+          "seed_moves_on_expiry": true
         }
-      ]
+      },
+      "grove_warden": {
+        "id": "sp_lifewarden_grove_warden",
+        "name_fr": "Graine Épineuse",
+        "name_en": "Thorned Seed",
+        "description_fr": "La rupture du bouclier de Graine renvoie des dégâts d'épines (30% MAG).",
+        "description_en": "When the Seed's shield breaks, it returns thorn damage (30% MAG).",
+        "params": {
+          "seed_thorns_mag_pct": 30
+        }
+      }
     }
-  ]
+  }
 }

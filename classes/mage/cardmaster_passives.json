@@ -1,71 +1,62 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "mage",
     "subclass": "cardmaster",
-    "description": "Cardmaster subclass passives: 3 stat-based (max 10 levels each). Focus: crit, accuracy, spell damage."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_card_loaded_deck",
-      "name_fr": "Jeu Truqué",
-      "name_en": "Loaded Deck",
-      "max_level": 10,
-      "description_fr": "+0.8% chance critique et +0.8% dégâts critiques par niveau. Le hasard est une habitude qu'on peut prendre.",
-      "description_en": "+0.8% crit chance and +0.8% crit damage per level. Luck is a habit you can pick up.",
-      "effects": [
-        {
-          "stat": "crit",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_cardmaster_card_in_hand",
+    "subclass_id": "cardmaster",
+    "mechanic": "cardmaster_card_in_hand",
+    "impl": "pending",
+    "family": "cycle",
+    "display": "card",
+    "name_fr": "Carte en Main",
+    "name_en": "Card in Hand",
+    "description_fr": "Ta carte en main change à chaque compétence, dans l'ordre Pique, Cœur, Carreau. Pique : la compétence suivante inflige 30% de dégâts en plus. Cœur : la suivante te donne un bouclier pendant 6 s. Carreau : la suivante rend 3% de Souffle. Si la compétence n'atteint aucune cible, un Joker te donne un petit bouclier.",
+    "description_en": "Your card in hand changes with each skill, in the order Spades, Hearts, Diamonds. Spades: your next skill deals 30% more damage. Hearts: your next one grants you a shield for 6 s. Diamonds: your next one restores 3% Breath. If the skill reaches no target, a Joker grants you a small shield.",
+    "params": {
+      "cycle": [
+        "spades",
+        "hearts",
+        "diamonds"
+      ],
+      "spades_damage_bonus_pct": 30,
+      "hearts_shield_mag_pct": 60,
+      "hearts_shield_duration_s": 6,
+      "diamonds_breath_pct": 3,
+      "joker_shield_mag_pct": 30
     },
-    {
-      "id": "p_card_probability_weave",
-      "name_fr": "Tisseur de Probabilités",
-      "name_en": "Probability Weave",
-      "max_level": 10,
-      "description_fr": "+1% précision et +0.8% MAG par niveau. Il ne s'agit pas de deviner, il s'agit de compter.",
-      "description_en": "+1% accuracy and +0.8% MAG per level. It is not about guessing, it is about counting.",
-      "effects": [
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "mag",
-          "op": "add_percent",
-          "value_per_level": 0.8
-        }
-      ]
+    "_a_valider": [
+      "hearts_shield_mag_pct",
+      "joker_shield_mag_pct"
+    ],
+    "vfx": {
+      "trigger": "card_played"
     },
-    {
-      "id": "p_card_wild_card",
-      "name_fr": "Carte Folle",
-      "name_en": "Wild Card",
-      "max_level": 10,
-      "description_fr": "+1.5% dégâts infligés et +0.5% Souffle max par niveau. Une main sans mauvaise carte n'a rien à jouer.",
-      "description_en": "+1.5% damage dealt and +0.5% max Breath per level. A hand with no bad card has nothing to play.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 1.5
-        },
-        {
-          "stat": "mp",
-          "op": "add_percent",
-          "value_per_level": 0.5
+    "variants": {
+      "arcane_dealer": {
+        "id": "sp_cardmaster_arcane_dealer",
+        "name_fr": "Main Figée",
+        "name_en": "Frozen Hand",
+        "description_fr": "Tu peux figer ta carte en main pendant un cycle de 3 compétences.",
+        "description_en": "You can freeze your card in hand for a cycle of 3 skills.",
+        "params": {
+          "freeze_cycle_skills": 3
         }
-      ]
+      },
+      "fate_gambler": {
+        "id": "sp_cardmaster_fate_gambler",
+        "name_fr": "Coup du Destin",
+        "name_en": "Twist of Fate",
+        "description_fr": "À chaque carte jouée, 10% de chances d'un tirage exceptionnel qui déclenche les trois effets à la fois.",
+        "description_en": "Each card played has a 10% chance of an exceptional draw that triggers all three effects at once.",
+        "params": {
+          "exceptional_draw_chance_pct": 10
+        }
+      }
     }
-  ]
+  }
 }

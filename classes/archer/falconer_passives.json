@@ -1,71 +1,59 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "archer",
     "subclass": "falconer",
-    "description": "Falconer subclass passives: 3 stat-based (max 10 levels each). Focus: double attack (falcon), bleed/DoT, evasion."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_falconer_falcon_bond",
-      "name_fr": "Lien du Faucon",
-      "name_en": "Falcon Bond",
-      "max_level": 10,
-      "description_fr": "+0,8 point de dégâts critiques et +0,5% ATQ par rang.",
-      "description_en": "+0.8 critical damage points and +0.5% ATK per rank.",
-      "effects": [
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_falconer_hunting_dive",
+    "subclass_id": "falconer",
+    "mechanic": "falconer_hunting_dive",
+    "impl": "pending",
+    "family": "mark",
+    "display": "mark",
+    "name_fr": "Piqué de Chasse",
+    "name_en": "Hunting Dive",
+    "description_fr": "Toucher une cible marquée, ou à 3 cases ou moins, lance ton faucon en piqué : dégâts physiques légers (30% ATK) qui ignorent la ligne de vue, et la cible est révélée pendant 8 s. Une fois toutes les 8 s.",
+    "description_en": "Hitting a marked target, or one within 3 tiles, sends your falcon into a dive: light physical damage (30% ATK) that ignores line of sight, and the target is revealed for 8 s. Once every 8 s.",
+    "params": {
+      "close_range": 3,
+      "dive_damage_atk_pct": 30,
+      "reveal_duration_s": 8,
+      "dive_icd_s": 8
     },
-    {
-      "id": "p_falconer_venomous_talons",
-      "name_fr": "Serres Empoisonnées",
-      "name_en": "Venomous Talons",
-      "max_level": 10,
-      "description_fr": "+1.2% dégâts infligés et +0.5 chance d'effet par niveau. Ce que la flèche manque, les serres le trouvent.",
-      "description_en": "+1.2% damage dealt and +0.5 effect chance per level. What the arrow misses, the talons find.",
-      "effects": [
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 1.2
-        },
-        {
-          "stat": "effect_chance",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "dive_damage_atk_pct"
+    ],
+    "vfx": {
+      "trigger": "falcon_dive"
     },
-    {
-      "id": "p_falconer_aerial_grace",
-      "name_fr": "Grâce Aérienne",
-      "name_en": "Aerial Grace",
-      "max_level": 10,
-      "description_fr": "+1 esquive et +0.4% dégâts infligés par niveau. On apprend beaucoup à regarder voler plus haut que soi.",
-      "description_en": "+1 evasion and +0.4% damage dealt per level. There is much to learn from watching something fly higher than you.",
-      "effects": [
-        {
-          "stat": "flee",
-          "op": "add_flat",
-          "value_per_level": 1
+    "variants": {
+      "wind_hunter": {
+        "id": "sp_falconer_wind_hunter",
+        "name_fr": "Rafale du Piqué",
+        "name_en": "Dive Gust",
+        "description_fr": "Le piqué crée une rafale en croix qui repousse les ennemis d'une case.",
+        "description_en": "The dive creates a cross-shaped gust that pushes enemies back one tile.",
+        "params": {
+          "gust_pattern": "cross",
+          "gust_push": 1
         },
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.4
+        "vfx": {
+          "trigger": "falcon_dive_gust"
         }
-      ]
+      },
+      "falcon_striker": {
+        "id": "sp_falconer_falcon_striker",
+        "name_fr": "Serres Perçantes",
+        "name_en": "Piercing Talons",
+        "description_fr": "Le piqué transperce 12% de l'armure de la cible.",
+        "description_en": "The dive pierces 12% of the target's armor.",
+        "params": {
+          "dive_armor_pierce_pct": 12
+        }
+      }
     }
-  ]
+  }
 }

@@ -2110,6 +2110,83 @@
     },
     "defensive": {
       "_comment": "Protection effects",
+      "ember_shield": {
+        "name_fr": "Bouclier de Braise",
+        "name_en": "Ember Shield",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe la Rage consommee (Coeur de Braise du Berserker)",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Sa valeur est la Rage consommée par Cœur de Braise.",
+        "description_en": "Absorbs damage taken until depleted. Its value is the Rage consumed by Ember Heart.",
+        "sources": [
+          "Warrior (Berserker, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
+      "sentinel_emergency_shield": {
+        "name_fr": "Bouclier d'Urgence",
+        "name_en": "Emergency Shield",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage des PV max du Guardian (Releve de la Sentinelle)",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Donné par la Sentinelle quand son propre bouclier se brise.",
+        "description_en": "Absorbs damage taken until depleted. Granted by the Sentinel when their own shield breaks.",
+        "sources": [
+          "Warrior (Sentinel, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
+      "shield_shadow_aura": {
+        "name_fr": "Ombre du Bouclier",
+        "name_en": "Shield's Shadow",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 600.0,
+        "_note": "Porte par le Guardian tant que son passif est actif (le combat le repose s'il disparait). La duree n'est qu'une borne haute.",
+        "tooltip_fr": "Couvre les alliés directement à côté.",
+        "tooltip_en": "Covers directly adjacent allies.",
+        "description_fr": "Les alliés sur les 4 cases directement à côté bénéficient de la Couverture tant qu'ils restent à portée.",
+        "description_en": "Allies on the 4 directly adjacent tiles gain Cover while they remain nearby.",
+        "sources": [
+          "Warrior (Guardian, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "aura": {
+            "grants": "shield_shadow_cover",
+            "radius": 1,
+            "distance": "manhattan",
+            "include_carrier": false
+          },
+          "vfx_type": "aura_idle"
+        }
+      },
       "shield": {
         "name_fr": "Bouclier",
         "name_en": "Shield",
@@ -3021,6 +3098,74 @@
         ],
         "_pr_a2_note": "Flag corrected 2026-05-02 — code path verified wired in audit."
       },
+      "steel_tempo": {
+        "name_fr": "Tempo d'Acier",
+        "name_en": "Steel Tempo",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 3,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "charge du Weapon Master : a 3, la competence de melee suivante declenche l'Echo d'Arme",
+        "tooltip_fr": "À 3 charges, ta prochaine compétence de mêlée déclenche un Écho d'Arme.",
+        "tooltip_en": "At 3 charges, your next melee skill triggers a Weapon Echo.",
+        "description_fr": "Charge gagnée par chaque compétence de mêlée qui touche. À 3, la compétence de mêlée suivante déclenche un Écho d'Arme. Dure 10 s, rafraîchie à chaque charge.",
+        "description_en": "Charge gained by each melee skill that hits. At 3, the next melee skill triggers a Weapon Echo. Lasts 10 s, refreshed with each charge.",
+        "sources": [
+          "Warrior (Weapon Master, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "power_aura"
+        }
+      },
+      "shield_shadow_cover": {
+        "name_fr": "Couverture",
+        "name_en": "Cover",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "stat_mods": {
+          "damage_taken_percent": -0.1
+        },
+        "formula": "-10% de degats subis (une charge, donnee par l'aura Ombre du Bouclier du Guardian, A VALIDER)",
+        "tooltip_fr": "Dégâts subis réduits de 10 % à côté du Guardian.",
+        "tooltip_en": "Take 10% less damage next to the Guardian.",
+        "description_fr": "Réduit de 10 % les dégâts subis tant que tu restes directement à côté du Guardian.",
+        "description_en": "Reduces damage taken by 10% while you remain directly next to the Guardian.",
+        "sources": [
+          "Warrior (Guardian, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "shield_aura"
+        }
+      },
+      "priority_target": {
+        "name_fr": "Prioritaire",
+        "name_en": "Priority Target",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 8.0,
+        "formula": "marque du Warlord : la competence d'un allie qui touche la cible fait eclater la marque",
+        "tooltip_fr": "La prochaine compétence alliée qui touche fait éclater la marque.",
+        "tooltip_en": "The next allied skill that hits bursts the mark.",
+        "description_fr": "Marquée par l'Ordre de Focus du Warlord. Quand un allié du Warlord la frappe avec une compétence, la marque éclate. Dure 8 s.",
+        "description_en": "Marked by the Warlord's Focus Order. When one of the Warlord's allies hits it with a skill, the mark bursts. Lasts 8 s.",
+        "sources": [
+          "Warrior (Warlord, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "mark_effect"
+        }
+      },
       "arcane_charge": {
         "name_fr": "Charge Arcanique",
         "name_en": "Arcane Charge",
@@ -3417,11 +3562,11 @@
     }
   },
   "_summary": {
-    "total": 115,
+    "total": 121,
     "categories": 9,
     "by_polarity": {
-      "buff": 62,
-      "debuff": 53
+      "buff": 67,
+      "debuff": 54
     },
     "breakdown": {
       "dot": 9,
@@ -3429,10 +3574,10 @@
       "stat_modifiers": 35,
       "tempo": 3,
       "control": 13,
-      "defensive": 12,
+      "defensive": 15,
       "immunity": 6,
       "aggro": 2,
-      "special": 31
+      "special": 34
     },
     "_audit_note": "2026-08-06: bloc recompte a partir du fichier. Il annoncait 104 effets pour 101 reels, et se trompait aussi sur tempo, defensive et special. Le total passe a 98 apres la fusion de trois doublons stricts: atk_percent_up absorbe par atk_up (meme 5%/stack, meme max 5, la grille le notait deja comme alias possible), heal_received_down absorbe par heal_reduction (meme -15%/stack, meme max 3, meme chemin runtime), et regen supprime (zero applicateur, identique a heal_over_time a 1% maxHP/s/charge)."
   }

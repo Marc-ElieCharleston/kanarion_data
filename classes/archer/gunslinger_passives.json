@@ -1,71 +1,55 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "archer",
     "subclass": "gunslinger",
-    "description": "Gunslinger subclass passives: 3 stat-based (max 10 levels each). Focus: attack speed, armor pen, suppression."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_gunslinger_quick_fingers",
-      "name_fr": "Doigts Rapides",
-      "name_en": "Quick Fingers",
-      "max_level": 10,
-      "description_fr": "+0.5 précision et +0.5% dégâts infligés par niveau. Le premier tir compte, et il part sans trembler.",
-      "description_en": "+0.5 accuracy and +0.5% damage dealt per level. The first shot counts, and it does not waver.",
-      "effects": [
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        },
-        {
-          "stat": "damage_percent",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_gunslinger_four_round_cylinder",
+    "subclass_id": "gunslinger",
+    "mechanic": "gunslinger_four_round_cylinder",
+    "impl": "pending",
+    "family": "counter",
+    "display": "charges",
+    "name_fr": "Barillet à 4 Balles",
+    "name_en": "Four-Round Cylinder",
+    "description_fr": "Chaque compétence consomme 1 balle de ton barillet de 4. La 4e tire la dernière balle : un tir gratuit en plus (60% ATK), puis le barillet se recharge et te rend 5% de Souffle.",
+    "description_en": "Each skill spends 1 round of your 4-round cylinder. The 4th fires the last round: one extra free shot (60% ATK), then the cylinder reloads and restores 5% Breath.",
+    "params": {
+      "rounds": 4,
+      "free_shot_atk_pct": 60,
+      "reload_breath_pct": 5
     },
-    {
-      "id": "p_gunslinger_piercing_rounds",
-      "name_fr": "Munitions Perçantes",
-      "name_en": "Piercing Rounds",
-      "max_level": 10,
-      "description_fr": "+1% pénétration d'armure et +0.5% dégâts critiques par niveau. Une armure, c'est une épaisseur de plus à traverser.",
-      "description_en": "+1% armor penetration and +0.5% crit damage per level. Armor is one more thickness to go through.",
-      "effects": [
-        {
-          "stat": "armor_pen",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "crit_dmg",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "_a_valider": [
+      "free_shot_atk_pct"
+    ],
+    "vfx": {
+      "trigger": "last_round"
     },
-    {
-      "id": "p_gunslinger_suppressive_stance",
-      "name_fr": "Tir de Suppression",
-      "name_en": "Suppressive Stance",
-      "max_level": 10,
-      "description_fr": "+0.8 durée des affaiblissements et +0.5% réduction de dégâts par niveau. Une ligne de tir bien tenue vaut un mur.",
-      "description_en": "+0.8 debuff duration and +0.5% damage reduction per level. A firing line held properly is worth a wall.",
-      "effects": [
-        {
-          "stat": "debuff_duration",
-          "op": "add_flat",
-          "value_per_level": 0.8
-        },
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 0.5
+    "variants": {
+      "deadeye": {
+        "id": "sp_gunslinger_deadeye",
+        "name_fr": "Dernière Balle",
+        "name_en": "Last Round",
+        "description_fr": "Le tir de la 4e balle inflige plus de dégâts critiques si la cible a moins de 40% de ses PV.",
+        "description_en": "The 4th round deals more critical damage if the target is below 40% HP.",
+        "params": {
+          "low_hp_threshold_pct": 40,
+          "crit_damage_bonus_pct": 50
         }
-      ]
+      },
+      "quickshot": {
+        "id": "sp_gunslinger_quickshot",
+        "name_fr": "Balle Ricochet",
+        "name_en": "Ricochet Round",
+        "description_fr": "La 4e balle ricoche sur deux ennemis voisins.",
+        "description_en": "The 4th round ricochets onto two neighbouring enemies.",
+        "params": {
+          "ricochet_targets": 2
+        }
+      }
     }
-  ]
+  }
 }

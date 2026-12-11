@@ -130,6 +130,68 @@ def extract_passives(data):
     return out
 
 
+SP_REQUIRED = ("id", "subclass_id", "mechanic", "impl", "family", "display",
+               "name_fr", "name_en", "description_fr", "description_en", "params", "variants")
+SP_DISPLAYS = {"charges", "gauge", "mark", "target_counter", "card", "stance", "alternate", "aura", "none"}
+SP_VARIANT_REQUIRED = ("id", "name_fr", "name_en", "description_fr", "description_en", "params")
+
+
+def check_subclass_passives(valid_effects, errors):
+    """Un passif actif par sous-classe, variantes = les 2 tier 3 de cette sous-classe."""
+    registry = load("classes/class_registry.json")
+    tier3_of = {}
+    for base in registry.get("base_classes", []):
+        for sub in base.get("subclasses", []):
+            tier3_of[(base["id"], sub["id"])] = {t["id"] for t in sub.get("tier3_specs", [])}
+    seen = {}
+    count = 0
+    for (cls, sub), tier3s in sorted(tier3_of.items()):
+        path = f"classes/{cls}/{sub}_passives.json"
+        if not os.path.exists(path):
+            errors.append(f"{path}: fichier absent (un passif actif par sous-classe)")
+            continue
+        data = load(path)
+        if "subclass_passives" in data:
+            errors.append(f"{path}: cle subclass_passives (anciens passifs de stats) encore presente")
+        sp = data.get("subclass_passive")
+        if not isinstance(sp, dict):
+            errors.append(f"{path}: cle subclass_passive absente")
+            continue
+        count += 1
+        for key in SP_REQUIRED:
+            if key not in sp:
+                errors.append(f"{path}: subclass_passive sans '{key}'")
+        if sp.get("subclass_id") != sub:
+            errors.append(f"{path}: subclass_id '{sp.get('subclass_id')}' != '{sub}'")
+        if sp.get("display") not in SP_DISPLAYS:
+            errors.append(f"{path}: display inconnu '{sp.get('display')}'")
+        if sp.get("impl") not in ("done", "pending"):
+            errors.append(f"{path}: impl doit valoir done ou pending")
+        ids = [sp.get("id")]
+        for block in ("charges", "marks"):
+            sid = (sp.get(block) or {}).get("status_id")
+            if block in sp and sid not in valid_effects:
+                errors.append(f"{path}: {block}.status_id inconnu '{sid}'")
+        variants = sp.get("variants") or {}
+        if set(variants) != tier3s:
+            errors.append(f"{path}: variantes {sorted(variants)} != tier 3 {sorted(tier3s)}")
+        for t3, v in variants.items():
+            for key in SP_VARIANT_REQUIRED:
+                if key not in v:
+                    errors.append(f"{path}: variante '{t3}' sans '{key}'")
+            ids.append(v.get("id"))
+        params = [sp.get("params") or {}] + [v.get("params") or {} for v in variants.values()]
+        for prm in params:
+            for key, value in prm.items():
+                if key.endswith("_status") and isinstance(value, str) and value not in valid_effects:
+                    errors.append(f"{path}: param '{key}' = statut inconnu '{value}'")
+        for pid in ids:
+            if pid in seen:
+                errors.append(f"{path}: id '{pid}' en DOUBLE (deja vu dans {seen[pid]})")
+            seen[pid] = path
+    return count
+
+
 def main():
     os.chdir(DB)
     defs = load("stats/definitions.json")
@@ -210,7 +272,11 @@ def main():
                         f"{path}: passif '{pid}' condition '{name}' effect_id inconnu '{eid}'"
                     )
 
-    print(f"{total} passifs verifies dans {len(files)} fichiers")
+    # Passifs ACTIFS de sous-classe (0.25, 2026-12-11) : cle subclass_passive, format dans
+    # systems/subclass_passives.json. Les anciens passifs de stats p_* de sous-classe sont retires.
+    sp_total = check_subclass_passives(valid_effects, errors)
+
+    print(f"{total} passifs verifies dans {len(files)} fichiers, {sp_total} passifs actifs de sous-classe")
     print(f"  stats connues : {len(valid_stats)} | effets connus : {len(valid_effects)}")
 
     if warnings:

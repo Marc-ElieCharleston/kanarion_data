@@ -1,76 +1,60 @@
 {
   "_meta": {
-    "version": "1.0",
-    "last_updated": "2026-04-02",
+    "version": "2.0",
+    "last_updated": "2026-12-11",
     "class": "warrior",
     "subclass": "warlord",
-    "description": "Warlord subclass passives: 3 stat-based (max 10 levels each). Focus: hybrid ATK/DEF, debuff control, off-tank survivability."
+    "description": "Passif actif de sous-classe (0.25, 2026-12-11) : actif d'office selon subclass_id, sa variante selon tier3_id. Remplace les 3 passifs de stats p_* retires (aucun point investi en prod au 11/12). Format et regles communes : systems/subclass_passives.json. Toutes les valeurs sont des propositions a valider au test (fiche _handoff/passifs_sous_classe)."
   },
-  "subclass_passives": [
-    {
-      "id": "p_warlord_inspiring_presence",
-      "name_fr": "Présence Inspirante",
-      "name_en": "Inspiring Presence",
-      "max_level": 10,
-      "description_fr": "+0.5% ATK et +0.5% armure par niveau. Une ligne qui voit son chef debout tient plus longtemps.",
-      "description_en": "+0.5% ATK and +0.5% armor per level. A line that sees its leader standing holds longer.",
-      "effects": [
-        {
-          "stat": "atk",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        },
-        {
-          "stat": "armor",
-          "op": "add_percent",
-          "value_per_level": 0.5
-        }
-      ]
+  "subclass_passive": {
+    "id": "sp_warlord_focus_order",
+    "subclass_id": "warlord",
+    "mechanic": "warlord_focus_order",
+    "impl": "done",
+    "family": "mark",
+    "display": "mark",
+    "name_fr": "Ordre de Focus",
+    "name_en": "Focus Order",
+    "description_fr": "Toutes les 10 s, ta compétence suivante qui vise un ennemi le marque Prioritaire pendant 8 s. Quand un allié frappe la cible marquée avec une compétence, la marque éclate : dégâts physiques bonus (50% de ton ATK) et l'allié récupère 3% de son Souffle max.",
+    "description_en": "Every 10 s, your next skill aimed at an enemy marks it as Priority Target for 8 s. When an ally hits the marked target with a skill, the mark bursts: bonus physical damage (50% of your ATK) and the ally recovers 3% of their max Breath.",
+    "marks": {
+      "status_id": "priority_target"
     },
-    {
-      "id": "p_warlord_tactical_mind",
-      "name_fr": "Esprit Tactique",
-      "name_en": "Tactical Mind",
-      "max_level": 10,
-      "description_fr": "+1 durée des améliorations et +0.5% précision par niveau. Le plan ne survit pas au premier contact, mais l'ordre, si.",
-      "description_en": "+1 buff duration and +0.5% accuracy per level. The plan does not survive first contact, but the order does.",
-      "effects": [
-        {
-          "stat": "buff_duration",
-          "op": "add_flat",
-          "value_per_level": 1
-        },
-        {
-          "stat": "hit",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        }
-      ]
+    "params": {
+      "mark_every_s": 10,
+      "mark_status": "priority_target",
+      "burst_damage_atk_pct": 50,
+      "burst_breath_pct": 3,
+      "owner_can_burst": false
     },
-    {
-      "id": "p_warlord_veterans_endurance",
-      "name_fr": "Endurance du Vétéran",
-      "name_en": "Veteran's Endurance",
-      "max_level": 10,
-      "description_fr": "+1% PV max, +0,5% réduction de dégâts et +8% résistance magique par rang.",
-      "description_en": "+1% max HP, +0.5% damage reduction and +8% magic resistance per rank.",
-      "effects": [
-        {
-          "stat": "hp",
-          "op": "add_percent",
-          "value_per_level": 1
-        },
-        {
-          "stat": "damage_reduction",
-          "op": "add_flat",
-          "value_per_level": 0.5
-        },
-        {
-          "stat": "magic_resist",
-          "op": "add_percent",
-          "value_per_level": 8
+    "_a_valider": [
+      "burst_damage_atk_pct",
+      "owner_can_burst (le Warlord ne fait pas eclater sa propre marque)"
+    ],
+    "vfx": {
+      "trigger": "focus_burst"
+    },
+    "variants": {
+      "dreadlord": {
+        "id": "sp_warlord_dreadlord",
+        "name_fr": "Ordre d'Effroi",
+        "name_en": "Order of Dread",
+        "description_fr": "L'éclatement de la marque détruit aussi 15% des boucliers de la cible.",
+        "description_en": "The mark's burst also destroys 15% of the target's shields.",
+        "params": {
+          "burst_shield_destroy_pct": 15
         }
-      ]
+      },
+      "commander": {
+        "id": "sp_warlord_commander",
+        "name_fr": "Ordre du Commandant",
+        "name_en": "Commander's Order",
+        "description_fr": "L'éclatement de la marque réduit aussi de 1 s la recharge de la compétence de l'allié qui l'a fait éclater.",
+        "description_en": "The mark's burst also cuts the cooldown of the skill the ally used to burst it by 1 s.",
+        "params": {
+          "burst_cooldown_cut_s": 1
+        }
+      }
     }
-  ]
+  }
 }
