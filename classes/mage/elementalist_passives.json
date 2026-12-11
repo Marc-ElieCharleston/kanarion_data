@@ -10,25 +10,35 @@
     "id": "sp_elementalist_thermal_shock",
     "subclass_id": "elementalist",
     "mechanic": "elementalist_thermal_shock",
-    "impl": "pending",
+    "impl": "done",
     "family": "mark",
     "display": "mark",
     "name_fr": "Choc Thermique",
     "name_en": "Thermal Shock",
     "description_fr": "Poser un effet élémentaire sur une cible qui en porte déjà un déclenche une réaction (une fois toutes les 8 s par cible). Brûlure et Brûlure : explosion en zone 3x3 (60% MAG). Gel et Gel : Éclat de Givre (50% MAG), même sur un boss immunisé au gel, et 5% de Souffle. Brûlure et Gel : Vapeur, résistance magique réduite de 12% pendant 8 s.",
     "description_en": "Applying an elemental effect to a target already carrying one triggers a reaction (once every 8 s per target). Burn and Burn: explosion in a 3x3 area (60% MAG). Freeze and Freeze: Frost Shard (50% MAG), even on a boss immune to freeze, and 5% Breath. Burn and Freeze: Steam, magic resist reduced by 12% for 8 s.",
+    "marks": {
+      "status_id": "thermal_shock_spent"
+    },
     "params": {
-      "reaction_icd_per_target_s": 8,
+      "burn_statuses": [
+        "burn"
+      ],
+      "frost_statuses": [
+        "chill",
+        "freeze"
+      ],
       "explosion_damage_mag_pct": 60,
       "explosion_pattern": "rect_3x3",
       "frost_shard_damage_mag_pct": 50,
       "frost_shard_breath_pct": 5,
-      "steam_mr_down_pct": 12,
-      "steam_duration_s": 8
+      "steam_status": "magic_resist_down_steam"
     },
     "_a_valider": [
       "explosion_damage_mag_pct",
-      "frost_shard_damage_mag_pct"
+      "frost_shard_damage_mag_pct",
+      "recharge par cible = duree du statut thermal_shock_spent (8 s)",
+      "Gel = chill ou freeze (frost_statuses)"
     ],
     "vfx": {
       "trigger": "thermal_reaction"
@@ -41,8 +51,7 @@
         "description_fr": "L'Éclat de Givre ralentit l'incantation de la cible de 15% pendant 6 s.",
         "description_en": "The Frost Shard slows the target's casting by 15% for 6 s.",
         "params": {
-          "shard_cast_slow_pct": 15,
-          "shard_cast_slow_duration_s": 6
+          "shard_cast_slow_status": "cast_speed_down_frost_shard"
         }
       },
       "magma_sage": {
