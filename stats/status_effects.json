@@ -72,6 +72,12 @@
       "_note": "Valeurs autoritaires pour les stat_modifier stackables. Format: effect_id -> {value_per_stack, max_stacks, total_max}. Toute skill applique des stacks, pas une value libre.",
       "_unit_percent_points": "percent_points = POINTS de pourcentage ajoutes a une stat deja exprimee en pourcentage (chance critique, esquive, precision : echelle 0-100). crit_chance_up 3 charges = +15 points de chance critique, quel que soit le critique de base. Avant le 2026-09-28 ces effets etaient en unit percent (5 % DU critique de base par charge : +0 a +1 point pour un critique de 5 a 20). percent = pourcentage de la valeur de base de la stat (ATK, MAG, armure, resistance magique).",
       "offensifs": {
+        "damage_percent_up_card": {
+          "value_per_stack": 30,
+          "unit": "percent_dmg_dealt",
+          "max_stacks": 1,
+          "total_max": "+30% (une seule charge, carte Pique du Cardmaster, retiree apres la competence suivante, A VALIDER)"
+        },
         "atk_up": {
           "value_per_stack": 5,
           "unit": "percent",
@@ -166,6 +172,12 @@
         }
       },
       "defensifs": {
+        "magic_resist_down_steam": {
+          "value_per_stack": 12,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "-12% (une seule charge, 8 s, Vapeur du Choc Thermique de l'Elementalist, A VALIDER)"
+        },
         "armor_up": {
           "value_per_stack": 5,
           "unit": "percent",
@@ -246,6 +258,36 @@
         }
       },
       "tempo": {
+        "cast_speed_down_frost_shard": {
+          "value_per_stack": 15,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "-15% (une seule charge, 6 s, Eclat de Givre du Frostcaller, A VALIDER)"
+        },
+        "cast_speed_up_crescendo": {
+          "value_per_stack": 25,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "+25% (une seule charge, Crescendo du Cantor, A VALIDER)"
+        },
+        "cast_speed_down_intercession": {
+          "value_per_stack": 12,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "-12% (une seule charge, 6 s, onde de l'Intercessor, A VALIDER)"
+        },
+        "cast_speed_up_seed_one": {
+          "value_per_stack": 15,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "+15% (une seule charge, une Graine active du Lifewarden, A VALIDER)"
+        },
+        "cast_speed_up_seed_two": {
+          "value_per_stack": 25,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "+25% (une seule charge, deux Graines actives du Lifewarden, A VALIDER)"
+        },
         "cast_speed_up": {
           "value_per_stack": 5,
           "unit": "percent",
@@ -760,6 +802,30 @@
     },
     "hot": {
       "_comment": "Heal over Time - soins appliqués par sorts",
+      "choir_hot": {
+        "name_fr": "Chœur Apaisant",
+        "name_en": "Soothing Choir",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "soin par seconde = crescendo_hot_mag_pct % de la MAG du Choirmaster reparti sur la duree (Crescendo du Choirmaster)",
+        "tick_interval": 1.0,
+        "tooltip_fr": "Soigne chaque seconde.",
+        "tooltip_en": "Heals every second.",
+        "description_fr": "Posé par le Crescendo du Choirmaster : soigne chaque seconde pendant 6 s.",
+        "description_en": "Applied by the Choirmaster's Crescendo: heals every second for 6 s.",
+        "sources": [
+          "Healer (Choirmaster, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "tick_rate": 1.0,
+          "vfx_type": "heal_glow"
+        }
+      },
       "heal_over_time": {
         "name_fr": "Soin Continu",
         "name_en": "Heal over Time",
@@ -880,6 +946,58 @@
     },
     "stat_modifiers": {
       "_comment": "Stackable 10% per stack, max 10 stacks",
+      "magic_resist_down_steam": {
+        "name_fr": "Vapeur",
+        "name_en": "Steam",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 8.0,
+        "formula": "-12% de resistance magique (une charge, reaction Brulure + Gel du Choc Thermique, A VALIDER)",
+        "value_per_stack": 12,
+        "tooltip_fr": "Résistance magique réduite de 12 %.",
+        "tooltip_en": "Magic resist reduced by 12%.",
+        "description_fr": "La Vapeur du Choc Thermique réduit la résistance magique de 12 % pendant 8 s.",
+        "description_en": "Thermal Shock's Steam reduces magic resist by 12% for 8 s.",
+        "sources": [
+          "Mage (Elementalist, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "magic_resist_percent": "-value/100"
+          },
+          "vfx_type": "crack_aura"
+        }
+      },
+      "damage_percent_up_card": {
+        "name_fr": "Pique",
+        "name_en": "Spades",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 600.0,
+        "formula": "+30% de degats infliges par la competence suivante (une charge, carte Pique du Cardmaster, retiree apres la competence ; la duree n'est qu'une borne haute, A VALIDER)",
+        "value_per_stack": 30,
+        "tooltip_fr": "Ta prochaine compétence inflige 30 % de dégâts en plus.",
+        "tooltip_en": "Your next skill deals 30% more damage.",
+        "description_fr": "Carte Pique en main : la compétence suivante inflige 30 % de dégâts en plus. Retirée une fois la compétence lancée.",
+        "description_en": "Spades in hand: your next skill deals 30% more damage. Removed once the skill is cast.",
+        "sources": [
+          "Mage (Cardmaster, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "damage_dealt_percent": "value/100"
+          },
+          "vfx_type": "power_aura"
+        }
+      },
       "atk_up": {
         "name_fr": "ATK +",
         "name_en": "ATK Up",
@@ -1695,6 +1813,136 @@
     },
     "tempo": {
       "_comment": "Attack speed modifiers - GCD reste fixe à 2s",
+      "cast_speed_down_frost_shard": {
+        "name_fr": "Éclat de Givre",
+        "name_en": "Frost Shard",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "-15% de vitesse d'incantation (une charge, Eclat de Givre du Frostcaller, A VALIDER)",
+        "value_per_stack": 15,
+        "tooltip_fr": "Vitesse d'incantation réduite de 15 %.",
+        "tooltip_en": "Cast speed reduced by 15%.",
+        "description_fr": "L'Éclat de Givre du Frostcaller ralentit l'incantation de 15 % pendant 6 s.",
+        "description_en": "The Frostcaller's Frost Shard slows casting by 15% for 6 s.",
+        "sources": [
+          "Mage (Frostcaller, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "cast_speed_percent": "-value/100"
+          },
+          "vfx_type": "slow_chains"
+        }
+      },
+      "cast_speed_up_crescendo": {
+        "name_fr": "Crescendo",
+        "name_en": "Crescendo",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "+25% de vitesse d'incantation sur la 3e competence differente (une charge, Crescendo du Cantor, retiree apres cette competence, A VALIDER)",
+        "value_per_stack": 25,
+        "tooltip_fr": "Ta prochaine compétence s'incante 25 % plus vite.",
+        "tooltip_en": "Your next skill casts 25% faster.",
+        "description_fr": "Le Crescendo du Cantor : la troisième compétence différente s'incante 25 % plus vite (ou gagne 1 case de portée si elle est instantanée).",
+        "description_en": "The Cantor's Crescendo: the third different skill casts 25% faster (or gains 1 tile of range if it is instant).",
+        "sources": [
+          "Healer (Cantor, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "cast_speed_percent": "value/100"
+          },
+          "vfx_type": "haste_aura"
+        }
+      },
+      "cast_speed_down_intercession": {
+        "name_fr": "Onde d'Intercession",
+        "name_en": "Intercession Wave",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "-12% de vitesse d'incantation (une charge, onde de l'Intercessor, A VALIDER)",
+        "value_per_stack": 12,
+        "tooltip_fr": "Vitesse d'incantation réduite de 12 %.",
+        "tooltip_en": "Cast speed reduced by 12%.",
+        "description_fr": "L'onde de l'Intercessor ralentit l'incantation de 12 % pendant 6 s.",
+        "description_en": "The Intercessor's wave slows casting by 12% for 6 s.",
+        "sources": [
+          "Healer (Intercessor, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "cast_speed_percent": "-value/100"
+          },
+          "vfx_type": "slow_chains"
+        }
+      },
+      "cast_speed_up_seed_one": {
+        "name_fr": "Graine Active",
+        "name_en": "Active Seed",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 600.0,
+        "formula": "+15% de vitesse d'incantation avec une Graine active (une charge, Lifewarden ; la duree n'est qu'une borne haute, A VALIDER)",
+        "value_per_stack": 15,
+        "tooltip_fr": "Vitesse d'incantation augmentée de 15 %.",
+        "tooltip_en": "Cast speed increased by 15%.",
+        "description_fr": "Une Graine active : le Lifewarden incante 15 % plus vite.",
+        "description_en": "One active Seed: the Lifewarden casts 15% faster.",
+        "sources": [
+          "Healer (Lifewarden, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "cast_speed_percent": "value/100"
+          },
+          "vfx_type": "haste_aura"
+        }
+      },
+      "cast_speed_up_seed_two": {
+        "name_fr": "Graines Actives",
+        "name_en": "Active Seeds",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 600.0,
+        "formula": "+25% de vitesse d'incantation avec deux Graines actives (une charge, Lifewarden ; la duree n'est qu'une borne haute, A VALIDER)",
+        "value_per_stack": 25,
+        "tooltip_fr": "Vitesse d'incantation augmentée de 25 %.",
+        "tooltip_en": "Cast speed increased by 25%.",
+        "description_fr": "Deux Graines actives ou plus : le Lifewarden incante 25 % plus vite.",
+        "description_en": "Two or more active Seeds: the Lifewarden casts 25% faster.",
+        "sources": [
+          "Healer (Lifewarden, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {
+            "cast_speed_percent": "value/100"
+          },
+          "vfx_type": "haste_aura"
+        }
+      },
       "cast_speed_up": {
         "name_fr": "Vitesse Incant +",
         "name_en": "Cast Speed Up",
@@ -2110,6 +2358,131 @@
     },
     "defensive": {
       "_comment": "Protection effects",
+      "runeknight_ward": {
+        "name_fr": "Rune Gardienne",
+        "name_en": "Warding Rune",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage de la MAG du Runeknight (rune_shield_mag_pct), pose a chaque Rune consommee",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Donné par le Runeknight à chaque Rune consommée.",
+        "description_en": "Absorbs damage taken until depleted. Granted by the Runeknight with each Rune consumed.",
+        "sources": [
+          "Mage (Runeknight, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
+      "card_hearts_shield": {
+        "name_fr": "Cœur",
+        "name_en": "Hearts",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage de la MAG du Cardmaster (hearts_shield_mag_pct), carte Coeur",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Donné par la carte Cœur du Cardmaster.",
+        "description_en": "Absorbs damage taken until depleted. Granted by the Cardmaster's Hearts card.",
+        "sources": [
+          "Mage (Cardmaster, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
+      "card_joker_shield": {
+        "name_fr": "Joker",
+        "name_en": "Joker",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage de la MAG du Cardmaster (joker_shield_mag_pct), competence qui n'atteint aucune cible",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Donné par le Joker quand une compétence du Cardmaster n'atteint aucune cible.",
+        "description_en": "Absorbs damage taken until depleted. Granted by the Joker when a Cardmaster skill reaches no target.",
+        "sources": [
+          "Mage (Cardmaster, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
+      "prism_ward": {
+        "name_fr": "Prisme Protecteur",
+        "name_en": "Warding Prism",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage de la MAG du Sanctifier (ally_shield_mag_pct), ricochet du Prisme Sacre sur un allie",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Donné par le ricochet du Prisme Sacré du Sanctifier.",
+        "description_en": "Absorbs damage taken until depleted. Granted by the Sanctifier's Sacred Prism bounce.",
+        "sources": [
+          "Healer (Sanctifier, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
+      "seed_shield": {
+        "name_fr": "Graine Éclose",
+        "name_en": "Bloomed Seed",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage de la MAG du Lifewarden (seed_shield_mag_pct), Graine eclose",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Une Graine du Lifewarden éclose en bouclier.",
+        "description_en": "Absorbs damage taken until depleted. A Lifewarden Seed bloomed into a shield.",
+        "sources": [
+          "Healer (Lifewarden, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
       "ember_shield": {
         "name_fr": "Bouclier de Braise",
         "name_en": "Ember Shield",
@@ -2727,6 +3100,138 @@
     },
     "special": {
       "_comment": "Unique mechanics",
+      "spellblade_rune": {
+        "name_fr": "Rune",
+        "name_en": "Rune",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 3,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "charge du Spellblade : une competence a distance en donne 1, une competence de melee en consomme 1 (3 = explosion en croix)",
+        "tooltip_fr": "Ta prochaine compétence de mêlée consomme une Rune pour des dégâts magiques bonus. À 3 Runes, explosion en croix.",
+        "tooltip_en": "Your next melee skill consumes a Rune for bonus magic damage. At 3 Runes, a cross-shaped explosion.",
+        "description_fr": "Gagnée par chaque compétence à distance qui touche. Une compétence de mêlée en consomme une pour des dégâts magiques bonus ; à 3, elle les consomme toutes en explosion en croix. Dure 10 s, rafraîchie à chaque Rune.",
+        "description_en": "Gained by each ranged skill that hits. A melee skill consumes one for bonus magic damage; at 3, it consumes them all in a cross-shaped explosion. Lasts 10 s, refreshed with each Rune.",
+        "sources": [
+          "Mage (Spellblade, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "magic_aura"
+        }
+      },
+      "thermal_shock_spent": {
+        "name_fr": "Choc Thermique",
+        "name_en": "Thermal Shock",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 8.0,
+        "formula": "marque de l'Elementalist : la cible vient de subir une reaction ; aucune autre reaction sur elle tant que la marque dure (recharge par cible)",
+        "tooltip_fr": "Vient de subir un Choc Thermique : pas de nouvelle réaction avant la fin de la marque.",
+        "tooltip_en": "Just suffered a Thermal Shock: no new reaction until the mark ends.",
+        "description_fr": "Posée par le Choc Thermique de l'Elementalist sur la cible d'une réaction. Tant qu'elle dure, aucune nouvelle réaction ne se déclenche sur cette cible. Dure 8 s.",
+        "description_en": "Placed by the Elementalist's Thermal Shock on the target of a reaction. While it lasts, no new reaction triggers on that target. Lasts 8 s.",
+        "sources": [
+          "Mage (Elementalist, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "mark_effect"
+        }
+      },
+      "soul_fragment": {
+        "name_fr": "Fragment d'Âme",
+        "name_en": "Soul Fragment",
+        "polarity": "debuff",
+        "stacking": "stackable",
+        "max_stacks": 3,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "charge de l'Occultist posee sur la cible : a 3, implosion (degats magiques bonus, Souffle)",
+        "tooltip_fr": "À 3 Fragments, ils implosent.",
+        "tooltip_en": "At 3 Fragments, they implode.",
+        "description_fr": "Posé par chaque compétence offensive de l'Occultist. À 3, les Fragments implosent : dégâts magiques bonus. Si le porteur meurt avant, ils passent à l'ennemi le plus proche. Dure 10 s, rafraîchi à chaque Fragment.",
+        "description_en": "Placed by each offensive skill of the Occultist. At 3, the Fragments implode: bonus magic damage. If the bearer dies first, they pass to the nearest enemy. Lasts 10 s, refreshed with each Fragment.",
+        "sources": [
+          "Mage (Occultist, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "mark_effect"
+        }
+      },
+      "cantor_measure": {
+        "name_fr": "Mesure",
+        "name_en": "Measure",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 3,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "compteur du Cantor : une charge par competence differente enchainee ; la 3e declenche le Crescendo",
+        "tooltip_fr": "À 3 compétences différentes enchaînées, Crescendo.",
+        "tooltip_en": "At 3 different skills in a row, Crescendo.",
+        "description_fr": "Une charge par compétence différente enchaînée. La troisième déclenche le Crescendo. Lancer une compétence déjà comptée remet la mesure à zéro. Dure 10 s, rafraîchie à chaque charge.",
+        "description_en": "One charge per different skill in a row. The third triggers the Crescendo. Casting a skill already counted resets the measure. Lasts 10 s, refreshed with each charge.",
+        "sources": [
+          "Healer (Cantor, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "magic_aura"
+        }
+      },
+      "martyr_penance": {
+        "name_fr": "Pénitence",
+        "name_en": "Penance",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 3,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "charge du Martyr : une par tranche de PV max subie ou absorbee ; a 3, la competence offensive suivante libere l'onde lumineuse",
+        "tooltip_fr": "À 3 Pénitences, ta prochaine compétence offensive libère une onde lumineuse.",
+        "tooltip_en": "At 3 Penances, your next offensive skill releases a wave of light.",
+        "description_fr": "Gagnée pour chaque tranche de 10 % de tes PV max subie ou absorbée pour un allié (une fois par seconde). À 3, ta compétence offensive suivante libère une onde lumineuse. Dure 10 s, rafraîchie à chaque charge.",
+        "description_en": "Gained for each 10% of your max HP taken or absorbed for an ally (once per second). At 3, your next offensive skill releases a wave of light. Lasts 10 s, refreshed with each charge.",
+        "sources": [
+          "Healer (Martyr, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "holy_glow"
+        }
+      },
+      "lifewarden_seed": {
+        "name_fr": "Graine",
+        "name_en": "Seed",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "marque alliee du Lifewarden, posee par ses soins sur la duree et ses boucliers (une par cible) ; anti-soin ou critique subi = bouclier",
+        "tooltip_fr": "Devient un bouclier si tu subis un anti-soin ou un coup critique.",
+        "tooltip_en": "Becomes a shield if you suffer an anti-heal effect or a critical hit.",
+        "description_fr": "Posée par un soin sur la durée ou un bouclier du Lifewarden (une par cible). Si le porteur subit un effet anti-soin ou un coup critique, la Graine devient un bouclier. Dure 10 s.",
+        "description_en": "Placed by a Lifewarden heal over time or shield (one per target). If the bearer suffers an anti-heal effect or a critical hit, the Seed becomes a shield. Lasts 10 s.",
+        "sources": [
+          "Healer (Lifewarden, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "heal_glow"
+        }
+      },
       "marked": {
         "name_fr": "Marqué",
         "name_en": "Marked",
@@ -3562,22 +4067,22 @@
     }
   },
   "_summary": {
-    "total": 121,
+    "total": 140,
     "categories": 9,
     "by_polarity": {
-      "buff": 67,
-      "debuff": 54
+      "buff": 81,
+      "debuff": 59
     },
     "breakdown": {
       "dot": 9,
-      "hot": 4,
-      "stat_modifiers": 35,
-      "tempo": 3,
+      "hot": 5,
+      "stat_modifiers": 37,
+      "tempo": 8,
       "control": 13,
-      "defensive": 15,
+      "defensive": 20,
       "immunity": 6,
       "aggro": 2,
-      "special": 34
+      "special": 40
     },
     "_audit_note": "2026-08-06: bloc recompte a partir du fichier. Il annoncait 104 effets pour 101 reels, et se trompait aussi sur tempo, defensive et special. Le total passe a 98 apres la fusion de trois doublons stricts: atk_percent_up absorbe par atk_up (meme 5%/stack, meme max 5, la grille le notait deja comme alias possible), heal_received_down absorbe par heal_reduction (meme -15%/stack, meme max 3, meme chemin runtime), et regen supprime (zero applicateur, identique a heal_over_time a 1% maxHP/s/charge)."
   }
