@@ -847,6 +847,29 @@
           "_backend_note": "Backend patch required (PR2): status_manager::process_periodic_effects must add a branch for effect_id 'heal_over_time_mag' computing tick_heal = inst.value + (caster.magic_power * inst.pct) / 100. Skill schema must accept both 'value' (flat base) and 'pct' (scaling percent) on effect entries with stat='heal_over_time_mag'."
         }
       },
+      "hot_dish": {
+        "name_fr": "Plat Chaud",
+        "name_en": "Hot Dish",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 10.0,
+        "tick_interval": 1.0,
+        "formula": "soin chaque seconde (valeur figee au service : MAG du Chef x hot_dish_hot_mag_pct / duree) + Souffle rendu chaque seconde (hot_dish_breath_pct / duree), Menu du Jour du Chef",
+        "tooltip_fr": "Soigne et rend du Souffle chaque seconde.",
+        "tooltip_en": "Heals and restores Breath each second.",
+        "description_fr": "Servi par le Chef : soigne et rend un peu de Souffle chaque seconde pendant 10 s.",
+        "description_en": "Served by the Chef: heals and restores a little Breath each second for 10 s.",
+        "sources": [
+          "Artisan (Chef, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "heal_glow"
+        }
+      },
       "heal_over_time_max_hp": {
         "name_fr": "Régénération Vitale",
         "name_en": "Vital Regeneration",
@@ -2110,6 +2133,31 @@
     },
     "defensive": {
       "_comment": "Protection effects",
+      "quench_shield": {
+        "name_fr": "Bouclier de Trempe",
+        "name_en": "Quench Shield",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "impl": "done",
+        "duration": 6.0,
+        "formula": "absorbe un pourcentage des PV max du Blacksmith (Trempe ; Forgemaster : partage aux allies voisins)",
+        "tooltip_fr": "Absorbe des dégâts.",
+        "tooltip_en": "Absorbs damage.",
+        "description_fr": "Absorbe les dégâts subis jusqu'à épuisement. Donné par la Trempe du Blacksmith.",
+        "description_en": "Absorbs damage taken until depleted. Granted by the Blacksmith's Quench.",
+        "sources": [
+          "Artisan (Blacksmith, Forgemaster, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "absorb": true,
+          "stat_mods": {
+            "shield": "power"
+          },
+          "vfx_type": "shield_aura"
+        }
+      },
       "ember_shield": {
         "name_fr": "Bouclier de Braise",
         "name_en": "Ember Shield",
@@ -3097,6 +3145,122 @@
           "Warrior (class passive)"
         ],
         "_pr_a2_note": "Flag corrected 2026-05-02 — code path verified wired in audit."
+      },
+      "anvil_heat": {
+        "name_fr": "Chaleur de l'Enclume",
+        "name_en": "Anvil Heat",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 5,
+        "impl": "done",
+        "duration": 12.0,
+        "formula": "charge du Blacksmith : a 5, la competence de melee suivante declenche la Trempe",
+        "tooltip_fr": "À 5 charges, ta prochaine compétence de mêlée déclenche une Trempe.",
+        "tooltip_en": "At 5 charges, your next melee skill triggers a Quench.",
+        "description_fr": "Charge gagnée en touchant en mêlée ou en subissant un coup sur ton bouclier (une fois par seconde). À 5, la compétence de mêlée suivante déclenche une Trempe. Dure 12 s, rafraîchie à chaque charge.",
+        "description_en": "Charge gained by hitting in melee or taking a hit on your shield (once per second). At 5, the next melee skill triggers a Quench. Lasts 12 s, refreshed with each charge.",
+        "sources": [
+          "Artisan (Blacksmith, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "power_aura"
+        }
+      },
+      "quench_armor_break": {
+        "name_fr": "Trempe",
+        "name_en": "Quench",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 8.0,
+        "stat_mods": {
+          "armor_percent": -0.12
+        },
+        "formula": "-12% d'armure (une charge, posee par la Trempe du Blacksmith, A VALIDER)",
+        "tooltip_fr": "Armure réduite de 12 %.",
+        "tooltip_en": "Armor reduced by 12%.",
+        "description_fr": "Touchée par la Trempe d'un Blacksmith : armure réduite de 12 % pendant 8 s.",
+        "description_en": "Hit by a Blacksmith's Quench: armor reduced by 12% for 8 s.",
+        "sources": [
+          "Artisan (Blacksmith, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "crack_aura"
+        }
+      },
+      "chain_reaction": {
+        "name_fr": "Réaction en Chaîne",
+        "name_en": "Chain Reaction",
+        "polarity": "debuff",
+        "stacking": "stackable",
+        "max_stacks": 2,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "marque de l'Alchemist : une charge par alteration d'etat distincte qu'il porte sur la cible ; a 2, Catalyse",
+        "tooltip_fr": "À 2 altérations de l'Alchimiste, la Catalyse éclate.",
+        "tooltip_en": "At 2 of the Alchemist's ailments, the Catalysis bursts.",
+        "description_fr": "Compte les altérations d'état distinctes posées par l'Alchimiste sur cette cible. À 2, une Catalyse éclate (une fois toutes les 10 s).",
+        "description_en": "Counts the distinct status ailments the Alchemist has on this target. At 2, a Catalysis bursts (once every 10 s).",
+        "sources": [
+          "Artisan (Alchemist, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "mark_effect"
+        }
+      },
+      "corrosive_catalysis": {
+        "name_fr": "Catalyse Corrosive",
+        "name_en": "Corrosive Catalysis",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 8.0,
+        "stat_mods": {
+          "magic_resist_percent": -0.12
+        },
+        "formula": "-12% de resistance magique (une charge, posee par la Catalyse du Reactionist, A VALIDER)",
+        "tooltip_fr": "Résistance magique réduite de 12 %.",
+        "tooltip_en": "Magic resist reduced by 12%.",
+        "description_fr": "Touchée par la Catalyse d'un Reactionist : résistance magique réduite de 12 % pendant 8 s.",
+        "description_en": "Hit by a Reactionist's Catalysis: magic resist reduced by 12% for 8 s.",
+        "sources": [
+          "Artisan (Reactionist, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "crack_aura"
+        }
+      },
+      "chef_ingredient": {
+        "name_fr": "Ingrédient",
+        "name_en": "Ingredient",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 3,
+        "impl": "done",
+        "duration": 10.0,
+        "formula": "charge du Chef : a 3, la competence suivante sert un plat",
+        "tooltip_fr": "À 3 charges, ta prochaine compétence sert un plat.",
+        "tooltip_en": "At 3 charges, your next skill serves a dish.",
+        "description_fr": "Charge gagnée par chaque compétence. À 3, la compétence suivante sert un plat : Plat Chaud sur un allié, Plat Épicé sur un ennemi. Dure 10 s, rafraîchie à chaque charge.",
+        "description_en": "Charge gained by each skill. At 3, the next skill serves a dish: Hot Dish on an ally, Spicy Dish on an enemy. Lasts 10 s, refreshed with each charge.",
+        "sources": [
+          "Artisan (Chef, passif de sous-classe)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "power_aura"
+        }
       },
       "steel_tempo": {
         "name_fr": "Tempo d'Acier",
