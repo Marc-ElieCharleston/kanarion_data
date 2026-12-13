@@ -153,7 +153,9 @@ def group_entries(entries: list[dict], lang: str) -> dict[str, list[str]]:
     groups: dict[str, list[str]] = {}
     for e in entries:
         raw_type = str(e.get("type", "")).lower()
-        section = labels.get(raw_type, fallback)
+        # Rubrique libre facultative (section_fr / section_en), ecrite par Charleston
+        # quand la note est groupee par sujets joueurs ; sinon rubrique par type.
+        section = e.get("section_fr" if lang == "fr" else "section_en") or labels.get(raw_type, fallback)
         text = e.get(primary_key) or e.get(secondary_key) or ""
         if not text:
             continue
@@ -190,6 +192,8 @@ def build_single_embed(patch: dict, lang: str) -> dict:
     if lead:
         lines.append(lead)
         lines.append("")
+    # Rubriques libres d'abord, dans l'ordre ou elles apparaissent, puis l'ordre fixe.
+    order = [g for g in groups if g not in order] + list(order)
     for section in order:
         items = groups.get(section)
         if not items:
