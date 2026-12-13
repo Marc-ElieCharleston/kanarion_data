@@ -51,6 +51,31 @@
       {"to_floor": 80, "backdrop": "tower_floor_80"},
       {"to_floor": 90, "backdrop": "tower_floor_90"},
       {"to_floor": 100, "backdrop": "tower_floor_100"}
+    ],
+    "_room_backdrop": "Decor de REPLI de la salle d'exploration de la Tour (zones tower_room_NN, scene tower_floor.tscn) : l'ancienne salle unique tower_room.png, gardee pour un etage qu'aucune ligne de room_backdrops_by_floor ne couvre (ou une table absente). Le client associe l'id a assets/tower/room/<id>.png.",
+    "room_backdrop": "tower_room",
+    "_room_backdrops_by_floor": "Decors de la SALLE D'EXPLORATION par etage (pas le fond de combat, voir combat_backdrops_by_floor) : livraison de Charleston du 2026-12-01 (kanarion_front artifacts/tour_infinie_hybride_20261201, 20 images 1672x941, une par bloc de 5 etages ; plus on monte, plus la vue par les fenetres change). Meme regle que les fonds de combat : l'etage f prend la premiere ligne dont to_floor >= f (lignes triees, to_floor strictement croissant) ; au-dela de structure.authored_floors, f suit le cycle cycle_start + ((f - cycle_start) mod cycle_length), soit 101 -> 81, 120 -> 100 ; etage non couvert = room_backdrop ci-dessus. AFFICHAGE CLIENT SEUL : l'etage vient du serveur (TOWER_STATE current_floor), le client choisit le decor ici (scripts/world/tower_display.gd room_backdrop_for_floor) et l'associe a assets/tower/room/<id>.png ; le decor change dans la salle sans la recharger quand le groupe monte. Les 20 decors partagent le meme sol : la geometrie (area_limit des zones tower_room, room.zone_rooms) est commune, voir room.zone_rooms._points.",
+    "room_backdrops_by_floor": [
+      {"to_floor": 5, "backdrop": "tower_hall_05"},
+      {"to_floor": 10, "backdrop": "tower_hall_10"},
+      {"to_floor": 15, "backdrop": "tower_hall_15"},
+      {"to_floor": 20, "backdrop": "tower_hall_20"},
+      {"to_floor": 25, "backdrop": "tower_hall_25"},
+      {"to_floor": 30, "backdrop": "tower_hall_30"},
+      {"to_floor": 35, "backdrop": "tower_hall_35"},
+      {"to_floor": 40, "backdrop": "tower_hall_40"},
+      {"to_floor": 45, "backdrop": "tower_hall_45"},
+      {"to_floor": 50, "backdrop": "tower_hall_50"},
+      {"to_floor": 55, "backdrop": "tower_hall_55"},
+      {"to_floor": 60, "backdrop": "tower_hall_60"},
+      {"to_floor": 65, "backdrop": "tower_hall_65"},
+      {"to_floor": 70, "backdrop": "tower_hall_70"},
+      {"to_floor": 75, "backdrop": "tower_hall_75"},
+      {"to_floor": 80, "backdrop": "tower_hall_80"},
+      {"to_floor": 85, "backdrop": "tower_hall_85"},
+      {"to_floor": 90, "backdrop": "tower_hall_90"},
+      {"to_floor": 95, "backdrop": "tower_hall_95"},
+      {"to_floor": 100, "backdrop": "tower_hall_100"}
     ]
   },
   "recovery": {
@@ -72,16 +97,17 @@
       "_mode": "overlay = comportement d'avant (la salle est un ecran par-dessus le village, pres de Rask), INCHANGE ; zone = salles tower_room_NN ci-dessus. Rester en overlay tant que le client qui connait la salle (etape 2) n'est pas publie. Test seulement : la variable TOWER_ROOM_MODE du service dungeon remplace cette valeur (logguee fort au demarrage).",
       "pool_size": 20,
       "_pool_size": "Nombre de montees qui peuvent avoir une salle en meme temps, plafonne au nombre de zones type tower_room de world/zones.json (20). Toutes prises = depart refuse avec le motif no_free_room.",
-      "arrival": {"x": 0, "y": 110},
-      "group": {"x": 0, "y": -10, "patrol_radius_px": 24, "contact_radius_px": 56},
+      "arrival": {"x": 0, "y": 230},
+      "group": {"x": 0, "y": 40, "patrol_radius_px": 24, "contact_radius_px": 56},
       "_contact_radius_px": "Contact (21/11, a valider) : un membre qui marche sur le groupe de l etage le lance, comme un clic. Rayon au sol en px MONDE autour du point du groupe, mesure comme l aggro du monde (ellipse isometrique, config/monster_aggro.json geometry.iso_y_scale) : 56 = a peu pres le pied du groupe (il erre de patrol_radius_px). Lu par presence ; 0 ou absent = pas de contact, le clic reste le seul chemin. L aggro du monde ne tourne pas dans les salles (monster_aggro.json enabled_zones) et ne s y declencherait pas (ecart de niveau) : d ou cette regle a part.",
-      "_points": "Cales le 19/11 sur la scene scenes/world/donjons/tower/tower_floor.tscn (decor tower_room.png 688x384 a l'echelle 1, centre a l'origine ; sol marchable = area_limit des zones tower_room) : arrival = ou chaque membre apparait en entrant, group = ou le groupe de l'etage attend (il erre de patrol_radius_px autour, comme en donjon).",
+      "_points": "Recales le 13/12 sur les 20 decors de salle par etage (presentation.room_backdrops_by_floor) : scene scenes/world/donjons/tower/tower_floor.tscn, decor 1672x941 a l'echelle 0,75 comme les salles de la Tour d'Asher (1254x706 monde), centre a l'origine. Les 20 decors ont le meme sol au meme endroit (pied du mur du fond mesure entre y 290 et 326 de l'image source sur les 20, murs lateraux de (0,~370) a (~330,~300)), d'ou UN seul sol pour tous = area_limit des zones tower_room, garde de 14 px monde sous le pied du mur le plus bas. arrival = ou chaque membre apparait en entrant, group = ou le groupe de l'etage attend (il erre de patrol_radius_px autour, comme en donjon). Avant (19/11) : decor tower_room.png 688x384 a l'echelle 1, arrival (0,110), group (0,-10).",
+
       "min_client_version": "0.21.18",
       "objects": {
         "_why": "Affichage client seulement (scene tower_floor.tscn, coordonnees monde) : ou poser le coffre de chaque membre et les deux portails d'un palier en mode zone. Le serveur ne lit pas ce bloc : il decide de qui ouvre quoi.",
-        "chests": {"x": 0, "y": 40, "step_x": 48},
-        "portal_climb": {"x": 250, "y": 60},
-        "portal_exit": {"x": -250, "y": 120}
+        "chests": {"x": 0, "y": 120, "step_x": 48},
+        "portal_climb": {"x": 440, "y": 140},
+        "portal_exit": {"x": -440, "y": 240}
       },
       "_min_client_version": "Mode zone seulement : un membre dont le client est plus ancien que cette version (version de SA session, auth player_sessions_log) fait refuser le depart (motif client_outdated, avec son nom). Premiere version du client qui connait la salle : a confirmer a la publication de l'etape 2. Version inconnue = acceptee (comme la regle 0.21.14)."
     }
