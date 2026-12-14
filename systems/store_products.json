@@ -1,8 +1,8 @@
 {
   "_meta": {
     "version": "1.0",
-    "last_updated": "2026-11-06",
-    "description": "Produits vendus par les boutiques des plateformes (Google Play Billing pour l'instant). Source unique de ce qu'un achat VERIFIE par le serveur octroie. Aucun prix ici : le prix est celui de la boutique (Play Console, prix locaux TTC), l'appli affiche le prix que Play lui donne. Ne jamais ecrire dans le client qu'un autre canal est moins cher (politique Play).",
+    "last_updated": "2026-12-14",
+    "description": "Produits vendus en argent reel : boutiques des plateformes (Google Play Billing) et boutique du site (Stripe, section web_stripe, 14/12). Source unique de ce qu'un achat VERIFIE par le serveur octroie. Google Play : aucun prix ici, le prix est celui de la boutique (Play Console, prix locaux TTC), l'appli affiche le prix que Play lui donne. Site : le prix TTC en euros est ici (web_stripe.products.<id>.price_cents), lu par economy qui le publie au service de boutique (services/marketing) ; le site ne l'ecrit jamais en dur. Ne jamais ecrire dans le client qu'un autre canal est moins cher (politique Play).",
     "rule": "le client ne credite jamais rien : il transmet le jeton d'achat, economy le verifie aupres de Google, octroie, puis consomme",
     "readers": {
       "google_play.products": "economy, PlayBillingService : un achat dont le product_id n'est pas ici est refuse (fail-closed). Le client n'affiche que les produits enabled ; un achat deja paye et verifie d'un produit enabled=false est quand meme livre.",
@@ -12,6 +12,12 @@
       "google_play.products.<id>.grant.pack_id": "type pack (08/12) : pack de systems/shop_packs.json livre (registre shop_pack_purchases, courrier du compte, un achat par compte).",
       "google_play.products.<id>.enabled": "false = produit pas encore cree dans Play Console, ou retire de la vente. Un achat deja octroye reste octroye ; un remboursement reste repris.",
       "google_play.products.<id>.order": "ordre d'affichage cote client.",
+      "web_stripe": "Boutique du site (14/12, Pack de depart vendu sur Play ET sur le site, decision Charleston). Lecteur UNIQUE : economy, qui calcule le catalogue du site (contenu, prix, chances, comme pour le jeu) et l'ecrit dans PostgreSQL (store_web_catalog, migration 202) ; services/marketing ne lit que cet instantane (GET /shop/packs, POST /shop/catalog, controle du montant par le webhook Stripe, commande ecrite dans store_pack_orders). economy livre la commande par le MEME octroi que Play (grant_store_pack_in_txn) et applique la reprise sur remboursement. Le jeu Android n'affiche JAMAIS cette section (politique Play).",
+      "web_stripe.currency": "devise ISO du paiement Stripe (minuscules), comparee a la devise encaissee par le webhook.",
+      "web_stripe.products.<id>.enabled": "false = non vendu sur le site (carte masquee, session Stripe refusee avant tout paiement). Une session deja payee d'un produit passe a false est quand meme livree. Activation : accord explicite de Charleston, apres un achat de test en mode test Stripe.",
+      "web_stripe.products.<id>.price_cents": "prix TTC en centimes, seule source du prix du site ; le webhook refuse un montant encaisse different.",
+      "web_stripe.products.<id>.grant": "meme forme que google_play : type pack + pack_id de systems/shop_packs.json (contenu, noms, un achat par COMPTE commun a Play et au site, registre shop_pack_purchases).",
+      "web_stripe.products.<id>.order": "ordre d'affichage sur le site.",
       "google_play.products.diamonds_*": "Crees et actives dans Play Console le 2026-11-06 par Charleston (500 / 1 100 / 2 500 diamants, prix saisis en Console, 174 pays). Proposes sur Android des que Play rend leur prix, independamment de systems/premium.json offer.enabled (qui ne gouverne que le pass)."
     },
     "console": "Chaque identifiant doit exister a l'identique dans Play Console (Monetiser > Produits integres, produit ponctuel consommable). Un identifiant Play est definitif et ne se reutilise jamais."
@@ -68,6 +74,18 @@
         "grant": { "type": "diamonds", "amount": 2500 },
         "name_fr": "2 500 diamants",
         "name_en": "2,500 diamonds"
+      }
+    }
+  },
+  "web_stripe": {
+    "currency": "eur",
+    "products": {
+      "pack_starter": {
+        "enabled": false,
+        "order": 20,
+        "grant": { "type": "pack", "pack_id": "pack_starter" },
+        "price_cents": 299,
+        "_note": "Pack de depart sur le site, 2,99 euros TTC comme sur Play (brief du 14/12). Meme pack, meme octroi, meme registre un achat par compte que google_play.products.pack_starter. Desactive : activation sur accord explicite de Charleston apres un achat de test Stripe en mode test."
       }
     }
   }

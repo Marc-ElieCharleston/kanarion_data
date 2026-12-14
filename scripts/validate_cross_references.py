@@ -2734,6 +2734,22 @@ def validate_shop_packs(db: Path, all_item_ids: set) -> list:
         g = prod.get("grant", {})
         if g.get("type") == "pack" and g.get("pack_id") not in seen:
             errors.append(f"[store_products.json] {pid} : pack inconnu '{g.get('pack_id')}'")
+    # Boutique du site (Stripe, 14/12) : meme pack que Play, prix TTC en centimes ici seulement.
+    web = load_json(db / "systems" / "store_products.json").get("web_stripe", {})
+    if web:
+        cur = web.get("currency")
+        if not isinstance(cur, str) or len(cur) != 3 or cur != cur.lower():
+            errors.append("[store_products.json web_stripe] currency : code ISO en minuscules (eur)")
+        for pid, prod in web.get("products", {}).items():
+            w = f"[store_products.json web_stripe] {pid}"
+            if not isinstance(prod.get("enabled"), bool):
+                errors.append(f"{w} : enabled booleen obligatoire")
+            if not isinstance(prod.get("price_cents"), int) or isinstance(prod.get("price_cents"), bool) \
+                    or prod["price_cents"] <= 0:
+                errors.append(f"{w} : price_cents entier > 0")
+            g = prod.get("grant", {})
+            if g.get("type") != "pack" or g.get("pack_id") not in seen:
+                errors.append(f"{w} : grant type pack vers un pack connu de shop_packs.json")
     oseen = set()
     for o in data.get("consumables", {}).get("offers", []):
         oid = o.get("id", "?")
