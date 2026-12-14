@@ -80,10 +80,8 @@ def build() -> dict:
             "id": PREFIX + eid,
             "name_fr": f"Parchemin d'emote : {name_fr}",
             "name_en": f"Emote Scroll: {name_en}",
-            "description_fr": f"Apprend l'emote « {name_fr} » à tout ton compte. "
-                              f"Se revend et s'échange entre joueurs.",
-            "description_en": f"Teaches the \"{name_en}\" emote to your whole account. "
-                              f"Can be sold and traded between players.",
+            "description_fr": "Débloque cette emote pour tous tes personnages. Revendable et échangeable.",
+            "description_en": "Unlocks this emote for all your characters. Can be sold and traded.",
             "item_type": "emote_scroll",
             "emote_id": eid,
             "pack": pack,

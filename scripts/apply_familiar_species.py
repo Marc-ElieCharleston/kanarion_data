@@ -285,7 +285,7 @@ def main():
             tiers.append({
                 "min_level": lvl,
                 "effects": effects,
-                "description_fr": ", ".join(f"+{e['value']:g}% {STAT_FR[e['stat']]}" for e in effects),
+                "description_fr": ", ".join(f"+{e['value']:g} % {STAT_FR[e['stat']]}" for e in effects),
                 "description_en": ", ".join(f"+{e['value']:g}% {STAT_EN[e['stat']]}" for e in effects),
             })
         sp_passives[fsp] = {"monster_species": msp, "id": f"fsp_{msp}", "name_fr": name_fr,
