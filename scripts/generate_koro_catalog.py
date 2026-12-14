@@ -66,8 +66,8 @@ def generate():
                     skill_tier=skill.get('tier', 'active'),
                     drop_weight=generation['skill_weight_by_tier'].get(skill.get('tier', ''), 2),
                     icon=f"res://assets/icons/koro/koro_rank_{rank.lower()}.png",
-                    description_fr=f"Prête {skill['name_fr']}. Dégâts, soins et durée des effets temporaires : {percent}% de la technique au niveau 1. Les techniques sans dégâts ni soins ont une recharge divisée par ce facteur. La carte doit rester équipée.",
-                    description_en=f"Lends {skill.get('name_en', skill['name_fr'])}. Damage, healing and temporary effect duration: {percent}% of the level-1 technique. Non-damaging, non-healing techniques divide their cooldown by this factor. The card must remain equipped.")
+                    description_fr=f"Donne accès à {skill['name_fr']} tant que la carte est équipée.\nDégâts, soins et durée des effets temporaires : {percent} % du niveau 1.\nSans dégâts ni soins : recharge divisée par {percent} %.",
+                    description_en=f"Grants access to {skill.get('name_en', skill['name_fr'])} while equipped.\nDamage, healing and temporary effect duration: {percent}% of level 1.\nNo damage or healing: cooldown divided by {percent}%.")
                 if sid in generation['merchant_skills'] and rank in ['C', 'B']:
                     card['buy_price'] = generation['merchant_prices'][rank]
                 cards.append(card)

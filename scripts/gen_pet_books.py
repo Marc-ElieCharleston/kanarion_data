@@ -116,17 +116,8 @@ STARTER_BOOK = {
     "rank_percent": 100,
     "rarity": "common",
     "universal": True,
-    "description_fr": (
-        "Enseigne un petit soin à n'importe quel familier, quel que soit son rôle. "
-        "Offert pour aider les premiers pas de ton compagnon. Si le familier le "
-        "connaît déjà, il est rafraîchi ; si ses emplacements sont pleins, tu "
-        "choisis celui qu'il remplace."
-    ),
-    "description_en": (
-        "Teaches a small heal to any companion, whatever its role. A gift to help "
-        "your companion's first steps. If the companion already knows it, it is "
-        "refreshed; if its slots are full, you choose which one it replaces."
-    ),
+    "description_fr": "Compatible avec tous les rôles. Rafraîchit le soin déjà appris. Si les emplacements sont pleins, choisis la compétence à remplacer.",
+    "description_en": "Works with all roles. Refreshes the learned heal. If slots are full, choose the skill to replace.",
     "buy_price": 0,
     "sell_price": 0,
     "tradeable": False,
@@ -134,19 +125,8 @@ STARTER_BOOK = {
     "acquisition": ["quest"],
 }
 
-UPGRADE_FR = (
-    " Si le familier connaît déjà cette compétence à un rang inférieur, elle est "
-    "améliorée ; si ses emplacements sont pleins, tu choisis celle qu'elle remplace."
-)
-UPGRADE_EN = (
-    " If the companion already knows it at a lower rank, it is upgraded; if its "
-    "slots are full, you choose which one it replaces."
-)
-
-
-def article(word):
-    # "an attack", mais "a utility" (u prononce "you") : on ne teste que a/e/i/o.
-    return "an" if word[:1].lower() in "aeio" else "a"
+UPGRADE_FR = "\nAméliore le rang inférieur déjà appris. Si les emplacements sont pleins, choisis la compétence à remplacer."
+UPGRADE_EN = "\nUpgrades an already learned lower rank. If slots are full, choose the skill to replace."
 
 
 def build_books(skills):
@@ -167,19 +147,16 @@ def build_books(skills):
         legacy = short in LEGACY_SKILLS
         name_fr = skill["name_fr"]
         name_en = skill["name_en"]
-        role_fr, role_en, role_adj = ROLES[role]
+        role_fr, role_en, _ = ROLES[role]
 
         for rank, suffix, pct, rarity, buy in RANKS:
             desc_fr = (
-                f"Enseigne « {name_fr} » au rang {DISPLAY[rank]} à un familier. "
-                f"Pleine puissance sur un familier de rôle {role_fr}, "
-                f"{OFF_ROLE_PCT} % sur les autres rôles. "
-                f"Puissance {pct}% de la compétence de base."
+                f"Puissance : {pct} % de la compétence de base.\n"
+                f"Rôle {role_fr} : plein effet. Autres rôles : {OFF_ROLE_PCT} % de cet effet."
             )
             desc_en = (
-                f"Teaches \"{name_en}\" at rank {DISPLAY[rank]} to a companion. "
-                f"Full power on {article(role_adj)} {role_adj} companion, "
-                f"{OFF_ROLE_PCT}% on other roles. Power {pct}% of the base skill."
+                f"Power: {pct}% of the base skill.\n"
+                f"{role_en} role: full effect. Other roles: {OFF_ROLE_PCT}% of that effect."
             )
             if legacy:
                 desc_fr += UPGRADE_FR
