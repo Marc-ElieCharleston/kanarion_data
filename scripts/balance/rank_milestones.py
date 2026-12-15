@@ -81,6 +81,8 @@ STATUS = load("stats/status_effects.json")
 DURATION_RULE = STATUS["_meta"]["duration_rule"]
 SOFT = tuple(DURATION_RULE["soft_seconds"])
 HARD = tuple(DURATION_RULE["hard_cc_seconds"])
+KNOWN_OFFENDERS = {k for k in DURATION_RULE.get("bounds_known_offenders", {})
+                   if not k.startswith("_")}
 EXCLUDED = set(DURATION_RULE.get("excluded_categories", []))
 CD_EXEMPT = set(DURATION_RULE.get("cooldown_rule_exempt_skills", []))
 IMMUNITY_CAP = (load("stats/definitions.json")["stats"]["support"]["buff_duration"]
@@ -367,12 +369,15 @@ def place(s, entries):
 def run(check=False, report=False):
     stale = []
     rows = []
+    silent = []
     for cls in CLASSES:
         path = ROOT / "classes" / cls / "skills.json"
         raw = path.read_bytes()
         data = json.loads(raw.decode("utf-8"))
         changed = False
         for s in iter_skills(data):
+            if in_scope(s) and not respects_rules(s, []) and s["id"] not in KNOWN_OFFENDERS:
+                silent.append((s["id"], s.get("cooldown"), effect_durations(s, [], 1)))
             want = milestones_for(s)
             have = s.get("rank_milestones", [])
             rows.append((cls, s["id"], want))
@@ -388,6 +393,16 @@ def run(check=False, report=False):
             txt = "; ".join(f"r{m['rank']} {m['bonus']} {m.get('stat', '')} {m['value']:+g}"
                             + (f" (avec {m['with']})" if m.get("with") else "") for m in want)
             print(f"{cls:8s} {sid:55s} {txt or '-'}")
+    if silent:
+        print("ARRET : la data de base de ces sorts viole deja stats/status_effects.json "
+              "_meta.duration_rule, donc chaque palier candidat est refuse et le sort se retrouve "
+              "SANS AUCUN palier de rang :")
+        for sid, cd, durs in silent:
+            d = ", ".join(f"{st} {k} {v:g}s" for st, k, v in durs)
+            print(f"  {sid} (recharge {cd}) : {d}")
+        print("Corrige la duree, elargis la borne, ou inscris le sort dans "
+              "_meta.duration_rule.bounds_known_offenders en disant pourquoi.")
+        return 1
     n = sum(1 for *_, w in rows if w)
     if check:
         if stale:

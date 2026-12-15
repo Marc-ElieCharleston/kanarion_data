@@ -117,7 +117,13 @@ def main():
                 continue
             m = TOURNAMENT.match(piece["id"])
             if m:
-                weight, tier = table["tournament_weight_by_role"][m.group("role")], "tournament"
+                role = m.group("role")
+                if role not in table["tournament_weight_by_role"]:
+                    raise SystemExit(
+                        f"role de tournoi {role!r} ({piece['id']}) absent de "
+                        "items/equipment_scaling.json armor_base_stats.tournament_weight_by_role ; "
+                        "ajoute-le (les roles reels sont dans systems/tournament_role_kits.json)")
+                weight, tier = table["tournament_weight_by_role"][role], "tournament"
                 if piece.get("weight") != weight:
                     diffs.append((piece["id"], "weight", piece.get("weight"), weight))
                     piece["weight"] = weight
