@@ -156,6 +156,20 @@ def validate_equipment_lines(db: Path, valid_stats: set) -> list:
                 errors.append("[equipment_scaling.json] tier_system.tiers.%s : %d niveaux ne se coupent pas en %d sous-rangs egaux"
                               % (name, hi - lo + 1, sub))
 
+    # Les rangs des uniques et des panoplies (_meta.rank_system, obligatoires cote serveur
+    # depuis le 2026-12-15, plus de bandes en dur) = les paliers de tier_system.tiers.
+    tier_ranges = sorted(tuple(t.get("level_range", [])) for n, t in (ts.get("tiers") or {}).items()
+                         if not n.startswith("_") and isinstance(t, dict))
+    for rel in ("items/uniques.json", "items/panoplies.json"):
+        p = db / rel
+        if not p.exists():
+            continue
+        rsys = (load_json(p).get("_meta") or {}).get("rank_system") or {}
+        ranks = [tuple(rsys.get("rang_%d" % i, {}).get("level_range", [])) for i in range(1, 6)]
+        if ranks != tier_ranges:
+            errors.append("[%s] _meta.rank_system rang_1..rang_5 %s != tier_system.tiers %s"
+                          % (rel, ranks, tier_ranges))
+
     spread = st.get("roll_spread")
     if not isinstance(spread, dict):
         return errors + ["[equipment_stats.json] roll_spread manquant"]
