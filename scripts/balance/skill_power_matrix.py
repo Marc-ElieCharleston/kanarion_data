@@ -36,6 +36,8 @@ ROLES_CFG = load("config/roles.json")
 PATTERNS = load("combat/targeting.json")["patterns"]
 STATUS = {k: dict(e, category=c) for c, es in load("stats/status_effects.json")["effects"].items()
           for k, e in es.items() if not k.startswith("_")}
+SUMMONS = {s["id"]: s for s in load("entities/summons.json")["summons"]
+           if isinstance(s, dict) and "id" in s}
 BASE = load("stats/class_base_stats.json")
 # Player growth (config/game.json stat_scaling.player_growth overrides the class growth it lists).
 GROWTH = {c: (dict(g, **GAME["stat_scaling"]["player_growth"]) if not c.startswith("_") else g)
@@ -238,6 +240,66 @@ def stat_mod_magnitude(expr, key, e, d, cls, rank):
     return mag
 
 
+def invocation_damage(s, cls, rank, unpriced):
+    """Degats de pulsation d'une invocation, en points du modele. Owner du poids :
+    config/skill_power_model.json invocations. Ne compte QUE les degats : le corps, les
+    statuts des pulsations, les pulsations annexes et les effets a l'apparition remontent
+    dans unpriced (voir invocations._non_compte)."""
+    tpl = SUMMONS.get(s.get("summon_template_id"))
+    if not tpl:
+        return 0.0
+    I = M["invocations"]
+    inv = tpl.get("invocation") or {}
+    lim = tpl.get("limits") or {}
+    trig = inv.get("trigger") or {}
+    eff = inv.get("effect") or {}
+    rb = inv.get("rank_bonus") or {}
+    sid = tpl["id"]
+
+    # ce que l'on ne sait pas encore tarifer, signale plutot que tu
+    body = inv.get("body") or {}
+    if body.get("has_hp") or body.get("blocks_line_of_sight") or body.get("immune_to_area"):
+        unpriced.append("invocation_corps")
+    if eff.get("statuses") or eff.get("every_n_activations") or inv.get("on_spawn"):
+        unpriced.append("invocation_statuts")
+    if inv.get("extra_pulses"):
+        unpriced.append("invocation_pulsations_annexes")
+    if (eff.get("self_shield")):
+        unpriced.append("invocation_bouclier")
+
+    dmg = (eff.get("damage") or {}).get("scaling_percent") or 0
+    interval = trig.get("interval_sec") or 0
+    if not (dmg and interval):
+        return 0.0
+
+    # duree : celle du rang, ou le combat de reference pour une invocation sans duree
+    if lim.get("until_combat_end"):
+        life = I["reference_fight_seconds"]
+    else:
+        life = lim.get("duration_sec") or 0
+        at = lim.get("duration_sec_at_rank") or {}
+        if at and rank >= at.get("rank", 99):
+            life = at.get("duration_sec", life)
+    if life <= 0:
+        return 0.0
+
+    # cibles touchees par une pulsation, meme racine plafonnee que les zones
+    cells = 1
+    if trig.get("selection") == "all":
+        r = trig.get("radius") or 0
+        cells = (2 * r + 1) ** 2 - 1 if trig.get("distance") == "chebyshev" else 2 * r * (r + 1)
+    tgt = min(math.sqrt(min(max(cells, 1), M["targets"]["area_cell_cap"])), M["targets"]["entity_cap"])
+
+    count = lim.get("max_per_owner") or 1
+    if rb.get("max_per_owner") and rank >= rb.get("rank", 99):
+        count = rb["max_per_owner"]
+
+    pulses = int(life // interval)
+    stat = "mag" if (eff.get("damage") or {}).get("damage_type") in ("magical", "magic") else "atk"
+    scal = (eff.get("damage") or {}).get("scaling_stat") or stat
+    return pulses * dmg * tgt * count * ratio(cls, scal if scal in ("atk", "mag") else stat)
+
+
 def price_effect(s, e, cls, rank, comp, unpriced, damage_points):
     stat = e["stat"]
     d = STATUS.get(stat, {})
@@ -384,6 +446,7 @@ def components(s, cls, rank):
     comp = dict.fromkeys(COMPONENTS + SOUFFLE_KEYS, 0.0)
     unpriced = []
     comp["degats"] = direct_damage(s, cls, rank)
+    comp["degats"] += invocation_damage(s, cls, rank, unpriced)
     if "heal_scaling_percent" in s:
         side = "self" if s["target"] == "self" else "ally"
         pct = scaling_at(s, s["heal_scaling_percent"], rank) + \
