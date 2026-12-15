@@ -61,16 +61,16 @@ BUILDS = {
 
 # Gear quality at a given level. The rank (I to V) follows the level bracket;
 # the rarity applies to every rank (common to legendary).
-#   rarity: StatRoller roll + template base_stats x rarity_mult + affix count
+#   rarity: StatRoller roll (1 a 4 sous-stats, line_weights) + template base_stats
+#           x power_mult de la rarete, tirees entre roll_spread.base % et 100 %
 #   enh: enhancement level, +3 % per level on the template base_stats
 GEAR_PROFILES = {
     "mal": {"rarity": "common", "enh": 0},
     "moyen": {"rarity": "rare", "enh": 5},
     "ultra": {"rarity": "legendary", "enh": 20},
 }
-# Mirrors of hard-coded server values (stat_calculator.hpp, affix_roller.cpp).
-RARITY_MULT = {"common": 1.0, "uncommon": 1.1, "rare": 1.25, "epic": 1.5, "legendary": 2.0}
-AFFIX_COUNT = {"common": 0.5, "uncommon": 1, "rare": 1.5, "epic": 2.5, "legendary": 3.5}
+# Plus d'affixes d'equipement depuis le 2026-12-15 : la rarete se lit dans la data
+# (equipment_scaling.json power_mult, line_weights, roll_max_percent).
 ENH_PER_LEVEL = 0.03
 
 # Which player each monster archetype hits in a group: the frontline (tank) or
@@ -149,8 +149,9 @@ class Gear:
                         self.ranges.setdefault(rar, {})[stat] = r
         self.sub_mult = self.stats["stat_ranges_by_rarity"].get("substats", {}).get("multiplier", 0.5)
         self.base_items = load("items/equipment.json")["base_items"]
-        aff = load("items/affixes.json")
-        self.prefixes, self.suffixes = aff["prefixes"], aff["suffixes"]
+        self.spread = self.stats["roll_spread"]
+        self.family = {st: fam for fam, f in self.spread["families"].items() if not fam.startswith("_")
+                       for st in f.get("stats", [])}
         self.cache = {}
 
     def tier_mult(self, level, stat):
@@ -182,14 +183,16 @@ class Gear:
         stat = o.get("main_stat") or o.get("stat")
         return [(stat, 100)] if stat else []
 
-    def roll_value(self, rng, rmin, rmax, tier_mult, rarity):
-        rs = self.rarity[rarity]["roll_range_percent"]
+    def roll_value(self, rng, rmin, rmax, tier_mult, rarity, stat):
+        """Same window as server StatRoller::stat_window (refonte 2026-12-15)."""
         lo, hi = rmin * tier_mult, rmax * tier_mult
-        a = round(lo + (hi - lo) * rs["min"] / 100)
-        b = round(lo + (hi - lo) * rs["max"] / 100)
-        a, b = min(a, b), max(a, b)
-        if a != b and a < 1:
-            a = 1
+        b = round(lo + (hi - lo) * self.rarity[rarity]["roll_max_percent"] / 100)
+        f = self.spread["families"][self.family[stat]]
+        if "points_below_max" in f:
+            a = b - f["points_below_max"]
+        else:
+            a = round(b * f["min_percent_of_max"] / 100)
+        a = max(1, min(a, b)) if b >= 1 else b
         return a if a == b else rng.randint(a, b)
 
     def template(self, slot, armor_weight, weapon_family, level):
@@ -211,26 +214,6 @@ class Gear:
                 return it["base_stats"]
         return {}
 
-    def affixes(self, slot, level, count, rng):
-        """Expected affix stats: weighted draw without repeat, value x tier multiplier."""
-        allowed = {"helmet": "head", "boots": "feet"}.get(slot, slot)
-        if slot.startswith("ring") or slot == "necklace":
-            allowed = "accessory"
-        out = {}
-        whole = int(count)
-        n = whole + (1 if rng.random() < count - whole else 0)
-        pools = [self.prefixes, self.suffixes]
-        for i in range(n):
-            pool = [a for a in pools[i % 2] if allowed in a.get("allowed_slots", [])
-                    and a.get("level_range", [1, 100])[0] <= level <= a.get("level_range", [1, 100])[1]]
-            if not pool:
-                continue
-            a = rng.choices(pool, [x.get("weight", 1) for x in pool])[0]
-            for r in a["rolls"]:
-                v = (r["min"] + r["max"]) / 2 * self.tier_mult(level, r["stat"])
-                out[r["stat"]] = out.get(r["stat"], 0) + v
-        return out
-
     def expected(self, armor_weight, off_stat, profile, level, weapon_family, n=400):
         rarity, enh = GEAR_PROFILES[profile]["rarity"], GEAR_PROFILES[profile]["enh"]
         key = (armor_weight, off_stat, profile, level, weapon_family)
@@ -239,32 +222,35 @@ class Gear:
         essence = "essence_force" if off_stat == "atk" else "essence_arcane"
         total = {}
         rng = random.Random(level * 7919 + len(armor_weight))
-        base_mult = RARITY_MULT[rarity] * (1 + ENH_PER_LEVEL * enh)
+        # Base: maximum = template x power_mult, drawn between base% and 100 % (mean).
+        base_mean = (1 + self.spread["base"]["min_percent_of_max"] / 100) / 2
+        base_mult = self.rarity[rarity]["power_mult"] * base_mean * (1 + ENH_PER_LEVEL * enh)
+        bases = {}
         for slot, _ in SLOTS:
-            for stat, v in self.template(slot, armor_weight, weapon_family, level).items():
+            bases[slot] = self.template(slot, armor_weight, weapon_family, level)
+            for stat, v in bases[slot].items():
                 total[stat] = total.get(stat, 0) + int(v * base_mult)
-            for _ in range(n // 4):
-                for stat, v in self.affixes(slot, level, AFFIX_COUNT[rarity], rng).items():
-                    total[stat] = total.get(stat, 0) + v / (n // 4)
+        lw = {int(k): w for k, w in self.rarity[rarity]["line_weights"].items() if not k.startswith("_")}
         for slot, is_armor in SLOTS:
             _, cat = self.category(slot)
             lookup = armor_weight if is_armor else (essence if slot == "weapon" else ("ring" if slot.startswith("ring") else slot))
             opts = self.main_options(cat, lookup)
+            slot_key = "ring" if slot.startswith("ring") else slot
             pool = [(s["stat"], s.get("weight", 10)) if isinstance(s, dict) else (s, 10)
-                    for s in cat.get("substat_pool", [])]
-            rr = self.rarity[rarity]["substat_count"]
+                    for s in cat.get("substat_pool", [])
+                    if not isinstance(s, dict) or not s.get("slots") or slot_key in s["slots"]]
             for _ in range(n):
                 main = rng.choices([o[0] for o in opts], [o[1] for o in opts])[0]
-                r = self.ranges[rarity].get(main) or self.ranges[rarity].get("default")
-                if r:
-                    total[main] = total.get(main, 0) + self.roll_value(rng, r[0], r[1], self.tier_mult(level, main), rarity) / n
-                p = [(s, w) for s, w in pool if s != main and w > 0]
-                for _ in range(min(rng.randint(rr["min"], rr["max"]), len(p))):
+                r = self.ranges[rarity][main]
+                total[main] = total.get(main, 0) + self.roll_value(rng, r[0], r[1], self.tier_mult(level, main), rarity, main) / n
+                p = [(s, w) for s, w in pool if s != main and s not in bases[slot] and w > 0]
+                count = rng.choices(list(lw), list(lw.values()))[0]
+                for _ in range(min(count, len(p))):
                     s = rng.choices([x[0] for x in p], [x[1] for x in p])[0]
                     p = [x for x in p if x[0] != s]
-                    r = self.ranges[rarity].get(s) or self.ranges[rarity].get("default") or [1, 5]
+                    r = self.ranges[rarity][s]
                     lo, hi = max(1, round(r[0] * self.sub_mult)), round(r[1] * self.sub_mult)
-                    total[s] = total.get(s, 0) + self.roll_value(rng, lo, hi, self.tier_mult(level, s), rarity) / n
+                    total[s] = total.get(s, 0) + self.roll_value(rng, lo, hi, self.tier_mult(level, s), rarity, s) / n
         self.cache[key] = total
         return total
 

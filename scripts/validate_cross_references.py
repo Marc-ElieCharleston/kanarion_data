@@ -6,7 +6,8 @@ SPEC FINALE $5.5 — Validates all cross-references in game data JSON files.
 Run from kanarion_database/ root or pass DB_ROOT env var.
 
 Checks:
-  1. All stat names in affixes.json exist in stats/definitions.json
+  1. Equipment lines (2026-12-15): line_weights per rarity, roll_spread families
+     and sub-ranks are complete and strict (mirror of the server readers)
   2. All stat names in equipment_stats.json exist in definitions.json
   3. All class_tags in equipment.json are valid class IDs
   4. All item_ids in loot_tables.json exist in item database files
@@ -14,8 +15,8 @@ Checks:
   6. All output_item in recipes.json exist in item database files
   7. The 5 item-rank bands (C->SS) agree across their 3 copies
   8. config/rewards.json is coherent and matches the blocks it replaces
-  11. Item display contract: every rollable stat has declared bounds, every
-      affix is nameable and described, no socket without gem data
+  11. Item display contract: every rollable stat has declared bounds and a
+      roll_spread family, no socket without gem data
   13. Single sources of gameplay values: each value the server reads from ONE
       file is present there, and every client-facing mirror equals it
 
@@ -86,25 +87,126 @@ def collect_canonical_stats(defs: dict) -> set:
     return stats
 
 
-def validate_affixes(db: Path, valid_stats: set) -> list:
-    """Check all stat names in affixes.json."""
+def validate_equipment_lines(db: Path, valid_stats: set) -> list:
+    """Etape 1 (refonte du 2026-12-15) : lignes d equipement, miroir des lecteurs stricts du serveur.
+
+    Le serveur (server-combat StatRoller::load_scaling_config / load_stats_config) refuse
+    de demarrer si une de ces regles casse ; la CI le dit avant.
+      - equipment_scaling.json rarity_system.rarities.<r> : line_weights {"1".."4": poids >= 0,
+        somme > 0}, roll_max_percent entier 0..100, power_mult > 0 ; plus de substat_count,
+        roll_range_percent ni extra_lines (anciens noms, refuses) ;
+      - tier_system.sub_ranks_per_tier entier >= 1 qui divise chaque palier exactement ;
+      - equipment_stats.json roll_spread : base.min_percent_of_max 1..100, chaque famille
+        a exactement une regle (min_percent_of_max 1..100 OU points_below_max >= 0), une stat
+        dans UNE seule famille, et chaque stat tirable (pool ou stat principale) dans une famille ;
+      - une entree de pool avec `slots` ne cite que des emplacements de sa categorie ;
+      - plus aucun fichier d affixes d equipement (items/affixes.json supprime le 2026-12-15).
+    """
     errors = []
-    path = db / "items" / "affixes.json"
-    if not path.exists():
-        return [f"[affixes.json] File not found: {path}"]
+    if (db / "items" / "affixes.json").exists():
+        errors.append("[items/affixes.json] les affixes d equipement sont supprimes depuis le 2026-12-15 : "
+                      "le fichier ne doit pas revenir (les sous-stats les remplacent)")
+    sc_path = db / "items" / "equipment_scaling.json"
+    st_path = db / "items" / "equipment_stats.json"
+    if not sc_path.exists() or not st_path.exists():
+        return errors + ["[equipment lines] equipment_scaling.json ou equipment_stats.json introuvable"]
+    sc = load_json(sc_path)
+    st = load_json(st_path)
 
-    data = load_json(path)
-    affixes = data.get("affixes", data.get("prefixes", []) + data.get("suffixes", []))
-    if isinstance(data, dict) and "prefixes" in data:
-        affixes = data.get("prefixes", []) + data.get("suffixes", [])
+    rs = sc.get("rarity_system", {})
+    if "extra_lines" in rs:
+        errors.append("[equipment_scaling.json] rarity_system.extra_lines est retire (2026-12-15)")
+    for rarity, r in (rs.get("rarities") or {}).items():
+        if rarity.startswith("_"):
+            continue
+        where = "[equipment_scaling.json] rarity_system.rarities.%s" % rarity
+        for old in ("substat_count", "roll_range_percent"):
+            if old in r:
+                errors.append("%s.%s est retire (2026-12-15) : line_weights / roll_max_percent" % (where, old))
+        lw = r.get("line_weights")
+        if not isinstance(lw, dict) or not lw:
+            errors.append("%s.line_weights manquant" % where)
+        else:
+            total = 0
+            for k, w in lw.items():
+                if k.startswith("_"):
+                    continue
+                if k not in ("1", "2", "3", "4"):
+                    errors.append("%s.line_weights : cle %r hors 1..4" % (where, k))
+                if not isinstance(w, int) or isinstance(w, bool) or w < 0:
+                    errors.append("%s.line_weights.%s : poids entier >= 0 attendu" % (where, k))
+                else:
+                    total += w
+            if total <= 0:
+                errors.append("%s.line_weights : somme des poids nulle" % where)
+        mp = r.get("roll_max_percent")
+        if not isinstance(mp, int) or isinstance(mp, bool) or not (0 <= mp <= 100):
+            errors.append("%s.roll_max_percent : entier 0..100 attendu" % where)
 
-    for affix in affixes if isinstance(affixes, list) else []:
-        affix_id = affix.get("id", "?")
-        for roll in affix.get("rolls", []):
-            # affixes.json uses "stat" not "stat_id"
-            stat = roll.get("stat", roll.get("stat_id", ""))
-            if stat and stat not in valid_stats:
-                errors.append(f"[affixes.json] Unknown stat '{stat}' in affix '{affix_id}'")
+    ts = sc.get("tier_system", {})
+    sub = ts.get("sub_ranks_per_tier")
+    if not isinstance(sub, int) or isinstance(sub, bool) or sub < 1:
+        errors.append("[equipment_scaling.json] tier_system.sub_ranks_per_tier : entier >= 1 attendu")
+    else:
+        for name, t in (ts.get("tiers") or {}).items():
+            if name.startswith("_"):
+                continue
+            lo, hi = t.get("level_range", [0, -1])
+            if (hi - lo + 1) % sub != 0:
+                errors.append("[equipment_scaling.json] tier_system.tiers.%s : %d niveaux ne se coupent pas en %d sous-rangs egaux"
+                              % (name, hi - lo + 1, sub))
+
+    spread = st.get("roll_spread")
+    if not isinstance(spread, dict):
+        return errors + ["[equipment_stats.json] roll_spread manquant"]
+    base = spread.get("base", {})
+    bp = base.get("min_percent_of_max") if isinstance(base, dict) else None
+    if not isinstance(bp, int) or isinstance(bp, bool) or not (1 <= bp <= 100):
+        errors.append("[equipment_stats.json] roll_spread.base.min_percent_of_max : entier 1..100 attendu")
+    family_of = {}
+    for fam, f in (spread.get("families") or {}).items():
+        if fam.startswith("_"):
+            continue
+        has_pct = "min_percent_of_max" in f
+        has_pts = "points_below_max" in f
+        if has_pct == has_pts:
+            errors.append("[equipment_stats.json] roll_spread.families.%s : exactement une regle "
+                          "(min_percent_of_max OU points_below_max)" % fam)
+        if has_pct and not (isinstance(f["min_percent_of_max"], int) and 1 <= f["min_percent_of_max"] <= 100):
+            errors.append("[equipment_stats.json] roll_spread.families.%s.min_percent_of_max : entier 1..100" % fam)
+        if has_pts and not (isinstance(f["points_below_max"], int) and f["points_below_max"] >= 0):
+            errors.append("[equipment_stats.json] roll_spread.families.%s.points_below_max : entier >= 0" % fam)
+        for stat in f.get("stats", []) or []:
+            if stat in family_of:
+                errors.append("[equipment_stats.json] roll_spread : %s dans deux familles (%s, %s)"
+                              % (stat, family_of[stat], fam))
+            family_of[stat] = fam
+            if stat not in valid_stats:
+                errors.append("[equipment_stats.json] roll_spread.families.%s : stat inconnue %s" % (fam, stat))
+
+    tirables = set()
+    for cat_name, cat in (st.get("equipment_categories") or {}).items():
+        slots = set(cat.get("slots", []) or [])
+        slots |= {s.rsplit("_", 1)[0] for s in slots if s.rsplit("_", 1)[-1].isdigit()}
+        for entry in cat.get("substat_pool", []) or []:
+            tirables.add(entry.get("stat", ""))
+            for slot in entry.get("slots", []) or []:
+                if slot not in slots:
+                    errors.append("[equipment_stats.json] %s.substat_pool %s : emplacement %s hors categorie %s"
+                                  % (cat_name, entry.get("stat"), slot, sorted(slots)))
+        for opts in (cat.get("main_stat_options") or {}).values():
+            tirables.update(opts.get("options", []))
+        for opts in (cat.get("main_stat_by_armor_type") or {}).values():
+            tirables.update(opts.get("options", []))
+        for essence in (cat.get("main_stat_types") or {}).values():
+            if essence.get("main_stat"):
+                tirables.add(essence["main_stat"])
+            tirables.update((essence.get("stat_split") or {}).keys())
+    tirables.discard("")
+    tirables.discard("hybrid")
+    for stat in sorted(tirables - set(family_of)):
+        errors.append("[equipment_stats.json] stat tirable %s sans famille dans roll_spread.families : "
+                      "le serveur refuse de demarrer" % stat)
     return errors
 
 
@@ -453,7 +555,7 @@ def validate_item_ranks(db: Path) -> list:
         -> unique_item_registry.cpp, unique_static_registry.cpp,
            unique_effect_text.gd
       - items/equipment_scaling.json `tier_system.tiers.TN`
-        -> stat_roller.cpp, affix_roller.cpp
+        -> stat_roller.cpp
 
     Personne ne lit la table d'un autre : ce sont trois copies independantes.
     Aujourd'hui elles concordent. Le risque n'est pas le desordre, c'est la
@@ -964,59 +1066,16 @@ def validate_item_display_contract(db: Path, valid_stats: set) -> list:
     """Etape 11 : la data doit pouvoir REMPLIR la fiche d objet unifiee.
 
     Le client affiche desormais une seule carte d objet (nom, rarete, stats de
-    base, tirage principal, substats AVEC leurs bornes, affixes nommes et
-    decrits, sockets, comparaison, description). Il ne recalcule rien : chaque
+    base, tirage principal, substats AVEC leurs bornes, sockets, comparaison, description). Il ne recalcule rien : chaque
     ligne doit exister quelque part, ici ou dans le payload serveur.
 
     Ce controle attrape les trous qui rendent une SECTION MUETTE sans jamais
     lever d erreur :
-      - une stat tirable sans bornes declarees -> le moteur retombe sur son
-        fallback {1,5} en dur, la valeur ignore rarete et multiplicateur substat,
-        et la fiche n a aucune plage a montrer (9 cas trouves le 2026-09-07) ;
-      - un affixe sans nom ou sans description localisee -> une ligne d affixe
-        vide, ou pire, un identifiant interne montre au joueur ;
+      - une stat tirable sans bornes declarees -> le serveur refuse le fichier
+        au demarrage (avant le 2026-12-15 il retombait sur un repli `default`) ;
       - des bornes inversees (min > max) ou une echelle de rarete qui recule.
     """
     errors = []
-
-    # --- 11a. affixes.json : nommable, decrit, tirable ---------------------
-    affixes_path = db / "items" / "affixes.json"
-    if affixes_path.exists():
-        data = load_json(affixes_path)
-        vus = {}
-        for section in ("prefixes", "suffixes"):
-            for affix in data.get(section, []) or []:
-                aid = affix.get("id", "")
-                if not aid:
-                    errors.append("[affixes.json] %s: entree sans id" % section)
-                    continue
-                if aid in vus:
-                    errors.append("[affixes.json] id duplique %s (%s et %s)" % (aid, vus[aid], section))
-                vus[aid] = section
-                for champ in ("name_fr", "name_en", "description_fr", "description_en"):
-                    if not str(affix.get(champ, "")).strip():
-                        errors.append("[affixes.json] affixe %s: %s manquant "
-                                      "(la fiche d objet le lit pour nommer/decrire l affixe)"
-                                      % (aid, champ))
-                if not affix.get("allowed_slots"):
-                    errors.append("[affixes.json] affixe %s: allowed_slots vide — "
-                                  "il ne peut tomber sur aucun objet" % aid)
-                if int(affix.get("weight", 0)) <= 0:
-                    errors.append("[affixes.json] affixe %s: weight <= 0" % aid)
-                lr = affix.get("level_range", [])
-                if not (isinstance(lr, list) and len(lr) == 2 and lr[0] <= lr[1]):
-                    errors.append("[affixes.json] affixe %s: level_range invalide %s" % (aid, lr))
-                rolls = affix.get("rolls", [])
-                if not rolls:
-                    errors.append("[affixes.json] affixe %s: aucun roll — affixe inerte" % aid)
-                for roll in rolls:
-                    stat = roll.get("stat", roll.get("stat_id", ""))
-                    if "min" not in roll or "max" not in roll:
-                        errors.append("[affixes.json] affixe %s stat %s: bornes min/max manquantes"
-                                      % (aid, stat))
-                    elif roll["min"] > roll["max"]:
-                        errors.append("[affixes.json] affixe %s stat %s: min %s > max %s"
-                                      % (aid, stat, roll["min"], roll["max"]))
 
     # --- 11b. equipment_stats.json : toute stat tirable a ses bornes -------
     eq_path = db / "items" / "equipment_stats.json"
@@ -1044,9 +1103,8 @@ def validate_item_display_contract(db: Path, valid_stats: set) -> list:
 
         for stat in sorted(tirables - declarees):
             errors.append("[equipment_stats.json] stat tirable %s sans bornes dans "
-                          "stat_ranges_by_rarity.main_stats — le moteur retombe sur son "
-                          "fallback {1,5} (sans rarete ni x0.5 substat) et la fiche d objet "
-                          "n a aucune plage a afficher" % stat)
+                          "stat_ranges_by_rarity.main_stats : le serveur refuse de demarrer "
+                          "(plus de repli default depuis le 2026-12-15)" % stat)
 
         for stat in sorted(declarees):
             if stat not in valid_stats:
@@ -4775,8 +4833,8 @@ def main():
     # Run all validations
     all_errors = []
 
-    print("\n[1/10] Validating affix stat names...")
-    errs = validate_affixes(db, valid_stats)
+    print("\n[1/10] Validating equipment lines (line weights, roll spread, sub-ranks)...")
+    errs = validate_equipment_lines(db, valid_stats)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
@@ -4855,7 +4913,7 @@ def main():
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
-    print("[11/11] Validating the item display contract (rolls, affixes, sockets)...")
+    print("[11/11] Validating the item display contract (rolls, sockets)...")
     errs = validate_item_display_contract(db, valid_stats)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")

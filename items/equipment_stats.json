@@ -48,7 +48,8 @@
         { "stat": "magic_pen", "weight": 3 },
         { "stat": "cast_speed", "weight": 3 },
         { "stat": "mp", "weight": 7 },
-        { "stat": "mp_regen", "weight": 6 }
+        { "stat": "mp_regen", "weight": 6 },
+        { "stat": "shield_power", "weight": 6, "slots": ["chest", "cape"] }
       ],
       "substat_weight_multipliers": {
         "_comment": "SOURCE UNIQUE des ponderations de sous-stats des pieces d'armure PAR POIDS (decision Charleston du 2026-11-26 au soir) : le socle d'une piece ne porte que PV / armure / RM (items/equipment_scaling.json armor_base_stats), ce sont les sous-stats qui font la difference. Poids effectif = weight du pool x facteur de la ligne du poids de la piece (absent = 1). Le pool est le profil INTERMEDIAIRE (melange : ~46 % defense, ~34 % offensif, ~14 % Souffle, 6 % esquive) et sert aussi aux pieces sans poids. Lourd : ~82 % defense (PV, armure, RM, regen, def_percent, reduction). Leger : ~54 % offensif (ATK, MAG, critique, penetrations, vitesse d'incantation) + ~21 % Souffle, ~20 % defense. Aucune sous-stat n'est interdite. Sous-stats en % deja presentes avant le 2026-11-26 : def_percent, damage_reduction, crit, flee, cast_speed ; armor_pen et magic_pen (en %, plafond 70) existaient deja en sous-stat des bijoux et entrent dans le pool d'armure ce jour, atk et mag (plats) aussi. Lu par server-combat StatRoller::effective_substat_pool (tirage serveur, sans remise). Toutes les valeurs A VALIDER.",
@@ -83,7 +84,8 @@
         { "stat": "effect_chance", "weight": 8 },
         { "stat": "buff_duration", "weight": 7 },
         { "stat": "armor_pen", "weight": 5 },
-        { "stat": "magic_pen", "weight": 5 }
+        { "stat": "magic_pen", "weight": 5 },
+        { "stat": "heal_power", "weight": 7 }
       ]
     },
 
@@ -132,7 +134,8 @@
         { "stat": "magic_pen", "weight": 8 },
         { "stat": "cast_speed", "weight": 5 },
         { "stat": "damage_percent", "weight": 3 },
-        { "stat": "lifesteal", "weight": 2 }
+        { "stat": "lifesteal", "weight": 2 },
+        { "stat": "heal_power", "weight": 6 }
       ],
       "substat_weight_multipliers": {
         "_comment": "Budget de puissance (2026-09-28) : substats PONDEREES par l essence de l arme (celle qui choisit la stat principale : essence_force = epee, dague, arc, outils ; essence_arcane = baton, sceptre). Poids effectif = weight du pool x facteur (absent = 1). Les stats de l autre voie tombent 4x moins souvent (x0.25), jamais interdites. essence_equilibre (hybride) n est pas ponderee.",
@@ -175,11 +178,33 @@
       "flee": { "common": [3, 4], "uncommon": [4, 6], "rare": [5, 7], "epic": [6, 8], "legendary": [7, 9] },
       "_note_block_parry": "2026-12-01 (decision Charleston) : blocage et parade deviennent des sous-stats d armure, ponderees vers le lourd. Le blocage prend le bareme commun des taux (plafond de jeu 75, comme l esquive ou la reduction de degats) ; la parade est a 60 % de ce bareme car son plafond est 30 et elle ANNULE le coup. Ce sont des taux : equipment_scaling.json rate_stats_no_tier_scaling les cite deja, donc x1.0 a x1.55 de T1 a T5 et pas le multiplicateur de palier. Une sous-stat legendaire au T5 vaut donc environ 5 a 7 de blocage, et un equipement complet de lourd bien tire environ 15 a 25. Avant cette date aucun equipement du jeu ne pouvait en tirer, et aucune classe n en a en base ni par niveau (stats/class_base_stats.json et class_growth.json : 0 partout).",
       "block_chance": { "common": [3, 4], "uncommon": [4, 6], "rare": [5, 7], "epic": [6, 8], "legendary": [7, 9] },
-      "parry_chance": { "common": [2, 2], "uncommon": [2, 4], "rare": [3, 4], "epic": [4, 5], "legendary": [4, 5] }
+      "parry_chance": { "common": [2, 2], "uncommon": [2, 4], "rare": [3, 4], "epic": [4, 5], "legendary": [4, 5] },
+      "_note_heal_shield_power": "Refonte du 2026-12-15 (Charleston) : puissance de soin (armes et bijoux) et puissance de bouclier (plastron et cape, cle slots du pool d armure) passent des anciens affixes (pre_restorative, suf_shielding : 2 a 5 au niveau 1) au pool de sous-stats. Fourchettes choisies pour qu une sous-stat (x0.5 de substats.multiplier) donne a peu pres ces 2 a 5 au niveau 1 (commune 2-3, legendaire 3-5 avec roll_spread). Poids du pool : soin 6 (armes) et 7 (bijoux), bouclier 6, A VALIDER.",
+      "heal_power": { "common": [4, 6], "uncommon": [5, 7], "rare": [6, 8], "epic": [7, 9], "legendary": [8, 10] },
+      "shield_power": { "common": [4, 6], "uncommon": [5, 7], "rare": [6, 8], "epic": [7, 9], "legendary": [8, 10] }
     },
     "substats": {
       "_note": "Substats ont des valeurs plus faibles que main stats (~40-60%)",
       "multiplier": 0.5
+    }
+  },
+
+  "roll_spread": {
+    "_doc": "Largeur des fourchettes de tirage (refonte du 2026-12-15, decisions Charleston). Le MAXIMUM d une stat pour une rarete et un niveau ne change pas : stat_ranges_by_rarity x substats.multiplier (sous-stat) x multiplicateur de niveau (equipment_scaling.json tier_system), place a roll_max_percent de la rarete. Le MINIMUM depend de la famille de la stat : brutes = min_percent_of_max % du maximum (fourchette LARGE, PV legendaire niv. 61 : 64-127) ; pourcentages = min_percent_of_max % (fourchette ETROITE) ; taux rares = maximum moins points_below_max (critique legendaire : 3-5), jamais sous 1. Chaque stat d un pool ou d une stat principale doit appartenir a UNE famille et avoir une fourchette, sinon le fichier est refuse au demarrage (plus de repli default). base = stats de base du MODELE : maximum = base du modele x power_mult de la rarete de l objet, minimum = min_percent_of_max % de ce maximum, fige dans custom_data.base_rolls. roll_min / roll_max envoyes au client = ces bornes (jauge de la fiche). Lu par server-combat StatRoller (butin) et economy (fabrication, forge). Valeurs A VALIDER.",
+    "base": { "min_percent_of_max": 80 },
+    "families": {
+      "raw": {
+        "min_percent_of_max": 50,
+        "stats": ["hp", "mp", "atk", "mag", "armor", "magic_resist", "heal_power", "shield_power"]
+      },
+      "percent": {
+        "min_percent_of_max": 80,
+        "stats": ["atk_percent", "mag_percent", "damage_percent", "def_percent", "hp_regen", "buff_duration", "cast_speed"]
+      },
+      "rare_rate": {
+        "points_below_max": 2,
+        "stats": ["crit", "flee", "block_chance", "parry_chance", "lifesteal", "armor_pen", "magic_pen", "crit_dmg", "mp_regen", "effect_chance", "damage_reduction", "cooldown_reduction"]
+      }
     }
   },
 

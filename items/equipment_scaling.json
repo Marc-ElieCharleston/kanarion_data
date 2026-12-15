@@ -16,6 +16,8 @@
       "stat": [[1, 1.0], [10, 1.0], [30, 1.5], [50, 2.0], [70, 2.8], [90, 4.0], [100, 4.6]],
       "rate": [[1, 1.0], [10, 1.0], [30, 1.1], [50, 1.2], [70, 1.35], [90, 1.55], [100, 1.65]]
     },
+    "sub_ranks_per_tier": 4,
+    "_sub_ranks_doc": "Refonte du 2026-12-15 (Charleston) : chaque palier de tiers (20 niveaux) est coupe en sub_ranks_per_tier sous-rangs egaux (4 sous-rangs de 5 niveaux : A = 61 / 66 / 71 / 76, S = 81 / 86 / 91 / 96). Le niveau REQUIS pour equiper une piece = le bas du sous-rang de son niveau (piece niv. 75 -> requiert 71). SOURCE UNIQUE : lu par server-combat (butin, ecrit custom_data.level_req) et economy (equiper, auto-equipement, pages de build, equipement des familiers, forge). Chaque palier doit se diviser exactement, sinon fichier refuse au demarrage.",
     "tiers": {
       "T1": {
         "name_fr": "Tier 1 - Débutant",
@@ -56,7 +58,7 @@
   },
 
   "armor_base_stats": {
-    "_comment": "SOURCE UNIQUE des stats FIXES de base (PV, armure, RM) des pieces d'armure (decision Charleston du 2026-11-26). Une table emplacement x palier x poids : valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier], arrondie a l'entier le plus proche (moitie vers le haut), minimum 1. Ecrite dans items/equipment.json base_items.armor.*.base_stats par scripts/balance/apply_armor_base_stats.py (--check en CI : une piece qui differe de la table est refusee). Une piece d'armure ne porte en stats de BASE QUE les cles de base_stats_keys (decisions Charleston du 2026-11-26 au soir : PV, armure, RM et Souffle ; la MAG, l'esquive et la regen de Souffle sortent du socle ; le Souffle croit du lourd au leger, le leger garde a peu pres son Souffle d'avant, 10 au torse b1) ; ce sont les sous-stats, ponderees par poids dans items/equipment_stats.json equipment_categories.armor, qui distinguent lourd, intermediaire et leger. Le SERVEUR applique ensuite la rarete (rarity_system.rarities.<r>.power_mult) et l'amelioration (systems/enhancement_system.json) a ces stats de modele, comme avant (economy StatCalculator) : la table ne contient pas la rarete. Les trois poids donnent armure et RM a parts egales (brief equilibrage 12.4) ; le lourd a plus de PV et de defense, le leger garde l'offensif (MAG, Souffle) de ses pieces. Palier b1..b5 = suffixe du modele (niveaux 1-20 ... 81-100). Palier tournament = pieces tournoi_*_role_<role>, poids donne par tournament_weight_by_role. Toutes les valeurs A VALIDER (proposition du 2026-11-26). Retouche Charleston du 2026-11-28 : esquive (flee) de base sur le CUIR (poids medium) et RM du TISSU (poids light) relevee, voir _2026_11_28.",
+    "_comment": "SOURCE UNIQUE des stats FIXES de base (PV, armure, RM) des pieces d'armure (decision Charleston du 2026-11-26). Une table emplacement x palier x poids : valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier], arrondie a l'entier le plus proche (moitie vers le haut), minimum 1. Ecrite dans items/equipment.json base_items.armor.*.base_stats par scripts/balance/apply_armor_base_stats.py (--check en CI : une piece qui differe de la table est refusee). Une piece d'armure ne porte en stats de BASE QUE les cles de base_stats_keys (decisions Charleston du 2026-11-26 au soir : PV, armure, RM et Souffle ; la MAG, l'esquive et la regen de Souffle sortent du socle ; le Souffle croit du lourd au leger, le leger garde a peu pres son Souffle d'avant, 10 au torse b1) ; ce sont les sous-stats, ponderees par poids dans items/equipment_stats.json equipment_categories.armor, qui distinguent lourd, intermediaire et leger. Ces valeurs sont celles d'une piece COMMUNE. Le SERVEUR applique ensuite la rarete de l'OBJET (rarity_system.rarities.<r>.power_mult de la rarete de l'instance, plus celle du modele, bug corrige le 2026-12-15) : le maximum = valeur du modele x power_mult, le tirage tombe entre items/equipment_stats.json roll_spread.base.min_percent_of_max % et 100 % de ce maximum, fige dans custom_data.base_rolls au butin et a la fabrication ; puis l'amelioration (systems/enhancement_system.json, economy StatCalculator). La table ne contient pas la rarete. Les trois poids donnent armure et RM a parts egales (brief equilibrage 12.4) ; le lourd a plus de PV et de defense, le leger garde l'offensif (MAG, Souffle) de ses pieces. Palier b1..b5 = suffixe du modele (niveaux 1-20 ... 81-100). Palier tournament = pieces tournoi_*_role_<role>, poids donne par tournament_weight_by_role. Toutes les valeurs A VALIDER (proposition du 2026-11-26). Retouche Charleston du 2026-11-28 : esquive (flee) de base sur le CUIR (poids medium) et RM du TISSU (poids light) relevee, voir _2026_11_28.",
     "_2026_11_28": "Demande Charleston du 2026-11-28 : de l'esquive dans le cuir, plus de RM dans le tissu. (1) flee entre dans base_stats_keys, mais seul le poids medium (cuir, et l'ecaille du palier b5) en porte une valeur : un poids sans la cle dans unit_by_weight n'a pas cette stat de base, et la cle est retiree de ses pieces. L'esquive est un TAUX plafonne a 40 (stats/definitions.json precision.flee) : elle ne suit pas tier_mult (x4 au b5) mais rate_tier_mult, plus doux. Set complet de cuir commun avant rarete : 6 / 6 / 7 / 8 / 11 de b1 a b5 (base de classe 10, passif commun +1 par niveau). La rarete (power_mult, legendaire x2) et l'amelioration s'appliquent ensuite cote serveur comme aux autres stats de base (troncature). (2) magic_resist du leger passe de 3,5 a 4,75 par unite (+36 %, Charleston : « un peu plus, genre 30/40 % ») ; l'armure du leger reste a 3,5. Valeurs A VALIDER (simulations Charleston).",
     "base_stats_keys": ["hp", "armor", "magic_resist", "mp", "flee"],
     "rate_stats": ["flee"],
@@ -111,64 +113,60 @@
     }
   },
   "rarity_system": {
-    "description_fr": "La rareté affecte le nombre de substats et la fourchette de roll",
-    "description_en": "Rarity affects substat count and roll range",
+    "description_fr": "La rareté affecte la puissance des stats de base (power_mult), le nombre de sous-stats (line_weights) et le maximum des fourchettes (roll_max_percent)",
+    "description_en": "Rarity affects base stat power (power_mult), substat count (line_weights) and the top of the roll ranges (roll_max_percent)",
     "_power_mult_owner": "SOURCE UNIQUE du multiplicateur de puissance de rarete (`rarities.<rarete>.power_mult`). Lu par l'economie (StatCalculator : stats de base du template, prix de vente procedural) et le combat (cle d'affichage base_mult d'une instance rollee) via kanarion_back shared/gameplay/rarity_power.hpp, sans valeur par defaut : une rarete sans power_mult fait refuser le fichier et l'economie refuse de demarrer. Remplace trois copies C++ (2026-10-14), valeurs inchangees.",
-    "extra_lines": {
-      "_doc": "Lignes sous la base d'un equipement (decision Charleston 2026-12-06, a activer au wipe du 15/01/2027, laisser false avant). false = tirage actuel a l'octet pres : substat_count sous-stats PLUS un nombre d'affixes independant fixe dans le code (affix_roller.cpp). true = UN seul tirage de substat_count donne le nombre de lignes sous la base (0 a max_lines), partage : affixes = moitie arrondie en dessous (au plus 1 prefixe + 1 suffixe, ce que porte le nom), sous-stats = le reste ; une stat ne sort jamais deux fois parmi ces lignes ni en double de la stat principale. Lu par le combat (butin) et l'economie (fabrication, forge). Champ manquant = fichier refuse au demarrage. Chaque substat_count.max doit rester <= max_lines.",
-      "enabled": false,
-      "max_lines": 4
-    },
+    "_lines_doc": "Lignes sous la base d'un equipement (refonte du 2026-12-15, decisions Charleston) : une piece = ses stats de base (celles du modele, x power_mult de SA rarete, tirees entre 80 % et 100 % du maximum, voir items/equipment_stats.json roll_spread.base) + sa stat principale + 1 a 4 SOUS-STATS. Il n'y a plus d'affixes d'equipement (les objets deja tombes gardent les leurs jusqu'au wipe du 15/01/2027, comptes comme des lignes de sous-stats). line_weights = poids du NOMBRE de sous-stats tirees au butin et a la fabrication (cle = nombre de lignes, de 1 a 4 ; somme > 0 ; lecteur strict : cle absente, poids negatif ou nombre hors 1..4 = fichier refuse au demarrage). La plus grande cle de poids non nul est le MAXIMUM de lignes de la rarete : la forge (add_substat) ouvre une ligne jusqu'a ce maximum, et la fiche montre les lignes restantes avec un cadenas (custom_data.lines {used, max}). Une stat ne sort jamais deux fois sur une piece, ni en double d'une stat de base ou de la stat principale. roll_max_percent = place du MAXIMUM de la fourchette d'une stat entre les deux bornes de items/equipment_stats.json stat_ranges_by_rarity (inchange depuis l'ancien roll_range_percent.max) ; le MINIMUM depend de la famille de la stat (equipment_stats.json roll_spread). Lu par server-combat StatRoller (butin) et economy (fabrication, forge). Poids A VALIDER (proposition Charleston du 15/12).",
     "rarities": {
       "common": {
         "name_fr": "Commun",
         "name_en": "Common",
         "color": "#FFFFFF",
         "power_mult": 1.0,
-        "substat_count": { "min": 1, "max": 1 },
-        "roll_range_percent": { "min": 50, "max": 80 },
-        "description_fr": "1 substat, rolls moyens",
-        "description_en": "1 substat, average rolls"
+        "line_weights": { "1": 100 },
+        "roll_max_percent": 80,
+        "description_fr": "1 sous-stat",
+        "description_en": "1 substat"
       },
       "uncommon": {
         "name_fr": "Peu Commun",
         "name_en": "Uncommon",
         "color": "#1EFF00",
         "power_mult": 1.1,
-        "substat_count": { "min": 1, "max": 2 },
-        "roll_range_percent": { "min": 55, "max": 85 },
-        "description_fr": "1-2 substats, rolls légèrement meilleurs",
-        "description_en": "1-2 substats, slightly better rolls"
+        "line_weights": { "1": 60, "2": 40 },
+        "roll_max_percent": 85,
+        "description_fr": "1 a 2 sous-stats",
+        "description_en": "1-2 substats"
       },
       "rare": {
         "name_fr": "Rare",
         "name_en": "Rare",
         "color": "#0070DD",
         "power_mult": 1.25,
-        "substat_count": { "min": 2, "max": 2 },
-        "roll_range_percent": { "min": 60, "max": 90 },
-        "description_fr": "2 substats garantis, bons rolls",
-        "description_en": "2 guaranteed substats, good rolls"
+        "line_weights": { "1": 35, "2": 65 },
+        "roll_max_percent": 90,
+        "description_fr": "1 a 2 sous-stats",
+        "description_en": "1-2 substats"
       },
       "epic": {
         "name_fr": "Épique",
         "name_en": "Epic",
         "color": "#A335EE",
         "power_mult": 1.5,
-        "substat_count": { "min": 2, "max": 3 },
-        "roll_range_percent": { "min": 70, "max": 95 },
-        "description_fr": "2-3 substats, très bons rolls",
-        "description_en": "2-3 substats, very good rolls"
+        "line_weights": { "1": 10, "2": 35, "3": 55 },
+        "roll_max_percent": 95,
+        "description_fr": "1 a 3 sous-stats",
+        "description_en": "1-3 substats"
       },
       "legendary": {
         "name_fr": "Légendaire",
         "name_en": "Legendary",
         "color": "#FF8000",
         "power_mult": 2.0,
-        "substat_count": { "min": 3, "max": 4 },
-        "roll_range_percent": { "min": 80, "max": 100 },
-        "description_fr": "3-4 substats, rolls optimaux",
-        "description_en": "3-4 substats, optimal rolls"
+        "line_weights": { "1": 5, "2": 15, "3": 40, "4": 40 },
+        "roll_max_percent": 100,
+        "description_fr": "1 a 4 sous-stats",
+        "description_en": "1-4 substats"
       }
     }
   }
