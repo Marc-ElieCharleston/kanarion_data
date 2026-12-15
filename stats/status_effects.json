@@ -26,6 +26,15 @@
       "cooldown_rule": "Le cooldown d'un sort est strictement superieur a la plus longue duree qu'il applique (a tout rang) : un seul sort ne tient jamais un effet en permanence.",
       "koro_soft_floor_seconds": 6,
       "_koro_note": "Charleston 2026-10-21 : une carte Koro multiplie la duree du sort par rank_percent / 100 (rang C x0,5). Plancher pour les effets doux : jamais sous koro_soft_floor_seconds. Un controle fort garde la duree du sort (regle des 4 s), sans facteur de rang. Les categories de excluded_categories (immunites) ne sont pas concernees. Lu par server-combat (StatusManager, room.cpp apply_skill_effects).",
+      "bounds_known_offenders": {
+        "_comment": "Sorts de joueur dont une duree d effet sort DEJA des bornes ci-dessus, donc qui n ont AUCUN palier de rang : scripts/balance/rank_milestones.py refuse chaque palier candidat tant que la data de base viole la regle, et le refus etait TOTALEMENT SILENCIEUX avant le 2026-12-15 (rien dans la sortie, juste un compteur de sorts avec paliers plus bas). Charleston 2026-12-15 : les durees ne sont pas corrigees ici parce que les relever au plancher est une decision d equilibrage (un aveuglement de 2 s porte a 6 s triple un controle), elle lui revient. La liste est la dette : tant qu un sort y figure, monter son rang ne lui apporte rien, ce qui contredit la regle de Charleston du 2026-11-08 (monter un sort de rang doit servir a quelque chose). Un sort HORS de cette liste qui violerait les bornes fait desormais echouer rank_milestones.py avec un message explicite.",
+        "skill_warrior_guardian_hammering": "bouclier de 4 s, plancher doux a 6 s",
+        "skill_mage_elem_frost_nova": "ralentissement de 2 s, plancher doux a 6 s",
+        "skill_mage_occ_blood_pact": "regeneration de Souffle de 3 s, plancher doux a 6 s",
+        "skill_archer_falconer_blinding_dive": "aveuglement de 2 s, plancher doux a 6 s",
+        "skill_archer_ballmaster_glue_ball": "ralentissement de 2 s, plancher doux a 6 s",
+        "skill_artisan_chef_pan_toss": "etourdissement de 1 s, plancher du controle fort a 2 s"
+      },
       "cooldown_rule_exempt_skills": ["skill_archer_precise_shot", "skill_artisan_musician_riff", "skill_healer_smite", "skill_mage_magic_bolt", "skill_mage_occ_dark_bolt", "skill_rogue_quick_stab", "skill_warrior_heavy_strike"],
       "_cooldown_rule_exempt_note": "Charleston 2026-10-21 (0.20.4, reco validee) : les sorts de remplissage gardent leur recharge 0.20.3 (4-5,5 s) ; leur effet de 6-8 s se rafraichit a chaque lancer, comme avant la regle. Exemptes de cooldown_rule seulement : leurs durees restent dans les bornes. Lu par scripts/validate_cross_references.py (etape 12s) et server-combat test_status_duration_rule.cpp.",
       "soft_seconds_exempt_skills": ["skill_archer_bouncer_maneuver", "skill_archer_skirmisher_maneuver", "skill_artisan_spice_master_maneuver", "skill_healer_covenant_maneuver", "skill_mage_battlemage_maneuver", "skill_mage_elem_frost_nova", "skill_mage_occ_blood_pact", "skill_warrior_guardian_hammering", "skill_archer_ballmaster_glue_ball", "skill_archer_falconer_blinding_dive"],
