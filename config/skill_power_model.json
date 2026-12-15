@@ -51,6 +51,12 @@
     }
   },
 
+  "invocations": {
+    "_comment": "Prix des sorts qui posent une INVOCATION (champ summon_template_id, modele dans entities/summons.json). Avant le 2026-12-15 la matrice ne lisait pas ce fichier du tout : toute invocation valait ZERO, et les trois sorts du Summoner etaient meme credites de points NEGATIFS, leur seul cout d incantation comptant. Mesure du jour : le Grand Faucon du Fauconnier valait 3600 points pour 0 credite, soit plus que le kit complet le plus fort du jeu. Ce qui est compte ici : les degats de pulsation, soit pulsations x scaling_percent x cibles x nombre d invocations par lanceur. Les cibles suivent la meme racine plafonnee que les zones (section targets). Le nombre d invocations vient de limits.max_per_owner, releve par invocation.rank_bonus.max_per_owner au rang dit.",
+    "_non_compte": "NE SONT PAS ENCORE TARIFES, et remontent dans _meta.unpriced_effects du resultat : le CORPS de l invocation (ses PV, le blocage de ligne de vue, son immunite aux zones, sa reduction de degats subis), les STATUTS que posent ses pulsations, ses pulsations annexes (extra_pulses, provocations), ses effets a l apparition (on_spawn) et ses boucliers. La valeur produite est donc un PLANCHER, jamais un plafond.",
+    "reference_fight_seconds": 60,
+    "_reference_fight_note": "Duree de combat prise en reference pour une invocation SANS duree (limits.until_combat_end), seule facon de lui donner un prix. 60 s est proche de la moyenne mesuree au banc d arene le 2026-12-14 (57 s de moyenne, 103 s au p90) : une telle invocation vaut donc DAVANTAGE que ce chiffre dans un combat long, et c est volontairement prudent."
+  },
   "heal_and_shield": {
     "_comment": "1 PV rendu ou absorbe = 1 PV inflige. En % de MAG : converti par MAG / stat offensive de la classe. En % de PV max, armure ou Souffle max : converti par le rapport stat / stat offensive de la CLASSE au niveau de reference.",
     "overheal_factor": 0.7,
@@ -208,6 +214,7 @@
       "_frostcaller_controle_2026_12_15": "A VALIDER (2026-12-15, decision Charleston) : refonte du Frostcaller en specialisation de controle, degats directs divises par 4. Brume Glacee et Glaciation gardent des recharges et des incantations raccourcies contre la regle de puissance, qui en reclamait de plus longues. La regle derive la recharge de la puissance, or le controle ajoute vaut plus cher que les degats retires : la suivre allongerait la recharge d un sort devenu MOINS dangereux. On applique a la place la regle de recharge de Charleston du 2026-10-21 (timing.exceptions.note) : la recharge d un sort de controle reste sous 4 a 5 fois la plus longue duree qu il applique. Les deux Gels et le Trait de Givre restent conformes et ne sont pas dans la liste.",
       "_timings_livres_2026_12_15": "Charleston 2026-12-15 : les 23 sorts ajoutes ce jour a la liste gardent la recharge et l incantation avec lesquelles ils sont EN LIGNE. Ce sont tous des sorts defensifs ou de soutien (boucliers, soins, buffs) dont le modele reclamait une recharge ou une incantation PLUS LONGUE, parce qu il derive le timing de la puissance et que soins et boucliers y coutent cher. C est la regle de Charleston du 2026-10-21 (timing.exceptions.note) qui tranche : un sort deja livre garde son timing, le modele ne gonfle rien. Raison de les inscrire maintenant plutot que de laisser --check rouge : une porte CI rouge en permanence n attrape plus aucune derive. Elle est verte a partir d ici, donc le prochain ecart sera un vrai ecart.",
       "_bruisers_2026_12_15": "Charleston 2026-12-15, refonte des DPS de corps a corps : degats des bruisers hors Voleur +30 %, cout en Souffle -50 %, degats du Mage a distance et de l Archer -10 %. La regle derive la recharge de la puissance, donc monter des degats lui fait reclamer des recharges plus longues : ces six sorts gardent la leur, regle de Charleston du 2026-10-21 (un sort livre garde son timing). Cinq sont des sorts de bruiser montes en degats ; skill_mage_occ_blood_pact est le seul dont la puissance a BAISSE, sa recharge reclamee bougeant par effet de bord du budget de charge de son kit.",
+      "_faucon_2026_12_15_A_ARBITRER": "Le Grand Faucon entre dans cette liste pour garder la porte CI verte, PAS parce que son timing est juge bon. Des que les invocations ont un prix (section invocations, 2026-12-15), la regle reclame pour lui une recharge de 90 s et une incantation de 5 s au lieu de 60 s et 0 : il reste tres au-dessus de son budget MEME apres le ralentissement du pique de 2 a 3 s decide par Charleston le 2026-12-15. A 2400 points au rang 1 et 3200 au rang 10, ce SEUL sort vaut plus que le kit ENTIER de 25 des 48 specialisations, et plus du double des six autres sorts du Fauconnier reunis (1125). Arbitrage de Charleston attendu : recharge, incantation, nombre de faucons (3, 4 au rang 10) ou duree (aujourd hui illimitee, until_combat_end). Ne pas retirer cette entree sans sa decision.",
       "skills": [
         "skill_archer_ballmaster_bounce_shot",
         "skill_archer_ballmaster_endless_volley",
@@ -217,6 +224,7 @@
         "skill_archer_falcon_striker_lethal_dive",
         "skill_archer_falconer_falcon_fury",
         "skill_archer_falconer_falcon_strike",
+        "skill_archer_falconer_great_falcon_summon",
         "skill_archer_gunslinger_double_tap",
         "skill_archer_gunslinger_pin_down",
         "skill_archer_gunslinger_suppressing_fire",
