@@ -1,18 +1,21 @@
 {
   "_meta": {
     "version": "1.0",
-    "last_updated": "2026-10-12",
-    "description": "Amelioration d'equipement (decide par Charleston le 2026-10-12). Lu par services/economy (EquipmentUpgradeRules). Un champ manquant = toutes les ameliorations refusees, jamais de prix devine."
+    "last_updated": "2026-12-16",
+    "description": "Amelioration d'equipement (decide par Charleston le 2026-10-12, complement du 2026-12-16 : relance d'UNE valeur et montee de rang d'UNE ligne, la montee de rarete est retiree). Lu par services/economy (EquipmentUpgradeRules) et affiche par le client (forge, onglet Amelioration). Un champ manquant = toutes les ameliorations refusees, jamais de prix devine."
   },
   "_regles": {
     "add_substat": "Ajoute UNE sous-stat tiree AU HASARD dans le pool de l'objet (le meme qu'au butin), tant que la rarete le permet : maximum de lignes = plus grand nombre de equipment_scaling.json rarity_system.rarities.<r>.line_weights (commun 1, peu commun 2, rare 2, epique 3, legendaire 4). Les lignes d'anciens affixes d'un objet tombe avant le 2026-12-15 comptent dans ce maximum : un vieil objet deja au-dela est refuse proprement (no_free_substat_slot). Les fourchettes sont celles du butin, y compris pour un unique.",
     "change_substat": "Remplace UNE substat choisie par une nouvelle substat AU HASARD (stat et valeur), les autres sont gardees. Volontairement PEU CHER : le resultat est aleatoire.",
-    "raise_rarity": "Rarete +1, 100 % garanti. Chaque stat garde sa place dans sa fourchette (un tirage a 80 % de la fourchette epique arrive a 80 % de la legendaire) et ne baisse jamais. N'ajoute pas de substat : la rarete superieure en autorise plus, a ajouter ensuite. Les lignes d'anciens affixes ne bougent pas ; les stats de base tirees (custom_data.base_rolls) suivent la meme regle de position. Coute de l'or ET des ressources SPECIFIQUES (le frein est la ressource, pas la chance).",
     "cout_fixe": "Aucun cout ne monte avec le nombre de tentatives (choix du proprietaire : eviter la frustration).",
-    "tier": "gold_by_tier = T1..T5, le palier de l'objet (instance tier). Niveau de l'objet pour les tirages = son niveau effectif (custom_data.item_level).",
-    "exclus": "Pieces de panoplie : budget de puissance fixe, non ameliorables. Les UNIQUES sont ameliorables depuis le 2026-12-15 (decision Charleston) : une sous-stat ajoutee a un unique suit les fourchettes normales."
+    "tier": "gold_by_tier = un prix par rang de PIECE (palier de l'instance, affiche D a S), dans l'ordre de tier_system.tiers. Niveau de l'objet pour les tirages = son niveau effectif (custom_data.item_level).",
+    "exclus": "Pieces de panoplie : budget de puissance fixe, non ameliorables. Les UNIQUES sont ameliorables depuis le 2026-12-15 (decision Charleston) : une sous-stat ajoutee a un unique suit les fourchettes normales.",
+    "rang_de_ligne": "Chaque ligne (sous-stat) a un RANG de 1 a 5 (affiche D, C, B, A, S ; autant de rangs que items/equipment_scaling.json tier_system.tiers). La fourchette de la ligne (roll_min..roll_max, inchangee) est coupee en 5 bandes egales ; le rang = la bande ou tombe la valeur (bande du bas = D, bande du haut = S ; une fourchette fixe min = max est au rang S). Rang INITIAL d'une ligne existante, ouverte ou remplacee = sa bande, lu par le serveur sur la valeur ; il est ecrit dans custom_data.substats[i].rank des qu'une operation touche la ligne. Les objets anciens ne sont pas reecrits : le serveur calcule leur rang a la lecture. A VALIDER (proposition du 2026-12-16).",
+    "reroll_substat_value": "Retire au hasard la VALEUR d'UNE ligne choisie dans la bande de son rang actuel : la stat et le rang ne changent pas, les autres lignes, les stats de base (base_rolls) et les lignes d'anciens affixes ne bougent pas. Ne consomme aucune montee de rang. Refusee sur une fourchette fixe (fixed_range). Cout : or seulement, par rang de piece (gold_by_tier), fixe.",
+    "raise_substat_rank": "La ligne choisie passe au rang suivant (D -> C -> B -> A -> S) en gardant sa position relative dans sa bande : valeur + (roll_max - roll_min) / 5, arrondie, jamais au-dela de roll_max, jamais en baisse. Jamais au-dela du rang S (max_rank). La piece a un nombre maximal de montees, toutes lignes confondues : items/equipment_scaling.json rarity_system.rarities.<r>.max_rank_ups (commun 0, peu commun 1, rare 1, epique 2, legendaire 3, A VALIDER) ; le compteur est custom_data.rank_ups {used, max} (rank_up_cap au plafond). Remplacer une ligne (change_substat) ne rend pas les montees deja faites. Cout par rang VISE (by_target_rank, cle = rang 2..5, soit C, B, A, S) : or par rang de piece, plus des materiaux pour A (mat_fissure_shard) et S (mat_void_crystal + mat_rune_core). La rarete de la piece ne change jamais.",
+    "retrait_montee_rarete": "raise_rarity (rarete +1) est RETIREE le 2026-12-16 : le serveur la refuse comme une operation inconnue. Ses materiaux passent a la montee de rang d'une ligne."
   },
-  "_a_relire": "Ressources de rarete = PROPOSITION (2026-10-12) sur des materiaux de Faille : mat_fissure_shard, mat_void_crystal, mat_rune_core. Les metiers (tier 3+) pourront fournir d'autres ressources plus tard. jewel_prism n'a pas ete retenu : aucune source. Correction du 2026-12-02 (audit du butin T1) : le texte disait que les trois 'tombent deja' ; mat_rune_core ne tombait QUE du Golem runique, qui n'apparait nulle part. Sources reelles depuis (items/loot_tables.json monster_loot_tables) : mat_rune_core = Golem (aires 60-70, 0.12) et Sorcier abyssal (Tour, 0.08) ; mat_fissure_shard = Gueule de faille, Seraphin abyssal, Archonte abyssal (61-100) et coffre de la semaine de la Tour ; mat_void_crystal = Gardien de faille (65-72) et monstres de la Tour (61-100). Toutes trois a partir du niveau 60 : l'amelioration epique / legendaire d'un objet T1-T3 demande donc un passage en zone 60+ ou le marche.",
+  "_a_relire": "Tous les prix de reroll_substat_value et raise_substat_rank, et les plafonds max_rank_ups, sont des PROPOSITIONS du 2026-12-16 (A VALIDER). Les prix de la montee de rang reprennent l'echelle de l'ancienne montee de rarete (peu commun -> C, rare -> B, epique -> A, legendaire -> S). Sources des materiaux (items/loot_tables.json, relu le 2026-12-16) : mat_fissure_shard et mat_void_crystal sur les monstres de Faille et abyssaux (1 a 3 par drop), mat_rune_core sur les 13 monstres a cristaux du vide (10 %, 1 a 2), le Golem (61+) et le coffre legendaire de la Tour (1 a 2). Toutes a partir du niveau 60.",
   "add_substat": {
     "gold_by_tier": [
       500,
@@ -31,74 +34,72 @@
       8000
     ]
   },
-  "raise_rarity": {
-    "uncommon": {
-      "gold_by_tier": [
-        300,
-        1200,
-        3500,
-        9000,
-        25000
-      ],
-      "materials": [
-        {
-          "id": "mat_fissure_shard",
-          "qty": 2
-        }
-      ]
-    },
-    "rare": {
-      "gold_by_tier": [
-        800,
-        3000,
-        9000,
-        22000,
-        60000
-      ],
-      "materials": [
-        {
-          "id": "mat_fissure_shard",
-          "qty": 5
-        }
-      ]
-    },
-    "epic": {
-      "gold_by_tier": [
-        2000,
-        8000,
-        22000,
-        55000,
-        150000
-      ],
-      "materials": [
-        {
-          "id": "mat_fissure_shard",
-          "qty": 8
-        },
-        {
-          "id": "mat_void_crystal",
-          "qty": 3
-        }
-      ]
-    },
-    "legendary": {
-      "gold_by_tier": [
-        5000,
-        20000,
-        55000,
-        140000,
-        350000
-      ],
-      "materials": [
-        {
-          "id": "mat_void_crystal",
-          "qty": 8
-        },
-        {
-          "id": "mat_rune_core",
-          "qty": 3
-        }
-      ]
+  "reroll_substat_value": {
+    "gold_by_tier": [
+      200,
+      800,
+      2400,
+      6000,
+      16000
+    ]
+  },
+  "raise_substat_rank": {
+    "_by_target_rank": "Cle = rang VISE (2 = C, 3 = B, 4 = A, 5 = S ; le rang 1 = D n'est jamais vise). Chaque rang de 2 au nombre de paliers est requis.",
+    "by_target_rank": {
+      "2": {
+        "gold_by_tier": [
+          300,
+          1200,
+          3500,
+          9000,
+          25000
+        ],
+        "materials": []
+      },
+      "3": {
+        "gold_by_tier": [
+          800,
+          3000,
+          9000,
+          22000,
+          60000
+        ],
+        "materials": []
+      },
+      "4": {
+        "gold_by_tier": [
+          2000,
+          8000,
+          22000,
+          55000,
+          150000
+        ],
+        "materials": [
+          {
+            "id": "mat_fissure_shard",
+            "qty": 6
+          }
+        ]
+      },
+      "5": {
+        "gold_by_tier": [
+          5000,
+          20000,
+          55000,
+          140000,
+          350000
+        ],
+        "materials": [
+          {
+            "id": "mat_void_crystal",
+            "qty": 6
+          },
+          {
+            "id": "mat_rune_core",
+            "qty": 2
+          }
+        ]
+      }
     }
   }
 }
