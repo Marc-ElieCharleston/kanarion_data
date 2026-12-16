@@ -95,7 +95,12 @@ def floor(f, rules, roster):
 
     def take(group, **flags):
         choices = pool[group] or pool['all']
-        picked.append(entry(rng.choice(choices)['id'], level, stars, mult, cap=cap, **flags))
+        chosen = rng.choice(choices)
+        # Charleston 16/12 : les monstres a distance et les lanceurs de sorts (roles BACK)
+        # frappent plus fort que les autres, a stats egales par ailleurs.
+        if chosen.get('ai_role') in BACK:
+            flags['atk_extra'] = flags.get('atk_extra', 1.0) * diff['back_atk_multiplier']
+        picked.append(entry(chosen['id'], level, stars, mult, cap=cap, **flags))
 
     if guardian:
         table = diff['guardians_by_palier']
