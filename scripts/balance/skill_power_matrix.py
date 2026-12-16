@@ -34,8 +34,12 @@ COMBAT = load("config/combat.json")["settings"]
 GAME = load("config/game.json")
 ROLES_CFG = load("config/roles.json")
 PATTERNS = load("combat/targeting.json")["patterns"]
-STATUS = {k: dict(e, category=c) for c, es in load("stats/status_effects.json")["effects"].items()
+_SE = load("stats/status_effects.json")
+STATUS = {k: dict(e, category=c) for c, es in _SE["effects"].items()
           for k, e in es.items() if not k.startswith("_")}
+# Proprietaire unique des bornes de duree des effets (soft_seconds, hard_cc_seconds), lu aussi
+# par scripts/validate_cross_references.py (etape 12s) et par test_status_duration_rule.cpp.
+DURATION_RULE = _SE["_meta"]["duration_rule"]
 SUMMONS = {s["id"]: s for s in load("entities/summons.json")["summons"]
            if isinstance(s, dict) and "id" in s}
 BASE = load("stats/class_base_stats.json")
@@ -169,8 +173,17 @@ def duration(e, rank):
     d = at_rank(e, "duration", rank)
     if d <= 0:
         d = M["dot"]["default_duration_by_category"].get(STATUS.get(e["stat"], {}).get("category"), 0)
-    cap = re.search(r"max (\d+(?:\.\d+)?)s", STATUS.get(e["stat"], {}).get("formula", ""))
-    return min(d, float(cap.group(1))) if cap and STATUS[e["stat"]]["category"] in ("control", "aggro") else d
+    st = STATUS.get(e["stat"], {})
+    if st.get("category") in ("control", "aggro"):
+        # Plafond d une duree de controle : _meta.duration_rule de stats/status_effects.json,
+        # son seul proprietaire. Avant le 2026-12-16 il etait lu au regex dans la phrase
+        # `formula` de l effet, qui avait vieilli : 26 etourdissements et 7 effrois etaient
+        # comptes 3 s au lieu de 4 et 9 aveuglements rabotes jusqu a la moitie, pendant que
+        # l Entrave et le Gel y echappaient parce que leur phrase ecrit "max 6 s" avec une
+        # espace. Un plafond ne vit pas dans une phrase.
+        hard = bool((st.get("runtime") or {}).get("is_hard_cc"))
+        d = min(d, DURATION_RULE["hard_cc_seconds" if hard else "soft_seconds"][1])
+    return d
 
 
 def stacks(e, d):
