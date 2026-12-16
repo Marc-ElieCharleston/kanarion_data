@@ -46,7 +46,9 @@ Rules (rank_milestones block of skill_system.json):
                                                       milestone, cooldown_percent
                                                       scramble_cooldown_percent at hard_cc_rank
 A duration bonus is only given when the duration stays inside stats/status_effects.json
-_meta.duration_rule at every rank and the cooldown stays strictly longer than the longest
+_meta.duration_rule at every rank (its soft_seconds_exempt_skills / hard_cc_seconds_exempt_skills
+are honoured here too, like validate_cross_references.py does: une exemption du proprietaire ne
+doit pas couter ses paliers au sort, c etait le defaut corrige le 2026-12-16) and the cooldown stays strictly longer than the longest
 duration (cooldown_rule, exempt fillers excepted); a cooldown bonus only when the same holds
 with the reduced cooldown (and the immunity uptime rule of validate_cross_references).
 
@@ -85,6 +87,12 @@ KNOWN_OFFENDERS = {k for k in DURATION_RULE.get("bounds_known_offenders", {})
                    if not k.startswith("_")}
 EXCLUDED = set(DURATION_RULE.get("excluded_categories", []))
 CD_EXEMPT = set(DURATION_RULE.get("cooldown_rule_exempt_skills", []))
+# Bounds exemptions declared by the owner, honoured exactly as scripts/validate_cross_references.py
+# honours them (step 12s). Avant le 2026-12-16 ce script les IGNORAIT : une exemption rendait la CI
+# verte mais le sort perdait quand meme tous ses paliers, sans un mot. C est ce qui a produit la
+# liste bounds_known_offenders.
+SOFT_EXEMPT = set(DURATION_RULE.get("soft_seconds_exempt_skills", []))
+HARD_EXEMPT = set(DURATION_RULE.get("hard_cc_seconds_exempt_skills", []))
 IMMUNITY_CAP = (load("stats/definitions.json")["stats"]["support"]["buff_duration"]
                 ["cap_by_effect_type"].get("immunity", 0))
 
@@ -217,6 +225,10 @@ def respects_rules(s, entries):
         longest = max([d for _, _, d in durs], default=0)
         for st, k, d in durs:
             if CATEGORY.get(st) in EXCLUDED:
+                continue
+            if k == "soft" and s["id"] in SOFT_EXEMPT:
+                continue
+            if k == "hard" and s["id"] in HARD_EXEMPT:
                 continue
             lo, hi = SOFT if k == "soft" else HARD
             if d < lo - EPS or d > hi + EPS:
