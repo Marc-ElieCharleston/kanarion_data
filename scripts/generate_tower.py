@@ -45,12 +45,17 @@ def pools_for(f, diff, by_id):
             'all': members}
 
 
-def entry(template, level, stars, mult, elite=False, boss=False, hp_extra=1.0, atk_extra=1.0, cap=50.0):
-    return {'template_id': template, 'level': level, 'star_level': stars,
-            'is_elite': elite, 'is_boss': boss,
-            'hp_multiplier': round(min(cap, mult * hp_extra), 4),
-            'atk_multiplier': round(min(cap, mult * atk_extra), 4),
-            'def_multiplier': round(min(cap, mult), 4)}
+def entry(template, level, stars, mult, elite=False, boss=False, hp_extra=1.0, atk_extra=1.0, cap=50.0,
+          role_atk=1.0):
+    out = {'template_id': template, 'level': level, 'star_level': stars,
+           'is_elite': elite, 'is_boss': boss,
+           'hp_multiplier': round(min(cap, mult * hp_extra), 4),
+           'atk_multiplier': round(min(cap, mult * atk_extra * role_atk), 4),
+           'def_multiplier': round(min(cap, mult), 4)}
+    if role_atk != 1.0:
+        # Read by the server (TowerFloorMonster::atk_extra) to derive the floors beyond 100.
+        out['atk_extra'] = role_atk
+    return out
 
 
 def growth_multiplier(f, diff, every):
@@ -99,7 +104,7 @@ def floor(f, rules, roster):
         # Charleston 16/12 : les monstres a distance et les lanceurs de sorts (roles BACK)
         # frappent plus fort que les autres, a stats egales par ailleurs.
         if chosen.get('ai_role') in BACK:
-            flags['atk_extra'] = flags.get('atk_extra', 1.0) * diff['back_atk_multiplier']
+            flags['role_atk'] = diff['back_atk_multiplier']
         picked.append(entry(chosen['id'], level, stars, mult, cap=cap, **flags))
 
     if guardian:
