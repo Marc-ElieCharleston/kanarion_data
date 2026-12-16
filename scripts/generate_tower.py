@@ -45,12 +45,17 @@ def pools_for(f, diff, by_id):
             'all': members}
 
 
-def entry(template, level, stars, mult, elite=False, boss=False, hp_extra=1.0, atk_extra=1.0, cap=50.0):
-    return {'template_id': template, 'level': level, 'star_level': stars,
-            'is_elite': elite, 'is_boss': boss,
-            'hp_multiplier': round(min(cap, mult * hp_extra), 4),
-            'atk_multiplier': round(min(cap, mult * atk_extra), 4),
-            'def_multiplier': round(min(cap, mult), 4)}
+def entry(template, level, stars, mult, elite=False, boss=False, hp_extra=1.0, atk_extra=1.0, cap=50.0,
+          role_atk=1.0):
+    out = {'template_id': template, 'level': level, 'star_level': stars,
+           'is_elite': elite, 'is_boss': boss,
+           'hp_multiplier': round(min(cap, mult * hp_extra), 4),
+           'atk_multiplier': round(min(cap, mult * atk_extra * role_atk), 4),
+           'def_multiplier': round(min(cap, mult), 4)}
+    if role_atk != 1.0:
+        # Read by the server (TowerFloorMonster::atk_extra) to derive the floors beyond 100.
+        out['atk_extra'] = role_atk
+    return out
 
 
 def growth_multiplier(f, diff, every):
@@ -81,7 +86,9 @@ def floor(f, rules, roster):
         stars = min(5, stars + diff['guardian_extra_stars'])
     mult = growth_multiplier(f, diff, every)
     count_rule = diff['monster_count']
-    count = count_rule['first_floor'] + ((step - 1) // 2) * count_rule['per_two_floors_in_palier']
+    # Charleston 16/12 : on monte vite a 10 monstres (+1 tous les deux etages depuis l'etage 1),
+    # au lieu de repartir de first_floor a chaque palier.
+    count = count_rule['first_floor'] + ((f - 1) // 2) * count_rule['per_two_floors']
     count += sum(1 for x in count_rule['extra_from_floors'] if f >= x)
     count = min(count, count_rule['max'], rules['access']['max_monsters'])
 
@@ -93,7 +100,12 @@ def floor(f, rules, roster):
 
     def take(group, **flags):
         choices = pool[group] or pool['all']
-        picked.append(entry(rng.choice(choices)['id'], level, stars, mult, cap=cap, **flags))
+        chosen = rng.choice(choices)
+        # Charleston 16/12 : les monstres a distance et les lanceurs de sorts (roles BACK)
+        # frappent plus fort que les autres, a stats egales par ailleurs.
+        if chosen.get('ai_role') in BACK:
+            flags['role_atk'] = diff['back_atk_multiplier']
+        picked.append(entry(chosen['id'], level, stars, mult, cap=cap, **flags))
 
     if guardian:
         table = diff['guardians_by_palier']
