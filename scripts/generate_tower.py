@@ -81,7 +81,9 @@ def floor(f, rules, roster):
         stars = min(5, stars + diff['guardian_extra_stars'])
     mult = growth_multiplier(f, diff, every)
     count_rule = diff['monster_count']
-    count = count_rule['first_floor'] + ((step - 1) // 2) * count_rule['per_two_floors_in_palier']
+    # Charleston 16/12 : on monte vite a 10 monstres (+1 tous les deux etages depuis l'etage 1),
+    # au lieu de repartir de first_floor a chaque palier.
+    count = count_rule['first_floor'] + ((f - 1) // 2) * count_rule['per_two_floors']
     count += sum(1 for x in count_rule['extra_from_floors'] if f >= x)
     count = min(count, count_rule['max'], rules['access']['max_monsters'])
 
