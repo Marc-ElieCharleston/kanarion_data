@@ -30,6 +30,7 @@
         "pvp_filler_controller_v1"
       ]
     },
+    "_souffle_recrues_2026_12_16": "Decision Charleston du 16/12/2026 : « vu qu ils ne sont pas equipes il faut leur ajouter de la regen de Souffle et du Souffle, sinon au bout de 3 competences ils sont inutiles ». Avant, une recrue d arene n avait que le Souffle de classe x mp_multiplier (archer niveau 100 : 154 x 1,7 = 262) et 1 Souffle par seconde (stats/class_base_stats.json mp_regen 1.0, class_growth mp_regen 0), en payant le cout PLEIN des sorts du joueur : le souffle_cost_multiplier de solo_helper_v1 ne s applique qu a une entite portant un MercenaryOwnerComponent, jamais a un PNJ, donc jamais a une recrue. Avec un cout median de 17 Souffle au rang 1 et jusqu a 90, elle etait seche en trois a cinq sorts puis attendait vingt secondes par sort. Deux leviers ici : mp_multiplier monte (reserve) et mp_regen_base + mp_regen_per_level x (niveau - 1) remplacent la regen plate (meme mecanique que solo_helper_v1, gameplay/companion_breath.hpp). Regen obtenue : 4 /s au niveau 1, 5,9 /s au 20 et 13,9 /s au 100 pour un tireur, 5 /s, 7,3 /s et 16,9 /s pour un soigneur ou un lanceur, 3 /s, 4,5 /s et 10,9 /s pour un tank. Nettement au-dessus du mercenaire (2,65 /s au niveau 98) parce que le mercenaire, lui, paie ses sorts 0,35 fois leur cout. ATTENTION : ces cles sont MORTES tant que server-combat spawn_npc_bot lit base.mp_regen au lieu de companion_mp_regen(bal.breath, ...) comme le fait try_spawn_mercenary_for. A VALIDER en jeu.",
     "calibration_philosophy": "Bot stats = class_base * growth(level) * role_multiplier. Multipliers calibrated so a lv23 bot reaches ~'real player no-stuff with passives+equipment+skill_levelups' feel (~780-1000 HP at lv23). Solo_helper kept a cran sous (PvE compagnon, owner master). V2.1 conservatrice (CTO 2026-05-16) : tanks ~3.8x HP, healers ~3.0x, dps ~2.8x ; damage tilts 1.3x (tank) to 2.5x (dps). PR-A2 follow-up.",
     "_removed_2026_08_24": "ai_intelligence_level, ai_decision_delay_ticks, aggro_bias, uses_high_skill_synergies, uses_consumables : parses dans les structs C++ et lus par personne. C'etaient des seuils d'IA, et KitBehavior est sans seuil par conception (il borne chaque gain a ce que la cible peut encaisser). Ne pas les readeclarer : ajouter le comportement au scorer."
   },
@@ -110,7 +111,9 @@
       "healing_multiplier": 1.0,
       "shield_multiplier": 1.7,
       "hp_multiplier": 2.5,
-      "mp_multiplier": 1.7,
+      "mp_multiplier": 3.0,
+      "mp_regen_base": 4.0,
+      "mp_regen_per_level": 0.1,
       "level_strategy": "average_team_level"
     },
     "pvp_filler_tank_v1": {
@@ -120,7 +123,9 @@
       "healing_multiplier": 1.1,
       "shield_multiplier": 2.6,
       "hp_multiplier": 3.8,
-      "mp_multiplier": 1.5
+      "mp_multiplier": 2.5,
+      "mp_regen_base": 3.0,
+      "mp_regen_per_level": 0.08
     },
     "pvp_filler_bruiser_v1": {
       "role": "bruiser",
@@ -129,7 +134,9 @@
       "healing_multiplier": 1.1,
       "shield_multiplier": 2.0,
       "hp_multiplier": 3.5,
-      "mp_multiplier": 1.5
+      "mp_multiplier": 2.8,
+      "mp_regen_base": 3.5,
+      "mp_regen_per_level": 0.09
     },
     "pvp_filler_healer_v1": {
       "role": "healer",
@@ -138,7 +145,9 @@
       "healing_multiplier": 1.4,
       "shield_multiplier": 1.8,
       "hp_multiplier": 3.0,
-      "mp_multiplier": 2.2
+      "mp_multiplier": 3.5,
+      "mp_regen_base": 5.0,
+      "mp_regen_per_level": 0.12
     },
     "pvp_filler_support_v1": {
       "role": "support",
@@ -147,7 +156,9 @@
       "healing_multiplier": 1.2,
       "shield_multiplier": 1.8,
       "hp_multiplier": 3.0,
-      "mp_multiplier": 2.0
+      "mp_multiplier": 3.5,
+      "mp_regen_base": 5.0,
+      "mp_regen_per_level": 0.12
     },
     "pvp_filler_dps_physical_v1": {
       "role": "dps_physical",
@@ -156,7 +167,9 @@
       "healing_multiplier": 1.0,
       "shield_multiplier": 1.7,
       "hp_multiplier": 2.8,
-      "mp_multiplier": 1.5
+      "mp_multiplier": 2.8,
+      "mp_regen_base": 3.5,
+      "mp_regen_per_level": 0.09
     },
     "pvp_filler_dps_magical_v1": {
       "role": "dps_magical",
@@ -165,7 +178,9 @@
       "healing_multiplier": 1.1,
       "shield_multiplier": 1.6,
       "hp_multiplier": 2.8,
-      "mp_multiplier": 2.2
+      "mp_multiplier": 3.5,
+      "mp_regen_base": 5.0,
+      "mp_regen_per_level": 0.12
     },
     "pvp_filler_dps_ranged_v1": {
       "role": "dps_ranged",
@@ -174,7 +189,9 @@
       "healing_multiplier": 1.0,
       "shield_multiplier": 1.6,
       "hp_multiplier": 2.8,
-      "mp_multiplier": 1.7
+      "mp_multiplier": 3.0,
+      "mp_regen_base": 4.0,
+      "mp_regen_per_level": 0.1
     },
     "pvp_filler_debuffer_v1": {
       "role": "debuffer",
@@ -183,7 +200,9 @@
       "healing_multiplier": 1.0,
       "shield_multiplier": 1.7,
       "hp_multiplier": 2.9,
-      "mp_multiplier": 1.9
+      "mp_multiplier": 3.2,
+      "mp_regen_base": 4.5,
+      "mp_regen_per_level": 0.11
     },
     "pvp_filler_controller_v1": {
       "role": "controller",
@@ -192,7 +211,9 @@
       "healing_multiplier": 1.1,
       "shield_multiplier": 1.8,
       "hp_multiplier": 3.0,
-      "mp_multiplier": 1.9
+      "mp_multiplier": 3.2,
+      "mp_regen_base": 4.5,
+      "mp_regen_per_level": 0.11
     }
   }
 }
