@@ -4839,12 +4839,43 @@ def validate_world_bosses(db: Path) -> list:
             num(rw, "top_teams", 0, 20, True, f"{w}.rewards")
             num(rw, "top_team_bonus_chests", 0, 20, True, f"{w}.rewards")
             num(rw, "item_level", 1, 100, True, f"{w}.rewards")
+            ranked = "team_chests" in rw or "equipment_rarity" in rw
+            if ranked:
+                weights = rw.get("equipment_rarity")
+                if (not isinstance(weights, dict) or set(weights) != {"common", "uncommon", "rare", "epic", "legendary"}
+                        or any(type(v) is not int or v < 0 for v in weights.values()) or sum(weights.values()) != 1000):
+                    errors.append(f"{w}: invalid equipment_rarity (expected 1000 total)")
+                mats = load_json(db / "items" / "materials.json")
+                known = {m["id"] for k in ("common", "uncommon", "rare") for m in mats[k]}
+                rows = rw.get("team_chests")
+                count = rw.get("top_teams")
+                if (rw.get("base_chests") != 1 or rw.get("top_team_bonus_chests") != 0
+                        or not isinstance(rows, list) or type(count) is not int or len(rows) != count + 2):
+                    errors.append(f"{w}: expected podium, participation and expired rows, one chest per player")
+                else:
+                    previous = 40
+                    ranks = [str(i + 1) for i in range(count)] + ["participation", "expired"]
+                    for rank, row in zip(ranks, rows):
+                        if not isinstance(row, dict) or row.get("rank") != rank:
+                            errors.append(f"{w}: expected rank {rank}")
+                            continue
+                        num(row, "equipment", 1, previous, True, f"{w}.team_chests[{rank}]")
+                        if type(row.get("equipment")) is int:
+                            previous = row["equipment"]
+                        resources = row.get("resources")
+                        if not isinstance(resources, dict) or not resources or set(resources) - known:
+                            errors.append(f"{w}: missing or unknown materials for rank {rank}")
+                        else:
+                            for key in resources:
+                                num(resources, key, 1, 999, True, f"{w}.team_chests[{rank}]")
             tiers = rw.get("tiers")
             if not isinstance(tiers, list) or not tiers or tiers[0].get("min_share") != 0:
                 errors.append(f"{w}.rewards.tiers: non-empty list starting at min_share 0 expected")
             else:
                 prev = -1
                 for t in tiers:
+                    if ranked and (t.get("guaranteed_equipment") != 0 or "equipment" in t.get("categories", [])):
+                        errors.append(f"{w}: equipment already provided by team_chests")
                     num(t, "min_share", 0, 1, False, f"{w}.rewards.tiers[]")
                     if isinstance(t.get("min_share"), (int, float)) and t["min_share"] <= prev:
                         errors.append(f"{w}.rewards.tiers: min_share must strictly increase")
