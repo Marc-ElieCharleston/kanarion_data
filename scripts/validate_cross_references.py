@@ -3450,6 +3450,87 @@ EVENT_KEYS = ("xp", "character_combat_xp", "gold", "drop_chance", "rarity_boost"
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
 
+def _event_families(values: dict, value: str) -> set:
+    """Types d'evenement qu'une valeur de rewards.json events change vraiment (meme regle que
+    shared/gameplay/world_events.hpp Multipliers::families) : multiplicateur different de 1,
+    rarity_boost exclu, character_combat_xp (rattrapage) = meme type que xp."""
+    out = set()
+    for k, v in (values.get(value) or {}).items():
+        if k.startswith("_") or k == "rarity_boost" or not isinstance(v, (int, float)) or abs(v - 1.0) < 1e-9:
+            continue
+        out.add("xp" if k == "character_combat_xp" else k)
+    return out
+
+
+def _check_hhmm(errors: list, where: str, t) -> bool:
+    t = str(t or "")
+    ok = len(t) == 5 and t[2] == ":" and t[:2].isdigit() and t[3:].isdigit() \
+        and int(t[:2]) < 24 and int(t[3:]) < 60
+    if not ok:
+        errors.append(f"[event_calendar] {where}.time '{t}' n'est pas HH:MM")
+    elif t[:2] == "02":
+        errors.append(f"[event_calendar] {where}.time {t} : 02:xx tombe dans l'heure "
+                      f"ambigue du changement d'heure")
+        return False
+    return ok
+
+
+def _validate_dated_events(cal: dict, values: dict, errors: list) -> None:
+    """Evenements DATES (2026-12-17) : une entree de `events` dont start/end portent une `date`
+    (AAAA-MM-JJ) et une heure de Paris. Meme refus que presence (Calendar::load + bind_rewards) :
+    date ou heure invalide, fin pas apres le debut, replaces inconnu, et deux evenements dates du
+    MEME type (meme famille de bonus) qui se chevauchent."""
+    import datetime
+    events = cal.get("events", [])
+    weekly = [e for e in events if not isinstance(e.get("start"), dict) or "date" not in e["start"]]
+    weekly_ids = {e.get("id") for e in weekly}
+    icons = {e.get("icon") for e in weekly if e.get("icon")}
+    dated = []
+    for ev in events:
+        if not isinstance(ev.get("start"), dict) or "date" not in ev["start"]:
+            continue
+        eid = ev.get("id", "")
+        if "weeks" in ev:
+            errors.append(f"[event_calendar] {eid} : evenement date avec weeks (l'un ou l'autre)")
+        bounds = {}
+        for bound in ("start", "end"):
+            b = ev.get(bound)
+            if not isinstance(b, dict) or "date" not in b:
+                errors.append(f"[event_calendar] {eid}.{bound} : date manquante (AAAA-MM-JJ)")
+                continue
+            try:
+                day = datetime.date.fromisoformat(str(b.get("date")))
+                if len(str(b.get("date"))) != 10:
+                    raise ValueError
+            except ValueError:
+                errors.append(f"[event_calendar] {eid}.{bound}.date '{b.get('date')}' n'est pas une date AAAA-MM-JJ valide")
+                continue
+            if _check_hhmm(errors, f"{eid}.{bound}", b.get("time")):
+                t = str(b["time"])
+                bounds[bound] = datetime.datetime(day.year, day.month, day.day, int(t[:2]), int(t[3:]))
+        if len(bounds) == 2 and bounds["end"] <= bounds["start"]:
+            errors.append(f"[event_calendar] {eid} : la fin ({bounds['end']}) n'est pas apres le debut ({bounds['start']})")
+        rep_ = ev.get("replaces", [])
+        rep_ = [rep_] if isinstance(rep_, str) else rep_
+        if not isinstance(rep_, list):
+            errors.append(f"[event_calendar] {eid}.replaces doit etre un id ou une liste d'ids")
+            rep_ = []
+        for r in rep_:
+            if r not in weekly_ids:
+                errors.append(f"[event_calendar] {eid}.replaces '{r}' n'est pas un evenement hebdomadaire")
+        if ev.get("icon") not in icons:
+            errors.append(f"[event_calendar] {eid}.icon '{ev.get('icon')}' inconnue (le client connait : "
+                          f"{', '.join(sorted(icons))})")
+        if len(bounds) == 2 and bounds["end"] > bounds["start"]:
+            dated.append((eid, bounds["start"], bounds["end"], _event_families(values, ev.get("reward_value"))))
+    for i, (a, a0, a1, af) in enumerate(dated):
+        for b, b0, b1, bf in dated[i + 1:]:
+            same = af & bf
+            if a0 < b1 and b0 < a1 and same:
+                errors.append(f"[event_calendar] {a} et {b} : meme type d'evenement ({', '.join(sorted(same))}) "
+                              f"sur des dates qui se chevauchent")
+
+
 def validate_event_calendar(db: Path) -> list:
     errors = []
     cal_path = db / "world" / "event_calendar.json"
@@ -3475,7 +3556,8 @@ def validate_event_calendar(db: Path) -> list:
             hours = catchup.get("duration_hours")
             if type(hours) is not int or not 1 <= hours <= 365 * 24:
                 errors.append("[event_calendar] xp_catchup.duration_hours invalide")
-            if catchup.get("replaces") not in [e.get("id") for e in cal.get("events", [])]:
+            if catchup.get("replaces") not in [e.get("id") for e in cal.get("events", [])
+                                               if "date" not in (e.get("start") or {})]:
                 errors.append("[event_calendar] xp_catchup.replaces inconnu")
             key = catchup.get("id")
             if not isinstance(key, str) or "character_combat_xp" not in values.get(key, {}):
@@ -3504,6 +3586,8 @@ def validate_event_calendar(db: Path) -> list:
                 errors.append(f"[event_calendar] {eid} : {f} manquant")
             elif "—" in ev[f]:
                 errors.append(f"[event_calendar] {eid} : tiret cadratin dans {f}")
+        if isinstance(ev.get("start"), dict) and "date" in ev["start"]:
+            continue  # evenement date : _validate_dated_events
         for w in ev.get("weeks", []):
             if not isinstance(w, int) or not 0 <= w < max(weeks, 1):
                 errors.append(f"[event_calendar] {eid} : semaine {w} hors du cycle de {weeks}")
@@ -3513,13 +3597,8 @@ def validate_event_calendar(db: Path) -> list:
             b = ev.get(bound, {})
             if b.get("weekday") not in WEEKDAYS:
                 errors.append(f"[event_calendar] {eid}.{bound}.weekday '{b.get('weekday')}' inconnu")
-            t = str(b.get("time", ""))
-            ok = len(t) == 5 and t[2] == ":" and t[:2].isdigit() and t[3:].isdigit()                 and int(t[:2]) < 24 and int(t[3:]) < 60
-            if not ok:
-                errors.append(f"[event_calendar] {eid}.{bound}.time '{t}' n'est pas HH:MM")
-            elif t[:2] == "02":
-                errors.append(f"[event_calendar] {eid}.{bound}.time {t} : 02:xx tombe dans l'heure "
-                              f"ambigue du changement d'heure")
+            _check_hhmm(errors, f"{eid}.{bound}", b.get("time"))
+    _validate_dated_events(cal, values, errors)
     return errors
 
 

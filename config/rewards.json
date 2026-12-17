@@ -219,7 +219,7 @@
       "_no_producer_yet": "Le contexte de recompense du combat ne connait pas encore la guilde du joueur : tant qu'il ne la passe pas, la famille vaut 1.0 (neutre), comme events."
     },
     "events": {
-      "description": "Evenements temporaires. Producteur unique depuis le 2026-10-18 : le service presence lit world/event_calendar.json (heure de Paris) et le drapeau d'administration server_flags 'weekly_events', puis diffuse les evenements actifs (kanarion.world.events.state). Chaque consommateur multiplie ICI la clef qui le concerne ; plusieurs evenements actifs se multiplient entre eux. Une clef absente d'une valeur vaut 1.0.",
+      "description": "Evenements temporaires. Producteur unique depuis le 2026-10-18 : le service presence lit world/event_calendar.json (heure de Paris) et le drapeau d'administration server_flags 'weekly_events', puis diffuse les evenements actifs (kanarion.world.events.state). Chaque consommateur multiplie ICI la clef qui le concerne ; plusieurs evenements actifs se multiplient entre eux, SAUF un evenement date (world/event_calendar.json, 2026-12-17) qui REMPLACE pendant sa fenetre les hebdomadaires et le rattrapage du meme type (memes clefs, xp et character_combat_xp = meme type) au lieu de s'y multiplier. Une clef absente d'une valeur vaut 1.0.",
       "_keys": {
         "xp": "XP de combat (server-combat, LootContext.event_xp_mult, sous global_cap)",
         "gold": "or de combat (server-combat, event_gold_mult, sous global_cap)",
@@ -279,7 +279,7 @@
         }
       },
       "_a_valider": "weekend_xp, weekend_crafting, rift_night, familiar_week et arena_week : valeurs PROPOSEES le 2026-10-18 (lot 1 de l'endgame), a valider par Charleston. Les cinq valeurs plus anciennes (weekend_bonus, double_drop, double_xp, treasure_hunt, festival) restent declarees mais ne sont planifiees nulle part. rift_night emote_scroll_chance 2.0 : PROPOSE le 2026-10-23 (parchemins d'emote), a valider.",
-      "_producer": "services/presence (presence_events.cpp) : calendrier world/event_calendar.json + drapeau server_flags 'weekly_events'. Lecteurs : server-combat (xp, gold, drop_chance, capture_chance), economy (profession_xp), quest (arena_tokens), presence (rift_frequency). Garde CI : validate_cross_references.py, etape evenements."
+      "_producer": "services/presence (presence_events.cpp) : calendrier world/event_calendar.json + drapeau server_flags 'weekly_events' (hebdomadaires seulement ; les evenements dates et le rattrapage ne dependent pas du drapeau). Lecteurs : server-combat (xp, gold, drop_chance, capture_chance), economy (profession_xp), quest (arena_tokens), presence (rift_frequency). Garde CI : validate_cross_references.py, etape evenements."
     },
     "room_level_gap": {
       "description": "Anti power-leveling (2026-10-17, revu le 03/12). Dans une salle de combat, si le plus haut niveau de JOUEUR present depasse le niveau d'un joueur de plus de max_level_gap, ce joueur est PORTE et son XP de combat est multipliee selon les MONSTRES : plus haut monstre du combat au plus a son niveau + monster_margin_levels -> values.carried_same_level.xp ; au-dela -> values.carried_above.xp. Les familiers et mercenaires ne comptent pas (leur niveau suit celui de leur maitre). L'or et le butin ne sont pas touches.",
