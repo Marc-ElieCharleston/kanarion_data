@@ -38,7 +38,11 @@ for name, (extra, want_err) in cases.items():
     tmp = Path(tempfile.mkdtemp())
     (tmp/"world").mkdir(); (tmp/"config").mkdir()
     shutil.copy(db/"config/rewards.json", tmp/"config/rewards.json")
-    cal = copy.deepcopy(cal0); cal["events"] += extra
+    # Les evenements dates deja programmes sont retires de la copie : les cas ci-dessus
+    # testent la garde avec leurs propres dates, sans dependre du calendrier du moment
+    # (le vrai calendrier est valide par validate_cross_references.py).
+    cal = copy.deepcopy(cal0)
+    cal["events"] = [e for e in cal["events"] if "date" not in (e.get("start") or {})] + extra
     (tmp/"world/event_calendar.json").write_text(json.dumps(cal), encoding="utf-8")
     errs = v.validate_event_calendar(tmp)
     ok = bool(errs) == bool(want_err)
