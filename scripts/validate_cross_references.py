@@ -3445,7 +3445,7 @@ def validate_tower(db: Path, all_item_ids: set) -> list:
 # sur une valeur inconnue : la garde le dit avant.
 # ---------------------------------------------------------------------------
 
-EVENT_KEYS = ("xp", "gold", "drop_chance", "rarity_boost", "profession_xp", "rift_frequency",
+EVENT_KEYS = ("xp", "character_combat_xp", "gold", "drop_chance", "rarity_boost", "profession_xp", "rift_frequency",
               "capture_chance", "arena_tokens", "emote_scroll_chance")
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 
@@ -3467,6 +3467,19 @@ def validate_event_calendar(db: Path) -> list:
                 errors.append(f"[rewards.events] {name}.{k} : clef inconnue (connues : {', '.join(EVENT_KEYS)})")
             elif k != "rarity_boost" and not (isinstance(v, (int, float)) and 0 < v <= 5):
                 errors.append(f"[rewards.events] {name}.{k}={v} hors de ]0, 5]")
+    if "xp_catchup" in cal:
+        catchup = cal["xp_catchup"]
+        if not isinstance(catchup, dict):
+            errors.append("[event_calendar] xp_catchup doit etre un objet")
+        else:
+            hours = catchup.get("duration_hours")
+            if type(hours) is not int or not 1 <= hours <= 365 * 24:
+                errors.append("[event_calendar] xp_catchup.duration_hours invalide")
+            if catchup.get("replaces") not in [e.get("id") for e in cal.get("events", [])]:
+                errors.append("[event_calendar] xp_catchup.replaces inconnu")
+            key = catchup.get("id")
+            if not isinstance(key, str) or "character_combat_xp" not in values.get(key, {}):
+                errors.append("[event_calendar] xp_catchup sans multiplicateur de combat")
     weeks = cal.get("cycle", {}).get("weeks", 0)
     anchor = cal.get("cycle", {}).get("anchor_monday", "")
     try:
