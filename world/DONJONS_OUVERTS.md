@@ -8,6 +8,13 @@ Chaque difficulté (`fissure_1`, `fissure_2`, ...) est un palier distinct, avec 
 
 Un camp compte au plus **10 entités**, mercenaires et invocations compris. Un groupe de monstres en compte donc au plus 10, et le validateur le vérifie. Les invocations d'un boss respectent ce plafond (`Room::summon_monsters`).
 
+**Le premier de `members` est le SEUL monstre pose dans la salle (17/12).** Presence ne pose qu une entite par groupe, celle de `members[0]` ; les sept autres ne sont que la composition affichee dans l infobulle (client `monster_spawner.gd` : « Leader (slot 0) = this world monster »). Donc le premier membre est ce que le joueur voit et clique, et son sprite decide si la salle est jouable. Deux regles qui en decoulent :
+
+- **Jamais un petit sprite en tete de tous les groupes d un etage.** Le 17/12, les etages 3 et 4 de la Caldeira et du Coeur du Marais avaient la Fee rouge (56 px) ou la Grenouille de Faille (34 px a l echelle 0,4, le plus petit sprite du jeu) en `members[0]` de leurs TROIS groupes : salle vide a l ecran, donjon injouable au-dela de l etage 2, rapporte par deux joueurs. Temoin : la Caldeira etage 2 et etage 4 ont les memes positions et le meme nombre de groupes, seul l etage 4 etait bloque. Un petit sprite en tete d UN groupe ne gene pas (le Blaireau fletri, 36 px, mene un groupe de l etage 1 du Bois Fletri) tant que les autres groupes de l etage sont menes par un gros monstre.
+- **Jamais le sprite le plus lourd en tete non plus.** La file de pose du client est bloquante en tete avec 3 ms par image : rien n apparait dans la salle tant que le chef et ses sept membres ne sont pas charges. La Fee rouge (288 images) et la Grenouille (328) sont de loin les plus lourdes du jeu, contre 40 a 136 pour tous les autres chefs de groupe.
+
+La taille des sprites vit dans le client (`resources/monsters/<espece>_data.tres`, `sprite_scale`), pas dans la data : le controle automatique de cette regle a donc sa place dans la suite de tests du client, pas dans `scripts/dungeon_content.py`.
+
 **Groupes (Charleston, 2026-09-24).** 8 monstres par groupe, 3 à 5 groupes par salle. L'étoile d'un groupe n'est pas écrite : presence la tire à chaque apparition et réapparition selon `structure.star_weights` (Égouts : 30 % 3★, 40 % 4★, 30 % 5★). Un groupe qui écrit `stars` (le boss, 5★) n'est pas tiré ; un groupe peut aussi porter ses propres `star_weights`.
 
 ## Le modèle en une phrase

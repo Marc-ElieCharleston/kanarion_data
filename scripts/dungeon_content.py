@@ -563,7 +563,10 @@ def _monster_skill_ids(root):
 ROTATION_PARAMS = {'first_delay_seconds', 'gap_seconds', 'steps', 'escalation'}
 # Elites errants (Lion Fendu, 2026-12-03) : hp_phases facultatif (remplacement de sorts sous un
 # seuil de PV), briques beam / leap / zone_on_target.
-ROTATION_OPTIONAL_PARAMS = {'hp_phases'}
+# damage_growth (boss de monde, Charleston 16/12) : facultatif, memes bornes que le serveur
+# (server-combat/src/content/boss_mechanic_catalog.cpp). Absent = x1.
+ROTATION_OPTIONAL_PARAMS = {'hp_phases', 'damage_growth'}
+DAMAGE_GROWTH_KEYS = {'after_seconds', 'per_minute', 'max_multiplier'}
 ROTATION_BRICKS = {
     'telegraphed_cells': {'brick', 'skill_id', 'cells', 'cells_max'},
     'summon': {'brick', 'skill_id'},
@@ -598,6 +601,24 @@ def _monster_skills_by_id(root):
     return out
 
 
+def validate_damage_growth(where, g):
+    """Memes bornes que le serveur : after_seconds >= 0, per_minute dans ]0, 5],
+    max_multiplier dans [1, 50], aucune autre cle."""
+    if not isinstance(g, dict):
+        return [f'{where}: must be an object']
+    inconnues = {k for k in g if not k.startswith('_')} - DAMAGE_GROWTH_KEYS
+    if inconnues:
+        return [f'{where}: unknown key(s) {sorted(inconnues)}']
+    errors = []
+    if not (_is_num(g.get('after_seconds')) and g['after_seconds'] >= 0):
+        errors.append(f'{where}.after_seconds must be a number >= 0')
+    if not (_is_num(g.get('per_minute')) and 0 < g['per_minute'] <= 5):
+        errors.append(f'{where}.per_minute must be in ]0, 5]')
+    if not (_is_num(g.get('max_multiplier')) and 1 <= g['max_multiplier'] <= 50):
+        errors.append(f'{where}.max_multiplier must be in [1, 50]')
+    return errors
+
+
 def validate_skill_rotation(root, where, params):
     errors = []
     skills = _monster_skills_by_id(root)
@@ -608,6 +629,8 @@ def validate_skill_rotation(root, where, params):
         errors.append(f'{where}: first_delay_seconds must be > 0')
     if not (_is_num(params['gap_seconds']) and params['gap_seconds'] >= 0):
         errors.append(f'{where}: gap_seconds must be >= 0')
+    if 'damage_growth' in params:
+        errors += validate_damage_growth(f'{where}.damage_growth', params['damage_growth'])
     steps = params['steps']
     if not (isinstance(steps, list) and steps):
         return errors + [f'{where}: steps must be a non-empty list']
