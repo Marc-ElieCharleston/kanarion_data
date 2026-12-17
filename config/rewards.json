@@ -520,12 +520,26 @@
       "tower": 1.8,
       "tower_guardian": 2.2
     },
+    "world_equipment": {
+      "reference_weight_by_stars": {"0": 1.5, "1": 1.97, "2": 2.5, "3": 3.264, "4": 4.5, "5": 5.76},
+      "elite_equipment": 0.35,
+      "elite_set": 0.05,
+      "elite_resources": 2,
+      "named_pieces": 2,
+      "named_resources": 4,
+      "named_set": 0.15,
+      "named_grid": {"common": 0, "uncommon": 0, "rare": 770, "epic": 200, "legendary": 30}
+    },
     "dungeon_boss_equipment": {
-      "_decision_2026_12_03": "03/12, decision Charleston : la piece GARANTIE du boss est SUPPRIMEE (0 aux trois paliers, « sinon les joueurs sont hyper vite full stuff »). Le boss garde le tirage d equipement normal du combat (fight_loot.dungeon), et en Normal / Heroique s y ajoutent la piece de panoplie de donjon et l exclusif (items/loot_tables.json dungeon_panoplie_drops, exclusive_unique_drops). Si c est encore trop peu apres essai, on monte fight_loot.dungeon, jamais une garantie. Le code reste lu (0 = aucune piece).",
-      "_decision": "02/12 (REMPLACE le 03/12, voir _decision_2026_12_03), decision Charleston (A VALIDER) : le boss d un donjon ouvert GARANTIT des pieces d equipement, en plus du tirage par combat (fight_loot.dungeon). Palier -> nombre de pieces par tirage de joueur (un tirage par joueur ; les pieces sont PERSONNELLES, comme les cles : chaque joueur garde les siennes, elles ne passent pas par le pot commun du combat ; jamais reduit par count_factor, l ecart de niveau ou la taille du groupe), a chaque combat ou un BOSS est tue dans un palier de donjon ouvert (Rongeur, Alpha, Gardien, Gaspard). Pieces construites par le meme generateur que l equipement par combat (server-combat loot_roller.cpp build_equipment_piece) : niveau du monstre le plus haut du combat, ligne de rarete du rang de ce niveau ou grille fixe du palier (fight_loot.dungeon_rarity_grid, 05/12), emplacement et theme comme un drop normal. Ni le boss de monde ni la Tour (pas de palier de donjon). Entier de 0 a 5, palier absent = 0, bloc absent = aucune piece (comportement d avant). Lu par server-combat (drop_config_parser.cpp, loot_roller.cpp roll_dungeon_boss_equipment). Les futurs uniques de Charleston ne passent PAS par ici : pool global + items/uniques.json source.signature_monsters pour viser un boss.",
-      "fissure_1": 0,
-      "fissure_2": 0,
-      "fissure_3": 0
+      "_decision": "17/12 : pieces personnelles en remplacement du tirage standard du combat final. Les tirages de panoplies et exclusifs restent partages.",
+      "fissure_1": 1,
+      "fissure_2": 2,
+      "fissure_3": 3
+    },
+    "boss_rewards": {
+      "fissure_1": {"resources": 1},
+      "fissure_2": {"resources": 2, "rarity": {"common": 0, "uncommon": 300, "rare": 590, "epic": 100, "legendary": 10}},
+      "fissure_3": {"resources": 3, "rarity": {"common": 0, "uncommon": 150, "rare": 620, "epic": 200, "legendary": 30}}
     },
     "dungeon_rarity_grid": {
       "_decision": "05/12, decision Charleston : la rarete de l equipement tombe en donjon suit une grille FIXE par palier, la meme dans tous les donjons et a tous les rangs T1 a T5. Pour mille (commun / peu commun / rare / epique / legendaire) : Normal (fissure_2) 200 / 200 / 500 / 90 / 10, soit 20 / 20 / 50 / 9 / 1 % ; Heroique (fissure_3) 130 / 180 / 520 / 150 / 20, soit 13 / 18 / 52 / 15 / 2 % (chiffres revus et valides par Charleston le 05/12, au lieu de 10 / 16 / 52 / 20 / 2). Histoire (fissure_1), monde ouvert et Tour n ont PAS de grille : ils gardent la ligne du rang (items/loot_tables.json equipment_drops.rarity_weights_by_tier). La grille REMPLACE la ligne du rang pour l equipement par combat, la piece garantie du boss (fight_loot.dungeon_boss_equipment, a 0 aujourd hui) et les pieces de panoplie (panoplie par combat et panoplie de donjon). Elle ne touche ni aux uniques (toujours legendaires), ni aux keystones, ni au nombre de pieces tombees (fight_loot.dungeon).",
