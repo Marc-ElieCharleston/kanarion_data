@@ -3333,6 +3333,24 @@ def validate_tower_chest(db: Path, table_id, all_item_ids: set, keys: dict) -> l
                     v = b.get(r) if isinstance(b, dict) else None
                     if not isinstance(v, int) or not 0 <= v <= 20:
                         errors.append(f"{tag} gear.{blk}.{r} : entier entre 0 et 20 attendu")
+            if "by_floor" in gear:
+                rows = gear["by_floor"]
+                prev = 0
+                if not isinstance(rows, list) or not rows:
+                    errors.append(f"{tag} gear.by_floor: empty or invalid")
+                    rows = []
+                for row in rows:
+                    if not isinstance(row, dict):
+                        errors.append(f"{tag} gear.by_floor: expected object")
+                        continue
+                    floor, extra, grid = row.get("from"), row.get("extra"), row.get("rarity")
+                    if (type(floor) is not int or not prev < floor <= 100 or (prev == 0 and floor != 1)
+                            or type(extra) is not int or not 0 <= extra <= 20 or not isinstance(grid, dict)
+                            or set(grid) != {"common", "uncommon", "rare", "epic", "legendary"}
+                            or any(type(v) is not int or v < 0 for v in grid.values()) or sum(grid.values()) != 1000):
+                        errors.append(f"{tag} gear.by_floor: invalid floor, extra or rarity weights")
+                        break
+                    prev = floor
             pb = gear.get("passes_bonus", {})
             if any(not isinstance(pb.get(k), int) or pb[k] < 0 for k in ("every_floors", "per_step", "max")) \
                     or pb.get("every_floors", 0) < 1 or pb.get("max", 0) > 20:
