@@ -3794,9 +3794,20 @@ def validate_tool_slots(db: Path) -> list:
 
 
 def validate_arena_token_shop(db: Path, all_item_ids: set) -> list:
-    """Les deux boutiques de jetons (arene, Tour) : meme gabarit, meme moteur serveur."""
+    """Les boutiques de jetons de l'arène, de la Tour et de la guilde partagent le même moteur."""
     errors = _validate_token_shop(db, all_item_ids, "arena_token_shop", "arena_tokens")
     errors += _validate_token_shop(db, all_item_ids, "tower_token_shop", "tower_tokens")
+    errors += _validate_token_shop(db, all_item_ids, "guild_token_shop", "guild_tokens")
+    guild = db / "systems" / "guild_token_shop.json"
+    if guild.exists():
+        catalog = load_json(guild)
+        for offer in catalog.get("offers", []):
+            if offer.get("kind") == "item" and not _is_pos_int(offer.get("weekly_cap", 0)):
+                errors.append(f"[guild_token_shop] {offer.get('id')} : plafond hebdomadaire requis")
+        for c in load_json(db / "ui" / "cosmetics.json").get("cosmetics", []):
+            if c.get("acquisition") == "guild_token_shop" and not any(
+                    o.get("kind") == "cosmetic" and o.get("grant_id") == c["id"] for o in catalog["offers"]):
+                errors.append(f"[guild_token_shop] {c['id']} : apparence absente du catalogue")
     arena = db / "systems" / "arena_token_shop.json"
     if arena.exists():
         for o in load_json(arena).get("offers", []):
