@@ -848,10 +848,7 @@ def validate_rewards(db: Path) -> list:
        refactor est un no-op : si un chiffre diverge, la CI le dit. Quand un bloc d'origine
        disparait (etape 2), son check se desactive tout seul.
 
-    3. DERIVATION DE L'XP PAR MONSTRE — le xp_multiplier d'un mob doit valoir celui de son
-       threat_tier, sauf override declare. C'est ce qui empeche les 180 copies manuelles de
-       reapparaitre et de deriver comme l'avaient fait mob_wolf_soigneur et mob_hyene_soigneur
-       (1.5 au lieu de 1.6, sans trace de decision).
+    3. XP de niveau 1 obligatoire, sans multiplicateur du palier.
     """
     errors = []
     rw_path = db / "config" / "rewards.json"
@@ -957,35 +954,27 @@ def validate_rewards(db: Path) -> list:
                       "applique 1 + (N-1) * 0.055 plafonne. Utiliser "
                       "bonus_per_extra_player + cap.")
 
-    # config/monster_tiers.json (copie morte) supprime le 2026-10-14 : rewards.json seul.
-    tier_xp = {n: float(v.get("xp", 1.0))
-               for n, v in fam_values("monster_threat_tier").items()}
-
-    # --- 3. Derivation de l'XP par monstre ----------------------------------
-    overrides = (rw.get("inputs_declared_elsewhere", {})
-                   .get("xp_multiplier_par_monstre", {})
-                   .get("known_overrides", {}))
+    tiers = fam_values("monster_threat_tier")
+    if not tiers or any(not isinstance(row, dict) or "xp" in row for row in tiers.values()):
+        errors.append("[rewards] monster_threat_tier must list loot tiers without XP")
+    cx = rw.get("combat_xp", {})
+    if (cx.get("source") != "monster_base_xp_per_level" or
+            any(k in cx for k in ("enabled", "pack_size", "monster_level_bonuses", "beyond_limit")) or
+            cx.get("level_gap", {}).get("below_floor") != 0):
+        errors.append("[rewards] expected linear monster XP without pack weights, starter bonuses or XP floor")
     mon_path = db / "entities" / "monsters.json"
-    if mon_path.exists() and tier_xp:
+    if mon_path.exists():
         data = load_json(mon_path)
         monsters = data.get("monsters", data)
         if isinstance(monsters, dict):
             monsters = list(monsters.values())
         for mon in monsters if isinstance(monsters, list) else []:
-            if not isinstance(mon, dict) or "xp_multiplier" not in mon:
-                continue
-            mid = mon.get("id", "?")
-            tier = mon.get("threat_tier")
-            if tier not in tier_xp:
-                continue
-            if abs(float(mon["xp_multiplier"]) - tier_xp[tier]) <= 1e-6:
-                continue
-            if mid not in overrides:
-                errors.append(
-                    f"[rewards] {mid} porte xp_multiplier={mon['xp_multiplier']} alors que son "
-                    f"palier '{tier}' vaut {tier_xp[tier]}, et il n'est pas declare comme "
-                    f"override dans rewards.json inputs_declared_elsewhere. Soit c'est une "
-                    f"copie qui a derive, soit c'est un choix — dans ce cas, declare-le.")
+            if isinstance(mon, dict):
+                for key, minimum in (("base_level", 1), ("base_xp", 0)):
+                    if type(mon.get(key)) is not int or not minimum <= mon[key] <= 2147483647:
+                        errors.append(f"[rewards] invalid {key} for {mon.get('id', '?')}")
+                if "xp_multiplier" in mon or mon.get("threat_tier") not in tiers:
+                    errors.append(f"[rewards] obsolete XP multiplier or unknown threat tier for {mon.get('id')}")
 
     return errors
 
