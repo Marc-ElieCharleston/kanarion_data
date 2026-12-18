@@ -14,10 +14,10 @@
         12
       ],
       "hard_cc_seconds": [
-        2,
-        6
+        3,
+        7
       ],
-      "hard_cc_source": "Borne haute portee de 4 a 6 s par Charleston le 2026-12-15 : 4 s etait trop court pour des sorts dont la recharge se compte en dizaines de secondes. La duree exacte se lit en face de la recharge du sort, jamais ici. Avant cette date tous les controles forts des sorts de joueur etaient a 4 s plats (decision du 2026-10-21) ; 2 s reste permis par la borne (a valider). Attention : un sort dont le controle fort sort de ces bornes perd TOUS ses paliers de rang, scripts/balance/rank_milestones.py les retirant sans message. runtime.is_hard_cc de chaque effet de ce fichier (stun, silence, disarm, fear, confusion, freeze, root au 2026-10-21) ; tout autre effet est un effet doux (DoT, HoT, buff, debuff, aveuglement, ralentissement, provocation, bouclier).",
+      "hard_cc_source": "Bornes portees de [2, 6] a [3, 7] s par Charleston le 2026-12-16 : 'un cc de 2 s, si le joueur attaque en meme temps, avec le gcd de 2 s c est comme s il n avait rien eu, donc 3 s mini deja, et si un cc dure 3 actions il faudrait 7 secondes'. La regle derriere : le GCD du joueur vaut 2 s (config/combat.json gcd_duration, proprietaire unique), donc un controle de duree D ne refuse AUCUNE action dans le pire cas tant que D est sous 2 s (il tombe juste apres l action de la cible et expire en meme temps que son GCD). Pour refuser n actions a coup sur il faut D = 2n + 1 : 3 s = 1 action, 5 s = 2 actions, 7 s = 3 actions. Les 4 s plats de la decision du 2026-10-21 refusent 1 action garantie, 2 une fois sur deux, et restent la valeur de la maison, celle de la grande majorite des controles forts du jeu. Contre un familier ou un monstre, dont le GCD vaut 3 s (plus 0 a 1 s de jitter pour un monstre), il faut une seconde de plus a chaque palier. La duree exacte se lit en face de la recharge du sort, jamais ici. Borne haute portee de 4 a 6 s le 2026-12-15 : 4 s etait trop court pour des sorts dont la recharge se compte en dizaines de secondes. Attention : un sort dont le controle fort sort de ces bornes perd TOUS ses paliers de rang, scripts/balance/rank_milestones.py les retirant sans message, sauf s il figure dans hard_cc_seconds_exempt_skills (exemptions honorees par ce script depuis le 2026-12-16). runtime.is_hard_cc de chaque effet de ce fichier (stun, silence, disarm, fear, confusion, freeze, root au 2026-10-21) ; tout autre effet est un effet doux (DoT, HoT, buff, debuff, aveuglement, ralentissement, provocation, bouclier).",
       "excluded_categories": [
         "immunity"
       ],
@@ -27,26 +27,14 @@
       "koro_soft_floor_seconds": 6,
       "_koro_note": "Charleston 2026-10-21 : une carte Koro multiplie la duree du sort par rank_percent / 100 (rang C x0,5). Plancher pour les effets doux : jamais sous koro_soft_floor_seconds. Un controle fort garde la duree du sort (regle des 4 s), sans facteur de rang. Les categories de excluded_categories (immunites) ne sont pas concernees. Lu par server-combat (StatusManager, room.cpp apply_skill_effects).",
       "bounds_known_offenders": {
-        "_comment": "Sorts de joueur dont une duree d effet sort DEJA des bornes ci-dessus, donc qui n ont AUCUN palier de rang : scripts/balance/rank_milestones.py refuse chaque palier candidat tant que la data de base viole la regle, et le refus etait TOTALEMENT SILENCIEUX avant le 2026-12-15 (rien dans la sortie, juste un compteur de sorts avec paliers plus bas). Charleston 2026-12-15 : les durees ne sont pas corrigees ici parce que les relever au plancher est une decision d equilibrage (un aveuglement de 2 s porte a 6 s triple un controle), elle lui revient. La liste est la dette : tant qu un sort y figure, monter son rang ne lui apporte rien, ce qui contredit la regle de Charleston du 2026-11-08 (monter un sort de rang doit servir a quelque chose). Un sort HORS de cette liste qui violerait les bornes fait desormais echouer rank_milestones.py avec un message explicite.",
-        "skill_warrior_guardian_hammering": "bouclier de 4 s, plancher doux a 6 s",
-        "skill_mage_elem_frost_nova": "ralentissement de 2 s, plancher doux a 6 s",
-        "skill_mage_occ_blood_pact": "regeneration de Souffle de 3 s, plancher doux a 6 s",
-        "skill_archer_falconer_blinding_dive": "aveuglement de 2 s, plancher doux a 6 s",
-        "skill_archer_ballmaster_glue_ball": "ralentissement de 2 s, plancher doux a 6 s",
-        "skill_artisan_chef_pan_toss": "etourdissement de 1 s, plancher du controle fort a 2 s"
+        "_comment": "VIDE depuis le 2026-12-16 : la dette est soldee. Cette liste recense les sorts de joueur dont une duree sort des bornes ci-dessus et qui, de ce fait, n ont AUCUN palier de rang, scripts/balance/rank_milestones.py refusant chaque palier candidat. Deux defauts distincts ont produit la liste du 2026-12-15, tous deux corriges : (1) le refus etait TOTALEMENT SILENCIEUX avant le 2026-12-15, rien dans la sortie, juste un compteur plus bas ; (2) rank_milestones.py IGNORAIT les listes d exemption que validate_cross_references.py honore, donc une exemption du proprietaire rendait la CI verte tout en continuant de couter ses paliers au sort, corrige le 2026-12-16. Les six sorts ont ete traites ce jour-la : les quatre dont la duree hors bornes etait un CONTROLE ont ete remontes (Nova de givre et Balle de glu, Ralentissement de 2 a 6 s ; Pique aveuglant, Aveuglement de 2 a 6 s ; Lancer de poele, etourdissement de 1 a 4 s), les deux autres ne sont pas des controles et gardent leur duree sous exemption declaree (Martelement, bouclier de 4 s sur son lanceur ; Pacte de sang, Regen Souffle de 3 s sur son lanceur, dont rallonger la duree doublerait la ressource rendue, l effet valant 2 pourcent du Souffle max par seconde). Regle : ne remettre un sort ici que si le proprietaire refuse A LA FOIS de corriger la duree et de declarer une exemption. Un sort hors de cette liste et hors exemption qui violerait les bornes fait echouer rank_milestones.py avec un message explicite."
       },
       "cooldown_rule_exempt_skills": ["skill_archer_precise_shot", "skill_artisan_musician_riff", "skill_healer_smite", "skill_mage_magic_bolt", "skill_mage_occ_dark_bolt", "skill_rogue_quick_stab", "skill_warrior_heavy_strike"],
       "_cooldown_rule_exempt_note": "Charleston 2026-10-21 (0.20.4, reco validee) : les sorts de remplissage gardent leur recharge 0.20.3 (4-5,5 s) ; leur effet de 6-8 s se rafraichit a chaque lancer, comme avant la regle. Exemptes de cooldown_rule seulement : leurs durees restent dans les bornes. Lu par scripts/validate_cross_references.py (etape 12s) et server-combat test_status_duration_rule.cpp.",
-      "soft_seconds_exempt_skills": ["skill_archer_bouncer_maneuver", "skill_archer_skirmisher_maneuver", "skill_artisan_spice_master_maneuver", "skill_healer_covenant_maneuver", "skill_mage_battlemage_maneuver", "skill_mage_elem_frost_nova", "skill_mage_occ_blood_pact", "skill_warrior_guardian_hammering", "skill_archer_ballmaster_glue_ball", "skill_archer_falconer_blinding_dive"],
-      "_soft_seconds_exempt_note": "Charleston 2026-11-10 (lot 2 des manoeuvres, chiffres A VALIDER) : les bonus de la Rune de retour durent 4 s, comme la rune, sous le plancher des effets doux. Lot 6 (Charleston 2026-11-10, A VALIDER) : le bouclier du Lien d'echange (Covenant) dure 4 s. Lot 8 (A VALIDER) : le Ralentissement de la Boule de gomme (Bouncer, movement.zone_status) dure 2 s. Lot 12 (A VALIDER) : l'Aveuglement du Nuage de piment (Spice Master, movement.zone_status) dure 2 s. Lot 13 (Charleston 2026-11-11, chiffres A VALIDER) : le Ralentissement du Tir de harcelement (Skirmisher, remplace la Corde tendue) dure 2 s. Exemptes de soft_seconds seulement (hard_cc_seconds et cooldown_rule s'appliquent toujours). Sorts basiques de groupe du Mage (Charleston 2026-11-12, A VALIDER) : le Ralentissement de la Nova de givre dure 2 s, et la Regen Souffle que le Pacte de sang pose sur son lanceur dure 3 s (soit environ 6 % de son Souffle max). Sorts basiques de groupe du Guerrier (Charleston 2026-11-12, A VALIDER) : le bouclier que le Martelement (Gardien) pose sur son lanceur dure 4 s. Sorts basiques de groupe de l'Archer (Charleston 2026-11-12, A VALIDER) : l'Aveuglement du Pique aveuglant (Fauconnier) et le Ralentissement de la Balle de glu (Ballmaster) durent 2 s. Lu par scripts/validate_cross_references.py (etape 12s) et server-combat test_status_duration_rule.cpp.",
-      "hard_cc_seconds_exempt_skills": [
-        "skill_archer_striker_maneuver",
-        "skill_artisan_chef_pan_toss",
-        "skill_healer_requiem_maneuver",
-        "skill_warrior_dual_axe_reaver_maneuver",
-        "skill_warrior_hammer_lord_maneuver"
-      ],
-      "_hard_cc_seconds_exempt_note": "Charleston 2026-11-10 (lot 4 des manoeuvres, chiffres A VALIDER) : l'Etourdissement du Marteau tellurique dure 1,5 s (sous le plancher de 2 s), l'Entrave du Crochet dure 6 s (au-dessus du plafond de 4 s). Lot 6 (A VALIDER) : le Silence du Bannissement (Requiem) dure 1,5 s. Exemptes de hard_cc_seconds seulement (soft_seconds et cooldown_rule s'appliquent toujours). L'Etourdissement au heurt du Marteau (movement.collide_status) a la meme duree. Lot 8 (A VALIDER) : l'Etourdissement au heurt du Coup de batte (Striker, movement.collide_status) dure 1 s. Sorts basiques de groupe de l'Artisan (Charleston 2026-11-12, A VALIDER) : l'Etourdissement du Lancer de poele (Cuisinier) dure 1 s. Lu par scripts/validate_cross_references.py (etape 12s) et server-combat test_status_duration_rule.cpp."
+      "soft_seconds_exempt_skills": ["skill_healer_covenant_maneuver", "skill_mage_battlemage_maneuver", "skill_mage_occ_blood_pact", "skill_warrior_guardian_hammering"],
+      "_soft_seconds_exempt_note": "Charleston 2026-11-10 (lot 2 des manoeuvres, chiffres A VALIDER) : les bonus de la Rune de retour durent 4 s, comme la rune, sous le plancher des effets doux. Lot 6 (Charleston 2026-11-10, A VALIDER) : le bouclier du Lien d'echange (Covenant) dure 4 s. Exemptes de soft_seconds seulement (hard_cc_seconds et cooldown_rule s'appliquent toujours), et depuis le 2026-12-16 ces exemptions sont honorees aussi par scripts/balance/rank_milestones.py : elles ne coutent plus ses paliers au sort. Critere retenu le 2026-12-16 (Charleston) : le plancher doux de 6 s existe parce qu un effet plus court ne mord pas avec un GCD de 2 s, raisonnement qui ne vaut QUE pour un effet que la cible subit en agissant (Aveuglement, Ralentissement, provocation). Un bouclier, un soin dans la duree ou une regeneration delivre sa valeur pendant sa duree : il peut rester sous le plancher. D ou les quatre exemptions qui restent, toutes non-controles : les bonus de la Rune de retour (Battlemage) durent 4 s, comme la rune ; le bouclier du Lien d'echange (Covenant) dure 4 s ; le bouclier que le Martelement (Gardien) pose sur son lanceur dure 4 s ; la Regen Souffle que le Pacte de sang pose sur son lanceur dure 3 s, soit environ 6 % de son Souffle max, et la rallonger doublerait la ressource rendue, mana_regen valant 2 % du Souffle max par seconde dans la grille canonique. Les six exemptions RETIREES le 2026-12-16 etaient toutes des controles de 2 s, remontes au plancher de 6 s : Boule de gomme (Bouncer, movement.zone_status), Nuage de piment (Spice Master, movement.zone_status), Tir de harcelement (Skirmisher), Nova de givre (Elementalist), Pique aveuglant (Fauconnier) et Balle de glu (Ballmaster). Lu par scripts/validate_cross_references.py (etape 12s) et server-combat test_status_duration_rule.cpp.",
+      "hard_cc_seconds_exempt_skills": [],
+      "_hard_cc_seconds_exempt_note": "VIDE depuis le 2026-12-16. Les cinq exemptions precedentes sont tombees d elles-memes : quatre sorts portaient un controle fort SOUS le plancher, donc sans effet reel avec un GCD de 2 s, et ont ete remontes a 4 s, la valeur de la maison (Coup de batte du Striker, etourdissement au heurt de 1 a 4 s ; Lancer de poele du Cuisinier, de 1 a 4 s ; Bannissement du Requiem, Silence de 1,5 a 4 s ; Marteau tellurique du Hammer Lord, etourdissement de 1,5 a 4 s, celui du heurt compris) ; le cinquieme, l Entrave de 6 s du Crochet (Dual Axe Reaver), est rentre dans les bornes sans bouger quand la borne haute est passee a 7 s. La Charge du belier (familier) a suivi la meme remontee de 1 a 4 s, bien que movement.collide_status ne soit pas verifie par la regle. Une exemption de hard_cc_seconds reste possible, et depuis le 2026-12-16 elle est honoree aussi par scripts/balance/rank_milestones.py, donc elle ne coute plus ses paliers au sort ; mais pour un controle fort elle doit etre argumentee, un controle sous 3 s ne refusant aucune action. Exemptes de hard_cc_seconds seulement (soft_seconds et cooldown_rule s appliquent toujours). Lu par scripts/validate_cross_references.py (etape 12s) et server-combat test_status_duration_rule.cpp."
     },
     "last_updated": "2026-04-30",
     "description": "Tous les buffs/debuffs/DoTs du jeu. Option A canonique (CTO 2026-04-30): pour les stat_modifier stackables generiques, 1 effect_id = 1 icone, 1 stack = value_per_stack fixe. Skills appliquent stacks_to_apply (1, 2, 3...), pas de value/value_override arbitraire.",
@@ -2053,7 +2041,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "max 3s",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
         "tooltip_fr": "Empêche toute action.",
         "tooltip_en": "Prevents all actions.",
         "description_fr": "Impossible d'agir : attaque de base, compétences, déplacement, objets. Contrôle le plus fort.",
@@ -2073,7 +2061,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "max 5s",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
         "tooltip_fr": "Empêche l'utilisation des compétences.",
         "tooltip_en": "Prevents the use of skills.",
         "description_fr": "Impossible de lancer des sorts ou compétences. Peut utiliser l'attaque de base, bouger, utiliser des objets. Efficace contre les lanceurs de sorts.",
@@ -2092,7 +2080,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "max 4s",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
         "_decision_2026_09_02": "TRANCHE : disarm devient le miroir anti-physique du silence. silence ne bloque QUE les sorts magiques (room.cpp, les physiques passent) ; disarm bloquera les competences PHYSIQUES, plus l'attaque de base. Cote monstre cela coupe aussi leur repli d'IA, donc l'effet mord des deux cotes. En attente du correctif moteur.",
         "_audit_2026_09_02": "EFFET INERTE JUSQU'AU CORRECTIF. flags.disarmed n'a jamais eu qu'un seul lecteur, can_auto_attack(), dans la boucle d'auto-attaque eteinte le 2026-07-30. submit_action ne teste que stunned et silenced : un joueur desarme peut donc utiliser son attaque de base sans aucune penalite. Le texte ci-dessous decrit l'INTENTION, pas le comportement actuel. A trancher : recabler cote moteur sur ActionType::BASIC_ATTACK, ou retirer l'effet du jeu.",
         "tooltip_fr": "Empêche l'attaque de base.",
@@ -2117,7 +2105,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "max 3s",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
         "tooltip_fr": "La cible est paralysée par la peur et ne peut plus agir.",
         "tooltip_en": "The target is paralyzed with fear and cannot act.",
         "description_fr": "Impossible d'agir pendant la durée. Fonctionne comme un stun avec un tag distinct (immunités, VFX, passifs spécifiques).",
@@ -2140,7 +2128,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "max 4s",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
         "_audit_2026_09_02": "La description annoncait l'inverse du moteur. Le seul hook joueur vivait dans la boucle d'auto-attaque, eteinte le 2026-07-30 : sur un JOUEUR la confusion ne fait donc plus rien. Sur un MONSTRE elle est vivante (monster_ai.cpp) et redirige ses COMPETENCES vers une cible au hasard, allies compris. Texte aligne sur le comportement monstre ; le trou cote joueur reste a combler cote moteur.",
         "tooltip_fr": "Les attaques partent sur une cible aléatoire, alliée ou ennemie.",
         "tooltip_en": "Attacks go to a random target, ally or enemy.",
@@ -2166,7 +2154,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "precision -X% (X = value du sort ; sans value : -75%), chance de toucher = precision bornee 5-95% (stats/definitions.json precision.hit.clamp). Duree = duration du sort ; tirage aleatoire sans duree : defaut max 5s",
+        "formula": "precision -X% (X = value du sort ; sans value : -75%), chance de toucher = precision bornee 5-95% (stats/definitions.json precision.hit.clamp). Duree = duration du sort ; tirage aleatoire sans duree : la borne haute de _meta.duration_rule.soft_seconds",
         "stat_mods": {
           "accuracy_percent": -0.75
         },
@@ -2191,7 +2179,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "2 a 6 s selon le sort (max 6 s)",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
    "_bande_2026_12_15": "Bande 2 a 6 s decidee par Charleston le 2026-12-15 : le plafond documente a 3 s etait deja contredit par les sorts (quatre sorts posaient 4 s, une manoeuvre de Guerrier 6 s) et le serveur ne borne rien. La duree exacte est portee par chaque sort, en face de sa recharge ; le modele de puissance (scripts/balance/skill_power_matrix.py) lit ce champ pour plafonner le prix du controle, il facture donc desormais la duree reellement posee.",
         "tooltip_fr": "Empêche toute action.",
         "tooltip_en": "Prevents all actions.",
@@ -2215,7 +2203,7 @@
         "polarity": "debuff",
         "stacking": "refresh",
         "impl": "done",
-        "formula": "2 a 6 s selon le sort (max 6 s)",
+        "formula": "Duree : celle que le sort declare, dans les bornes de _meta.duration_rule.hard_cc_seconds (controle fort), seul proprietaire de ces bornes.",
    "_bande_2026_12_15": "Bande 2 a 6 s decidee par Charleston le 2026-12-15 : le plafond documente a 3 s etait deja contredit par les sorts (quatre sorts posaient 4 s, une manoeuvre de Guerrier 6 s) et le serveur ne borne rien. La duree exacte est portee par chaque sort, en face de sa recharge ; le modele de puissance (scripts/balance/skill_power_matrix.py) lit ce champ pour plafonner le prix du controle, il facture donc desormais la duree reellement posee.",
         "tooltip_fr": "Empeche tout deplacement.",
         "tooltip_en": "Prevents all movement.",
@@ -2820,11 +2808,11 @@
         "stacking": "unique",
         "impl": "done",
         "stealable": false,
-        "formula": "+value% parry chance. Hook on_parry: counter-attack (ATK*0.5, non-evitable, no crit, no hooks). Duration 6s.",
+        "formula": "+value% parry chance. Hook on_parry: counter-attack (ATK*0.65, non-evitable, no crit, no hooks). Duration 6s.",
         "tooltip_fr": "Posture défensive. Chance de parade augmentée et contre-attaque automatique.",
         "tooltip_en": "Defensive stance. Increased parry chance and automatic counter on parry.",
-        "description_fr": "Augmente la chance de parade de value%. Chaque parade déclenche une contre-attaque automatique (ATK*50%).",
-        "description_en": "Increases parry chance by value%. Each parry triggers an automatic counter-attack (ATK*50%).",
+        "description_fr": "Augmente la chance de parade de value%. Chaque parade déclenche une contre-attaque automatique (ATK*65%).",
+        "description_en": "Increases parry chance by value%. Each parry triggers an automatic counter-attack (ATK*65%).",
         "sources": [
           "Rogue (Duelist)"
         ],
@@ -2833,7 +2821,7 @@
           "interrupts_cast": false,
           "instance_value_stat": "parry_chance",
           "on_parry": "counter_attack",
-          "counter_attack_scaling": 0.5,
+          "counter_attack_scaling": 0.65,
           "vfx_type": "stance_glow"
         }
       },
