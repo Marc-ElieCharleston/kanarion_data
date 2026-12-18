@@ -970,7 +970,10 @@ def validate_rewards(db: Path) -> list:
             monsters = list(monsters.values())
         for mon in monsters if isinstance(monsters, list) else []:
             if isinstance(mon, dict):
-                for key, minimum in (("base_level", 1), ("base_xp", 0)):
+                # base_xp 0 = kill worth no XP: only for a monster that declares no_loot true
+                # (mirror of server-combat content_loader, which refuses to start otherwise).
+                xp_min = 0 if mon.get("no_loot") is True else 1
+                for key, minimum in (("base_level", 1), ("base_xp", xp_min)):
                     if type(mon.get(key)) is not int or not minimum <= mon[key] <= 2147483647:
                         errors.append(f"[rewards] invalid {key} for {mon.get('id', '?')}")
                 if "xp_multiplier" in mon or mon.get("threat_tier") not in tiers:
@@ -1305,7 +1308,7 @@ def validate_achievements(db: Path) -> list:
 # --- Quest engine contract (lot 0, 2026-10-17) --------------------------------
 # Mirrors the load rules of services/quest (it refuses to start on any of these),
 # so a data commit fails here first. world/quests.json _meta.engine_contract is the doc.
-QUEST_GRANTED_REWARD_KEYS = {"xp", "gold", "items", "item_choices", "title"}
+QUEST_GRANTED_REWARD_KEYS = {"xp", "base_xp", "gold", "items", "item_choices", "title"}
 QUEST_EVENT_KINDS = {"fissure_invasion"}
 _UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
@@ -1339,7 +1342,20 @@ def validate_quest_engine(db: Path, all_item_ids: set) -> list:
     pr = db / "items" / "profession_recipes.json"
     if pr.exists():
         all_item_ids = set(all_item_ids) | {i["id"] for i in load_json(pr).get("new_items", []) if "id" in i}
-    quests = load_json(db / "world" / "quests.json").get("quests", [])
+    root = load_json(db / "world" / "quests.json")
+    quests = root.get("quests", [])
+    rule = root.get("contract_xp", {})
+    if (rule.get("source") != "contract_base_xp_per_level"
+            or rule.get("xp_level_basis") != "min_player_band_top"
+            or rule.get("xp_apply_level_difference") is not True
+            or type(rule.get("xp_no_penalty_range")) is not int
+            or not 0 <= rule["xp_no_penalty_range"] <= 2147483647):
+        errors.append("[quests.json] invalid linear contract_xp rule")
+    if "contract_xp_band" in load_json(db / "config" / "rewards.json"):
+        errors.append("[rewards] contract_xp_band is retired")
+    leveling = load_json(db / "systems" / "progression.json").get("leveling", {})
+    if {"divisor_base", "divisor_ramp", "divisor_cap_level"} & leveling.keys():
+        errors.append("[progression] obsolete XP divisor")
     npcs = _npc_entries(db)
     npc_ids = {n["id"] for n in npcs}
     monsters = load_json(db / "entities" / "monsters.json").get("monsters", [])
@@ -1355,6 +1371,16 @@ def validate_quest_engine(db: Path, all_item_ids: set) -> list:
     boards = set(load_json(db / "world" / "quests.json").get("contract_limits", {}).get("boards", []))
     for q in quests:
         qb = q.get("quest_board")
+        band = q.get("contract_band")
+        reward = q.get("rewards", {})
+        if qb and not q.get("tutorial_contract"):
+            base = reward.get("base_xp")
+            if (not isinstance(band, list) or len(band) != 2 or any(type(x) is not int for x in band)
+                    or not 0 < band[0] <= band[1] <= 2147483647 or type(base) is not int
+                    or not 0 < base <= 1073741823 // band[1] or "xp" in reward):
+                errors.append(f"[quests.json] {q.get('id')} invalid contract_band or rewards.base_xp")
+        elif "contract_band" in q or "base_xp" in reward:
+            errors.append(f"[quests.json] {q.get('id')} only board contracts use base_xp")
         if qb and qb not in boards:
             errors.append(f"[quests.json] '{q.get('id', '?')}' : quest_board '{qb}' absent de contract_limits.boards")
     for q in quests:
