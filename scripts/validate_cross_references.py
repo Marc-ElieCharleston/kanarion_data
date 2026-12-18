@@ -848,10 +848,7 @@ def validate_rewards(db: Path) -> list:
        refactor est un no-op : si un chiffre diverge, la CI le dit. Quand un bloc d'origine
        disparait (etape 2), son check se desactive tout seul.
 
-    3. DERIVATION DE L'XP PAR MONSTRE — le xp_multiplier d'un mob doit valoir celui de son
-       threat_tier, sauf override declare. C'est ce qui empeche les 180 copies manuelles de
-       reapparaitre et de deriver comme l'avaient fait mob_wolf_soigneur et mob_hyene_soigneur
-       (1.5 au lieu de 1.6, sans trace de decision).
+    3. XP de niveau 1 obligatoire, sans multiplicateur du palier.
     """
     errors = []
     rw_path = db / "config" / "rewards.json"
@@ -957,35 +954,30 @@ def validate_rewards(db: Path) -> list:
                       "applique 1 + (N-1) * 0.055 plafonne. Utiliser "
                       "bonus_per_extra_player + cap.")
 
-    # config/monster_tiers.json (copie morte) supprime le 2026-10-14 : rewards.json seul.
-    tier_xp = {n: float(v.get("xp", 1.0))
-               for n, v in fam_values("monster_threat_tier").items()}
-
-    # --- 3. Derivation de l'XP par monstre ----------------------------------
-    overrides = (rw.get("inputs_declared_elsewhere", {})
-                   .get("xp_multiplier_par_monstre", {})
-                   .get("known_overrides", {}))
+    tiers = fam_values("monster_threat_tier")
+    if not tiers or any(not isinstance(row, dict) or "xp" in row for row in tiers.values()):
+        errors.append("[rewards] monster_threat_tier must list loot tiers without XP")
+    cx = rw.get("combat_xp", {})
+    if (cx.get("source") != "monster_base_xp_per_level" or
+            any(k in cx for k in ("enabled", "pack_size", "monster_level_bonuses", "beyond_limit")) or
+            cx.get("level_gap", {}).get("below_floor") != 0):
+        errors.append("[rewards] expected linear monster XP without pack weights, starter bonuses or XP floor")
     mon_path = db / "entities" / "monsters.json"
-    if mon_path.exists() and tier_xp:
+    if mon_path.exists():
         data = load_json(mon_path)
         monsters = data.get("monsters", data)
         if isinstance(monsters, dict):
             monsters = list(monsters.values())
         for mon in monsters if isinstance(monsters, list) else []:
-            if not isinstance(mon, dict) or "xp_multiplier" not in mon:
-                continue
-            mid = mon.get("id", "?")
-            tier = mon.get("threat_tier")
-            if tier not in tier_xp:
-                continue
-            if abs(float(mon["xp_multiplier"]) - tier_xp[tier]) <= 1e-6:
-                continue
-            if mid not in overrides:
-                errors.append(
-                    f"[rewards] {mid} porte xp_multiplier={mon['xp_multiplier']} alors que son "
-                    f"palier '{tier}' vaut {tier_xp[tier]}, et il n'est pas declare comme "
-                    f"override dans rewards.json inputs_declared_elsewhere. Soit c'est une "
-                    f"copie qui a derive, soit c'est un choix — dans ce cas, declare-le.")
+            if isinstance(mon, dict):
+                # base_xp 0 = kill worth no XP: only for a monster that declares no_loot true
+                # (mirror of server-combat content_loader, which refuses to start otherwise).
+                xp_min = 0 if mon.get("no_loot") is True else 1
+                for key, minimum in (("base_level", 1), ("base_xp", xp_min)):
+                    if type(mon.get(key)) is not int or not minimum <= mon[key] <= 2147483647:
+                        errors.append(f"[rewards] invalid {key} for {mon.get('id', '?')}")
+                if "xp_multiplier" in mon or mon.get("threat_tier") not in tiers:
+                    errors.append(f"[rewards] obsolete XP multiplier or unknown threat tier for {mon.get('id')}")
 
     return errors
 
@@ -1316,7 +1308,7 @@ def validate_achievements(db: Path) -> list:
 # --- Quest engine contract (lot 0, 2026-10-17) --------------------------------
 # Mirrors the load rules of services/quest (it refuses to start on any of these),
 # so a data commit fails here first. world/quests.json _meta.engine_contract is the doc.
-QUEST_GRANTED_REWARD_KEYS = {"xp", "gold", "items", "item_choices", "title"}
+QUEST_GRANTED_REWARD_KEYS = {"xp", "base_xp", "gold", "items", "item_choices", "title"}
 QUEST_EVENT_KINDS = {"fissure_invasion"}
 _UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
@@ -1350,7 +1342,20 @@ def validate_quest_engine(db: Path, all_item_ids: set) -> list:
     pr = db / "items" / "profession_recipes.json"
     if pr.exists():
         all_item_ids = set(all_item_ids) | {i["id"] for i in load_json(pr).get("new_items", []) if "id" in i}
-    quests = load_json(db / "world" / "quests.json").get("quests", [])
+    root = load_json(db / "world" / "quests.json")
+    quests = root.get("quests", [])
+    rule = root.get("contract_xp", {})
+    if (rule.get("source") != "contract_base_xp_per_level"
+            or rule.get("xp_level_basis") != "min_player_band_top"
+            or rule.get("xp_apply_level_difference") is not True
+            or type(rule.get("xp_no_penalty_range")) is not int
+            or not 0 <= rule["xp_no_penalty_range"] <= 2147483647):
+        errors.append("[quests.json] invalid linear contract_xp rule")
+    if "contract_xp_band" in load_json(db / "config" / "rewards.json"):
+        errors.append("[rewards] contract_xp_band is retired")
+    leveling = load_json(db / "systems" / "progression.json").get("leveling", {})
+    if {"divisor_base", "divisor_ramp", "divisor_cap_level"} & leveling.keys():
+        errors.append("[progression] obsolete XP divisor")
     npcs = _npc_entries(db)
     npc_ids = {n["id"] for n in npcs}
     monsters = load_json(db / "entities" / "monsters.json").get("monsters", [])
@@ -1366,6 +1371,16 @@ def validate_quest_engine(db: Path, all_item_ids: set) -> list:
     boards = set(load_json(db / "world" / "quests.json").get("contract_limits", {}).get("boards", []))
     for q in quests:
         qb = q.get("quest_board")
+        band = q.get("contract_band")
+        reward = q.get("rewards", {})
+        if qb and not q.get("tutorial_contract"):
+            base = reward.get("base_xp")
+            if (not isinstance(band, list) or len(band) != 2 or any(type(x) is not int for x in band)
+                    or not 0 < band[0] <= band[1] <= 2147483647 or type(base) is not int
+                    or not 0 < base <= 1073741823 // band[1] or "xp" in reward):
+                errors.append(f"[quests.json] {q.get('id')} invalid contract_band or rewards.base_xp")
+        elif "contract_band" in q or "base_xp" in reward:
+            errors.append(f"[quests.json] {q.get('id')} only board contracts use base_xp")
         if qb and qb not in boards:
             errors.append(f"[quests.json] '{q.get('id', '?')}' : quest_board '{qb}' absent de contract_limits.boards")
     for q in quests:
@@ -3333,6 +3348,24 @@ def validate_tower_chest(db: Path, table_id, all_item_ids: set, keys: dict) -> l
                     v = b.get(r) if isinstance(b, dict) else None
                     if not isinstance(v, int) or not 0 <= v <= 20:
                         errors.append(f"{tag} gear.{blk}.{r} : entier entre 0 et 20 attendu")
+            if "by_floor" in gear:
+                rows = gear["by_floor"]
+                prev = 0
+                if not isinstance(rows, list) or not rows:
+                    errors.append(f"{tag} gear.by_floor: empty or invalid")
+                    rows = []
+                for row in rows:
+                    if not isinstance(row, dict):
+                        errors.append(f"{tag} gear.by_floor: expected object")
+                        continue
+                    floor, extra, grid = row.get("from"), row.get("extra"), row.get("rarity")
+                    if (type(floor) is not int or not prev < floor <= 100 or (prev == 0 and floor != 1)
+                            or type(extra) is not int or not 0 <= extra <= 20 or not isinstance(grid, dict)
+                            or set(grid) != {"common", "uncommon", "rare", "epic", "legendary"}
+                            or any(type(v) is not int or v < 0 for v in grid.values()) or sum(grid.values()) != 1000):
+                        errors.append(f"{tag} gear.by_floor: invalid floor, extra or rarity weights")
+                        break
+                    prev = floor
             pb = gear.get("passes_bonus", {})
             if any(not isinstance(pb.get(k), int) or pb[k] < 0 for k in ("every_floors", "per_step", "max")) \
                     or pb.get("every_floors", 0) < 1 or pb.get("max", 0) > 20:
@@ -4839,12 +4872,43 @@ def validate_world_bosses(db: Path) -> list:
             num(rw, "top_teams", 0, 20, True, f"{w}.rewards")
             num(rw, "top_team_bonus_chests", 0, 20, True, f"{w}.rewards")
             num(rw, "item_level", 1, 100, True, f"{w}.rewards")
+            ranked = "team_chests" in rw or "equipment_rarity" in rw
+            if ranked:
+                weights = rw.get("equipment_rarity")
+                if (not isinstance(weights, dict) or set(weights) != {"common", "uncommon", "rare", "epic", "legendary"}
+                        or any(type(v) is not int or v < 0 for v in weights.values()) or sum(weights.values()) != 1000):
+                    errors.append(f"{w}: invalid equipment_rarity (expected 1000 total)")
+                mats = load_json(db / "items" / "materials.json")
+                known = {m["id"] for k in ("common", "uncommon", "rare") for m in mats[k]}
+                rows = rw.get("team_chests")
+                count = rw.get("top_teams")
+                if (rw.get("base_chests") != 1 or rw.get("top_team_bonus_chests") != 0
+                        or not isinstance(rows, list) or type(count) is not int or len(rows) != count + 2):
+                    errors.append(f"{w}: expected podium, participation and expired rows, one chest per player")
+                else:
+                    previous = 40
+                    ranks = [str(i + 1) for i in range(count)] + ["participation", "expired"]
+                    for rank, row in zip(ranks, rows):
+                        if not isinstance(row, dict) or row.get("rank") != rank:
+                            errors.append(f"{w}: expected rank {rank}")
+                            continue
+                        num(row, "equipment", 1, previous, True, f"{w}.team_chests[{rank}]")
+                        if type(row.get("equipment")) is int:
+                            previous = row["equipment"]
+                        resources = row.get("resources")
+                        if not isinstance(resources, dict) or not resources or set(resources) - known:
+                            errors.append(f"{w}: missing or unknown materials for rank {rank}")
+                        else:
+                            for key in resources:
+                                num(resources, key, 1, 999, True, f"{w}.team_chests[{rank}]")
             tiers = rw.get("tiers")
             if not isinstance(tiers, list) or not tiers or tiers[0].get("min_share") != 0:
                 errors.append(f"{w}.rewards.tiers: non-empty list starting at min_share 0 expected")
             else:
                 prev = -1
                 for t in tiers:
+                    if ranked and (t.get("guaranteed_equipment") != 0 or "equipment" in t.get("categories", [])):
+                        errors.append(f"{w}: equipment already provided by team_chests")
                     num(t, "min_share", 0, 1, False, f"{w}.rewards.tiers[]")
                     if isinstance(t.get("min_share"), (int, float)) and t["min_share"] <= prev:
                         errors.append(f"{w}.rewards.tiers: min_share must strictly increase")

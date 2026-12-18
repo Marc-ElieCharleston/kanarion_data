@@ -192,8 +192,10 @@ def build_single_embed(patch: dict, lang: str) -> dict:
     if lead:
         lines.append(lead)
         lines.append("")
-    # Rubriques libres d'abord, dans l'ordre ou elles apparaissent, puis l'ordre fixe.
-    order = [g for g in groups if g not in order] + list(order)
+    # Rubriques dans l'ordre ou elles apparaissent dans la note (Charleston range
+    # lui-meme ses categories : Nouveautes, Ameliorations, Equilibrage, Corrections
+    # de bugs) ; l'ordre fixe ne sert que de complement, sans doublon.
+    order = list(dict.fromkeys(list(groups) + list(order)))
     for section in order:
         items = groups.get(section)
         if not items:
