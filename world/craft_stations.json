@@ -1,7 +1,7 @@
 {
   "_meta": {
     "version": "1.0",
-    "last_updated": "2026-10-27",
+    "last_updated": "2026-12-18",
     "description": "Postes de fabrication poses dans le monde : etablis des ateliers de metier (interieurs de Havreden et etablis en plein air) et Forge. Fabriquer exige d'etre pres d'un poste de la STATION de la recette (decision Charleston du 2026-10-27) : une recette de metier porte sa station dans items/profession_recipes.json (workshop_tanner...), une recette de la Forge dans items/recipes.json (blacksmith).",
     "owner": "services/economy (CRAFT_ITEM 0x041D et ENHANCE_ITEM 0x044C) : avant toute consommation, economy demande a presence la position et la zone que le serveur connait du joueur (kanarion.presence.get), jamais une position envoyee par le client, puis refuse si aucun poste de la station de la recette n'est dans sa zone a moins de rules.use_range_px (CRAFT_TOO_FAR_FROM_STATION 0x021E, rien consomme, aucune XP). Un essai a blanc (dry_run, apercu) n'est pas controle. Le client ne lit pas ce fichier pour decider : il ouvre l'atelier au bouton d'action comme avant.",
     "placement": "x/y = position globale du noeud dans la scene de la zone (map_path de world/zones.json), au pixel pres : noeud porteur de metadata/workshop_station ou metadata/forge_station (interieurs, instances de scenes/world/interactables/*.tscn), ou PNJ dont le menu ouvre la Forge (role Forgeron). Poser ou deplacer un poste dans l'editeur = reporter sa position ici ; tests/test_craft_stations.gd (client) echoue tant qu'un poste de scene n'a pas sa ligne ici, ou l'inverse.",
@@ -14,6 +14,118 @@
     "_remote_craft_for_all_note": "PROVISOIRE, a couper quand les tables seront posees et indiquees (decision Charleston 25/11). true = tout joueur fabrique loin du poste aux MEMES conditions que le Pass Premium (systems/premium.json benefits.craft_away_from_station_in_safe_zone, regle inchangee) : zone sure (is_safe_zone ou safe_polygon(s) de world/zones.json), hors combat, a la position que presence connait, et seulement pour une station posee quelque part dans ce fichier. Metiers et Forge (CRAFT_ITEM 0x041D, amelioration ENHANCE_ITEM 0x044C comprise : meme porte crafting::may_craft_here). L'hotel des ventes n'est PAS concerne (auction_trade_away_from_npc_in_safe_zone reste reserve au pass). Raison de decision au journal d'economy : remote_for_all. Couper = mettre false ici, regenerer le hash, deployer la data (economy relit le fichier au demarrage, ligne [CRAFT_STATION] remote_craft_for_all=false). Cle obligatoire : economy refuse de demarrer sans elle."
   },
   "stations": [
+    {
+      "id": "cour_havreden_cuisinier",
+      "station": "workshop_cook",
+      "zone_id": "village",
+      "x": 2421,
+      "y": 581,
+      "_where": "havreden_map/CourDesArtisans/cuisinier, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_brasseur",
+      "station": "workshop_brewer",
+      "zone_id": "village",
+      "x": 2527,
+      "y": 526,
+      "_where": "havreden_map/CourDesArtisans/brasseur, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_apothicaire",
+      "station": "workshop_apothecary",
+      "zone_id": "village",
+      "x": 2633,
+      "y": 477,
+      "_where": "havreden_map/CourDesArtisans/apothicaire, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_scribe",
+      "station": "workshop_scribe",
+      "zone_id": "village",
+      "x": 2780,
+      "y": 465,
+      "_where": "havreden_map/CourDesArtisans/scribe, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_runiste",
+      "station": "workshop_runist",
+      "zone_id": "village",
+      "x": 2887,
+      "y": 515,
+      "_where": "havreden_map/CourDesArtisans/runiste, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_collectionneur",
+      "station": "workshop_collector",
+      "zone_id": "village",
+      "x": 2993,
+      "y": 565,
+      "_where": "havreden_map/CourDesArtisans/collectionneur, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_eleveur",
+      "station": "workshop_breeder",
+      "zone_id": "village",
+      "x": 2506,
+      "y": 667,
+      "_where": "havreden_map/CourDesArtisans/eleveur, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_tanneur",
+      "station": "workshop_tanner",
+      "zone_id": "village",
+      "x": 2615,
+      "y": 718,
+      "_where": "havreden_map/CourDesArtisans/tanneur, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_sculpteur_os",
+      "station": "workshop_bone_carver",
+      "zone_id": "village",
+      "x": 2901,
+      "y": 659,
+      "_where": "havreden_map/CourDesArtisans/sculpteur_os, scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_poissonnier",
+      "station": "workshop_fishmonger",
+      "zone_id": "village",
+      "x": 2541,
+      "y": 598,
+      "_where": "havreden_map/CourDesArtisans/Atelier_poissonnier (scenes/world/interactables/workshop_tables/poissonnier_cour.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_distillateur",
+      "station": "workshop_distiller",
+      "zone_id": "village",
+      "x": 2654,
+      "y": 542,
+      "_where": "havreden_map/CourDesArtisans/Atelier_distillateur (scenes/world/interactables/workshop_tables/distillateur_cour.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_boucher",
+      "station": "workshop_butcher",
+      "zone_id": "village",
+      "x": 2640,
+      "y": 645,
+      "_where": "havreden_map/CourDesArtisans/Atelier_boucher (scenes/world/interactables/workshop_tables/boucher_cour.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_menuisier",
+      "station": "workshop_carpenter",
+      "zone_id": "village",
+      "x": 2797,
+      "y": 678,
+      "_where": "havreden_map/CourDesArtisans/Atelier_menuisier (scenes/world/interactables/workshop_tables/menuisier_cour.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "cour_havreden_fondeur",
+      "station": "workshop_smelter",
+      "zone_id": "village",
+      "x": 2827,
+      "y": 581,
+      "_where": "havreden_map/CourDesArtisans/Atelier_fondeur (scenes/world/interactables/workshop_tables/fondeur_cour.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
     {
       "id": "atelier_scribe",
       "station": "workshop_scribe",
@@ -223,6 +335,62 @@
       "y": 1999,
       "npc_id": "npc_materials_buyer_juno",
       "_where": "PROVISOIRE 25/11, le temps de poser les tables (decision Charleston) : Juno (Entities/NPC_materials_buyer_juno, scenes/world/havreden_map.tscn) finance les artisans, on fabrique pres d'elle pour chaque station de metier qui a une recette. Son menu (service workshop_hub, entities/npcs.json) ouvre l'atelier choisi. Deplacer Juno = reporter sa position sur ces neuf lignes ; retirer ces lignes et le service quand les tables seront posees et indiquees."
+    },
+    {
+      "id": "scierie_havreden_menuisier",
+      "station": "workshop_carpenter",
+      "zone_id": "village",
+      "x": 1050,
+      "y": 1438,
+      "_where": "havreden_map/Atelier_menuisier (scenes/world/interactables/workshop_tables/menuisier.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "etabli_rochebourg_fondeur",
+      "station": "workshop_smelter",
+      "zone_id": "village",
+      "x": 4450,
+      "y": 11191,
+      "_where": "rochebourg_map/Atelier_fondeur (scenes/world/interactables/workshop_tables/fondeur.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "fumoir_maelor_boucher",
+      "station": "workshop_butcher",
+      "zone_id": "village",
+      "x": 2101,
+      "y": 3294,
+      "_where": "map_bois_des_loups/Atelier_fumoir (scenes/world/interactables/workshop_tables/fumoir.tscn, origine 26 px monde au-dessus des pieds), scenes/world/havreden_map.tscn"
+    },
+    {
+      "id": "atelier_brasseur_distillateur",
+      "station": "workshop_distiller",
+      "zone_id": "havreden_atelier_brasseur",
+      "x": -7,
+      "y": -94,
+      "_where": "Entities/Atelier_distillateur (scenes/world/interactables/workshop_tables/distillateur.tscn, origine 26 px monde au-dessus des pieds), scenes/world/interiors/havreden_atelier_brasseur.tscn"
+    },
+    {
+      "id": "atelier_cuisinier_boucher",
+      "station": "workshop_butcher",
+      "zone_id": "havreden_atelier_cuisinier",
+      "x": -126,
+      "y": -46,
+      "_where": "Entities/Atelier_boucher (scenes/world/interactables/workshop_tables/boucher.tscn, origine 26 px monde au-dessus des pieds), scenes/world/interiors/havreden_atelier_cuisinier.tscn"
+    },
+    {
+      "id": "atelier_forge_fondeur",
+      "station": "workshop_smelter",
+      "zone_id": "havreden_atelier_forge",
+      "x": 136,
+      "y": -37,
+      "_where": "Entities/Atelier_fondeur (scenes/world/interactables/workshop_tables/fondeur.tscn, origine 26 px monde au-dessus des pieds), scenes/world/interiors/havreden_atelier_forge.tscn"
+    },
+    {
+      "id": "atelier_pecheur_poissonnier",
+      "station": "workshop_fishmonger",
+      "zone_id": "havreden_atelier_pecheur",
+      "x": -92,
+      "y": -90,
+      "_where": "Entities/Atelier_poissonnier (scenes/world/interactables/workshop_tables/poissonnier.tscn, origine 26 px monde au-dessus des pieds), scenes/world/interiors/havreden_atelier_pecheur.tscn"
     }
   ]
 }

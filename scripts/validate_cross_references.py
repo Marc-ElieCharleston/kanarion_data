@@ -2872,7 +2872,10 @@ def validate_recipe_chain(db: Path) -> list:
         rid, out = r.get("id", "?"), r.get("output_item", "")
         mats = {m["id"]: m["qty"] for m in r.get("materials", [])}
         m = _re.match(r"^mat_([a-z]+)_r([1-5])$", out)
-        if out in inter and m and int(m.group(2)) >= 2:
+        # Le recyclage (recipe_reclaim_*, 2026-12-18) est une SECONDE source d'un intermediaire existant,
+        # tiree d'un butin de monstre, placee au-dessus du niveau de la recette principale : il n'est pas
+        # un maillon de la chaine et ne demande pas le rang precedent.
+        if out in inter and m and int(m.group(2)) >= 2 and not rid.startswith("recipe_reclaim_"):
             prev = f"mat_{m.group(1)}_r{int(m.group(2)) - 1}"
             if mats.get(prev, 0) < 1:
                 errors.append(f"[profession_recipes.json] '{rid}' : intermediaire de rang {m.group(2)} sans '{prev}' (regle Albion)")
@@ -3749,14 +3752,23 @@ def validate_tool_slots(db: Path) -> list:
     if set(slots) != want:
         errors.append(f"[professions.json] tools.slots {sorted(set(slots))} doit contenir exactement les "
                       f"types de tools.by_profession {sorted(want)}")
-    if len(by_prof) != len(pd["prof_ids"]):
-        errors.append(f"[professions.json] tools.by_profession couvre {len(by_prof)} metiers sur "
-                      f"{len(pd['prof_ids'])} : chaque metier a son outil")
+    # 2026-12-18 (chantier peche-artisans) : l'outil d'un metier de TRANSFORMATION (kind processing)
+    # est facultatif, il se fabrique dans un lot distinct (25 outils sur cinq rangs) ; tant que ce lot
+    # n'existe pas, le metier n'a pas de ligne by_profession et economy le fait travailler sans outil
+    # (outil absent = metier sans outil, ProfessionRules::load_strict). Les autres metiers en ont un.
+    processing = {p["id"] for p in pd["prof"].get("professions", []) if p.get("kind") == "processing"}
+    missing = sorted(set(pd["prof_ids"]) - set(by_prof) - processing)
+    if missing:
+        errors.append(f"[professions.json] tools.by_profession ne couvre pas {missing} : chaque metier de "
+                      f"recolte et d'artisanat a son outil")
     # Un type d'outil existant garde son index (item_instances.slot_index, migrations 131, 153
     # puis 168_outils_fabrication.sql, 154 sur sa branche d'origine) : les six premiers emplacements ne bougent jamais, l'index 6
     # est passe de artisan_kit a chisel (meme emplacement, outil du Sculpteur d'os), et un nouveau
     # type s'ajoute EN FIN de liste.
-    frozen = ['pickaxe', 'axe', 'sickle', 'fishing_rod', 'satchel', 'lantern', 'chisel', 'paring_knife', 'mortar', 'cleaver', 'mash_paddle', 'quill', 'grooming_brush', 'rune_stylus', 'loupe']
+    # 15 a 19 : outils des metiers de transformation, reserves par la migration back 206 (dans l'ordre
+    # carpenter, smelter, distiller, fishmonger, butcher) ; la data les ajoute avec leur lot d'outils.
+    frozen = ['pickaxe', 'axe', 'sickle', 'fishing_rod', 'satchel', 'lantern', 'chisel', 'paring_knife', 'mortar', 'cleaver', 'mash_paddle', 'quill', 'grooming_brush', 'rune_stylus', 'loupe',
+              'saw', 'crucible', 'alembic', 'fillet_knife', 'butcher_knife']
     if slots[:len(frozen)] != frozen[:len(slots)]:
         errors.append(f"[professions.json] tools.slots {slots} : l'ordre fige par les migrations back est "
                       f"{frozen} (un type nouveau s'ajoute EN FIN de liste)")
