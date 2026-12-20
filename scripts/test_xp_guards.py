@@ -46,6 +46,14 @@ def quest_errors(p):
     return v.validate_quest_engine(p, set())
 
 
+def encounter_errors(p):
+    return [e for e in v.validate_rewards(p) if "disabled_tiers" in e]
+
+
+def encounter_bonus(d):
+    return d["config/rewards.json"]["combat_xp"]["encounter_bonus"]
+
+
 def contract_errors(p):
     return [e for e in quest_errors(p) if "base_xp" in e or "contract_xp" in e or "contract_band" in e
             or "retired" in e or "divisor" in e]
@@ -84,6 +92,18 @@ cases = {
                         contract_errors, 1),
     "tutoriel_avec_base_xp": (lambda d: quest(d, "q_contract_tutorial_first_hunt")["rewards"].__setitem__(
         "base_xp", 3), contract_errors, 1),
+    # Bonus de rencontre neutralise par palier (Charleston 20/12, mode Histoire).
+    "bonus_rencontre_data_livree": (lambda d: None, encounter_errors, 0),
+    "bonus_rencontre_sans_liste": (lambda d: drop(encounter_bonus(d), "disabled_tiers"), encounter_errors, 1),
+    "bonus_rencontre_palier_inconnu": (lambda d: encounter_bonus(d).__setitem__("disabled_tiers", ["fissure_9"]),
+                                       encounter_errors, 1),
+    "bonus_rencontre_monde_ouvert": (lambda d: encounter_bonus(d).__setitem__("disabled_tiers", ["open_world"]),
+                                     encounter_errors, 1),
+    "bonus_rencontre_doublon": (lambda d: encounter_bonus(d).__setitem__("disabled_tiers",
+                                                                         ["fissure_1", "fissure_1"]),
+                                encounter_errors, 1),
+    "bonus_rencontre_liste_vide": (lambda d: encounter_bonus(d).__setitem__("disabled_tiers", []),
+                                   encounter_errors, 0),
 }
 
 bad = 0

@@ -962,6 +962,19 @@ def validate_rewards(db: Path) -> list:
             any(k in cx for k in ("enabled", "pack_size", "monster_level_bonuses", "beyond_limit")) or
             cx.get("level_gap", {}).get("below_floor") != 0):
         errors.append("[rewards] expected linear monster XP without pack weights, starter bonuses or XP floor")
+    # Paliers ou le bonus de rencontre vaut 1 (Charleston 20/12, mode Histoire). Miroir de
+    # server-combat drop_config_parser (parse_reward_scaling), qui refuse de demarrer sinon.
+    dd_values = fam_values("dungeon_difficulty")
+    disabled = cx.get("encounter_bonus", {}).get("disabled_tiers")
+    if not isinstance(disabled, list):
+        errors.append("[rewards] combat_xp.encounter_bonus.disabled_tiers must be a list (empty = none)")
+    else:
+        for tier in disabled:
+            if not isinstance(tier, str) or tier == "open_world" or tier not in dd_values:
+                errors.append(f"[rewards] combat_xp.encounter_bonus.disabled_tiers: '{tier}' is not a "
+                              "dungeon tier of multiplier_families.dungeon_difficulty.values")
+        if len(set(map(str, disabled))) != len(disabled):
+            errors.append("[rewards] combat_xp.encounter_bonus.disabled_tiers has duplicates")
     mon_path = db / "entities" / "monsters.json"
     if mon_path.exists():
         data = load_json(mon_path)

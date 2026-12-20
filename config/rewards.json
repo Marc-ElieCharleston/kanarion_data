@@ -132,13 +132,15 @@
         },
         "fissure_2": {
           "gold": 2.0,
-          "xp": 2.0,
-          "drop_chance": 2.2
+          "xp": 1.5,
+          "drop_chance": 2.2,
+          "_xp_2026_12_20": "Charleston 20/12, prepare pour apres la fin du x2 de rattrapage (23/12 18h22 UTC) : xp 2.0 -> 1.5. Seule la cle xp change, or et butin inchanges. Lue uniquement par le bonus de rencontre (combat_xp.encounter_bonus). Simulation : Downloads/simulation_xp_donjon_2026-12-20.md"
         },
         "fissure_3": {
           "gold": 2.6,
-          "xp": 2.6,
+          "xp": 2.0,
           "drop_chance": 3.2,
+          "_xp_2026_12_20": "Charleston 20/12, prepare pour apres la fin du x2 de rattrapage (23/12 18h22 UTC) : xp 2.6 -> 2.0 (la note _heroique_02_12 ci-dessous parle de la valeur 2.6, remplacee). Seule la cle xp change, or et butin inchanges. Lue uniquement par le bonus de rencontre (combat_xp.encounter_bonus).",
           "_heroique_02_12": "02/12, decision Charleston (Heroique a +30 niveaux, plus de butin, pas plus d XP), A VALIDER. drop_chance 2.8 -> 3.2 (+14 %) : butin PAR MONSTRE (materiaux, consommables, pierres rang 1-2, bonus_roll, parchemins d emote). Les materiaux a 25 % y sont deja au plafond de 95 % a 4 et 5 etoiles (0,25 x 2,8 x 2,5 = 1,75), la hausse joue sur les tirages rares (potions 2-5 %, parchemins 0,2-3 %, bonus_roll). xp 2.6 INCHANGE (decision 2 : combat_xp.encounter_bonus plafonne a x4, les joueurs seront deja niveau 100). gold 2.6 INCHANGE : l or de base suit le niveau du MONSTRE (base_gold 1 + 0,05 x niveau^1,5) et les +10 niveaux le relevent deja de x1,24 (Relais 62 -> 72) a x1,48 (Egouts 30 -> 40) par monstre. rarity_boost RETIRE (02/12, jamais lu) : la rarete de l Heroique passe par fight_loot.dungeon_rarity_grid.fissure_3 (grille fixe du 05/12, qui remplace les multiplicateurs du 02/12)."
         }
       },
@@ -349,8 +351,9 @@
       "below_mid_value": 1.0,
       "below_floor_from_ratio": 1.0,
       "below_floor": 0.0,
-      "below_linear_per_level": 0.015,
+      "below_linear_per_level": 0.02,
       "below_linear_floor": 0.1,
+      "_below_linear_decision_2026_12_20_b": "Charleston 20/12, prepare pour apres la fin du x2 de rattrapage (23/12 18h22 UTC) : pente 0,015 -> 0,02 (-2 % par niveau), plancher 10 % inchange, atteint a 45 niveaux d ecart. 79 contre 26 : x0,10 ; 4 contre 1 : x0,94 ; 30 contre 1 : x0,42. La note ci-dessous decrit la pente 0,015 de la 0.25.29.2.",
       "_below_linear_decision": "Charleston 20/12 : -1,5 %/niveau plancher 10 %, etoiles XP max x2. Monstre SOUS le joueur : son XP est multipliee par max(below_linear_floor ; 1 - below_linear_per_level x (niveau du joueur - VRAI niveau du monstre)), monstre par monstre (jamais le niveau effectif de la rencontre). 79 contre 26 : x0,205 ; 4 contre 1 : x0,955 ; 30 contre 1 : x0,565 ; plancher atteint a 60 niveaux d ecart (100 contre 1 : x0,10). Se multiplie avec la courbe en ratio ci-dessous, neutralisee (x1) depuis la 0.25.29.1. Au-dessus du joueur : inchange (neutre). Simulation : Downloads/simulation_xp_0.25.29.2.md",
       "above_bonus_per_level": 0.0,
       "above_max_levels": 10,
@@ -376,7 +379,9 @@
     },
     "encounter_bonus": {
       "cap": 4.0,
-      "formula": "min(cap ; 1 + (encounter_stars.xp - 1) + (dungeon_difficulty.xp - 1)). 5 étoiles + fissure_3 : x4 (au lieu de x8,05). 5 étoiles seules : x3,5 (inchangé)."
+      "disabled_tiers": ["fissure_1"],
+      "_disabled_tiers": "Charleston 20/12 : paliers de donjon ou le bonus de rencontre vaut 1 (ni etoiles ni palier ne multiplient l XP). fissure_1 = mode Histoire : toujours en 4-5 etoiles, son but est l histoire, pas l XP. Or, butin, boss (dungeon_boss_xp) et niveau effectif inchanges. Chaque entree doit etre une cle de multiplier_families.dungeon_difficulty.values autre que open_world (le serveur refuse de demarrer sinon). Liste vide = aucun palier neutralise.",
+      "formula": "min(cap ; 1 + (encounter_stars.xp - 1) + (dungeon_difficulty.xp - 1)), et 1 sur les paliers de disabled_tiers. 5 étoiles + fissure_3 : x4 (au lieu de x8,05). 5 étoiles seules : x3,5 (inchangé)."
     },
     "examples": [
       {"player": 53, "fight": "8 rats niveau 5, 5 etoiles", "xp": 0},
