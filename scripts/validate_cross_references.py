@@ -1263,7 +1263,12 @@ def validate_achievements(db: Path) -> list:
             errors.append(f"[achievements.json] '{aid}' : reward.xp doit etre un entier >= 0")
         if not isinstance(reward.get("arena_tokens", 0), int) or reward.get("arena_tokens", 0) < 0:
             errors.append(f"[achievements.json] '{aid}' : reward.arena_tokens doit etre un entier >= 0")
-        unknown_keys = set(reward) - {"xp", "title_id", "arena_tokens"}
+        # xp_once_per_account (2026-12-20, metiers au compte) : XP versee une fois par compte,
+        # booleen, seulement avec une XP et sur un succes de personnage.
+        if "xp_once_per_account" in reward and (not isinstance(reward["xp_once_per_account"], bool)
+                                                or reward.get("xp", 0) <= 0):
+            errors.append(f"[achievements.json] '{aid}' : reward.xp_once_per_account = booleen, avec reward.xp > 0")
+        unknown_keys = set(reward) - {"xp", "title_id", "arena_tokens", "xp_once_per_account"}
         if unknown_keys:
             errors.append(f"[achievements.json] '{aid}' : recompense inconnue du moteur {sorted(unknown_keys)}")
         # 2026-10-29 : un succes de COMPTE ne donne jamais d'XP (l'XP est par personnage ;
