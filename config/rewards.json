@@ -259,14 +259,15 @@
       "applies_to": "Tous les ecrivains d'XP de combat de server-combat (LootRoller::roll_loot, via LootContext.room_max_player_level) : victoire PvE, joueurs morts pendant le combat, combat abandonne, familiers (chemin publish_combat_results supprime le 2026-12-02, il n avait aucun appelant). PAS les quetes, contrats ni l'arene (un autre lot).",
       "_avec_plafond_05_12": "Garde le 05/12 avec le plafond de groupe (combat_xp.group_cap), qu'il ne contredit pas : il ne fait que baisser. carried_above reste utile (porte contre des monstres bien plus hauts, le plafond l'aligne seulement sur le joueur le plus haut, il ne le baisse pas). carried_same_level devient le plus souvent sans effet : quand les monstres sont au niveau du porte, le joueur qui le porte est plus de 10 niveaux au-dessus d'eux, son XP tombe sous 90 % et le plafond ramene deja le porte a son XP. Il ne mord encore qu'a haut niveau, quand 11 a 12 niveaux restent sous 12 % du niveau du porteur (porteur 95, porte et monstres 84 : le porteur garde 92 %, le porte 90 %).",
       "_a_valider": "Decision Charleston du 03/12 : porte contre des monstres a son niveau ou en dessous x0.9, contre des monstres bien au-dessus x0.7 (avant : x0.25 dans tous les cas). monster_margin_levels 5 A VALIDER ; max_level_gap 10 inchange. Or et butin non touches.",
+      "_decision_2026_12_22": "Charleston 22/12 : carried_same_level et carried_above a 1,0 (neutres). L ecart de niveau symetrique (combat_xp.level_gap.above_linear_*) remplace ce frein. Le bloc reste, le parseur l exige.",
       "max_level_gap": 10,
       "monster_margin_levels": 5,
       "values": {
         "carried_same_level": {
-          "xp": 0.9
+          "xp": 1.0
         },
         "carried_above": {
-          "xp": 0.7
+          "xp": 1.0
         }
       }
     },
@@ -334,7 +335,8 @@
     "description": "Valeur de niveau 1 multipliée par le niveau réel. Partage sans pondération ni minimum.",
     "source": "monster_base_xp_per_level",
     "group_cap": {
-      "enabled": true,
+      "enabled": false,
+      "_decision_2026_12_22": "Charleston 22/12 : plafond de groupe coupe (false). L ecart de niveau symetrique (level_gap.above_linear_*) freine deja le portage sur des monstres au-dessus du joueur. Le bloc reste, le parseur l exige.",
       "description": "Seuls les gains strictement positifs des joueurs de niveau superieur plafonnent les joueurs plus bas. Les joueurs a zero XP restent dans le partage. Victoire et abandon, avant le rattrapage."
     },
     "effective_level": {
@@ -353,6 +355,10 @@
       "below_floor": 0.0,
       "below_linear_per_level": 0.02,
       "below_linear_floor": 0.1,
+      "above_linear_free_levels": 10,
+      "above_linear_per_level": 0.02,
+      "above_linear_floor": 0.1,
+      "_above_linear_decision_2026_12_22": "Charleston 22/12 : ecart de niveau SYMETRIQUE. Monstre AU-DESSUS du joueur : son XP est multipliee par max(above_linear_floor ; 1 - above_linear_per_level x max(0 ; VRAI niveau du monstre - niveau du joueur - above_linear_free_levels)), monstre par monstre. Joueur 40 : x1 jusqu au monstre 50, x0,8 au monstre 60, x0,6 au monstre 70 ; plancher 10 % atteint a 55 niveaux d ecart. Se multiplie avec above_bonus_per_level et above_decline (neutres, menage dans un lot separe). Remplace le frein du portage : combat_xp.group_cap.enabled false et multiplier_families.room_level_gap carried_same_level / carried_above a 1,0 (blocs gardes, le parseur les exige). La pente passera peut-etre a 0,025. A VALIDER",
       "_below_linear_decision_2026_12_20_b": "Charleston 20/12, prepare pour apres la fin du x2 de rattrapage (23/12 18h22 UTC) : pente 0,015 -> 0,02 (-2 % par niveau), plancher 10 % inchange, atteint a 45 niveaux d ecart. 79 contre 26 : x0,10 ; 4 contre 1 : x0,94 ; 30 contre 1 : x0,42. La note ci-dessous decrit la pente 0,015 de la 0.25.29.2.",
       "_below_linear_decision": "Charleston 20/12 : -1,5 %/niveau plancher 10 %, etoiles XP max x2. Monstre SOUS le joueur : son XP est multipliee par max(below_linear_floor ; 1 - below_linear_per_level x (niveau du joueur - VRAI niveau du monstre)), monstre par monstre (jamais le niveau effectif de la rencontre). 79 contre 26 : x0,205 ; 4 contre 1 : x0,955 ; 30 contre 1 : x0,565 ; plancher atteint a 60 niveaux d ecart (100 contre 1 : x0,10). Se multiplie avec la courbe en ratio ci-dessous, neutralisee (x1) depuis la 0.25.29.1. Au-dessus du joueur : inchange (neutre). Simulation : Downloads/simulation_xp_0.25.29.2.md",
       "above_bonus_per_level": 0.0,
