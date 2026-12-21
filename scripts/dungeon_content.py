@@ -391,10 +391,11 @@ MECHANIC_EXTRA_KEYS = {'powder_bombs': {'kick_skill_id', 'stun_guaranteed'},
                        'puppeteer': {'wave_skill_id', 'confusion_skill_id', 'confusion_status', 'teleport_skill_id',
                                      'scramble_exempt_monster_ids', 'bond_monster_ids'},
                        # Caldeira de Braise (le Taureau, 2026-12-09) : cases de lave au sol + pluie de feu.
-                       'lava_ground': {'status_id', 'rain_skill_id', 'boss_starts_front_row', 'pushed_lock_status'},
+                       'lava_ground': {'status_id', 'rain_skill_id', 'boss_starts_front_row', 'pushed_lock_status',
+                                       'shove_skill_id'},
                        # Coeur du Marais de la Faille (la Gueule, 2026-12-10) : bulles, grand saut, coup sur le
                        # plus proche, bouclier a coups (et son eclat de bave).
-                       'bubbles': {'status_id'},
+                       'bubbles': {'status_id', 'struggle_skill_id'},
                        'great_leap': {'status_id', 'summon_monster_id'},
                        'nearest_strike': set(),
                        'hit_shield': {'status_id', 'burst_skill_id', 'burst_status_id'},
@@ -423,14 +424,19 @@ MECHANIC_PARAMS = {
                     'player_hp_percent_per_second', 'player_stacks_per_second', 'status_seconds',
                     'rain_first_delay_seconds', 'rain_interval_seconds', 'rain_warning_seconds', 'rain_balls',
                     'rain_boss_ball_chance', 'rain_mag_ratio', 'rain_stacks', 'rain_puddle_seconds',
-                    'rain_boss_heal_percent', 'rain_blast_shape'),
+                    'rain_boss_heal_percent', 'rain_blast_shape',
+                    # Readaptation (2026-12-20): lava that cools, crust, guaranteed window, burn fade, shove.
+                    'start_lava_seconds', 'rain_boss_lava_seconds', 'crust_warning_seconds', 'boss_window_seconds',
+                    'burn_fade_stacks_per_second', 'shove_cooldown_seconds', 'shove_cells'),
     # Coeur du Marais de la Faille (2026-12-10). Same contract as the combat server's loader.
     'bubbles': ('enabled', 'first_delay_seconds', 'interval_seconds', 'warning_seconds', 'targets', 'hits',
-                'heal_on_death_percent'),
+                'heal_on_full_percent', 'max_seconds', 'struggle_enabled', 'struggle_cooldown_seconds',
+                'struggle_hits', 'big_hit_hp_fraction'),
     'great_leap': ('first_delay_seconds', 'interval_seconds', 'warning_seconds', 'flight_seconds', 'hit_hp_fraction',
                    'blast_shape', 'status_stacks', 'status_seconds', 'push_on_land', 'push_cells', 'summons_per_leap'),
     'nearest_strike': ('first_delay_seconds', 'interval_seconds'),
-    'hit_shield': ('enabled', 'first_delay_seconds', 'hits', 'vulnerable_seconds', 'burst_enabled', 'burst_shape',
+    'hit_shield': ('enabled', 'first_delay_seconds', 'hits', 'damage_max_hp_percent', 'vulnerable_seconds',
+                   'burst_enabled', 'burst_shape',
                    'burst_cell_seconds', 'burst_stacks_per_second', 'burst_status_seconds'),
     # Charge de braise du Taureau (10/12) : brique line_charge. Same contract as the combat server.
     'line_charge': ('enabled', 'first_delay_seconds', 'interval_seconds', 'warning_seconds', 'hit_hp_fraction',
@@ -464,7 +470,9 @@ def validate_marais_brick(kind, v, w, patterns):
             return errors      # off at this scale: nothing else is read (values may be null)
     if kind == 'bubbles':
         num('first_delay_seconds'); num('interval_seconds'); num('warning_seconds')
-        integer('targets', 1, 5); integer('hits', 1, 100); num('heal_on_death_percent', 0, 100, strict=False)
+        integer('targets', 1, 5); integer('hits', 1, 100); num('heal_on_full_percent', 0, 100, strict=False)
+        num('max_seconds', 0, 600); flag('struggle_enabled'); num('struggle_cooldown_seconds', 0, 60)
+        integer('struggle_hits', 1, 10); num('big_hit_hp_fraction', 0, 10, strict=False)
     elif kind == 'great_leap':
         num('first_delay_seconds'); num('interval_seconds'); num('warning_seconds'); num('hit_hp_fraction', 0, 1)
         if num('flight_seconds') and _is_num(v['warning_seconds']) and v['flight_seconds'] > v['warning_seconds']:
@@ -478,6 +486,7 @@ def validate_marais_brick(kind, v, w, patterns):
         num('first_delay_seconds'); num('interval_seconds')
     elif kind == 'hit_shield':
         num('first_delay_seconds'); integer('hits', 1, 200); num('vulnerable_seconds')
+        num('damage_max_hp_percent', 0, 100, strict=False)
         if flag('burst_enabled') and v['burst_enabled']:
             if v['burst_shape'] not in patterns:
                 errors.append(f'{w}: burst_shape {v["burst_shape"]!r} is not a combat/targeting.json pattern')
@@ -720,9 +729,14 @@ def _is_num(v):
 def validate_boss_mechanics(root, dungeons):
     errors = []
     cat = load(root, 'entities/boss_mechanics.json')
-    unknown = {k for k in cat if not k.startswith('_')} - {'scales', 'hit_reference', 'mechanics'}
+    unknown = {k for k in cat if not k.startswith('_')} - {'scales', 'hit_reference', 'mechanics', 'player_count'}
     if unknown:
         errors.append(f'boss_mechanics.json: unknown top-level key(s) {sorted(unknown)}')
+    # Readaptation (2026-12-20): how a mechanic counts the players present (companions count for a share).
+    pc = cat.get('player_count')
+    if not isinstance(pc, dict) or {k for k in pc if not k.startswith('_')} != {'companion_weight'} \
+            or not _is_num(pc.get('companion_weight')) or not 0 <= pc['companion_weight'] <= 1:
+        errors.append('boss_mechanics.json: player_count must be {"companion_weight": <number in [0, 1]>}')
     scales = cat.get('scales')
     if not (isinstance(scales, list) and scales and all(isinstance(s, str) and s for s in scales)
             and len(set(scales)) == len(scales)):
@@ -817,6 +831,10 @@ def validate_boss_mechanics(root, dungeons):
                     errors.append(f'{where}: {k} {m.get(k)!r} is not in stats/status_effects.json')
             if not isinstance(m.get('boss_starts_front_row'), bool):
                 errors.append(f'{where}: boss_starts_front_row must be true or false')
+            if m.get('shove_skill_id') not in skills:
+                errors.append(f'{where}: shove_skill_id {m.get("shove_skill_id")!r} is not in skills/monster_skills.json')
+        if m.get('type') == 'bubbles' and m.get('struggle_skill_id') not in skills:
+            errors.append(f'{where}: struggle_skill_id {m.get("struggle_skill_id")!r} is not in skills/monster_skills.json')
         if m.get('type') in ('bubbles', 'great_leap', 'hit_shield', 'line_charge'):
             st_ids = set()
             for cat_ in load(root, 'stats/status_effects.json').get('effects', {}).values():
@@ -849,10 +867,13 @@ def validate_boss_mechanics(root, dungeons):
                 for p, hi in (('boss_heal_mag_ratio_per_second', 20), ('boss_heal_max_hp_percent_per_second', 100), ('player_hp_percent_per_second', 100), ('pushed_lock_seconds', 60),
                               ('status_seconds', 600), ('rain_first_delay_seconds', 600), ('rain_interval_seconds', 600),
                               ('rain_warning_seconds', 60), ('rain_boss_ball_chance', 1), ('rain_mag_ratio', 20),
-                              ('rain_puddle_seconds', 600), ('rain_boss_heal_percent', 100)):
+                              ('rain_puddle_seconds', 600), ('rain_boss_heal_percent', 100),
+                              ('start_lava_seconds', 600), ('rain_boss_lava_seconds', 600), ('crust_warning_seconds', 60),
+                              ('boss_window_seconds', 120), ('shove_cooldown_seconds', 60)):
                     if not (_is_num(v[p]) and 0 <= v[p] <= hi):
                         errors.append(f'{w}: {p} must be a number in [0, {hi}]')
-                for p, hi in (('player_stacks_per_second', 10), ('rain_balls', 8), ('rain_stacks', 10)):
+                for p, hi in (('player_stacks_per_second', 10), ('rain_balls', 8), ('rain_stacks', 10),
+                              ('burn_fade_stacks_per_second', 10), ('shove_cells', 3)):
                     if not (isinstance(v[p], int) and not isinstance(v[p], bool) and 0 <= v[p] <= hi):
                         errors.append(f'{w}: {p} must be an integer 0..{hi}')
                 if v['rain_blast_shape'] not in patterns:

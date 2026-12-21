@@ -28,6 +28,10 @@
       "hp"
     ]
   },
+  "player_count": {
+    "_comment": "Readaptation Caldeira et Marais (decisions Charleston du 20/12/2026, _conception_donjons/13_readaptation_caldeira_marais.md) : une mecanique qui depend du groupe lit les JOUEURS PRESENTS = joueurs vivants + familiers et mercenaires vivants x companion_weight (somme arrondie a l unite inferieure). Les invocations ne comptent jamais. Lu par le combat (Room::players_present). A VALIDER au banc.",
+    "companion_weight": 0.5
+  },
   "mechanics": {
     "zones_annoncees_gardien": {
       "type": "telegraphed_zones",
@@ -1561,14 +1565,14 @@
       "rain_skill_id": "skill_mob_taureau_pluie_de_feu",
       "pushed_lock_status": "root",
       "boss_starts_front_row": true,
-      "_comment": "Brique lava_ground (cases de lave au sol), mecaniques 3 et 4 du Taureau de Braise (Charleston, 09/12) : il commence sur la premiere rangee de son camp et RESTE sur la lave (il ne se deplace que de lave en lave et, pousse dehors, retourne sur une case de lave a sa portee ; decision du 09/12 au soir, invulnerabilite non bornee dans le temps) ; a partir de l Heroique cette rangee est en lave, et sur la lave il est invulnerable (mais ciblable : on le pousse), se soigne chaque seconde et les degats sur la duree le soignent. La lave ne remonte pas sous lui. Pluie de feu des le Normal : boules sur les joueurs (% de sa MAG, Brulure, flaque de lave) et, avec une chance, une boule sur lui qui le soigne et met de la lave sous lui. Joueur sur la lave : % de ses PV max par seconde et 1 charge de Brulure par seconde. A VALIDER au banc (Caldeira de Braise, decisions Charleston du 09/12/2026, 10_caldeira_PROMPT_agent_data_serveur.md).",
+      "_comment": "Brique lava_ground (cases de lave au sol), mecaniques 3 et 4 du Taureau de Braise (Charleston, 09/12) : il commence sur la premiere rangee de son camp et RESTE sur la lave (il ne se deplace que de lave en lave et, pousse dehors, retourne sur une case de lave a sa portee ; decision du 09/12 au soir, invulnerabilite non bornee dans le temps) ; a partir de l Heroique cette rangee est en lave, et sur la lave il est invulnerable (mais ciblable : on le pousse), se soigne chaque seconde et les degats sur la duree le soignent. La lave ne remonte pas sous lui. Pluie de feu des le Normal : boules sur les joueurs (% de sa MAG, Brulure, flaque de lave) et, avec une chance, une boule sur lui qui le soigne et met de la lave sous lui. Joueur sur la lave : % de ses PV max par seconde et 1 charge de Brulure par seconde. A VALIDER au banc (Caldeira de Braise, decisions Charleston du 09/12/2026, 10_caldeira_PROMPT_agent_data_serveur.md). READAPTATION du 20/12/2026 (13_readaptation_caldeira_marais.md) : plus de lave infinie (rangee du depart 20/25/30 s, lave de la boule de soin 8/10 s), croute annoncee 3 s avant le refroidissement, fenetre garantie sans lave sous lui (10/8/7 s), Bousculer (action commune), les DoT ne le soignent plus jusqu a l Heroique, la Brulure s eteint seule hors de la lave.",
       "_question_normal": "Brulure d un joueur sur la lave en NORMAL : la fiche ne donne que l Heroique (6 %) et l Infernal (10 %). Pose ici 4 % par seconde, a trancher par Charleston.",
       "_question_flaque": "Flaque de la Pluie de feu : posee sur la case d impact seulement (pas sur les 9 cases du coup), a confirmer.",
-      "_infernal_a_venir": "Mode Infernal : rangee de lave au depart, invulnerable sur la lave, soin sur la lave 1 % des PV max par seconde (boss_heal_max_hp_percent_per_second 1, boss_heal_mag_ratio_per_second 0, decision du 09/12, on ajustera), DoT qui soignent, joueur sur la lave 10 %/s + 1 charge/s ; blocage apres une poussee 4 s ; pluie 3 boules toutes les 12 s, ombre 1,5 s, 180 % MAG, 2 charges, flaque 20 s, boule sur lui 100 % (soin 5 %).",
+      "_infernal_a_venir": "Mode Infernal (readaptation du 20/12) : rangee de lave au depart 30 s, flaque de pluie 20 s, lave de la Coulee 6 s, lave de la boule de soin 12 s, fenetre garantie 6 s ; invulnerable sur la lave, ses DoT y sont seulement annules (ne soignent pas) ; soin sur la lave 1 % des PV max par seconde ; joueur sur la lave 10 %/s + 1 charge/s ; blocage apres une poussee 4 s ; pluie 3 boules toutes les 12 s, ombre 1,5 s, 180 % MAG, 2 charges, boule sur lui 100 % (soin 5 %).",
       "params": {
         "start_front_row_lava": {
-          "story": false,
-          "normal": false,
+          "story": true,
+          "normal": true,
           "hard": true,
           "tower_1": true,
           "tower_2": true,
@@ -1576,8 +1580,8 @@
           "tower_4": true
         },
         "boss_lava_active": {
-          "story": false,
-          "normal": false,
+          "story": true,
+          "normal": true,
           "hard": true,
           "tower_1": true,
           "tower_2": true,
@@ -1607,11 +1611,12 @@
         "boss_dot_heals": {
           "story": false,
           "normal": false,
-          "hard": true,
-          "tower_1": true,
-          "tower_2": true,
-          "tower_3": true,
-          "tower_4": true
+          "hard": false,
+          "tower_1": false,
+          "tower_2": false,
+          "tower_3": false,
+          "tower_4": false,
+          "_note": "Readaptation du 20/12 : les degats sur la duree ne soignent plus le Taureau de l Histoire a l Heroique. Infernal : ses DoT sont seulement annules sur la lave (il y est invulnerable), ils ne le soignent pas."
         },
         "pushed_lock_seconds": {
           "story": 5,
@@ -1739,8 +1744,79 @@
           "tower_2": "rect_3x3",
           "tower_3": "rect_3x3",
           "tower_4": "rect_3x3"
+        },
+        "start_lava_seconds": {
+          "story": 20,
+          "normal": 25,
+          "hard": 30,
+          "tower_1": 30,
+          "tower_2": 30,
+          "tower_3": 30,
+          "tower_4": 30,
+          "_note": "Readaptation du 20/12 : plus de lave infinie. Duree de la rangee de lave du depart sous le Taureau (Infernal 30 s)."
+        },
+        "rain_boss_lava_seconds": {
+          "story": 0,
+          "normal": 8,
+          "hard": 10,
+          "tower_1": 10,
+          "tower_2": 10,
+          "tower_3": 10,
+          "tower_4": 10,
+          "_note": "Duree de la lave posee sous le Taureau par une boule de soin (Pluie de feu tombee sur lui). Infernal 12 s. Pendant sa fenetre garantie, cette lave attend la fin de la fenetre."
+        },
+        "crust_warning_seconds": {
+          "story": 3,
+          "normal": 3,
+          "hard": 3,
+          "tower_1": 3,
+          "tower_2": 3,
+          "tower_3": 3,
+          "tower_4": 3,
+          "_note": "La lave devient croute (sombre fendillee de rouge) ce nombre de secondes avant de refroidir ; le serveur l annonce (BOSS_SCRIPT lava_crust), le client ne compte rien."
+        },
+        "boss_window_seconds": {
+          "story": 10,
+          "normal": 8,
+          "hard": 7,
+          "tower_1": 7,
+          "tower_2": 7,
+          "tower_3": 7,
+          "tower_4": 7,
+          "_note": "Fenetre garantie : quand la case sous le Taureau refroidit (ou qu on l en pousse), aucune lave ne revient sous lui pendant ce temps (pluie qui evite sa case, lave de la boule de soin seulement apres, il ne retourne pas sur la lave). Pas de bonus de degats. Infernal 6 s."
+        },
+        "burn_fade_stacks_per_second": {
+          "story": 0,
+          "normal": 0,
+          "hard": 0,
+          "tower_1": 0,
+          "tower_2": 0,
+          "tower_3": 0,
+          "tower_4": 0,
+          "_note": "Hors de la lave et des flaques, la Brulure du Taureau perd ce nombre de charges par seconde. 0 = elle s eteint seule au bout de sa duree (status_seconds 6 s, rafraichie seulement sur la lave, une flaque ou un coup) : c est deja la regle de la fiche, une purge va plus vite et n est jamais obligatoire. Mettre 1 pour l eteindre plus vite (mecanisme pret, mesure au banc : voir le rapport). A VALIDER."
+        },
+        "shove_cooldown_seconds": {
+          "story": 3,
+          "normal": 3,
+          "hard": 3,
+          "tower_1": 3,
+          "tower_2": 3,
+          "tower_3": 3,
+          "tower_4": 3,
+          "_note": "Bousculer (action commune a toutes les classes, sans Souffle, contact) : recharge, et passe par le temps de recharge global. A VALIDER."
+        },
+        "shove_cells": {
+          "story": 1,
+          "normal": 1,
+          "hard": 1,
+          "tower_1": 1,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1,
+          "_note": "Bousculer fait glisser le Taureau de ce nombre de cases (a l oppose du joueur)."
         }
-      }
+      },
+      "shove_skill_id": "skill_action_shove"
     },
     "bulles_gueule": {
       "type": "bubbles",
@@ -1749,8 +1825,8 @@
       "boss_of_origin": "boss_gueule_faille",
       "skill_id": "skill_mob_gueule_bulles",
       "status_id": "bulle_faille",
-      "_comment": "Brique NOUVELLE et generique bubbles (Charleston, 09/12) : une fleche annonce `targets` joueurs (warning_seconds), puis le boss saute sur place et les enferme dans une bulle (statut bulle_faille, barriere en COUPS). Enferme : il ne peut plus agir, sans fin, jusqu a ce que ses allies portent `hits` coups (un coup = un coup, zone comprise, un tic de DoT = un coup, pas de plafond par joueur). Les coups allies vont au compteur, pas sur ses PV ; les coups ennemis le blessent. Un joueur sous immunite aux controles ou invulnerable au moment du sort n est pas enferme. S il meurt dans sa bulle, le boss regagne heal_on_death_percent % de ses PV max. A VALIDER au banc (Coeur du Marais de la Faille, decisions Charleston du 09/12/2026, 12_marais_PROMPT_agent_donjon_complet.md).",
-      "_infernal_a_venir": "Infernal : 4 joueurs enfermes, 30 coups, 20 % de PV regagnes.",
+      "_comment": "Brique NOUVELLE et generique bubbles (Charleston, 09/12) : une fleche annonce `targets` joueurs (warning_seconds), puis le boss saute sur place et les enferme dans une bulle (statut bulle_faille, barriere en COUPS). Enferme : il ne peut plus agir, sans fin, jusqu a ce que ses allies portent `hits` coups (un coup = un coup, zone comprise, un tic de DoT = un coup, pas de plafond par joueur). Les coups allies vont au compteur, pas sur ses PV ; les coups ennemis le blessent. Un joueur sous immunite aux controles ou invulnerable au moment du sort n est pas enferme. S il meurt dans sa bulle, le boss regagne heal_on_death_percent % de ses PV max. A VALIDER au banc (Coeur du Marais de la Faille, decisions Charleston du 09/12/2026, 12_marais_PROMPT_agent_donjon_complet.md). READAPTATION du 20/12/2026 (13_readaptation_caldeira_marais.md) : bulle esquivable (cercle sur la case), une vague plus frequente, au plus (joueurs presents - 1) bulles, 6 s maximum puis eclatement et soin de la grenouille, plus de soin a la mort, Se debattre (sauf Infernal), gros coup = 2 coups.",
+      "_infernal_a_venir": "Infernal (readaptation du 20/12) : vague toutes les 8 s (a valider), avertissement 1,5 s, 30 coups, soin 8 % si la bulle va a son terme, 4 bulles au plus, pas de Se debattre.",
       "params": {
         "enabled": {
           "story": true,
@@ -1771,22 +1847,24 @@
           "tower_4": 10
         },
         "interval_seconds": {
-          "story": 28,
-          "normal": 24,
-          "hard": 22,
-          "tower_1": 22,
-          "tower_2": 22,
-          "tower_3": 22,
-          "tower_4": 22
+          "story": 15,
+          "normal": 12,
+          "hard": 10,
+          "tower_1": 10,
+          "tower_2": 10,
+          "tower_3": 10,
+          "tower_4": 10,
+          "_note": "Readaptation du 20/12 : une vague toutes les 15/12/10 s (Infernal 8 s, a valider)."
         },
         "warning_seconds": {
           "story": 3,
-          "normal": 3,
-          "hard": 2.5,
-          "tower_1": 2.5,
-          "tower_2": 2.5,
-          "tower_3": 2.5,
-          "tower_4": 2.5
+          "normal": 2.5,
+          "hard": 2,
+          "tower_1": 2,
+          "tower_2": 2,
+          "tower_3": 2,
+          "tower_4": 2,
+          "_note": "Fleche au-dessus du joueur puis cercle sur SA case ; quitter la case avant la fin = pas enferme. Infernal 1,5 s."
         },
         "targets": {
           "story": 1,
@@ -1795,7 +1873,8 @@
           "tower_1": 3,
           "tower_2": 3,
           "tower_3": 3,
-          "tower_4": 3
+          "tower_4": 3,
+          "_note": "PLAFOND : une vague enferme au plus (joueurs presents - 1), 1 seul si on est seul, jamais tous les joueurs. Infernal 4."
         },
         "hits": {
           "story": 5,
@@ -1806,16 +1885,67 @@
           "tower_3": 20,
           "tower_4": 20
         },
-        "heal_on_death_percent": {
-          "story": 5,
-          "normal": 10,
-          "hard": 15,
-          "tower_1": 15,
-          "tower_2": 15,
-          "tower_3": 15,
-          "tower_4": 15
+        "heal_on_full_percent": {
+          "story": 2,
+          "normal": 3,
+          "hard": 5,
+          "tower_1": 5,
+          "tower_2": 5,
+          "tower_3": 5,
+          "tower_4": 5,
+          "_note": "Bulle allee a son terme (max_seconds) : la grenouille regagne ce % de ses PV max. Infernal 8 %. Mourir dedans ne soigne plus."
+        },
+        "max_seconds": {
+          "story": 6,
+          "normal": 6,
+          "hard": 6,
+          "tower_1": 6,
+          "tower_2": 6,
+          "tower_3": 6,
+          "tower_4": 6,
+          "_note": "Une bulle dure au plus ce temps puis eclate seule (fin de la bulle infinie)."
+        },
+        "struggle_enabled": {
+          "story": true,
+          "normal": true,
+          "hard": true,
+          "tower_1": true,
+          "tower_2": true,
+          "tower_3": true,
+          "tower_4": true,
+          "_note": "Se debattre (action commune, sans Souffle) : enferme, le joueur retire struggle_hits coup a son compteur. Infernal : IMPOSSIBLE (decision Charleston du 20/12), seuls les allies liberent."
+        },
+        "struggle_cooldown_seconds": {
+          "story": 1.5,
+          "normal": 1.5,
+          "hard": 1.5,
+          "tower_1": 1.5,
+          "tower_2": 1.5,
+          "tower_3": 1.5,
+          "tower_4": 1.5,
+          "_note": "Recharge de Se debattre, plus le temps de recharge global. A VALIDER."
+        },
+        "struggle_hits": {
+          "story": 1,
+          "normal": 1,
+          "hard": 1,
+          "tower_1": 1,
+          "tower_2": 1,
+          "tower_3": 1,
+          "tower_4": 1
+        },
+        "big_hit_hp_fraction": {
+          "story": 0.06,
+          "normal": 0.06,
+          "hard": 0.06,
+          "tower_1": 0.06,
+          "tower_2": 0.06,
+          "tower_3": 0.06,
+          "tower_4": 0.06,
+          "_note": "Coup allie qui compte DOUBLE sur une bulle : estimation de ses degats bruts >= cette part des PV de reference (hit_reference, comme le Grand Saut). A VALIDER, valeur mesuree au banc."
         }
-      }
+      },
+      "struggle_skill_id": "skill_action_struggle"
     },
     "grand_saut_gueule": {
       "type": "great_leap",
@@ -1969,7 +2099,7 @@
       "burst_skill_id": "skill_mob_gueule_eclat_de_bave",
       "burst_status_id": "poison",
       "_comment": "Brique NOUVELLE et generique hit_shield (Charleston, 09/12) : a partir de l Heroique, le boss se couvre d un bouclier (statut bouclier_de_bave) qui casse au NOMBRE DE COUPS du camp adverse (hits ; un coup = un coup, zone comprise, un tic de DoT = un coup). Tant qu il tient, il ne prend AUCUN degat. Casse : vulnerable vulnerable_seconds, puis il revient. Eclat de bave (Infernal, burst_enabled) : a la casse, les cases de burst_shape autour de lui deviennent des cases de bave (etat de case tenu par le combat, brique de la lave de la Caldeira generalisee) pendant burst_cell_seconds ; un ennemi dessus prend burst_stacks_per_second charges de poison par seconde. A VALIDER au banc (Coeur du Marais de la Faille, decisions Charleston du 09/12/2026, 12_marais_PROMPT_agent_donjon_complet.md).",
-      "_infernal_a_venir": "Infernal : bouclier de 50 coups, vulnerable 8 s, Eclat de bave (8 cases, 10 s, 1 charge de poison par seconde).",
+      "_infernal_a_venir": "Infernal : bouclier de 50 coups, vulnerable 8 s, Eclat de bave (8 cases, 10 s, 1 charge de poison par seconde) ; casse aussi a 8 % de ses PV max de degats.",
       "params": {
         "enabled": {
           "story": false,
@@ -1997,6 +2127,16 @@
           "tower_2": 25,
           "tower_3": 25,
           "tower_4": 25
+        },
+        "damage_max_hp_percent": {
+          "story": null,
+          "normal": null,
+          "hard": 6,
+          "tower_1": 6,
+          "tower_2": 6,
+          "tower_3": 6,
+          "tower_4": 6,
+          "_note": "Readaptation du 20/12 : le bouclier casse aux COUPS OU aux DEGATS, le premier atteint. Degats = ce que les coups auraient fait a la grenouille (armure et resistance comprises), cumules jusqu a ce % de ses PV max. Infernal 8 %. A VALIDER."
         },
         "vulnerable_seconds": {
           "story": null,
