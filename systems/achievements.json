@@ -6,6 +6,7 @@
     "owner": "services/quest (AchievementEngine). Le serveur evalue, debloque et recompense ; le client lit ce fichier pour l'AFFICHAGE seulement (noms, descriptions, recompense).",
     "reward_rule": "2026-10-13 bis : ach_quest_10 (1 500 -> 150) et ach_quest_aldric (3 000 -> 300), qui tombent aussi pendant le tuto, baissent ; les 4 050 XP retires vont a ach_quest_25 (1 650 -> 3 000) et ach_level_15 (1 150 -> 3 850). 2026-10-13 (review joueur, Charleston : on arrive chez Aldric niveau 7-9, trop d'XP et trop d'infos au debut) : les 7 succes de l'onboarding (premier point de stat, premiere competence, premiere quete, niveau 5, premiere victoire, 10 monstres, 10 points de stats) passent a 10-30 XP (1 220 -> 160) ; les 1 060 XP retires vont au premier donjon fini (ach_dungeon_runs_1, 2 300 -> 3 360). reward.xp = XP FIXE (2026-09-30, choix de Charleston : un pourcentage du niveau en cours laissait garder ses succes et les encaisser tard, 80 -> 100 en cliquant). Calibre : l'ancien pourcentage applique au cout du niveau ou le succes tombe normalement (premiers pas ~2, sous-classe/arene ~10, legendaire ~50). Puis x10 (30/09, Charleston : 100 quetes pour 2 250 XP pesait moins qu'un petit combat). Tout encaisser au niveau 80 vaut environ 5 niveaux. Personnage tournoi : 0 XP (vitrine), titres quand meme (compte). reward.title_id reference ui/cosmetics.json (acquisition 'grant').",
     "scope_rule": "Deux familles (2026-10-29, Charleston). Succes de PERSONNAGE : recompense au personnage qui le fait, peut donner de l'XP. Succes de COMPTE (sources 'account', les familiers) : debloque UNE fois pour le compte, sa recompense n'est versee qu'une fois, au personnage qui le debloque en premier ; les autres personnages, existants ou nouveaux, le voient acquis sans recompense. Un succes de compte ne donne JAMAIS d'XP (l'XP est par personnage) : sa recompense va au compte (reward.arena_tokens, portefeuille accounts.arena_tokens, et/ou un titre). Le serveur ignore un reward.xp sur un succes de compte et la CI data le refuse. Raison : prod 28/10, un personnage neuf touchait 24 790 XP de succes de familier (niveau 1 -> 27 en 5 minutes).",
+    "xp_once_rule": "Troisieme cas (2026-12-20/21, Charleston, metiers au compte jusqu'au niveau 50, back migration 213) : un succes dont reward.xp_once_per_account vaut true reste un succes de PERSONNAGE (chaque personnage le debloque), mais son XP n'est versee qu'UNE fois par compte, au premier personnage qui le valide ; les suivants le debloquent sans XP. Marque PAR SUCCES (source unique, lue par quest et par la fenetre des succes du client) : les paliers de metier jusqu'a rules.non_specialty_level_cap (50) de profession_level et professions_at_or_above, et les paliers de recipes_distinct ; les paliers au-dela de 50 (bande Expert, ex. Maitre niveau 100) restent payes a CHAQUE personnage. Registre unique : table account_achievement_xp (quest). Reprise : un succes deja paye sur un personnage du compte compte comme verse, aucune XP reprise ni rattrapee.",
     "shapes": "premier | echelle | detour (voir la Matrice). Pas de compteur pur.",
     "not_in_wave_1": "Competence montee au maximum (aucun niveau max de competence fiable dans la data) ; elites, zones visitees, detours de combat (aucune source aujourd'hui).",
     "early_pace": "Debut de partie retune le 2026-10-01 (Charleston) : la premiere quete rendue mene vers le niveau 3,5 et le premier point de caracteristique + la premiere competence vers 5 (avant : 6 puis 9). Raison : un joueur monte trop haut avant son premier combat subit la penalite d ecart de niveau sur les monstres du tutoriel. ach_quest_first 750 -> 260, ach_prog_first_stat et ach_prog_first_skill 750 -> 180, ach_level_5 250 -> 100. Sans aucun combat, la chaine des succes plafonne au niveau 4 a 5.",
@@ -203,11 +204,11 @@
     },
     "profession_level:<id>": {
       "scope": "character",
-      "from": "character_professions.level du metier <id> (absent = 0)"
+      "from": "niveau effectif du metier <id> (vue character_profession_levels : compte jusqu'a 50, personnage si Expert ; absent = 0)"
     },
     "professions_at_or_above:<n>": {
       "scope": "character",
-      "from": "COUNT(character_professions level >= n)"
+      "from": "COUNT(metiers dont le niveau effectif >= n, vue character_profession_levels)"
     },
     "crafts_total": {
       "scope": "character",
@@ -219,7 +220,7 @@
     },
     "recipes_distinct": {
       "scope": "character",
-      "from": "COUNT(character_recipe_firsts)"
+      "from": "COUNT(premieres fabrications du compte (account_recipe_firsts) UNION celles de la bande Expert du personnage (character_recipe_firsts))"
     },
     "crafts_quality_top": {
       "scope": "character",
@@ -2529,7 +2530,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2545,7 +2547,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2577,7 +2580,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2593,7 +2597,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2625,7 +2630,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2641,7 +2647,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2673,7 +2680,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2689,7 +2697,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2721,7 +2730,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2737,7 +2747,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2769,7 +2780,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2785,7 +2797,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2817,7 +2830,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2833,7 +2847,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2865,7 +2880,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2881,7 +2897,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2913,7 +2930,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2929,7 +2947,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -2961,7 +2980,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -2977,7 +2997,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3009,7 +3030,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -3025,7 +3047,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3057,7 +3080,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -3073,7 +3097,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3105,7 +3130,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -3121,7 +3147,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3153,7 +3180,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -3169,7 +3197,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3201,7 +3230,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -3217,7 +3247,8 @@
       "threshold": 50,
       "typical_level": 40,
       "reward": {
-        "xp": 500
+        "xp": 500,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3409,7 +3440,8 @@
       "threshold": 10,
       "typical_level": 15,
       "reward": {
-        "xp": 50
+        "xp": 50,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 15
     },
@@ -3425,7 +3457,8 @@
       "threshold": 50,
       "typical_level": 30,
       "reward": {
-        "xp": 250
+        "xp": 250,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 30
     },
@@ -3441,7 +3474,8 @@
       "threshold": 150,
       "typical_level": 50,
       "reward": {
-        "xp": 1000
+        "xp": 1000,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 50
     },
@@ -3457,7 +3491,8 @@
       "threshold": 300,
       "typical_level": 75,
       "reward": {
-        "xp": 5000
+        "xp": 5000,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 70
     },
@@ -3585,7 +3620,8 @@
       "threshold": 15,
       "typical_level": 45,
       "reward": {
-        "xp": 750
+        "xp": 750,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 40
     },
@@ -3601,7 +3637,8 @@
       "threshold": 15,
       "typical_level": 70,
       "reward": {
-        "xp": 3000
+        "xp": 3000,
+        "xp_once_per_account": true
       },
       "_expected_char_level": 70
     },
