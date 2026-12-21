@@ -1037,6 +1037,17 @@ def validate_mercenary_balance_slots(db: Path) -> list:
                 f"mercenaries.json: '{mid}' pvp_balance_profile '{pvp}' absent de "
                 f"config/mercenary_balance.json")
 
+        # Recrues d'arene (Charleston 22/12) : le service pvp tire ses recrues parmi les
+        # archetypes is_recruit_eligible et lit leur role pour eviter soigneur contre
+        # soigneur. Il refuse de demarrer sans ces champs.
+        eligible = m.get("is_recruit_eligible")
+        if not isinstance(eligible, bool):
+            errors.append(f"mercenaries.json: '{mid}' is_recruit_eligible absent ou non booleen")
+        elif eligible:
+            for key in ("subclass_id", "role_primary", "pvp_balance_profile"):
+                if not m.get(key):
+                    errors.append(f"mercenaries.json: '{mid}' is_recruit_eligible sans {key}")
+
     return errors
 
 
