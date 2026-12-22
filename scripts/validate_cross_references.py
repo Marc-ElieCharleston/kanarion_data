@@ -92,8 +92,9 @@ def validate_equipment_lines(db: Path, valid_stats: set) -> list:
 
     Le serveur (server-combat StatRoller::load_scaling_config / load_stats_config) refuse
     de demarrer si une de ces regles casse ; la CI le dit avant.
-      - equipment_scaling.json rarity_system.rarities.<r> : line_weights {"1".."4": poids >= 0,
-        somme > 0}, roll_max_percent entier 0..100, power_mult > 0 ; plus de substat_count,
+      - equipment_scaling.json rarity_system.rarities.<r> : line_weights {"1".."6": poids >= 0,
+        somme > 0} (6 = borne de structure de shared/gameplay/equipment_line_count.hpp) ;
+        rarity_system.crafted_bonus_lines entier >= 0 (absent = 0), maximum de rarete + bonus <= 6, roll_max_percent entier 0..100, power_mult > 0 ; plus de substat_count,
         roll_range_percent ni extra_lines (anciens noms, refuses) ;
       - tier_system.sub_ranks_per_tier entier >= 1 qui divise chaque palier exactement ;
       - equipment_stats.json roll_spread : base.min_percent_of_max 1..100, chaque famille
@@ -114,6 +115,11 @@ def validate_equipment_lines(db: Path, valid_stats: set) -> list:
     st = load_json(st_path)
 
     rs = sc.get("rarity_system", {})
+    line_bound = 6  # borne de structure du serveur (equipment_line_count.hpp), pas un choix de data
+    bonus = rs.get("crafted_bonus_lines", 0)
+    if not isinstance(bonus, int) or isinstance(bonus, bool) or bonus < 0:
+        errors.append("[equipment_scaling.json] rarity_system.crafted_bonus_lines : entier >= 0 attendu")
+        bonus = 0
     if "extra_lines" in rs:
         errors.append("[equipment_scaling.json] rarity_system.extra_lines est retire (2026-12-15)")
     for rarity, r in (rs.get("rarities") or {}).items():
@@ -131,14 +137,18 @@ def validate_equipment_lines(db: Path, valid_stats: set) -> list:
             for k, w in lw.items():
                 if k.startswith("_"):
                     continue
-                if k not in ("1", "2", "3", "4"):
-                    errors.append("%s.line_weights : cle %r hors 1..4" % (where, k))
+                if not (k.isdigit() and 1 <= int(k) <= line_bound):
+                    errors.append("%s.line_weights : cle %r hors 1..%d" % (where, k, line_bound))
                 if not isinstance(w, int) or isinstance(w, bool) or w < 0:
                     errors.append("%s.line_weights.%s : poids entier >= 0 attendu" % (where, k))
                 else:
                     total += w
             if total <= 0:
                 errors.append("%s.line_weights : somme des poids nulle" % where)
+            top = max([int(k) for k, w in lw.items() if k.isdigit() and isinstance(w, int) and w > 0] or [0])
+            if top + bonus > line_bound:
+                errors.append("%s : %d lignes + crafted_bonus_lines %d depasse la borne de structure %d"
+                              % (where, top, bonus, line_bound))
         mp = r.get("roll_max_percent")
         if not isinstance(mp, int) or isinstance(mp, bool) or not (0 <= mp <= 100):
             errors.append("%s.roll_max_percent : entier 0..100 attendu" % where)
