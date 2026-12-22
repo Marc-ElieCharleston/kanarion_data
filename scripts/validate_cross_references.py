@@ -5015,6 +5015,50 @@ def validate_familiar_breeders(db: Path) -> list:
     return errors
 
 
+WORLD_EFFECT_TYPES = ("aura", "trail", "arrival")
+
+
+def validate_cosmetics_catalog(db: Path) -> list:
+    """ui/cosmetics.json (2026-12-22) : type connu (_meta.types), id unique tous types confondus,
+    et pour les effets du monde aura / trail / arrival : champ visual obligatoire, non vide, unique
+    dans son type, jamais vendu en boutique (acquisition != shop) ; visual absent des autres types.
+    Le client et le serveur lisent visual comme seule correspondance id commercial -> rendu."""
+    path = db / "ui" / "cosmetics.json"
+    if not path.exists():
+        return []
+    doc = load_json(path)
+    tag = "[cosmetics.json]"
+    errors = []
+    types = set(doc.get("_meta", {}).get("types", []))
+    for t in WORLD_EFFECT_TYPES:
+        if t not in types:
+            errors.append(f"{tag} _meta.types : type '{t}' manquant")
+    seen_ids, seen_visuals = set(), {t: set() for t in WORLD_EFFECT_TYPES}
+    for c in doc.get("cosmetics", []):
+        cid, ctype = c.get("id", ""), c.get("type", "")
+        if not cid:
+            errors.append(f"{tag} entree sans id ({ctype!r})")
+            continue
+        if cid in seen_ids:
+            errors.append(f"{tag} id en double '{cid}' (unique tous types confondus)")
+        seen_ids.add(cid)
+        if ctype not in types:
+            errors.append(f"{tag} {cid} : type '{ctype}' absent de _meta.types")
+        if ctype in WORLD_EFFECT_TYPES:
+            vis = c.get("visual")
+            if not isinstance(vis, str) or not vis.strip():
+                errors.append(f"{tag} {cid} : visual obligatoire et non vide pour le type {ctype}")
+            elif vis in seen_visuals[ctype]:
+                errors.append(f"{tag} {cid} : visual '{vis}' deja utilise par un autre {ctype}")
+            else:
+                seen_visuals[ctype].add(vis)
+            if c.get("acquisition", "shop") == "shop":
+                errors.append(f"{tag} {cid} : un effet {ctype} ne se vend pas en boutique (acquisition shop interdite)")
+        elif "visual" in c:
+            errors.append(f"{tag} {cid} : visual reserve aux types {', '.join(WORLD_EFFECT_TYPES)}")
+    return errors
+
+
 def main():
     # Find database root
     db_root = os.environ.get("DB_ROOT", "")
@@ -5281,6 +5325,11 @@ def main():
 
     print("[12zzz/12] Validating familiar breeders (service familiar, zone known)...")
     errs = validate_familiar_breeders(db)
+    all_errors.extend(errs)
+    print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
+
+    print("[12zzzz/12] Validating cosmetics catalog (types, unique ids, world effect visuals)...")
+    errs = validate_cosmetics_catalog(db)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
