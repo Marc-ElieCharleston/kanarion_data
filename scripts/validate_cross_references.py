@@ -2615,12 +2615,13 @@ def validate_profession_xp(db: Path) -> list:
     if not (0 <= gr.get("full_until_levels_above", -1) < gr.get("half_at_levels_above", -1)
             < gr.get("zero_from_levels_above", -1)):
         errors.append("[profession_xp.json] gray : full_until < half_at < zero_from")
-    # Cibles v2 (2026-11-04, a valider) : recolte au sol, 50 en environ un mois a 45 min par jour (~22 h),
-    # 100 en environ 90 h. La v1 visait la fabrication : 50 en 3-7 h, 100 en 25-45 h.
+    # Cibles du 2026-12-22 (lot A, Charleston) : niveau 20 en une heure de recolte concentree et 100 en
+    # environ 45 h d'XP effective ; sur la courbe de BASE (time_model), 50 en ~16 h et 100 en ~55 h.
+    # Avant (v2, 2026-11-04) : 50 en ~22 h (15-30), 100 en ~90 h (60-130). La v1 visait la fabrication.
     hrs = d.get("time_model", {}).get("hours_to_level_gathering", {})
-    if hrs and not (15 <= hrs.get("50", 0) <= 30 and 60 <= hrs.get("100", 0) <= 130):
-        errors.append(f"[profession_xp.json] modele de temps hors cible : recolte 50 en {hrs.get('50')} h (15-30), "
-                      f"100 en {hrs.get('100')} h (60-130)")
+    if hrs and not (10 <= hrs.get("50", 0) <= 30 and 40 <= hrs.get("100", 0) <= 75):
+        errors.append(f"[profession_xp.json] modele de temps hors cible : recolte 50 en {hrs.get('50')} h (10-30), "
+                      f"100 en {hrs.get('100')} h (40-75)")
     return errors
 
 
