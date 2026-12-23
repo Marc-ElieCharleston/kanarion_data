@@ -2,7 +2,8 @@
 validate_cross_references.py doit ACCEPTER la data livree et REFUSER : un type inconnu, un id
 en double (tous types confondus), un effet aura / trail / arrival sans visual ou avec un visual
 vide, deux auras au meme visual, un effet du monde vendu en boutique, un visual sur un autre type,
-un type aura / trail / arrival retire de _meta.types. Chaque cas modifie une copie en memoire.
+un type aura / aura_large / trail / arrival retire de _meta.types,
+un meme visuel a la fois petite et grande aura. Chaque cas modifie une copie en memoire.
 Usage : python scripts/test_cosmetics_guards.py"""
 import copy, json, shutil, sys, tempfile
 from pathlib import Path
@@ -41,6 +42,11 @@ CASES = [
     ("acquisition absente = shop", lambda d: entry(d, "trail_frost").pop("acquisition"), "ne se vend pas"),
     ("visual sur un titre", lambda d: entry(d, "title_fondateur").update(visual="thunder"), "reserve aux types"),
     ("type retire de _meta", lambda d: d["_meta"]["types"].remove("arrival"), "type 'arrival' manquant"),
+    ("grande aura retiree de _meta", lambda d: d["_meta"]["types"].remove("aura_large"), "type 'aura_large' manquant"),
+    ("grande aura sans visual", lambda d: entry(d, "aura_founder_archangel").pop("visual"), "visual obligatoire"),
+    ("grande aura en boutique", lambda d: entry(d, "aura_legend_fox").update(acquisition="shop"), "ne se vend pas"),
+    ("meme visuel petite et grande", lambda d: entry(d, "aura_legend_fox").update(visual="basic_koi"),
+     "a la fois petite aura"),
 ]
 
 

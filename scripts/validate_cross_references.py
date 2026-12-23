@@ -5037,13 +5037,17 @@ def validate_familiar_breeders(db: Path) -> list:
     return errors
 
 
-WORLD_EFFECT_TYPES = ("aura", "trail", "arrival")
+WORLD_EFFECT_TYPES = ("aura", "aura_large", "trail", "arrival")
+# Petite aura (aura) et grande aura (aura_large) : deux emplacements, un seul lecteur cote client,
+# donc un visuel d'aura n'appartient qu'a une seule des deux familles (draft/cosmetiques-69).
+AURA_FAMILIES = ("aura", "aura_large")
 
 
 def validate_cosmetics_catalog(db: Path) -> list:
     """ui/cosmetics.json (2026-12-22) : type connu (_meta.types), id unique tous types confondus,
-    et pour les effets du monde aura / trail / arrival : champ visual obligatoire, non vide, unique
-    dans son type, jamais vendu en boutique (acquisition != shop) ; visual absent des autres types.
+    et pour les effets du monde aura / aura_large / trail / arrival : champ visual obligatoire, non vide,
+    unique dans son type (et entre petites et grandes auras), jamais vendu en boutique (acquisition !=
+    shop) ; visual absent des autres types.
     Le client et le serveur lisent visual comme seule correspondance id commercial -> rendu."""
     path = db / "ui" / "cosmetics.json"
     if not path.exists():
@@ -5078,6 +5082,8 @@ def validate_cosmetics_catalog(db: Path) -> list:
                 errors.append(f"{tag} {cid} : un effet {ctype} ne se vend pas en boutique (acquisition shop interdite)")
         elif "visual" in c:
             errors.append(f"{tag} {cid} : visual reserve aux types {', '.join(WORLD_EFFECT_TYPES)}")
+    for vis in seen_visuals["aura"] & seen_visuals["aura_large"]:
+        errors.append(f"{tag} visual '{vis}' a la fois petite aura (aura) et grande aura (aura_large)")
     return errors
 
 
