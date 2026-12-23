@@ -10,6 +10,8 @@ piece qui n'est pas en cuir) est retiree. Les sous-stats font la difference.
 
     valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x mult[palier]
     arrondi a l'entier le plus proche (moitie vers le haut), minimum 1
+    SAUF pour une stat posee a la main dans <stat>_by_tier[poids][emplacement][palier]
+    (hp_by_tier depuis le 2026-12-23) : la valeur posee est recopiee telle quelle
     mult = rate_tier_mult pour une stat de rate_stats (esquive, un taux plafonne),
            tier_mult pour les autres (2026-11-28)
 
@@ -62,9 +64,16 @@ def tier_of(piece, brackets):
     raise SystemExit(f"{piece['id']}: level_req {lvl} hors de toute tranche")
 
 
+def posed(table, stat, weight):
+    """Table posee a la main <stat>_by_tier[poids] (emplacement -> palier -> valeur), ou None."""
+    t = table.get(f"{stat}_by_tier")
+    return t.get(weight) if isinstance(t, dict) else None
+
+
 def weight_stats(table, weight):
     """Cles de base_stats_keys que ce poids porte (ordre de la table)."""
-    return [s for s in STATS if s in table["unit_by_weight"][weight]]
+    return [s for s in STATS
+            if s in table["unit_by_weight"][weight] or posed(table, s, weight) is not None]
 
 
 def expected(table, slot, weight, tier):
@@ -72,6 +81,13 @@ def expected(table, slot, weight, tier):
     rate = set(table.get("rate_stats", []))
     out = {}
     for s in weight_stats(table, weight):
+        hand = posed(table, s, weight)
+        if hand is not None:
+            if slot not in hand or tier not in hand[slot]:
+                raise SystemExit(f"{s}_by_tier.{weight}.{slot}.{tier} absent de "
+                                 "items/equipment_scaling.json armor_base_stats")
+            out[s] = int(hand[slot][tier])
+            continue
         mult = table["rate_tier_mult"][tier] if s in rate else table["tier_mult"][tier]
         out[s] = rnd(unit[s] * table["slot_weight"][slot] * mult)
     return out
@@ -94,7 +110,7 @@ def main():
     if args.table:
         tiers = [t for t in table["tier_mult"] if not t.startswith("_")]
         slots = [s for s in table["slot_weight"] if not s.startswith("_")]
-        for w in table["unit_by_weight"]:
+        for w in [w for w in table["unit_by_weight"] if not w.startswith("_")]:
             keys = weight_stats(table, w)
             print(f"\n{w} ({' / '.join(keys)}, avant rarete)")
             print("  " + "emplacement".ljust(12) + "".join(t.rjust(16) for t in tiers))

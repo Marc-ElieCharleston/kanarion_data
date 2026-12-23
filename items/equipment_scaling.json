@@ -66,10 +66,38 @@
       "_comment": "Pieces d'armure que la table NE reecrit PAS : leur socle est un effet scripte voulu, garde tel quel par apply_armor_base_stats.py (ecriture et --check). Decision Charleston du 2026-11-27 (0.23.13).",
       "expedition_belt": "Ceinture de Dargo (recompense de q_onb_forces) : seul effet voulu +1 Souffle/s en combat (base_stats = {mp_regen: 1}), aucune autre stat."
     },
+    "hp_by_tier": {
+      "_comment": "PV de BASE d une piece d armure, POSES A LA MAIN par emplacement, poids et palier (decision Charleston du 2026-12-23, brief _handoff/pv_equipement_et_cumuls_2026-12-23.md) : remplace pour les PV la formule unit_by_weight x slot_weight x tier_mult, qui ne donnait que +4 % de barre a un tank changeant tout son set d un rang au suivant (base 18 au torse lourd, x1,0 / 1,5 / 2,0 / 2,8 / 4,0). Set complet commun (6 pieces, avant rarete) : lourd 210 / 540 / 1180 / 2380 / 4200, intermediaire 160 / 400 / 840 / 1740 / 3020, leger 100 / 280 / 590 / 1190 / 2100, rapport des poids 1,0 / 0,72 / 0,50. Valeurs d une piece COMMUNE : le serveur applique ensuite la rarete (power_mult) et le tirage de base_rolls, comme pour les autres stats de base. Les objets deja tires gardent leurs PV (custom_data.base_rolls fige au butin et a la fabrication, economy StatCalculator::item_base), seuls les objets sans base_rolls (objets de depart, custom_data vide) relisent le modele. Va avec config/game.json stats_definition.hp.point_value 20 -> 10. tournament = valeur du rang II (PROPOSITION, a valider : l ancien tier_mult tournament valait 1,5, soit b2). Lu par scripts/balance/apply_armor_base_stats.py (ecriture et --check), qui le prefere a unit_by_weight pour toute stat presente ici.",
+      "heavy": {
+        "chest": { "b1": 50, "b2": 130, "b3": 280, "b4": 570, "b5": 1000, "tournament": 130 },
+        "legs": { "b1": 40, "b2": 110, "b3": 240, "b4": 480, "b5": 850, "tournament": 110 },
+        "head": { "b1": 40, "b2": 90, "b3": 200, "b4": 400, "b5": 700, "tournament": 90 },
+        "feet": { "b1": 30, "b2": 80, "b3": 170, "b4": 340, "b5": 600, "tournament": 80 },
+        "cape": { "b1": 30, "b2": 70, "b3": 150, "b4": 310, "b5": 550, "tournament": 70 },
+        "belt": { "b1": 20, "b2": 60, "b3": 140, "b4": 280, "b5": 500, "tournament": 60 }
+      },
+      "medium": {
+        "chest": { "b1": 40, "b2": 90, "b3": 200, "b4": 410, "b5": 720, "tournament": 90 },
+        "legs": { "b1": 30, "b2": 80, "b3": 170, "b4": 350, "b5": 610, "tournament": 80 },
+        "head": { "b1": 30, "b2": 70, "b3": 140, "b4": 290, "b5": 500, "tournament": 70 },
+        "feet": { "b1": 20, "b2": 60, "b3": 120, "b4": 250, "b5": 430, "tournament": 60 },
+        "cape": { "b1": 20, "b2": 50, "b3": 110, "b4": 230, "b5": 400, "tournament": 50 },
+        "belt": { "b1": 20, "b2": 50, "b3": 100, "b4": 210, "b5": 360, "tournament": 50 }
+      },
+      "light": {
+        "chest": { "b1": 20, "b2": 60, "b3": 140, "b4": 280, "b5": 500, "tournament": 60 },
+        "legs": { "b1": 20, "b2": 60, "b3": 120, "b4": 240, "b5": 420, "tournament": 60 },
+        "head": { "b1": 20, "b2": 50, "b3": 100, "b4": 200, "b5": 350, "tournament": 50 },
+        "feet": { "b1": 20, "b2": 40, "b3": 80, "b4": 170, "b5": 300, "tournament": 40 },
+        "cape": { "b1": 10, "b2": 40, "b3": 80, "b4": 160, "b5": 280, "tournament": 40 },
+        "belt": { "b1": 10, "b2": 30, "b3": 70, "b4": 140, "b5": 250, "tournament": 30 }
+      }
+    },
     "unit_by_weight": {
-      "heavy": { "hp": 18, "armor": 7, "magic_resist": 7, "mp": 3 },
-      "medium": { "hp": 14, "armor": 5, "magic_resist": 5, "mp": 6, "flee": 1 },
-      "light": { "hp": 10, "armor": 3.5, "magic_resist": 4.75, "mp": 10 }
+      "_2026_12_23": "La cle hp est SORTIE de cette table le 2026-12-23 : les PV de base sont poses a la main dans hp_by_tier (ci-dessus). Anciennes unites de PV : lourd 18, intermediaire 14, leger 10.",
+      "heavy": { "armor": 7, "magic_resist": 7, "mp": 3 },
+      "medium": { "armor": 5, "magic_resist": 5, "mp": 6, "flee": 1 },
+      "light": { "armor": 3.5, "magic_resist": 4.75, "mp": 10 }
     },
     "slot_weight": {
       "_comment": "Part de chaque emplacement, torse = 1. Recopie les proportions des pieces lourdes d'avant le 2026-11-26 (tete 13/5, jambes 15/6, bottes 11/4, ceinture 9/4, cape 10/4 pour un torse 18/7).",
