@@ -2793,8 +2793,13 @@ def validate_shop_packs(db: Path, all_item_ids: set) -> list:
     books = load_json(db / "items" / "pet_books.json").get("pet_books", [])
     book_ranks = {b.get("rank") for b in books}
     rarities = {"common", "uncommon", "rare", "epic", "legendary"}
-    known = {"item", "familiar_imprint", "pet_book", "premium", "bank_slots", "bag_slots"}
-    implemented = known - {"bag_slots"}
+    known = {"item", "familiar_imprint", "pet_book", "premium", "bank_slots", "bag_slots",
+             "diamonds", "cosmetic", "cosmetic_choice", "title"}
+    # Packs Fondateur (24/12) : diamants et cosmetiques sont declares, PAS encore livres par le
+    # serveur : un pack qui les cite doit rester ferme.
+    implemented = known - {"bag_slots", "diamonds", "cosmetic", "cosmetic_choice", "title"}
+    cosmetic_types = {c.get("id"): c.get("type") for c in
+                      load_json(db / "ui" / "cosmetics.json").get("cosmetics", [])}
     seen = set()
     for p in data.get("packs", []):
         pid = p.get("id", "?")
@@ -2821,7 +2826,13 @@ def validate_shop_packs(db: Path, all_item_ids: set) -> list:
                 errors.append(f"{w} : aucun prix en argent reel dans la data")
         else:
             errors.append(f"{w} : price.currency diamonds | store")
-        if not isinstance(p.get("refund_value_diamonds"), int) or p["refund_value_diamonds"] <= 0:
+        if p.get("wipe_refund") == "excluded":
+            # Exclusion EXPLICITE du rendu au wipe (packs Fondateur, brief du 22/12).
+            if "refund_value_diamonds" in p:
+                errors.append(f"{w} : wipe_refund excluded et refund_value_diamonds s'excluent")
+        elif "wipe_refund" in p:
+            errors.append(f"{w} : wipe_refund vaut seulement \"excluded\"")
+        elif not isinstance(p.get("refund_value_diamonds"), int) or p["refund_value_diamonds"] <= 0:
             errors.append(f"{w} : refund_value_diamonds entier > 0 (remboursement du wipe)")
         contents = p.get("contents", [])
         if not contents:
@@ -2854,9 +2865,22 @@ def validate_shop_packs(db: Path, all_item_ids: set) -> list:
             elif t == "premium":
                 if c.get("tier") not in tiers or not isinstance(c.get("days"), int) or c["days"] <= 0:
                     errors.append(f"{w} : premium {{tier connu, days > 0}}")
-            elif t in ("bank_slots", "bag_slots"):
+            elif t in ("bank_slots", "bag_slots", "diamonds"):
                 if not isinstance(c.get("amount"), int) or c["amount"] <= 0:
                     errors.append(f"{w} : {t} amount entier > 0")
+            elif t in ("cosmetic", "cosmetic_choice", "title"):
+                ids = c.get("ids") if t == "cosmetic" else c.get("options") if t == "cosmetic_choice" else [c.get("id")]
+                if not isinstance(ids, list) or not ids:
+                    errors.append(f"{w} : {t} sans identifiant de cosmetique")
+                    continue
+                for cid in ids:
+                    if cid not in cosmetic_types:
+                        errors.append(f"{w} : cosmetique inconnu '{cid}' (ui/cosmetics.json)")
+                    elif t == "title" and cosmetic_types[cid] != "title":
+                        errors.append(f"{w} : '{cid}' n'est pas un titre")
+                if t == "cosmetic_choice" and (not isinstance(c.get("choose"), int)
+                                               or not 1 <= c["choose"] < len(ids)):
+                    errors.append(f"{w} : cosmetic_choice choose entier entre 1 et le nombre d'options - 1")
     for pid, prod in products.items():
         g = prod.get("grant", {})
         if g.get("type") == "pack" and g.get("pack_id") not in seen:
