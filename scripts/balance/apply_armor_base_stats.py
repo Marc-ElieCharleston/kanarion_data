@@ -11,7 +11,8 @@ piece qui n'est pas en cuir) est retiree. Les sous-stats font la difference.
     valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x mult[palier]
     arrondi a l'entier le plus proche (moitie vers le haut), minimum 1
     SAUF pour une stat posee a la main dans <stat>_by_tier[poids][emplacement][palier]
-    (hp_by_tier depuis le 2026-12-23) : la valeur posee est recopiee telle quelle
+    (hp_by_tier depuis le 2026-12-23) : la valeur posee est recopiee telle quelle, et une
+    piece de tournoi prend le rang b1 x tier_mult.tournament ; une case absente est une erreur
     mult = rate_tier_mult pour une stat de rate_stats (esquive, un taux plafonne),
            tier_mult pour les autres (2026-11-28)
 
@@ -67,7 +68,12 @@ def tier_of(piece, brackets):
 def posed(table, stat, weight):
     """Table posee a la main <stat>_by_tier[poids] (emplacement -> palier -> valeur), ou None."""
     t = table.get(f"{stat}_by_tier")
-    return t.get(weight) if isinstance(t, dict) else None
+    if t is None:
+        return None
+    if weight not in t:
+        raise SystemExit(f"{stat}_by_tier.{weight} absent de "
+                         "items/equipment_scaling.json armor_base_stats")
+    return t[weight]
 
 
 def weight_stats(table, weight):
@@ -83,10 +89,13 @@ def expected(table, slot, weight, tier):
     for s in weight_stats(table, weight):
         hand = posed(table, s, weight)
         if hand is not None:
-            if slot not in hand or tier not in hand[slot]:
-                raise SystemExit(f"{s}_by_tier.{weight}.{slot}.{tier} absent de "
+            source = "b1" if tier == "tournament" else tier
+            if slot not in hand or source not in hand[slot]:
+                raise SystemExit(f"{s}_by_tier.{weight}.{slot}.{source} absent de "
                                  "items/equipment_scaling.json armor_base_stats")
-            out[s] = int(hand[slot][tier])
+            out[s] = int(hand[slot][source])
+            if tier == "tournament":
+                out[s] = rnd(out[s] * table["tier_mult"][tier])
             continue
         mult = table["rate_tier_mult"][tier] if s in rate else table["tier_mult"][tier]
         out[s] = rnd(unit[s] * table["slot_weight"][slot] * mult)
@@ -102,6 +111,9 @@ def main():
     table = load(SCALING)[0]["armor_base_stats"]
     global STATS
     STATS = tuple(table["base_stats_keys"])
+    for s in STATS:
+        if not any(s in weight_stats(table, w) for w in table["unit_by_weight"] if not w.startswith("_")):
+            raise SystemExit(f"{s} : aucun poids ne porte cette stat dans armor_base_stats")
     eq, nl = load(EQUIPMENT)
     brackets = eq["equipment_system"]["level_brackets"]
     excluded = {k for k in table.get("excluded_items", {}) if not k.startswith("_")}

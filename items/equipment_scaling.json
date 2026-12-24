@@ -58,7 +58,7 @@
   },
 
   "armor_base_stats": {
-    "_comment": "SOURCE UNIQUE des stats FIXES de base (PV, armure, RM) des pieces d'armure (decision Charleston du 2026-11-26). Une table emplacement x palier x poids : valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier], arrondie a l'entier le plus proche (moitie vers le haut), minimum 1. Ecrite dans items/equipment.json base_items.armor.*.base_stats par scripts/balance/apply_armor_base_stats.py (--check en CI : une piece qui differe de la table est refusee). Une piece d'armure ne porte en stats de BASE QUE les cles de base_stats_keys (decisions Charleston du 2026-11-26 au soir : PV, armure, RM et Souffle ; la MAG, l'esquive et la regen de Souffle sortent du socle ; le Souffle croit du lourd au leger, le leger garde a peu pres son Souffle d'avant, 10 au torse b1) ; ce sont les sous-stats, ponderees par poids dans items/equipment_stats.json equipment_categories.armor, qui distinguent lourd, intermediaire et leger. Ces valeurs sont celles d'une piece COMMUNE. Le SERVEUR applique ensuite la rarete de l'OBJET (rarity_system.rarities.<r>.power_mult de la rarete de l'instance, plus celle du modele, bug corrige le 2026-12-15) : le maximum = valeur du modele x power_mult, le tirage tombe entre items/equipment_stats.json roll_spread.base.min_percent_of_max % et 100 % de ce maximum, fige dans custom_data.base_rolls au butin et a la fabrication ; puis l'amelioration (systems/enhancement_system.json, economy StatCalculator). La table ne contient pas la rarete. Les trois poids donnent armure et RM a parts egales (brief equilibrage 12.4) ; le lourd a plus de PV et de defense, le leger garde l'offensif (MAG, Souffle) de ses pieces. Palier b1..b5 = suffixe du modele (niveaux 1-20 ... 81-100). Palier tournament = pieces tournoi_*_role_<role>, poids donne par tournament_weight_by_role. Toutes les valeurs A VALIDER (proposition du 2026-11-26). Retouche Charleston du 2026-11-28 : esquive (flee) de base sur le CUIR (poids medium) et RM du TISSU (poids light) relevee, voir _2026_11_28.",
+    "_comment": "SOURCE UNIQUE des stats FIXES de base (PV, armure, RM) des pieces d'armure (decision Charleston du 2026-11-26). Les PV sont poses a la main dans hp_by_tier (2026-12-23). Les autres stats suivent une table emplacement x palier x poids : valeur = unit_by_weight[poids][stat] x slot_weight[emplacement] x tier_mult[palier], arrondie a l'entier le plus proche (moitie vers le haut), minimum 1. Ecrite dans items/equipment.json base_items.armor.*.base_stats par scripts/balance/apply_armor_base_stats.py (--check en CI : une piece qui differe de la table est refusee). Une piece d'armure ne porte en stats de BASE QUE les cles de base_stats_keys (decisions Charleston du 2026-11-26 au soir : PV, armure, RM et Souffle ; la MAG, l'esquive et la regen de Souffle sortent du socle ; le Souffle croit du lourd au leger, le leger garde a peu pres son Souffle d'avant, 10 au torse b1) ; ce sont les sous-stats, ponderees par poids dans items/equipment_stats.json equipment_categories.armor, qui distinguent lourd, intermediaire et leger. Ces valeurs sont celles d'une piece COMMUNE. Le SERVEUR applique ensuite la rarete de l'OBJET (rarity_system.rarities.<r>.power_mult de la rarete de l'instance, plus celle du modele, bug corrige le 2026-12-15) : le maximum = valeur du modele x power_mult, le tirage tombe entre items/equipment_stats.json roll_spread.base.min_percent_of_max % et 100 % de ce maximum, fige dans custom_data.base_rolls au butin et a la fabrication ; puis l'amelioration (systems/enhancement_system.json, economy StatCalculator). La table ne contient pas la rarete. Les trois poids donnent armure et RM a parts egales (brief equilibrage 12.4) ; le lourd a plus de PV et de defense, le leger garde l'offensif (MAG, Souffle) de ses pieces. Palier b1..b5 = suffixe du modele (niveaux 1-20 ... 81-100). Palier tournament = pieces tournoi_*_role_<role>, poids donne par tournament_weight_by_role. Toutes les valeurs A VALIDER (proposition du 2026-11-26). Retouche Charleston du 2026-11-28 : esquive (flee) de base sur le CUIR (poids medium) et RM du TISSU (poids light) relevee, voir _2026_11_28.",
     "_2026_11_28": "Demande Charleston du 2026-11-28 : de l'esquive dans le cuir, plus de RM dans le tissu. (1) flee entre dans base_stats_keys, mais seul le poids medium (cuir, et l'ecaille du palier b5) en porte une valeur : un poids sans la cle dans unit_by_weight n'a pas cette stat de base, et la cle est retiree de ses pieces. L'esquive est un TAUX plafonne a 40 (stats/definitions.json precision.flee) : elle ne suit pas tier_mult (x4 au b5) mais rate_tier_mult, plus doux. Set complet de cuir commun avant rarete : 6 / 6 / 7 / 8 / 11 de b1 a b5 (base de classe 10, passif commun +1 par niveau). La rarete (power_mult, legendaire x2) et l'amelioration s'appliquent ensuite cote serveur comme aux autres stats de base (troncature). (2) magic_resist du leger passe de 3,5 a 4,75 par unite (+36 %, Charleston : « un peu plus, genre 30/40 % ») ; l'armure du leger reste a 3,5. Valeurs A VALIDER (simulations Charleston).",
     "base_stats_keys": ["hp", "armor", "magic_resist", "mp", "flee"],
     "rate_stats": ["flee"],
@@ -67,30 +67,30 @@
       "expedition_belt": "Ceinture de Dargo (recompense de q_onb_forces) : seul effet voulu +1 Souffle/s en combat (base_stats = {mp_regen: 1}), aucune autre stat."
     },
     "hp_by_tier": {
-      "_comment": "PV de BASE d une piece d armure, POSES A LA MAIN par emplacement, poids et palier (decision Charleston du 2026-12-23, brief _handoff/pv_equipement_et_cumuls_2026-12-23.md) : remplace pour les PV la formule unit_by_weight x slot_weight x tier_mult, qui ne donnait que +4 % de barre a un tank changeant tout son set d un rang au suivant (base 18 au torse lourd, x1,0 / 1,5 / 2,0 / 2,8 / 4,0). Set complet commun (6 pieces, avant rarete) : lourd 210 / 540 / 1180 / 2380 / 4200, intermediaire 160 / 400 / 840 / 1740 / 3020, leger 100 / 280 / 590 / 1190 / 2100, rapport des poids 1,0 / 0,72 / 0,50. Valeurs d une piece COMMUNE : le serveur applique ensuite la rarete (power_mult) et le tirage de base_rolls, comme pour les autres stats de base. Les objets deja tires gardent leurs PV (custom_data.base_rolls fige au butin et a la fabrication, economy StatCalculator::item_base), seuls les objets sans base_rolls (objets de depart, custom_data vide) relisent le modele. Va avec config/game.json stats_definition.hp.point_value 20 -> 10. tournament = valeur du rang II (PROPOSITION, a valider : l ancien tier_mult tournament valait 1,5, soit b2). Lu par scripts/balance/apply_armor_base_stats.py (ecriture et --check), qui le prefere a unit_by_weight pour toute stat presente ici.",
+      "_comment": "PV de BASE d une piece d armure COMMUNE, POSES A LA MAIN par poids, emplacement et palier (decision Charleston, brief pv_equipement_et_cumuls_2026-12-23.md, table du 2026-12-24 qui remplace celle du 2026-12-23) : SOURCE UNIQUE des PV d armure, a la place de la formule unit_by_weight x slot_weight x tier_mult, qui ne donnait que +4 % de barre a un tank changeant tout son set d un rang au suivant. Cible : torse lourd V 665 de base, soit 998 en epique et 1330 en legendaire. Set complet commun (6 pieces) : lourd 380 / 715 / 1135 / 1760 / 2790, intermediaire 270 / 510 / 810 / 1260 / 2010, leger 185 / 350 / 570 / 880 / 1400, rapport des poids 1,0 / 0,72 / 0,50. Le serveur applique ensuite la rarete (power_mult), le tirage de base_rolls et l amelioration, comme pour les autres stats de base. Les objets deja tires gardent leurs PV (custom_data.base_rolls ; ceux tires avant le 2026-12-16 sont figes par la migration 219 du serveur), seuls les objets jamais tires (custom_data vide) relisent le modele. Va avec config/game.json stats_definition.hp.point_value 20 -> 10. Pieces de tournoi : aucune valeur ici, le script applique tier_mult.tournament (1,5) au rang b1. Lu par scripts/balance/apply_armor_base_stats.py (ecriture et --check) ; une case absente est une erreur.",
       "heavy": {
-        "chest": { "b1": 50, "b2": 130, "b3": 280, "b4": 570, "b5": 1000, "tournament": 130 },
-        "legs": { "b1": 40, "b2": 110, "b3": 240, "b4": 480, "b5": 850, "tournament": 110 },
-        "head": { "b1": 40, "b2": 90, "b3": 200, "b4": 400, "b5": 700, "tournament": 90 },
-        "feet": { "b1": 30, "b2": 80, "b3": 170, "b4": 340, "b5": 600, "tournament": 80 },
-        "cape": { "b1": 30, "b2": 70, "b3": 150, "b4": 310, "b5": 550, "tournament": 70 },
-        "belt": { "b1": 20, "b2": 60, "b3": 140, "b4": 280, "b5": 500, "tournament": 60 }
+        "chest": { "b1": 90, "b2": 170, "b3": 270, "b4": 420, "b5": 665 },
+        "legs": { "b1": 75, "b2": 145, "b3": 230, "b4": 355, "b5": 565 },
+        "head": { "b1": 65, "b2": 120, "b3": 190, "b4": 295, "b5": 465 },
+        "feet": { "b1": 55, "b2": 100, "b3": 160, "b4": 250, "b5": 400 },
+        "cape": { "b1": 50, "b2": 95, "b3": 150, "b4": 230, "b5": 365 },
+        "belt": { "b1": 45, "b2": 85, "b3": 135, "b4": 210, "b5": 330 }
       },
       "medium": {
-        "chest": { "b1": 40, "b2": 90, "b3": 200, "b4": 410, "b5": 720, "tournament": 90 },
-        "legs": { "b1": 30, "b2": 80, "b3": 170, "b4": 350, "b5": 610, "tournament": 80 },
-        "head": { "b1": 30, "b2": 70, "b3": 140, "b4": 290, "b5": 500, "tournament": 70 },
-        "feet": { "b1": 20, "b2": 60, "b3": 120, "b4": 250, "b5": 430, "tournament": 60 },
-        "cape": { "b1": 20, "b2": 50, "b3": 110, "b4": 230, "b5": 400, "tournament": 50 },
-        "belt": { "b1": 20, "b2": 50, "b3": 100, "b4": 210, "b5": 360, "tournament": 50 }
+        "chest": { "b1": 65, "b2": 120, "b3": 195, "b4": 300, "b5": 480 },
+        "legs": { "b1": 55, "b2": 105, "b3": 165, "b4": 255, "b5": 405 },
+        "head": { "b1": 45, "b2": 85, "b3": 135, "b4": 210, "b5": 335 },
+        "feet": { "b1": 40, "b2": 75, "b3": 115, "b4": 180, "b5": 285 },
+        "cape": { "b1": 35, "b2": 65, "b3": 105, "b4": 165, "b5": 265 },
+        "belt": { "b1": 30, "b2": 60, "b3": 95, "b4": 150, "b5": 240 }
       },
       "light": {
-        "chest": { "b1": 20, "b2": 60, "b3": 140, "b4": 280, "b5": 500, "tournament": 60 },
-        "legs": { "b1": 20, "b2": 60, "b3": 120, "b4": 240, "b5": 420, "tournament": 60 },
-        "head": { "b1": 20, "b2": 50, "b3": 100, "b4": 200, "b5": 350, "tournament": 50 },
-        "feet": { "b1": 20, "b2": 40, "b3": 80, "b4": 170, "b5": 300, "tournament": 40 },
-        "cape": { "b1": 10, "b2": 40, "b3": 80, "b4": 160, "b5": 280, "tournament": 40 },
-        "belt": { "b1": 10, "b2": 30, "b3": 70, "b4": 140, "b5": 250, "tournament": 30 }
+        "chest": { "b1": 45, "b2": 85, "b3": 135, "b4": 210, "b5": 330 },
+        "legs": { "b1": 40, "b2": 70, "b3": 115, "b4": 180, "b5": 285 },
+        "head": { "b1": 30, "b2": 60, "b3": 95, "b4": 145, "b5": 235 },
+        "feet": { "b1": 25, "b2": 50, "b3": 80, "b4": 125, "b5": 200 },
+        "cape": { "b1": 25, "b2": 45, "b3": 75, "b4": 115, "b5": 185 },
+        "belt": { "b1": 20, "b2": 40, "b3": 70, "b4": 105, "b5": 165 }
       }
     },
     "unit_by_weight": {
