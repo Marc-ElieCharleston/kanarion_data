@@ -228,9 +228,110 @@ def validate_equipment_lines(db: Path, valid_stats: set) -> list:
             tirables.update((essence.get("stat_split") or {}).keys())
     tirables.discard("")
     tirables.discard("hybrid")
-    for stat in sorted(tirables - set(family_of)):
+    subs, mains = tirables_par_place(st)
+    psub, pmain = percent_line_stats(st)
+    for stat in sorted(((subs - psub) | (mains - pmain)) - set(family_of)):
         errors.append("[equipment_stats.json] stat tirable %s sans famille dans roll_spread.families : "
                       "le serveur refuse de demarrer" % stat)
+    return errors
+
+
+def percent_line_stats(st: dict) -> tuple:
+    """(sous-stats, stats principales) de equipment_stats.json percent_lines : elles ne lisent
+    ni stat_ranges_by_rarity ni roll_spread (2026-12-25)."""
+    pl = st.get("percent_lines") or {}
+    return tuple({k for k in (pl.get(b) or {}) if not k.startswith("_")} for b in ("substats", "main_stats"))
+
+
+def tirables_par_place(st: dict) -> tuple:
+    """(stats tirables en sous-stat, stats tirables en stat principale)."""
+    subs, mains = set(), set()
+    for cat in (st.get("equipment_categories") or {}).values():
+        subs.update(e.get("stat", "") for e in cat.get("substat_pool", []) or [])
+        for bloc in ("main_stat_options", "main_stat_by_armor_type"):
+            for opts in (cat.get(bloc) or {}).values():
+                mains.update(opts.get("options", []))
+        for essence in (cat.get("main_stat_types") or {}).values():
+            mains.add(essence.get("main_stat", ""))
+            mains.update((essence.get("stat_split") or {}).keys())
+    return subs - {"", "hybrid"}, mains - {"", "hybrid"}
+
+
+def validate_percent_lines(db: Path, valid_stats: set) -> list:
+    """equipment_stats.json percent_lines, memes refus que le serveur (StatRoller) :
+      - rank_cap_by_rarity : un entier 1..nombre de paliers pour CHAQUE rarete ;
+      - fourchette = deux entiers 1 <= min <= max, stat connue ;
+      - une stat citee n a plus de fourchette ailleurs a la meme place (source unique) ;
+    et systems/enhancement_system.json percent_main_stat : stats connues, pas >= 1."""
+    errors = []
+    st = load_json(db / "items" / "equipment_stats.json")
+    pl = st.get("percent_lines")
+    where = "[equipment_stats.json] percent_lines"
+    if not isinstance(pl, dict):
+        return [where + " manquant"]
+    sc = load_json(db / "items" / "equipment_scaling.json")
+    tiers = [t for t in sc["tier_system"]["tiers"] if not t.startswith("_")]
+    raretes = [r for r in sc["rarity_system"]["rarities"] if not r.startswith("_")]
+    caps = pl.get("rank_cap_by_rarity") or {}
+    for r in raretes:
+        c = caps.get(r)
+        if not isinstance(c, int) or isinstance(c, bool) or not 1 <= c <= len(tiers):
+            errors.append("%s.rank_cap_by_rarity.%s : entier 1..%d attendu" % (where, r, len(tiers)))
+    for bloc in ("substats", "main_stats"):
+        for stat, w in (pl.get(bloc) or {}).items():
+            if stat.startswith("_"):
+                continue
+            if stat not in valid_stats:
+                errors.append("%s.%s : stat inconnue %s" % (where, bloc, stat))
+            if not (isinstance(w, list) and len(w) == 2
+                    and all(isinstance(x, int) and not isinstance(x, bool) for x in w) and 1 <= w[0] <= w[1]):
+                errors.append("%s.%s.%s : [min, max] entiers, 1 <= min <= max" % (where, bloc, stat))
+    subs, mains = tirables_par_place(st)
+    psub, pmain = percent_line_stats(st)
+    ranges = {k for k in st["stat_ranges_by_rarity"]["main_stats"] if not k.startswith("_")}
+    lues = (subs - psub) | (mains - pmain)
+    for stat in sorted((psub | pmain) & ranges - lues):
+        errors.append("%s : %s a encore une fourchette dans stat_ranges_by_rarity que plus rien ne lit" % (where, stat))
+    pm = (load_json(db / "systems" / "enhancement_system.json").get("enhancement_overview") or {}).get("percent_main_stat")
+    if not isinstance(pm, dict) or not isinstance(pm.get("levels_per_point"), int) or pm["levels_per_point"] < 1 \
+            or not isinstance(pm.get("stats"), list) or not pm["stats"]:
+        errors.append("[enhancement_system.json] enhancement_overview.percent_main_stat : levels_per_point >= 1 et stats attendus")
+    else:
+        for stat in pm["stats"]:
+            if stat not in valid_stats:
+                errors.append("[enhancement_system.json] percent_main_stat : stat inconnue %s" % stat)
+        for stat in sorted(pmain - set(pm["stats"])):
+            errors.append("[enhancement_system.json] percent_main_stat.stats : %s (percent_lines.main_stats) manque" % stat)
+    return errors
+
+
+def validate_jewels(db: Path, valid_stats: set) -> list:
+    """systems/jewels.json (preparation, 2026-12-25) : stats brutes seulement, paliers de
+    renforcement croissants dans la limite de la forge, une valeur par rang, croissantes."""
+    path = db / "systems" / "jewels.json"
+    if not path.exists():
+        return []
+    errors = []
+    j = load_json(path)
+    where = "[systems/jewels.json]"
+    if not isinstance(j.get("enabled"), bool):
+        errors.append(where + " enabled : booleen attendu")
+    max_level = load_json(db / "systems" / "enhancement_system.json")["enhancement_overview"]["max_level"]
+    lv = j.get("slot_unlock_enhancement_levels")
+    if not (isinstance(lv, list) and lv and all(isinstance(x, int) for x in lv)
+            and lv == sorted(set(lv)) and lv[0] >= 1 and lv[-1] <= max_level):
+        errors.append("%s slot_unlock_enhancement_levels : entiers croissants dans 1..%d" % (where, max_level))
+    st = load_json(db / "items" / "equipment_stats.json")
+    brutes = set(st["roll_spread"]["families"]["raw"]["stats"])
+    tiers = [t for t in load_json(db / "items" / "equipment_scaling.json")["tier_system"]["tiers"] if not t.startswith("_")]
+    for stat, vals in (j.get("value_by_rank") or {}).items():
+        if stat.startswith("_"):
+            continue
+        if stat not in valid_stats or stat not in brutes:
+            errors.append("%s value_by_rank.%s : stat brute (roll_spread.families.raw) attendue" % (where, stat))
+        if not (isinstance(vals, list) and len(vals) == len(tiers) and all(isinstance(x, int) and x > 0 for x in vals)
+                and vals == sorted(set(vals))):
+            errors.append("%s value_by_rank.%s : %d entiers > 0 strictement croissants" % (where, stat, len(tiers)))
     return errors
 
 
@@ -1141,7 +1242,9 @@ def validate_item_display_contract(db: Path, valid_stats: set) -> list:
         tirables.discard("")
         tirables.discard("hybrid")
 
-        for stat in sorted(tirables - declarees):
+        subs, mains = tirables_par_place(data)
+        psub, pmain = percent_line_stats(data)
+        for stat in sorted(((subs - psub) | (mains - pmain)) - declarees):
             errors.append("[equipment_stats.json] stat tirable %s sans bornes dans "
                           "stat_ranges_by_rarity.main_stats : le serveur refuse de demarrer "
                           "(plus de repli default depuis le 2026-12-15)" % stat)
@@ -5123,6 +5226,8 @@ def main():
 
     print("[2/10] Validating equipment_stats stat names...")
     errs = validate_equipment_stats(db, valid_stats)
+    errs += validate_percent_lines(db, valid_stats)
+    errs += validate_jewels(db, valid_stats)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 

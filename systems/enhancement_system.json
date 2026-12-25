@@ -12,6 +12,11 @@
     "station": "blacksmith",
     "_station": "Poste ou se fait l'amelioration (+N) : ENHANCE_ITEM est refuse loin d'un poste de cette station de world/craft_stations.json (enclume de la forge, Gorik dans la forge), meme regle que la fabrication (decision Charleston du 2026-10-27). Lu par economy, obligatoire.",
     "max_level": 20,
+    "percent_main_stat": {
+      "_doc": "2026-12-25 (Charleston) : une stat PRINCIPALE en pourcentage gagne 1 point par palier de levels_per_point niveaux de renforcement (+4 a +20), a la place de +2 % par niveau avec au moins +1 par niveau (un anneau a 15 de critique passait a 35). Les stats brutes gardent l ancienne regle. Lu par economy EnhancementRules, obligatoire.",
+      "levels_per_point": 5,
+      "stats": ["atk_percent", "mag_percent", "crit", "effect_chance", "cooldown_reduction"]
+    },
     "stat_bonus_per_level": 2,
     "_stat_bonus_per_level": "29/11, decision Charleston : 5 -> 2 (% par niveau). Avant : +5 % par niveau, +100 % a +20, +50 % des le +10. Apres : +2 % par niveau, +40 % a +20, +20 % a +10. Raison : le multiplicateur porte aussi sur la stat principale TIREE depuis le 28/09, et les joueurs s'arretent a +10 : a 5 % un objet a mi-chemin de l'echelle gagnait la moitie du bonus total. Mesure en prod le 29/11 sur les objets reels les plus ameliores : la dague de Takeda passait de 105 a 158 d'attaque au +10 (158 -> 126 avec 2 %), l'anneau de Samart de 52 a 81 de mag_percent au +11 (-> 63 avec 2 %) : une stat en POURCENTAGE est multipliee elle aussi. Historique : 3 % a l'origine, 5 % le 25/11 (0.23.1), 2 % le 29/11. S'applique a la stat principale et aux stats de base du modele, jamais aux sous-stats ni aux affixes. Lu par economy (EnhancementRules -> StatCalculator::get_enhancement_multiplier), aucun plafond lie : max_level reste 20. Les objets deja ameliores prennent la nouvelle valeur au prochain calcul de stats (rien n'est stocke en base).",
     "stat_bonus_formula": "enhancement_level × 2%",

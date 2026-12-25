@@ -152,7 +152,19 @@ class Gear:
         self.spread = self.stats["roll_spread"]
         self.family = {st: fam for fam, f in self.spread["families"].items() if not fam.startswith("_")
                        for st in f.get("stats", [])}
+        self.percent = self.stats["percent_lines"]  # fixed windows, server StatRoller (2026-12-25)
         self.cache = {}
+
+    def percent_value(self, rng, stat, rarity, block):
+        """Value of a percent line (rank capped by the rarity), None for any other stat."""
+        w = self.percent[block].get(stat)
+        if w is None:
+            return None
+        lo, hi = w
+        ranks, cap = len(self.tiers), self.percent["rank_cap_by_rarity"][rarity]
+        ok = [v for v in range(lo, hi + 1)
+              if (ranks if hi == lo else min(ranks, (v - lo) * ranks // (hi - lo) + 1)) <= cap]
+        return rng.choice(ok or [lo])
 
     def tier_mult(self, level, stat):
         kind = "rate" if stat in self.rate_stats else "stat"
@@ -241,16 +253,22 @@ class Gear:
                     if not isinstance(s, dict) or not s.get("slots") or slot_key in s["slots"]]
             for _ in range(n):
                 main = rng.choices([o[0] for o in opts], [o[1] for o in opts])[0]
-                r = self.ranges[rarity][main]
-                total[main] = total.get(main, 0) + self.roll_value(rng, r[0], r[1], self.tier_mult(level, main), rarity, main) / n
+                v = self.percent_value(rng, main, rarity, "main_stats")
+                if v is None:
+                    r = self.ranges[rarity][main]
+                    v = self.roll_value(rng, r[0], r[1], self.tier_mult(level, main), rarity, main)
+                total[main] = total.get(main, 0) + v / n
                 p = [(s, w) for s, w in pool if s != main and s not in bases[slot] and w > 0]
                 count = rng.choices(list(lw), list(lw.values()))[0]
                 for _ in range(min(count, len(p))):
                     s = rng.choices([x[0] for x in p], [x[1] for x in p])[0]
                     p = [x for x in p if x[0] != s]
-                    r = self.ranges[rarity][s]
-                    lo, hi = max(1, round(r[0] * self.sub_mult)), round(r[1] * self.sub_mult)
-                    total[s] = total.get(s, 0) + self.roll_value(rng, lo, hi, self.tier_mult(level, s), rarity, s) / n
+                    v = self.percent_value(rng, s, rarity, "substats")
+                    if v is None:
+                        r = self.ranges[rarity][s]
+                        lo, hi = max(1, round(r[0] * self.sub_mult)), round(r[1] * self.sub_mult)
+                        v = self.roll_value(rng, lo, hi, self.tier_mult(level, s), rarity, s)
+                    total[s] = total.get(s, 0) + v / n
         self.cache[key] = total
         return total
 
