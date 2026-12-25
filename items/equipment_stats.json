@@ -51,13 +51,15 @@
         { "stat": "mp_regen", "weight": 6 },
         { "stat": "shield_power", "weight": 6, "slots": ["chest", "cape"] },
         { "stat": "effect_resist", "weight": 6 },
-        { "stat": "tenacity", "weight": 6 }
+        { "stat": "tenacity", "weight": 6 },
+        { "stat": "block_reduction", "weight": 4 },
+        { "stat": "healing_received", "weight": 4 }
       ],
       "substat_weight_multipliers": {
         "_comment": "SOURCE UNIQUE des ponderations de sous-stats des pieces d'armure PAR POIDS (decision Charleston du 2026-11-26 au soir) : le socle d'une piece ne porte que PV / armure / RM (items/equipment_scaling.json armor_base_stats), ce sont les sous-stats qui font la difference. Poids effectif = weight du pool x facteur de la ligne du poids de la piece (absent = 1). Le pool est le profil INTERMEDIAIRE (melange : ~46 % defense, ~34 % offensif, ~14 % Souffle, 6 % esquive) et sert aussi aux pieces sans poids. Lourd : ~82 % defense (PV, armure, RM, regen, def_percent, reduction). Leger : ~54 % offensif (ATK, MAG, critique, penetrations, vitesse d'incantation) + ~21 % Souffle, ~20 % defense. Aucune sous-stat n'est interdite. Sous-stats en % deja presentes avant le 2026-11-26 : def_percent, damage_reduction, crit, flee, cast_speed ; armor_pen et magic_pen (en %, plafond 70) existaient deja en sous-stat des bijoux et entrent dans le pool d'armure ce jour, atk et mag (plats) aussi. Lu par server-combat StatRoller::effective_substat_pool (tirage serveur, sans remise). Toutes les valeurs A VALIDER.",
-        "heavy": { "hp": 1.5, "armor": 2, "magic_resist": 2, "hp_regen": 2, "def_percent": 2, "damage_reduction": 1.5, "flee": 0.5, "block_chance": 3, "parry_chance": 2.5, "atk": 0.25, "mag": 0.25, "crit": 0.25, "armor_pen": 0.25, "magic_pen": 0.25, "cast_speed": 0.25, "mp": 0.5, "mp_regen": 0.5, "effect_resist": 1.5, "tenacity": 1.5 },
+        "heavy": { "hp": 1.5, "armor": 2, "magic_resist": 2, "hp_regen": 2, "def_percent": 2, "damage_reduction": 1.5, "flee": 0.5, "block_chance": 3, "parry_chance": 2.5, "atk": 0.25, "mag": 0.25, "crit": 0.25, "armor_pen": 0.25, "magic_pen": 0.25, "cast_speed": 0.25, "mp": 0.5, "mp_regen": 0.5, "effect_resist": 1.5, "tenacity": 1.5, "block_reduction": 3, "healing_received": 1.5 },
         "medium": {},
-        "light": { "hp": 0.5, "armor": 0.25, "magic_resist": 0.25, "hp_regen": 0.5, "def_percent": 0.25, "damage_reduction": 0.25, "flee": 0.75, "block_chance": 0.25, "parry_chance": 0.25, "atk": 1.5, "mag": 1.5, "crit": 1.5, "armor_pen": 1.5, "magic_pen": 1.5, "cast_speed": 2, "mp": 1.5, "mp_regen": 1.5, "effect_resist": 0.75, "tenacity": 0.75 }
+        "light": { "hp": 0.5, "armor": 0.25, "magic_resist": 0.25, "hp_regen": 0.5, "def_percent": 0.25, "damage_reduction": 0.25, "flee": 0.75, "block_chance": 0.25, "parry_chance": 0.25, "atk": 1.5, "mag": 1.5, "crit": 1.5, "armor_pen": 1.5, "magic_pen": 1.5, "cast_speed": 2, "mp": 1.5, "mp_regen": 1.5, "effect_resist": 0.75, "tenacity": 0.75, "block_reduction": 0.25, "healing_received": 0.5 }
       }
     },
 
@@ -138,13 +140,14 @@
         { "stat": "cast_speed", "weight": 5 },
         { "stat": "damage_percent", "weight": 3 },
         { "stat": "lifesteal", "weight": 2 },
+        { "stat": "spell_vamp", "weight": 2 },
         { "stat": "heal_power", "weight": 6 },
         { "stat": "hit", "weight": 4 }
       ],
       "substat_weight_multipliers": {
         "_comment": "Budget de puissance (2026-09-28) : substats PONDEREES par l essence de l arme (celle qui choisit la stat principale : essence_force = epee, dague, arc, outils ; essence_arcane = baton, sceptre). Poids effectif = weight du pool x facteur (absent = 1). Les stats de l autre voie tombent 4x moins souvent (x0.25), jamais interdites. essence_equilibre (hybride) n est pas ponderee.",
-        "essence_force": { "mag": 0.25, "mag_percent": 0.25, "magic_pen": 0.25 },
-        "essence_arcane": { "atk": 0.25, "atk_percent": 0.25, "armor_pen": 0.25 }
+        "essence_force": { "mag": 0.25, "mag_percent": 0.25, "magic_pen": 0.25, "spell_vamp": 0.25 },
+        "essence_arcane": { "atk": 0.25, "atk_percent": 0.25, "armor_pen": 0.25, "lifesteal": 0.25 }
       }
     }
   },
@@ -152,12 +155,12 @@
   "stat_ranges_by_rarity": {
     "_note": "Valeurs de base au niveau 1, scalent avec le niveau de l'item",
     "_note_rarity_compression": "2026-10-04 (proprietaire, progression horizontale) : ecart de rarete RESSERRE. Fourchettes calculees depuis l EPIQUE (inchangee : c est la rarete supposee par la courbe de reference aux niveaux 70-100) : commun x0.55, peu commun x0.70, rare x0.85, epique x1.0, legendaire x1.15 du milieu epique. Legendaire ~2x commun au lieu de ~4x ; il garde ses substats et affixes en plus. Substats = ces fourchettes x0.5 (inchange).",
-    "_note_atk_mag": "A VALIDER (2026-12-25, Charleston) : ATK et MAG brutes +30 % (avant : commun 10-14 ... legendaire 21-29), en compensation partielle de la baisse des pourcentages (bloc percent_lines).",
+    "_note_atk_mag": "A VALIDER (2026-12-25, Charleston) : ATK et MAG brutes +90 % (avant : commun 10-14 ... legendaire 21-29 ; +30 % ne suffisait pas des le niveau 70, simulations du 2026-12-25), en compensation de la baisse des pourcentages (bloc percent_lines).",
     "main_stats": {
       "hp": { "common": [36, 50], "uncommon": [46, 63], "rare": [55, 76], "epic": [65, 90], "legendary": [75, 104] },
       "mp": { "common": [19, 28], "uncommon": [24, 35], "rare": [30, 42], "epic": [35, 50], "legendary": [40, 57] },
-      "atk": { "common": [13, 18], "uncommon": [17, 23], "rare": [20, 27], "epic": [23, 33], "legendary": [27, 38] },
-      "mag": { "common": [13, 18], "uncommon": [17, 23], "rare": [20, 27], "epic": [23, 33], "legendary": [27, 38] },
+      "atk": { "common": [19, 27], "uncommon": [25, 34], "rare": [29, 40], "epic": [34, 48], "legendary": [40, 55] },
+      "mag": { "common": [19, 27], "uncommon": [25, 34], "rare": [29, 40], "epic": [34, 48], "legendary": [40, 55] },
       "armor": { "common": [7, 10], "uncommon": [8, 13], "rare": [10, 15], "epic": [12, 18], "legendary": [14, 21] },
       "magic_resist": { "common": [7, 10], "uncommon": [8, 13], "rare": [10, 15], "epic": [12, 18], "legendary": [14, 21] },
       "cooldown_reduction": { "common": [3, 4], "uncommon": [3, 5], "rare": [4, 6], "epic": [5, 7], "legendary": [6, 8] },
@@ -199,6 +202,9 @@
       "effect_chance": [1, 5],
       "effect_resist": [1, 5],
       "tenacity": [1, 5],
+      "spell_vamp": [1, 5],
+      "block_reduction": [1, 5],
+      "healing_received": [1, 5],
       "hit": [1, 5]
     },
     "main_stats": {

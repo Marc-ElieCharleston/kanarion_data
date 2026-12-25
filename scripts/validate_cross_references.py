@@ -306,8 +306,9 @@ def validate_percent_lines(db: Path, valid_stats: set) -> list:
 
 
 def validate_jewels(db: Path, valid_stats: set) -> list:
-    """systems/jewels.json (preparation, 2026-12-25) : stats brutes seulement, paliers de
-    renforcement croissants dans la limite de la forge, une valeur par rang, croissantes."""
+    """systems/jewels.json (preparation, 2026-12-25) : raw = stats brutes, percent = stats en %
+    avec max_equipped, jamais une stat interdite ; paliers de renforcement croissants dans la
+    limite de la forge, une valeur par rang, croissantes."""
     path = db / "systems" / "jewels.json"
     if not path.exists():
         return []
@@ -322,16 +323,25 @@ def validate_jewels(db: Path, valid_stats: set) -> list:
             and lv == sorted(set(lv)) and lv[0] >= 1 and lv[-1] <= max_level):
         errors.append("%s slot_unlock_enhancement_levels : entiers croissants dans 1..%d" % (where, max_level))
     st = load_json(db / "items" / "equipment_stats.json")
-    brutes = set(st["roll_spread"]["families"]["raw"]["stats"])
+    brutes = set(st["roll_spread"]["families"]["raw"]["stats"]) - {"heal_power", "shield_power"}  # appliquees en % au combat
     tiers = [t for t in load_json(db / "items" / "equipment_scaling.json")["tier_system"]["tiers"] if not t.startswith("_")]
-    for stat, vals in (j.get("value_by_rank") or {}).items():
-        if stat.startswith("_"):
-            continue
-        if stat not in valid_stats or stat not in brutes:
-            errors.append("%s value_by_rank.%s : stat brute (roll_spread.families.raw) attendue" % (where, stat))
+    interdites = {"atk_percent", "mag_percent", "crit", "crit_dmg", "armor_pen", "magic_pen", "hp_regen", "mp_regen"}
+    n_slots = load_json(db / "items" / "equipment_stats.json")["_summary"]["total_slots"]
+    for bloc in ("raw", "percent"):
+        if not isinstance(j.get(bloc), dict) or not j[bloc]:
+            errors.append("%s %s : bloc manquant ou vide" % (where, bloc))
+    lignes = [("raw", s, v) for s, v in (j.get("raw") or {}).items()]
+    for stat, e in (j.get("percent") or {}).items():
+        lignes.append(("percent", stat, e.get("value_by_rank")))
+        m = e.get("max_equipped")
+        if not isinstance(m, int) or isinstance(m, bool) or not 1 <= m <= n_slots:
+            errors.append("%s percent.%s.max_equipped : entier 1..%d attendu" % (where, stat, n_slots))
+    for bloc, stat, vals in lignes:
+        if stat not in valid_stats or stat in interdites or (stat in brutes) != (bloc == "raw"):
+            errors.append("%s %s.%s : stat inconnue, interdite ou dans le mauvais bloc" % (where, bloc, stat))
         if not (isinstance(vals, list) and len(vals) == len(tiers) and all(isinstance(x, int) and x > 0 for x in vals)
                 and vals == sorted(set(vals))):
-            errors.append("%s value_by_rank.%s : %d entiers > 0 strictement croissants" % (where, stat, len(tiers)))
+            errors.append("%s %s.%s : %d entiers > 0 strictement croissants" % (where, bloc, stat, len(tiers)))
     return errors
 
 
