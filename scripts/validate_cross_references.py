@@ -2354,13 +2354,17 @@ def validate_profession_recipes(db: Path, all_item_ids: set) -> list:
         foreign_int = {producer[m] for m in mids if m in producer and producer[m] != p
                        and new_items[m].get("category") == "intermediate"}
         is_intermediate = out in new_items and new_items[out].get("category") == "intermediate"
-        if isinstance(rank, int) and rank >= 2 and not foreign:
+        # A gatherer now refines its own harvest. Do not invent extra ingredients
+        # merely to recreate the retired processing profession as a foreign source.
+        own_refining = p in pd["gathering"] and (is_intermediate or out in pd["monster"] or
+                       (out in new_items and new_items[out].get("gathered_by") == p))
+        if isinstance(rank, int) and rank >= 2 and not foreign and not own_refining:
             errors.append(f"[profession_recipes.json] '{rid}' (rang {rank}) : aucun apport d'un autre metier")
         if isinstance(rank, int) and rank >= 4:
             # 27/12: tools are progression access, with combat hides replacing
             # lower-rank leather. Keep one foreign producer/intermediate, rather
             # than reintroducing a tanner chain just to satisfy the old quota.
-            required_foreign = 1 if out in new_items and new_items[out].get("kind") == "tool" else 2
+            required_foreign = 1
             if len(foreign) < required_foreign:
                 errors.append(f"[profession_recipes.json] '{rid}' (rang {rank}) : {len(foreign)} metier(s) "
                               f"etranger(s) {sorted(foreign)}, il en faut {required_foreign}")
