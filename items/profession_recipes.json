@@ -17,9 +17,10 @@
     "links": "REGLE V2 (Charleston, 2026-10-01), verifiee par le validateur (etape 12g) : toute recette de rang >= 2 consomme au moins un objet produit par un AUTRE metier (ressource recoltee ou intermediaire) ; toute recette FINALE de rang 4-5 (tout sauf les intermediaires) en consomme d'au moins DEUX autres metiers, dont au moins un intermediaire ; un intermediaire de rang 4-5 consomme au moins deux autres metiers. Les materiaux de monstre restent (combat et Glaneur) mais ne comptent PAS comme apport d'un autre metier : ils tombent aussi sans metier.",
     "intermediates": "Intermediaires (category 'intermediate', id mat_<cle>_r<rang>, quality_cap C : pas de qualite tiree, ils portent la RARETE a la place). 12 familles x 5 rangs : Cuir tanne (Tanneur), Lingot (Runiste), Fiole, Solvant, Encre (Apothicaire), Papier (Scribe), Epices, Farine (Cuisinier), Aiguilles d'os (Sculpteur d'os), Eau-de-vie (Brasseur), Plume taillee (Eleveur), Relique restauree (Collectionneur). Aucun intermediaire ne depend de lui-meme, meme indirectement (le validateur cherche les cycles).",
     "tools": "Outils de recolte (kind 'tool', id tool_<type>_r<rang>) : il faut un outil de rang >= au rang du point pour recolter. L'outil de rang N se fabrique avec des materiaux de rang N-1 (sinon il faudrait l'outil pour recolter de quoi le fabriquer) ; le rang 1 s'achete chez le maitre du metier a Havreden (starter), le rang 2 a Rochebourg chez Harlan (systems/professions.json tools.sellers). Le serveur lit l'outil EQUIPE (emplacement d'outil, systems/professions.json tools.slots), jamais le sac. Usure (une utilisation par recolte) coupee tant que tools.wear_enabled vaut false. Ils lient les metiers de recolte aux artisans : Pioche, Hache, Faucille = Sculpteur d'os ; Canne a peche, Besace de glaneur = Tanneur ; Lanterne de Faille = Runiste.",
-    "chain_rule": "Chainage des rangs (Charleston, 2026-10-01). INTERMEDIAIRES : regle Albion, un intermediaire de rang N demande 1 intermediaire de rang N-1 de la meme famille (lingot V = minerai de Faille + 1 lingot IV) : les ressources basses restent utiles sans exploser les couts. EQUIPEMENT : une piece de rang N demande des pieces du rang N-1 : V = 2 IV, IV = 2 III, III = 1 II, II = 1 I (environ 3 h par piece V hors monstres, contre 10 h avec 2/3/3/3 juge trop lourd pour un jeu mobile detente). Les pieces basses peuvent venir du butin : le vieil equipement devient un ingredient et sort de l'economie. CONSOMMABLES : rien de plus, les intermediaires les chainent deja ; le verrou des potions V reste la Braise de Faille (invasions).",
+    "chain_rule": "Chainage des rangs (Charleston, 2026-10-01). INTERMEDIAIRES : sauf le cuir tanne (27/12 : 3 peaux du palier pour 2 cuirs, sans cuir precedent), regle Albion, un intermediaire de rang N demande 1 intermediaire de rang N-1 de la meme famille (lingot V = minerai de Faille + 1 lingot IV) : les ressources basses restent utiles sans exploser les couts. EQUIPEMENT : une piece de rang N demande des pieces du rang N-1 : V = 2 IV, IV = 2 III, III = 1 II, II = 1 I (environ 3 h par piece V hors monstres, contre 10 h avec 2/3/3/3 juge trop lourd pour un jeu mobile detente). Les pieces basses peuvent venir du butin : le vieil equipement devient un ingredient et sort de l'economie. CONSOMMABLES : rien de plus, les intermediaires les chainent deja ; le verrou des potions V reste la Braise de Faille (invasions).",
     "batches": "Lots (Charleston, 2026-10-01) : une fabrication produit 50 potions de soin ou de Souffle (joueur et familier), 10 plats, boissons, elixirs, parchemins, friandises ou rappels, 1 pour tout objet rare (equipement, outils, pierres, stigmates, elixir complet, relances, harnais). Ingredients, or et XP suivent la taille du lot avec 10 % de remise de lot.",
     "auto_craft": "FABRICATION AUTOMATIQUE (obligatoire avec le chainage). Le client demande 'fabriquer N x objet' ; le SERVEUR calcule tout l'arbre (intermediaires et pieces des rangs inferieurs), utilise d'abord ce que le joueur possede, liste ce qui manque si ce n'est pas faisable, sinon fabrique toutes les etapes dans UNE transaction idempotente (cle unique) : chaque etape verifie son atelier et son niveau de metier, rapporte son XP au metier concerne et coute son or. Raretes : les plus basses d'abord, sauf choix explicite. Une etape d'un AUTRE metier que le joueur n'a pas au niveau requis bloque la chaine (on achete l'intermediaire a l'hotel des ventes).",
+    "_tools_leather_2026_12_27": "Outils III a V : cuir renforce / peau maudite / peau du Vide directement issus du combat, au lieu du cuir tanne du rang precedent. Acces au nouveau rang sans exiger une recolte qui necessite deja le nouvel outil. Outils I-II et autres familles intermediaires inchanges.",
     "level_zero": "Les metiers commencent au niveau 0 : les recettes et ressources de rang I portent profession_level / gather_level 0."
   },
   "new_items": [
@@ -21438,7 +21439,7 @@
       "materials": [
         {
           "id": "mat_tough_hide",
-          "qty": 2
+          "qty": 3
         },
         {
           "id": "mat_bark_chene",
@@ -21449,15 +21450,11 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r1",
-          "qty": 1
-        },
-        {
           "id": "mat_fish_oil",
           "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_leather_r3",
@@ -21473,7 +21470,7 @@
       "materials": [
         {
           "id": "mat_reinforced_leather",
-          "qty": 2
+          "qty": 3
         },
         {
           "id": "mat_bark_if",
@@ -21484,15 +21481,11 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
-          "qty": 1
-        },
-        {
           "id": "mat_fish_oil",
           "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_leather_r4",
@@ -21507,8 +21500,8 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_shadow_hide",
-          "qty": 2
+          "id": "mat_cursed_pelt",
+          "qty": 3
         },
         {
           "id": "mat_bark_souffle",
@@ -21519,15 +21512,11 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
-          "qty": 1
-        },
-        {
           "id": "mat_fish_oil",
           "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_leather_r5",
@@ -21543,7 +21532,7 @@
       "materials": [
         {
           "id": "mat_void_hide",
-          "qty": 2
+          "qty": 3
         },
         {
           "id": "mat_bark_obscur",
@@ -21554,15 +21543,11 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
-          "qty": 1
-        },
-        {
           "id": "mat_fish_oil",
           "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_ingot_r1",
@@ -24172,7 +24157,7 @@
           "qty": 2
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -24203,7 +24188,7 @@
           "qty": 2
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -24234,7 +24219,7 @@
           "qty": 2
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -24323,7 +24308,7 @@
           "qty": 2
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -24354,7 +24339,7 @@
           "qty": 2
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -24385,7 +24370,7 @@
           "qty": 2
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -24474,7 +24459,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -24505,7 +24490,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -24536,7 +24521,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -24788,7 +24773,7 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 2
         },
         {
@@ -24819,7 +24804,7 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 2
         },
         {
@@ -24850,7 +24835,7 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 2
         },
         {
@@ -25104,7 +25089,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -25134,7 +25119,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -25164,7 +25149,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -25254,7 +25239,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -25284,7 +25269,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -25314,7 +25299,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -25404,7 +25389,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -25434,7 +25419,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -25464,7 +25449,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -25554,7 +25539,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -25584,7 +25569,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -25614,7 +25599,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -25704,7 +25689,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -25734,7 +25719,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -25764,7 +25749,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -25854,7 +25839,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -25884,7 +25869,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -25914,7 +25899,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -26004,7 +25989,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -26034,7 +26019,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -26064,7 +26049,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -26154,7 +26139,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -26184,7 +26169,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -26214,7 +26199,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
@@ -26304,7 +26289,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r2",
+          "id": "mat_reinforced_leather",
           "qty": 1
         },
         {
@@ -26334,7 +26319,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r3",
+          "id": "mat_cursed_pelt",
           "qty": 1
         },
         {
@@ -26364,7 +26349,7 @@
           "qty": 1
         },
         {
-          "id": "mat_leather_r4",
+          "id": "mat_void_hide",
           "qty": 1
         },
         {
