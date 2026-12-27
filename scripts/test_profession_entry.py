@@ -17,7 +17,34 @@ class ProfessionEntry(unittest.TestCase):
             with self.subTest(item=item):
                 self.assertIn(item,known)
                 self.assertIn(item,used)
-        self.assertNotIn('mat_void_crystal',ids)
+        self.assertNotIn('mat_blacksmith_apron',ids)
+
+    def test_all_combat_craft_material_base_chances_are_five_percent(self):
+        doc=load('items/profession_recipes.json')
+        used={m['id'] for r in doc['recipes']+doc['rule_recipes'] for m in r['materials'] if m['id'].startswith('mat_')}
+        loot=load('items/loot_tables.json')
+        exempt=set(load('config/rewards.json')['level_difference']['craft_material_exemptions'])
+        count=0
+        tables=list(loot['monster_loot_tables'].values())+list(loot['rift_drops']['by_rank'].values())
+        for entries in tables:
+            if not isinstance(entries,list):continue
+            for entry in entries:
+                if entry['item_id'] not in used:continue
+                with self.subTest(item=entry['item_id']):
+                    self.assertFalse(entry.get('guaranteed',False))
+                    self.assertEqual(entry['chance'],.05)
+                    self.assertIn(entry['item_id'],exempt)
+                    count+=1
+        self.assertEqual(count,709)
+        self.assertEqual(loot['base_drops']['universal_material']['chance'],.05)
+
+    def test_bonus_pool_has_no_extra_craft_roll_and_keeps_other_base_probabilities(self):
+        bonus=load('items/loot_tables.json')['bonus_roll']
+        expected={'gem_minor':.009,'cons_hp_potion_t1':.0075,'cons_mp_potion_t1':.0075,'gem_major':.003}
+        self.assertEqual({e['item_id'] for e in bonus['items']},set(expected))
+        total=sum(e['weight'] for e in bonus['items'])
+        for entry in bonus['items']:
+            self.assertAlmostEqual(bonus['base_chance_per_monster']*entry['weight']/total,expected[entry['item_id']])
 
     def test_materials_relocated_to_their_monster_tier(self):
         rs,_,sources=catalog()
