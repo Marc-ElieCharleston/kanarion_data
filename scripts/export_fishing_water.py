@@ -159,6 +159,53 @@ def type_eau(regle_types: dict) -> dict:
 # Extraction
 # =============================================================================
 
+def numeros_en_place(zid: str, cell: float) -> dict:
+    """Case (monde) -> numero de plan d'eau du fichier deja exporte ; {} s'il n'existe pas."""
+    f = OUT_DIR / f"{zid}.json"
+    if not f.is_file():
+        return {}
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if float(d["cell_size_px"]) != float(cell):
+        return {}
+    c0, r0 = round(d["origin_x"] / cell), round(d["origin_y"] / cell)
+    sortie = {}
+    for r, ligne in enumerate(d["rle"]):
+        c = 0
+        for tok in filter(None, ligne.split(",")):
+            n, _, b = tok.partition(":")
+            for k in range(int(n, 36)):
+                if b:
+                    sortie[(c0 + c + k, r0 + r)] = int(b, 36)
+            c += int(n, 36)
+    return sortie
+
+
+def garde_numeros(plans: list, avant: dict) -> list:
+    """Range les plans d'eau pour que chacun GARDE son numero d'un export a l'autre.
+
+    Le serveur envoie ce numero au client, qui le cherche dans SA copie du fichier : une
+    renumerotation rend la peche impossible sur une app pas encore a jour (iPhone). Un plan
+    d'eau garde le numero avec lequel il partage le plus de cases ; un nouveau prend le premier
+    numero libre, donc la suite. Les numeros restent 1..n sans trou (exige par le serveur).
+    """
+    liens = sorted(((n, -i, b) for i, m in enumerate(plans)
+                    for b, n in Counter(avant[k] for k in m if k in avant).items()), reverse=True)
+    numero, pris = {}, set()
+    for _, moins_i, b in liens:
+        if -moins_i in numero or b in pris:
+            continue
+        if b > len(plans):
+            print(f"  ATTENTION : le plan d'eau {b} doit changer de numero (il y en a moins qu'avant)")
+            continue
+        numero[-moins_i] = b
+        pris.add(b)
+    libres = iter(b for b in range(1, len(plans) + 1) if b not in pris)
+    for i in range(len(plans)):
+        if i not in numero:
+            numero[i] = next(libres)
+    return [plans[i] for i in sorted(numero, key=numero.get)]
+
+
 def exporte_zone(projet: W.Projet, zone: dict, wf: dict):
     ext = wf["extraction"]
     cell = float(ext["cell_size_px"])
@@ -250,7 +297,7 @@ def exporte_zone(projet: W.Projet, zone: dict, wf: dict):
     cols = max(k[0] for k in cases) - c0 + 1
     rows = max(k[1] for k in cases) - r0 + 1
 
-    # Plans d'eau : composantes a 8 voisins, numerotees dans l'ordre de lecture.
+    # Plans d'eau : composantes a 8 voisins, dans l'ordre de lecture (numeros : garde_numeros).
     corps: dict[tuple[int, int], int] = {}
     plans = []
     for key in sorted(cases, key=lambda k: (k[1], k[0])):
@@ -270,6 +317,9 @@ def exporte_zone(projet: W.Projet, zone: dict, wf: dict):
                         corps[v] = bid
                         pile.append(v)
         plans.append(membres)
+
+    plans = garde_numeros(plans, numeros_en_place(zone["id"], cell))
+    corps = {k: i for i, membres in enumerate(plans, start=1) for k in membres}
 
     # Aire imposee a un plan d'eau (extraction.anchor_areas) : son x, y, donc son rang.
     imposees = {}
