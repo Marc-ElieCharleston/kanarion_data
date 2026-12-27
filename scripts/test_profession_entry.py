@@ -2,8 +2,8 @@ import unittest
 from craft_entry_audit import catalog, entry_missing, leaves, load
 
 class ProfessionEntry(unittest.TestCase):
-    def test_all_135_rank_one_recipes_use_early_sources(self):
-        self.assertEqual(sum(r['rank']==1 for r in catalog()[0]),135)
+    def test_all_141_rank_one_recipes_use_early_sources(self):
+        self.assertEqual(sum(r['rank']==1 for r in catalog()[0]),141)
         self.assertEqual(entry_missing(),{})
 
     def test_explicit_exemptions_are_real_crafting_materials(self):
@@ -96,11 +96,13 @@ class ProfessionEntry(unittest.TestCase):
     def test_six_gathering_professions_and_fourteen_producers_are_covered(self):
         professions=load('systems/professions.json')['professions']
         rs,_,_=catalog()
-        self.assertEqual(len(professions),20)
+        self.assertEqual(len(professions),15)
         gather=[p for p in professions if p['kind']=='gathering']
         self.assertEqual(len(gather),6)
+        producers={r['profession'] for r in rs}
+        self.assertEqual(len(producers),14)
         for p in professions:
-            if p not in gather:
+            if p['id'] in producers:
                 self.assertTrue(any(r['profession']==p['id'] and r['profession_level']==0 for r in rs),p['id'])
 
 if __name__=='__main__':unittest.main()
