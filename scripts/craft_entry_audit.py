@@ -40,7 +40,7 @@ def catalog():
                     chance=entry['chance']))
     for rank in range(1, 6):
         sources[f'mat_breath_ash_r{rank}'].append(dict(kind='universal', low=(rank-1)*20+1,
-            high=rank*20, area_max=rank*20, chance=load('items/loot_tables.json')['base_drops']['universal_material']['chance']))
+            high=rank*20, area_max=rank*20, chance=load('items/loot_tables.json')['base_drops']['universal_material']['by_rank'][rank-1]['chance']))
         sources[f'mat_rift_ember_r{rank}'].append(dict(kind='rift', low=(rank-1)*20+1,
             high=rank*20, area_max=rank*20, chance=1))
     return recipes, outputs, sources

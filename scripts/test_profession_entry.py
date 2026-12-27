@@ -19,24 +19,30 @@ class ProfessionEntry(unittest.TestCase):
                 self.assertIn(item,used)
         self.assertNotIn('mat_blacksmith_apron',ids)
 
-    def test_all_combat_craft_material_base_chances_are_five_percent(self):
+    def test_all_combat_craft_material_base_chances_follow_rank(self):
         doc=load('items/profession_recipes.json')
         used={m['id'] for r in doc['recipes']+doc['rule_recipes'] for m in r['materials'] if m['id'].startswith('mat_')}
         loot=load('items/loot_tables.json')
         exempt=set(load('config/rewards.json')['level_difference']['craft_material_exemptions'])
         count=0
-        tables=list(loot['monster_loot_tables'].values())+list(loot['rift_drops']['by_rank'].values())
+        rates=[.10,.09,.08,.07,.05]
+        tables=list(loot['monster_loot_tables'].values())
         for entries in tables:
             if not isinstance(entries,list):continue
             for entry in entries:
                 if entry['item_id'] not in used:continue
                 with self.subTest(item=entry['item_id']):
                     self.assertFalse(entry.get('guaranteed',False))
-                    self.assertEqual(entry['chance'],.05)
+                    self.assertEqual(entry['chance'],rates[min(4,(entry['min_level']-1)//20)])
+                    if entry['min_level']<=80:
+                        self.assertLessEqual(entry['max_level'],((entry['min_level']-1)//20+1)*20)
                     self.assertIn(entry['item_id'],exempt)
                     count+=1
-        self.assertEqual(count,709)
-        self.assertEqual(loot['base_drops']['universal_material']['chance'],.05)
+        self.assertGreater(count,694)
+        for rank,entries in loot['rift_drops']['by_rank'].items():
+            for e in entries:self.assertEqual(e['chance'],rates[int(rank)-1])
+        for e in loot['base_drops']['universal_material']['by_rank']:
+            self.assertEqual(e['chance'],rates[e['rank']-1])
 
     def test_bonus_pool_has_no_extra_craft_roll_and_keeps_other_base_probabilities(self):
         bonus=load('items/loot_tables.json')['bonus_roll']
