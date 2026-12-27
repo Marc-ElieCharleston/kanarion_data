@@ -17,7 +17,7 @@
     "links": "REGLE V2 (Charleston, 2026-10-01), verifiee par le validateur (etape 12g) : toute recette de rang >= 2 consomme au moins un objet produit par un AUTRE metier (ressource recoltee ou intermediaire) ; toute recette FINALE de rang 4-5 (tout sauf les intermediaires) en consomme d'au moins DEUX autres metiers, dont au moins un intermediaire ; un intermediaire de rang 4-5 consomme au moins deux autres metiers. Les materiaux de monstre restent (combat et Glaneur) mais ne comptent PAS comme apport d'un autre metier : ils tombent aussi sans metier.",
     "intermediates": "Intermediaires (category 'intermediate', id mat_<cle>_r<rang>, quality_cap C : pas de qualite tiree, ils portent la RARETE a la place). 12 familles x 5 rangs : Cuir tanne (Tanneur), Lingot (Runiste), Fiole, Solvant, Encre (Apothicaire), Papier (Scribe), Epices, Farine (Cuisinier), Aiguilles d'os (Sculpteur d'os), Eau-de-vie (Brasseur), Plume taillee (Eleveur), Relique restauree (Collectionneur). Aucun intermediaire ne depend de lui-meme, meme indirectement (le validateur cherche les cycles).",
     "tools": "Outils de recolte (kind 'tool', id tool_<type>_r<rang>) : il faut un outil de rang >= au rang du point pour recolter. L'outil de rang N se fabrique avec des materiaux de rang N-1 (sinon il faudrait l'outil pour recolter de quoi le fabriquer) ; le rang 1 s'achete chez le maitre du metier a Havreden (starter), le rang 2 a Rochebourg chez Harlan (systems/professions.json tools.sellers). Le serveur lit l'outil EQUIPE (emplacement d'outil, systems/professions.json tools.slots), jamais le sac. Usure (une utilisation par recolte) coupee tant que tools.wear_enabled vaut false. Ils lient les metiers de recolte aux artisans : Pioche, Hache, Faucille = Sculpteur d'os ; Canne a peche, Besace de glaneur = Tanneur ; Lanterne de Faille = Runiste.",
-    "chain_rule": "Chainage des rangs (Charleston, 2026-10-01). INTERMEDIAIRES : sauf le cuir tanne (27/12 : 3 peaux du palier pour 2 cuirs, sans cuir precedent), regle Albion, un intermediaire de rang N demande 1 intermediaire de rang N-1 de la meme famille (lingot V = minerai de Faille + 1 lingot IV) : les ressources basses restent utiles sans exploser les couts. EQUIPEMENT : une piece de rang N demande des pieces du rang N-1 : V = 2 IV, IV = 2 III, III = 1 II, II = 1 I (environ 3 h par piece V hors monstres, contre 10 h avec 2/3/3/3 juge trop lourd pour un jeu mobile detente). Les pieces basses peuvent venir du butin : le vieil equipement devient un ingredient et sort de l'economie. CONSOMMABLES : rien de plus, les intermediaires les chainent deja ; le verrou des potions V reste la Braise de Faille (invasions).",
+    "chain_rule": "Chainage des rangs (Charleston, 2026-10-01). INTERMEDIAIRES : sauf le cuir tanne et les aiguilles (27/12 : 3 matieres du palier pour 2 cuirs ou 3 aiguilles, sans intermediaire precedent), regle Albion, un intermediaire de rang N demande 1 intermediaire de rang N-1 de la meme famille (lingot V = minerai de Faille + 1 lingot IV) : les ressources basses restent utiles sans exploser les couts. EQUIPEMENT : une piece de rang N demande des pieces du rang N-1 : V = 2 IV, IV = 2 III, III = 1 II, II = 1 I (environ 3 h par piece V hors monstres, contre 10 h avec 2/3/3/3 juge trop lourd pour un jeu mobile detente). Les pieces basses peuvent venir du butin : le vieil equipement devient un ingredient et sort de l'economie. CONSOMMABLES : rien de plus, les intermediaires les chainent deja ; le verrou des potions V reste la Braise de Faille (invasions).",
     "batches": "Lots (Charleston, 2026-10-01) : une fabrication produit 50 potions de soin ou de Souffle (joueur et familier), 10 plats, boissons, elixirs, parchemins, friandises ou rappels, 1 pour tout objet rare (equipement, outils, pierres, stigmates, elixir complet, relances, harnais). Ingredients, or et XP suivent la taille du lot avec 10 % de remise de lot.",
     "auto_craft": "FABRICATION AUTOMATIQUE (obligatoire avec le chainage). Le client demande 'fabriquer N x objet' ; le SERVEUR calcule tout l'arbre (intermediaires et pieces des rangs inferieurs), utilise d'abord ce que le joueur possede, liste ce qui manque si ce n'est pas faisable, sinon fabrique toutes les etapes dans UNE transaction idempotente (cle unique) : chaque etape verifie son atelier et son niveau de metier, rapporte son XP au metier concerne et coute son or. Raretes : les plus basses d'abord, sauf choix explicite. Une etape d'un AUTRE metier que le joueur n'a pas au niveau requis bloque la chaine (on achete l'intermediaire a l'hotel des ventes).",
     "_tools_leather_2026_12_27": "Outils III a V : cuir renforce / peau maudite / peau du Vide directement issus du combat, au lieu du cuir tanne du rang precedent. Acces au nouveau rang sans exiger une recolte qui necessite deja le nouvel outil. Outils I-II et autres familles intermediaires inchanges.",
@@ -4972,7 +4972,7 @@
           "qty": 4
         },
         {
-          "id": "mat_goblin_ear",
+          "id": "mat_rat_tail",
           "qty": 9
         },
         {
@@ -5042,7 +5042,7 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_explosive_powder",
+          "id": "mat_venom_gland",
           "qty": 4
         },
         {
@@ -5085,11 +5085,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_toad_wart",
+          "id": "mat_carapace",
           "qty": 9
         },
         {
-          "id": "mat_lizard_tail",
+          "id": "mat_raw_meat",
           "qty": 4
         },
         {
@@ -5369,6 +5369,7 @@
       "output_qty": 10,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_explosive_powder", "qty": 1},
         {
           "id": "mat_venom_gland",
           "qty": 9
@@ -6094,7 +6095,7 @@
           "qty": 30
         },
         {
-          "id": "mat_foam_saliva",
+          "id": "mat_venom_gland",
           "qty": 15
         },
         {
@@ -6516,7 +6517,7 @@
           "qty": 30
         },
         {
-          "id": "mat_foam_saliva",
+          "id": "mat_venom_gland",
           "qty": 15
         },
         {
@@ -9205,7 +9206,7 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_lizard_tail",
+          "id": "mat_raw_meat",
           "qty": 4
         },
         {
@@ -9587,10 +9588,6 @@
           "qty": 4
         },
         {
-          "id": "mat_witch_herb",
-          "qty": 4
-        },
-        {
           "id": "mat_vial_r1",
           "qty": 9
         },
@@ -9600,7 +9597,7 @@
         },
         {
           "id": "mat_herb_sauge",
-          "qty": 4
+          "qty": 8
         },
         {
           "id": "mat_breath_ash_r1",
@@ -9810,7 +9807,7 @@
           "qty": 4
         },
         {
-          "id": "mat_misty_essence",
+          "id": "mat_resin_frene",
           "qty": 4
         },
         {
@@ -10013,7 +10010,7 @@
           "qty": 4
         },
         {
-          "id": "mat_luminous_sac",
+          "id": "mat_resin_frene",
           "qty": 4
         },
         {
@@ -10248,7 +10245,7 @@
           "qty": 2
         },
         {
-          "id": "mat_rusty_blade",
+          "id": "mat_mandible",
           "qty": 1
         },
         {
@@ -10305,6 +10302,7 @@
       "output_qty": 1,
       "quality_cap": "C",
       "materials": [
+        {"id": "mat_rusty_blade", "qty": 1},
         {
           "id": "mat_ingot_r3",
           "qty": 2
@@ -10419,7 +10417,7 @@
           "qty": 2
         },
         {
-          "id": "mat_zealot_shield",
+          "id": "mat_carapace",
           "qty": 1
         },
         {
@@ -10507,6 +10505,7 @@
       "output_qty": 1,
       "quality_cap": "C",
       "materials": [
+        {"id": "mat_zealot_shield", "qty": 1},
         {
           "id": "mat_ingot_r4",
           "qty": 2
@@ -10590,7 +10589,7 @@
           "qty": 2
         },
         {
-          "id": "mat_stone_fragment",
+          "id": "mat_ore_fer",
           "qty": 1
         },
         {
@@ -10678,6 +10677,7 @@
       "output_qty": 1,
       "quality_cap": "C",
       "materials": [
+        {"id": "mat_stone_fragment", "qty": 1},
         {
           "id": "mat_ingot_r4",
           "qty": 2
@@ -10761,12 +10761,8 @@
           "qty": 2
         },
         {
-          "id": "mat_tower_brick",
-          "qty": 1
-        },
-        {
           "id": "mat_sand_riviere",
-          "qty": 1
+          "qty": 2
         },
         {
           "id": "mat_breath_ash_r1",
@@ -10818,6 +10814,7 @@
       "output_qty": 1,
       "quality_cap": "C",
       "materials": [
+        {"id": "mat_tower_brick", "qty": 1},
         {
           "id": "mat_ingot_r3",
           "qty": 2
@@ -15500,11 +15497,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_roughspun_cloth",
+          "id": "mat_wool",
           "qty": 2
         },
         {
-          "id": "mat_torn_cloth",
+          "id": "mat_rat_fur",
           "qty": 1
         },
         {
@@ -15565,6 +15562,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_roughspun_cloth", "qty": 1},
         {
           "id": "mat_horsehair",
           "qty": 3
@@ -15886,11 +15884,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_roughspun_cloth",
+          "id": "mat_wool",
           "qty": 4
         },
         {
-          "id": "mat_blacksmith_apron",
+          "id": "mat_boar_hide",
           "qty": 1
         },
         {
@@ -15951,6 +15949,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_torn_cloth", "qty": 1},
         {
           "id": "mat_horsehair",
           "qty": 5
@@ -16272,11 +16271,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_roughspun_cloth",
+          "id": "mat_wool",
           "qty": 3
         },
         {
-          "id": "mat_torn_cloth",
+          "id": "mat_rat_fur",
           "qty": 1
         },
         {
@@ -16658,11 +16657,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_roughspun_cloth",
+          "id": "mat_wool",
           "qty": 2
         },
         {
-          "id": "mat_torn_cloth",
+          "id": "mat_rat_fur",
           "qty": 1
         },
         {
@@ -17084,11 +17083,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_worn_leather",
+          "id": "mat_boar_hide",
           "qty": 2
         },
         {
-          "id": "mat_soft_hide",
+          "id": "mat_hyena_pelt",
           "qty": 1
         },
         {
@@ -17165,6 +17164,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_worn_leather", "qty": 1},
         {
           "id": "mat_leather_scrap",
           "qty": 3
@@ -17303,11 +17303,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_worn_leather",
+          "id": "mat_boar_hide",
           "qty": 2
         },
         {
-          "id": "mat_soft_hide",
+          "id": "mat_hyena_pelt",
           "qty": 1
         },
         {
@@ -17337,6 +17337,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_soft_hide", "qty": 1},
         {
           "id": "mat_beast_hide",
           "qty": 2
@@ -17506,11 +17507,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_worn_leather",
+          "id": "mat_boar_hide",
           "qty": 2
         },
         {
-          "id": "mat_soft_hide",
+          "id": "mat_hyena_pelt",
           "qty": 1
         },
         {
@@ -17725,7 +17726,7 @@
           "qty": 3
         },
         {
-          "id": "mat_otter_fur",
+          "id": "mat_rat_fur",
           "qty": 1
         },
         {
@@ -17908,7 +17909,7 @@
           "qty": 3
         },
         {
-          "id": "mat_otter_fur",
+          "id": "mat_rat_fur",
           "qty": 1
         },
         {
@@ -18091,7 +18092,7 @@
           "qty": 3
         },
         {
-          "id": "mat_otter_fur",
+          "id": "mat_rat_fur",
           "qty": 1
         },
         {
@@ -18302,7 +18303,7 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_hunting_knife",
+          "id": "mat_bone",
           "qty": 3
         },
         {
@@ -18371,6 +18372,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_hunting_knife", "qty": 1},
         {
           "id": "mat_inquisitor_blade",
           "qty": 4
@@ -18497,7 +18499,7 @@
           "qty": 2
         },
         {
-          "id": "mat_worn_arrow",
+          "id": "mat_bone",
           "qty": 1
         },
         {
@@ -18867,7 +18869,7 @@
           "qty": 2
         },
         {
-          "id": "mat_arrow_bundle",
+          "id": "mat_bone",
           "qty": 1
         },
         {
@@ -18952,6 +18954,8 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_arrow_bundle", "qty": 1},
+        {"id": "mat_worn_arrow", "qty": 1},
         {
           "id": "mat_horned_ridge",
           "qty": 2
@@ -19858,20 +19862,16 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_torn_scripture",
-          "qty": 9
-        },
-        {
           "id": "mat_wool",
           "qty": 4
         },
         {
-          "id": "mat_ancient_dust",
+          "id": "mat_charcoal",
           "qty": 4
         },
         {
           "id": "mat_paper_r1",
-          "qty": 9
+          "qty": 18
         },
         {
           "id": "mat_ink_r1",
@@ -19995,20 +19995,12 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_torn_scripture",
-          "qty": 9
-        },
-        {
           "id": "mat_wool",
           "qty": 4
         },
         {
-          "id": "mat_village_seal",
-          "qty": 4
-        },
-        {
           "id": "mat_paper_r1",
-          "qty": 9
+          "qty": 18
         },
         {
           "id": "mat_ink_r1",
@@ -20020,7 +20012,7 @@
         },
         {
           "id": "mat_relic_r1",
-          "qty": 4
+          "qty": 8
         },
         {
           "id": "mat_breath_ash_r1",
@@ -20144,20 +20136,12 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_torn_scripture",
-          "qty": 9
-        },
-        {
           "id": "mat_wool",
           "qty": 4
         },
         {
-          "id": "mat_tower_sigil",
-          "qty": 4
-        },
-        {
           "id": "mat_paper_r1",
-          "qty": 9
+          "qty": 18
         },
         {
           "id": "mat_ink_r1",
@@ -20169,7 +20153,7 @@
         },
         {
           "id": "mat_relic_r1",
-          "qty": 4
+          "qty": 8
         },
         {
           "id": "mat_breath_ash_r1",
@@ -20293,20 +20277,16 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_torn_scripture",
-          "qty": 9
-        },
-        {
           "id": "mat_wool",
           "qty": 4
         },
         {
-          "id": "mat_horsehair",
+          "id": "mat_sinew",
           "qty": 4
         },
         {
           "id": "mat_paper_r1",
-          "qty": 9
+          "qty": 18
         },
         {
           "id": "mat_ink_r1",
@@ -20473,7 +20453,7 @@
           "qty": 10
         },
         {
-          "id": "mat_misty_essence",
+          "id": "mat_resin_frene",
           "qty": 15
         },
         {
@@ -21196,7 +21176,7 @@
           "qty": 4
         },
         {
-          "id": "mat_hare_foot",
+          "id": "mat_goat_horn",
           "qty": 4
         },
         {
@@ -21329,12 +21309,8 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_stolen_goods",
-          "qty": 2
-        },
-        {
-          "id": "mat_outlaw_badge",
-          "qty": 1
+          "id": "mat_carapace",
+          "qty": 3
         },
         {
           "id": "mat_wool",
@@ -21438,7 +21414,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_tough_hide",
+          "id": "mat_otter_fur",
           "qty": 3
         },
         {
@@ -21693,11 +21669,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_iron_plate",
+          "id": "mat_ore_fer",
           "qty": 2
         },
         {
-          "id": "mat_crude_weapon",
+          "id": "mat_mandible",
           "qty": 1
         },
         {
@@ -21774,6 +21750,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_crude_weapon", "qty": 1},
         {
           "id": "mat_corrupted_plate",
           "qty": 3
@@ -21916,11 +21893,11 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_iron_plate",
+          "id": "mat_ore_fer",
           "qty": 4
         },
         {
-          "id": "mat_heavy_chain",
+          "id": "mat_bone",
           "qty": 1
         },
         {
@@ -21997,6 +21974,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_heavy_chain", "qty": 1},
         {
           "id": "mat_corrupted_plate",
           "qty": 5
@@ -22139,12 +22117,8 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_iron_plate",
-          "qty": 3
-        },
-        {
-          "id": "mat_iron_chunk",
-          "qty": 1
+          "id": "mat_ore_fer",
+          "qty": 4
         },
         {
           "id": "mat_ingot_r1",
@@ -22362,12 +22336,8 @@
       "quality_cap": "SS",
       "materials": [
         {
-          "id": "mat_iron_plate",
-          "qty": 2
-        },
-        {
-          "id": "mat_iron_scrap",
-          "qty": 1
+          "id": "mat_ore_fer",
+          "qty": 3
         },
         {
           "id": "mat_ingot_r1",
@@ -22443,6 +22413,7 @@
       "output_qty": 1,
       "quality_cap": "SS",
       "materials": [
+        {"id": "mat_iron_scrap", "qty": 1},
         {
           "id": "mat_corrupted_plate",
           "qty": 3
@@ -22899,7 +22870,7 @@
           "qty": 1
         },
         {
-          "id": "mat_ancient_dust",
+          "id": "mat_charcoal",
           "qty": 1
         }
       ],
@@ -23111,6 +23082,7 @@
       "output_qty": 3,
       "quality_cap": "C",
       "materials": [
+        {"id": "mat_torn_scripture", "qty": 1},
         {
           "id": "mat_bark_if",
           "qty": 2
@@ -23530,8 +23502,8 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_cursed_bone",
-          "qty": 2
+          "id": "mat_beast_fang",
+          "qty": 3
         },
         {
           "id": "mat_sand_blanc",
@@ -23540,13 +23512,9 @@
         {
           "id": "mat_resin_chene",
           "qty": 1
-        },
-        {
-          "id": "mat_needle_r1",
-          "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_needle_r3",
@@ -23561,8 +23529,8 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_enchanted_bone",
-          "qty": 2
+          "id": "mat_bone_charm",
+          "qty": 3
         },
         {
           "id": "mat_sand_quartz",
@@ -23571,13 +23539,9 @@
         {
           "id": "mat_resin_if",
           "qty": 1
-        },
-        {
-          "id": "mat_needle_r2",
-          "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_needle_r4",
@@ -23592,8 +23556,8 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_dark_bone",
-          "qty": 2
+          "id": "mat_cursed_bone",
+          "qty": 3
         },
         {
           "id": "mat_sand_souffle",
@@ -23602,13 +23566,9 @@
         {
           "id": "mat_resin_souffle",
           "qty": 1
-        },
-        {
-          "id": "mat_needle_r3",
-          "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_needle_r5",
@@ -23624,7 +23584,7 @@
       "materials": [
         {
           "id": "mat_demon_horn",
-          "qty": 2
+          "qty": 3
         },
         {
           "id": "mat_sand_faille",
@@ -23633,13 +23593,9 @@
         {
           "id": "mat_resin_obscur",
           "qty": 1
-        },
-        {
-          "id": "mat_needle_r4",
-          "qty": 1
         }
       ],
-      "_chain_v1": true
+      "_chain_v1": false
     },
     {
       "id": "recipe_spirit_r1",
@@ -23944,7 +23900,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_stolen_goods",
+          "id": "mat_carapace",
           "qty": 2
         },
         {
@@ -24001,6 +23957,7 @@
       "output_qty": 1,
       "quality_cap": "C",
       "materials": [
+        {"id": "mat_stolen_goods", "qty": 1},
         {
           "id": "mat_tribal_totem",
           "qty": 2
@@ -24552,7 +24509,7 @@
           "qty": 2
         },
         {
-          "id": "mat_horsehair",
+          "id": "mat_sinew",
           "qty": 2
         },
         {
@@ -27113,7 +27070,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_arrow_bundle",
+          "id": "mat_bone",
           "qty": 2
         }
       ]
@@ -27233,7 +27190,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_worn_arrow",
+          "id": "mat_bone",
           "qty": 3
         }
       ]
@@ -27325,7 +27282,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_crude_weapon",
+          "id": "mat_mandible",
           "qty": 2
         },
         {
@@ -27369,7 +27326,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_heavy_chain",
+          "id": "mat_bone",
           "qty": 2
         },
         {
@@ -27391,7 +27348,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_iron_chunk",
+          "id": "mat_ore_fer",
           "qty": 3
         },
         {
@@ -27457,7 +27414,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_iron_scrap",
+          "id": "mat_ore_fer",
           "qty": 2
         },
         {
@@ -27501,7 +27458,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_zealot_shield",
+          "id": "mat_carapace",
           "qty": 1
         },
         {
@@ -27851,7 +27808,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_foam_saliva",
+          "id": "mat_venom_gland",
           "qty": 4
         },
         {
@@ -28465,7 +28422,7 @@
       "quality_cap": "C",
       "materials": [
         {
-          "id": "mat_monster_fang",
+          "id": "mat_wolf_fang",
           "qty": 3
         }
       ]

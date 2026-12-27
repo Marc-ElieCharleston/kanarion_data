@@ -2922,10 +2922,15 @@ def validate_recipe_chain(db: Path) -> list:
         if out in inter and m and m.group(1) == "leather" and int(m.group(2)) >= 2:
             # New tanning contract: independent tiers, same yield, current combat hide.
             rank = int(m.group(2))
-            hide = {2: "mat_tough_hide", 3: "mat_reinforced_leather",
+            hide = {2: "mat_otter_fur", 3: "mat_reinforced_leather",
                     4: "mat_cursed_pelt", 5: "mat_void_hide"}[rank]
             if any(mid.startswith("mat_leather_r") for mid in mats) or mats.get(hide) != 3 or r.get("output_qty") != 2:
                 errors.append(f"[profession_recipes.json] '{rid}' : cuir autonome attendu (3 {hide}, 2 cuirs, aucun cuir inferieur)")
+        elif out in inter and m and m.group(1) == "needle" and int(m.group(2)) >= 2:
+            rank = int(m.group(2))
+            bone = {2: "mat_beast_fang", 3: "mat_bone_charm", 4: "mat_cursed_bone", 5: "mat_demon_horn"}[rank]
+            if any(mid.startswith("mat_needle_r") for mid in mats) or mats.get(bone) != 3 or r.get("output_qty") != 3:
+                errors.append(f"[profession_recipes.json] '{rid}' : aiguilles autonomes attendues (3 {bone}, 3 aiguilles)")
         elif out in inter and m and int(m.group(2)) >= 2 and not rid.startswith("recipe_reclaim_"):
             prev = f"mat_{m.group(1)}_r{int(m.group(2)) - 1}"
             if mats.get(prev, 0) < 1:
