@@ -61,7 +61,8 @@ DOC = ("GENERE par scripts/export_fishing_water.py depuis la carte Godot : ne pa
        "et par le client. Grille de cell_size_px depuis (origin_x, origin_y). rle : une chaine par ligne (y croissant), "
        "jetons separes par ',' : 'n' = n cases sans eau, 'n:b' = n cases du plan d'eau b (base 36 tous deux). "
        "Ligne vide = aucune eau ; au-dela de la fin d'une ligne, aucune eau. bodies : plans d'eau (composantes "
-       "connexes a 8 voisins), id = b ; x, y = centre de la case du plan la plus proche de son barycentre ; "
+       "connexes a 8 voisins), id = b ; x, y = centre de la case du plan la plus proche de son barycentre "
+       "(ou, extraction.anchor_areas, dans l'aire qui donne son rang) ; "
        "bounds = [x_min, y_min, x_max, y_max] en px monde.")
 
 
@@ -270,11 +271,36 @@ def exporte_zone(projet: W.Projet, zone: dict, wf: dict):
                         pile.append(v)
         plans.append(membres)
 
+    # Aire imposee a un plan d'eau (extraction.anchor_areas) : son x, y, donc son rang.
+    imposees = {}
+    for r in ext.get("anchor_areas", []):
+        if r["zone"] != zone["id"]:
+            continue
+        bid = corps.get(case_de(*r["water_at"]), 0)
+        if not bid:
+            raise SystemExit(f"ERREUR : anchor_areas : pas d'eau en {r['water_at']} ({zone['id']})")
+        if bid in imposees:
+            raise SystemExit(f"ERREUR : anchor_areas : deux aires pour le plan d'eau {bid} ({zone['id']})")
+        imposees[bid] = r["area"]
+
+    def aire_de(k):
+        """Premiere aire qui contient la case, comme le serveur (area_level_for_point)."""
+        x, y = (k[0] + 0.5) * cell, (k[1] + 0.5) * cell
+        for a in zone.get("spawn_areas", []):
+            poly, b = a.get("polygon") or [], a["bounds"]
+            if (W.dans(x, y, poly) if len(poly) >= 3
+                    else b["x_min"] <= x <= b["x_max"] and b["y_min"] <= y <= b["y_max"]):
+                return a["id"]
+        return ""
+
     bodies = []
     for i, membres in enumerate(plans, start=1):
         mx = sum(k[0] for k in membres) / len(membres)
         my = sum(k[1] for k in membres) / len(membres)
-        ancre = min(membres, key=lambda k: ((k[0] - mx) ** 2 + (k[1] - my) ** 2, k[1], k[0]))
+        choix = [k for k in membres if aire_de(k) == imposees[i]] if i in imposees else membres
+        if not choix:
+            raise SystemExit(f"ERREUR : anchor_areas : le plan d'eau {i} ne touche pas l'aire {imposees[i]}")
+        ancre = min(choix, key=lambda k: ((k[0] - mx) ** 2 + (k[1] - my) ** 2, k[1], k[0]))
         compte = Counter(cases[k] for k in membres)
         t = sorted(compte.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
         bodies.append({
