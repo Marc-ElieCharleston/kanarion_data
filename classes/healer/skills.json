@@ -91,8 +91,8 @@
       "vfx_x_offset": 2,
       "vfx_y_offset": 23,
       "vfx_sprite_scale": 1.3,
-      "description_fr": "Frappe un ennemi pour 40 % MAG (+1,2 % par rang), réduit sa Résistance magique de 5 % pendant 6 s et lui applique Lumière Purificatrice pendant 8 s. Lumière Purificatrice : il perd des PV chaque seconde, de plus en plus. Ton attaque de base entre deux soins.",
-      "description_en": "Hits one enemy for 40% MAG (+1.2% per rank), lowers its Magic Resist by 5% for 6 s and applies Holy Fire for 8 s. Holy Fire: it loses HP every second, more and more. Your go-to attack between heals.",
+      "description_fr": "Frappe un ennemi pour 40 % MAG (+1,2 % par rang), réduit sa Résistance magique de 5 % pendant 6 s et lui applique Lumière Purificatrice pendant 8 s. Lumière Purificatrice : il perd des PV chaque seconde, de plus en plus, et la brûlure passe à un ennemi voisin s'il meurt. Ton attaque de base entre deux soins.",
+      "description_en": "Hits one enemy for 40% MAG (+1.2% per rank), lowers its Magic Resist by 5% for 6 s and applies Holy Fire for 8 s. Holy Fire: it loses HP every second, more and more, and the burn moves to a nearby enemy if it dies. Your go-to attack between heals.",
       "tags": [
         "damage",
         "holy",
@@ -760,6 +760,57 @@
           "percent_per_level": 0,
           "range": 3,
           "_a_valider": "A VALIDER (2026-11-10, decision Charleston ; 2026-11-12 : S'AJOUTE en 6e sort de sous-classe, Regeneration reste dans le kit) : 12 % MAG par tick (valeur figee a l'application, attenuee par la RM), 8 s (+0,2 s par rang), soit 0,96 MAG au rang 1 ; soin = 50 % de chaque tick reellement inflige a l'allie le plus blesse a 3 cases du lanceur (lanceur compris), mecanique de l'Intercession. Recharge 23 s (Charleston demandait ~12 s : skill_timing.py --check impose >= 23 s pour le budget de charge des kits Lifewarden / Druide / Gardien du bosquet ; a 12-20 s il rallonge Eveil naturel 48 -> 55 s et Aura sylvestre 55 -> 110 s), sans incantation, portee 3, ligne de vue exigee depuis le 20/11/2026 (comme Chatiment). Textes provisoires (brief copywriting du 2026-11-10)."
+        },
+        {
+          "id": "skill_healer_lifewarden_strike",
+          "name_en": "Lifewarden Strike",
+          "name_fr": "Frappe du Lifewarden",
+          "tier": "basic",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "percent_per_level": 3,
+          "rank_scaling_enabled": true,
+          "mana_cost": 22,
+          "mana_cost_per_level": 1,
+          "cooldown": 8.0,
+          "cast_time": 0,
+          "range": 3,
+          "vfx_type": "projectile",
+          "description_fr": "Frappe un ennemi pour 100 % MAG (+3 % par rang). S'il porte tes Ronces vivantes, elle inflige 50 % de dégâts en plus.",
+          "description_en": "Hits one enemy for 100% MAG (+3% per rank). If it carries your Living Brambles, it deals 50% more damage.",
+          "tags": [
+            "damage",
+            "nature",
+            "conditional"
+          ],
+          "base_class_id": "healer",
+          "subclass_id": "lifewarden",
+          "tier3_id": "",
+          "source_scope": "SUBCLASS",
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": true,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "base_heal": 0,
+          "power_per_level": 0,
+          "effect_power_per_level": 0,
+          "_a_valider": "A VALIDER (2026-12-28, refonte des soutiens, decision Charleston) : nom et textes provisoires, percent_per_level 3, Souffle 22 (+1 par rang).",
+          "conditional_bonuses": [
+            {
+              "condition": "target_has_own_status",
+              "status": "living_thorns",
+              "bonus_percent": 50,
+              "applies_to": "damage"
+            }
+          ]
         },
         {
           "id": "skill_healer_lifewarden_natures_blessing",
@@ -1867,6 +1918,65 @@
           "_a_valider": "A VALIDER (2026-11-10, decision Charleston ; 2026-11-12 : S'AJOUTE en 6e sort de sous-classe, Benediction reste dans le kit) : degats 45 % MAG et soin 25 % MAG (+1,5 point par rang chacun), recharge 23 s (Charleston demandait ~12 s : scripts/balance/skill_timing.py --check impose >= 23 s pour tenir le budget de charge des kits Lightbringer / Battle Healer sans rallonger d'autres sorts ; a 12-15 s il rallonge Vague purificatrice 13 -> 19 s et Glorieuse resistance 36 -> 50 s), sans incantation, zone 2x2 a 3 cases. Calibrage : environ 65 % par cible d'un sort de zone 2x2 de DPS magique de sous-classe (Malchance 69 %, Fracas arcanique 70 %, Pulsation arcanique de base 75 %). Textes provisoires (brief copywriting du 2026-11-10)."
         },
         {
+          "id": "skill_healer_lightbringer_strike",
+          "name_en": "Lightbringer Strike",
+          "name_fr": "Frappe du Lightbringer",
+          "tier": "basic",
+          "target": "enemy",
+          "pattern": "single",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "percent_per_level": 3,
+          "rank_scaling_enabled": true,
+          "mana_cost": 22,
+          "mana_cost_per_level": 1,
+          "cooldown": 8.0,
+          "cast_time": 0,
+          "range": 3,
+          "vfx_type": "projectile",
+          "description_fr": "Frappe un ennemi pour 100 % MAG (+3 % par rang) et soigne l'allié le plus blessé, toi compris, de 30 % des dégâts infligés. Si ta dernière compétence a soigné, elle inflige 50 % de dégâts en plus.",
+          "description_en": "Hits one enemy for 100% MAG (+3% per rank) and heals the most wounded ally, you included, for 30% of the damage dealt. If your last skill healed, it deals 50% more damage.",
+          "tags": [
+            "damage",
+            "holy",
+            "conditional",
+            "heal"
+          ],
+          "base_class_id": "healer",
+          "subclass_id": "lightbringer",
+          "tier3_id": "",
+          "source_scope": "SUBCLASS",
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": true,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "single"
+          },
+          "base_heal": 0,
+          "power_per_level": 0,
+          "effect_power_per_level": 0,
+          "_a_valider": "A VALIDER (2026-12-28, refonte des soutiens, decision Charleston) : nom et textes provisoires, percent_per_level 3, Souffle 22 (+1 par rang).",
+          "effects": [
+            {
+              "type": "utility",
+              "stat": "lifesteal",
+              "target": "most_wounded_ally",
+              "value": 30
+            }
+          ],
+          "conditional_bonuses": [
+            {
+              "condition": "caster_last_skill_healed",
+              "bonus_percent": 50,
+              "applies_to": "damage"
+            }
+          ]
+        },
+        {
           "id": "skill_healer_lightbringer_absolution",
           "name_en": "Absolution",
           "name_fr": "Absolution",
@@ -2932,6 +3042,59 @@
           "_a_valider": "A VALIDER (2026-11-12, decision Charleston : sort basique de groupe, un role par sous-classe, S'AJOUTE en 6e sort de sous-classe avant l'ultime, aucun sort retire, mecaniques serveur existantes seulement) : rend 8 % du Souffle max du lanceur (+1 point par rang, entier lu par le serveur) a un allie a 3 cases, sans ligne de vue, jamais au lanceur ; 22 Souffle, recharge 18 s (Charleston 2026-11-12 : 16 a 20 s pour tous les sorts basiques ajoutes, 12 s au depart), sans incantation. Textes provisoires (brief copywriting du 2026-11-12)."
         },
         {
+          "id": "skill_healer_cantor_strike",
+          "name_en": "Cantor Strike",
+          "name_fr": "Frappe du Cantor",
+          "tier": "basic",
+          "target": "enemies",
+          "pattern": "bounce_2",
+          "damage_type": "magical",
+          "scaling_stat": "mag",
+          "base_power": 0,
+          "scaling_percent": 100,
+          "percent_per_level": 3,
+          "rank_scaling_enabled": true,
+          "mana_cost": 22,
+          "mana_cost_per_level": 1,
+          "cooldown": 8.0,
+          "cast_time": 0,
+          "range": 3,
+          "vfx_type": "projectile",
+          "description_fr": "Frappe un ennemi pour 100 % MAG (+3 % par rang), puis rebondit sur un 2e ennemi pour la moitié. Si cette compétence déclenche ton Crescendo, elle inflige 50 % de dégâts en plus.",
+          "description_en": "Hits one enemy for 100% MAG (+3% per rank), then bounces to a 2nd enemy for half. If this skill triggers your Crescendo, it deals 50% more damage.",
+          "tags": [
+            "damage",
+            "holy",
+            "conditional",
+            "bounce"
+          ],
+          "base_class_id": "healer",
+          "subclass_id": "cantor",
+          "tier3_id": "",
+          "source_scope": "SUBCLASS",
+          "targeting": {
+            "selection_mode": "tile",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": true,
+            "bypasses_los": false,
+            "requires_entity_on_target_tile": false,
+            "aoe_pattern_id": "bounce_2"
+          },
+          "base_heal": 0,
+          "power_per_level": 0,
+          "effect_power_per_level": 0,
+          "_a_valider": "A VALIDER (2026-12-28, refonte des soutiens, decision Charleston) : nom et textes provisoires, percent_per_level 3, Souffle 22 (+1 par rang).",
+          "chain_bounces": 1,
+          "damage_percent_per_bounce": -50,
+          "conditional_bonuses": [
+            {
+              "condition": "caster_passive_ready",
+              "bonus_percent": 50,
+              "applies_to": "damage"
+            }
+          ]
+        },
+        {
           "id": "skill_healer_cantor_requiem",
           "name_en": "Requiem",
           "name_fr": "Requiem",
@@ -3359,63 +3522,30 @@
               "name_en": "Minor Hymn",
               "name_fr": "Hymne Mineur",
               "tier": "advanced",
-              "target": "allies",
-              "pattern": "row_2",
-              "damage_type": "none",
+              "target": "enemy",
+              "pattern": "single",
+              "damage_type": "magical",
               "base_power": 0,
               "mana_cost": 18,
-              "mana_cost_per_level": 3,
+              "mana_cost_per_level": 1,
               "_souffle_a_valider": "A VALIDER (2026-11-06, decision Charleston, reequilibrage du Souffle A+B+C) : mana_cost 15 -> 18, mana_cost_per_level 0 -> 0 (sort de specialisation x1,2 au rang 1, arrondi, pour garder la regle tier_order (skill_system.json mana_cost_scaling) avec les sorts de sous-classe x1,2, option B).",
               "cooldown": 15.0,
-              "vfx_type": "buff_aura",
-              "description_fr": "Deux alliés côte à côte gagnent 10 % d'Attaque et infligent 10 % de dégâts en plus pendant 6 s (+0,15 s par rang). Un petit coup de pouce rapide pour tes attaquants.",
-              "description_en": "Two allies side by side gain 10% Attack and deal 10% more damage for 6 s (+0.15 s per rank). A quick little boost for your damage dealers.",
+              "vfx_type": "projectile",
+              "description_fr": "Frappe un ennemi pour 130 % MAG (+8,7 % par rang) et donne à l'allié le plus blessé, toi compris, un Bouclier de 8 % de tes PV max pendant 6 s. Bouclier : absorbe les dégâts jusqu'à épuisement.",
+              "description_en": "Hits one enemy for 130% MAG (+8.7% per rank) and gives the most wounded ally, you included, a Shield worth 8% of your max HP for 6 s. Shield: absorbs damage until it breaks.",
               "tags": [
-                "buff",
-                "support",
-                "aoe",
+                "damage",
+                "shield",
                 "filler"
               ],
               "effects": [
                 {
                   "type": "buff",
-                  "stat": "atk_up",
-                  "stacks_to_apply": 2,
-                  "duration": 6.0,
-                  "duration_per_level": 0.15
-                },
-                {
-                  "type": "buff",
-                  "stat": "damage_percent_up",
-                  "stacks_to_apply": 2,
-                  "duration": 6.0,
-                  "duration_per_level": 0.15
-                }
-              ],
-              "rank_milestones": [
-                {
-                  "rank": 5,
-                  "bonus": "extra_stacks",
-                  "stat": "atk_up",
-                  "value": 1
-                },
-                {
-                  "rank": 5,
-                  "bonus": "extra_stacks",
-                  "stat": "damage_percent_up",
-                  "value": 1
-                },
-                {
-                  "rank": 10,
-                  "bonus": "extra_stacks",
-                  "stat": "atk_up",
-                  "value": 1
-                },
-                {
-                  "rank": 10,
-                  "bonus": "extra_stacks",
-                  "stat": "damage_percent_up",
-                  "value": 1
+                  "stat": "shield_max_hp",
+                  "target": "most_wounded_ally",
+                  "value": 0,
+                  "pct": 8,
+                  "duration": 6
                 }
               ],
               "base_class_id": "healer",
@@ -3423,13 +3553,18 @@
               "tier3_id": "choirmaster",
               "source_scope": "TIER3",
               "targeting": {
-                "selection_mode": "tile",
-                "valid_target_team": "ally",
-                "requires_line_of_sight": false,
+                "selection_mode": "entity",
+                "valid_target_team": "enemy",
+                "requires_line_of_sight": true,
                 "bypasses_los": false,
                 "requires_entity_on_target_tile": false,
-                "aoe_pattern_id": "row_2"
-              }
+                "aoe_pattern_id": "single"
+              },
+              "scaling_stat": "mag",
+              "scaling_percent": 130,
+              "percent_per_level": 8.7,
+              "rank_scaling_enabled": true,
+              "_a_valider": "A VALIDER (2026-12-28, refonte des soutiens, decision Charleston) : bouclier 8 %"
             },
             {
               "id": "skill_healer_choirmaster_song_of_protection",
@@ -3757,10 +3892,10 @@
             "lifesteal_bonus_percent": 20
           },
           "mana_cost": 22,
-          "cooldown": 24.0,
+          "cooldown": 10.0,
           "vfx_type": "life_steal",
-          "description_fr": "Frappe un ennemi pour 6 % de tes PV max (+0,2 % par rang) : 30 % des dégâts te soignent, 20 % de plus sous 50 % de PV, et tu gagnes 1 charge de Régen Souffle pendant 6 s (2 % de ton Souffle max chaque seconde). Ta frappe qui te remet d'aplomb.",
-          "description_en": "Hits one enemy for 6% of your max HP (+0.2% per rank): 30% of the damage heals you, 20% more below 50% HP, and you gain 1 stack of Breath Regen for 6 s (2% of your max Breath every second). Your strike that puts you back on your feet.",
+          "description_fr": "Frappe un ennemi pour 6 % de tes PV max (+0,2 % par rang) : 30 % des dégâts te soignent, 20 % de plus sous 50 % de PV, et tu gagnes 1 charge de Régen Souffle pendant 6 s (2 % de ton Souffle max chaque seconde). Avec 3 charges de Pénitence, elle inflige 50 % de dégâts en plus.",
+          "description_en": "Hits one enemy for 6% of your max HP (+0.2% per rank): 30% of the damage heals you, 20% more below 50% HP, and you gain 1 stack of Breath Regen for 6 s (2% of your max Breath every second). With 3 stacks of Penance, it deals 50% more damage.",
           "tags": [
             "damage",
             "heal",
@@ -3804,7 +3939,16 @@
           "mana_cost_per_level": 1,
           "_souffle_a_valider": "A VALIDER (2026-11-06, decision Charleston, reequilibrage du Souffle A+B+C) : mana_cost 18 -> 22, mana_cost_per_level 1 -> 1 (sort de sous-classe x1,2 au rang 1, arrondi, option B).",
           "range": 2,
-          "rank_scaling_enabled": true
+          "rank_scaling_enabled": true,
+          "conditional_bonuses": [
+            {
+              "condition": "caster_has_stacks",
+              "status": "martyr_penance",
+              "min_stacks": 3,
+              "bonus_percent": 50,
+              "applies_to": "damage"
+            }
+          ]
         },
         {
           "id": "skill_healer_martyr_intercession",

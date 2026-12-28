@@ -458,6 +458,9 @@ def validate_effects_array(skill, file_path, valid_effect_ids, canonical_grid, e
             # READ: content_loader.cpp (ae.strongest_only) and status_manager.cpp: the
             # strongest application wins instead of adding stacks (Cantor hymns).
             "strongest_only",
+            # READ: content_loader.cpp (ae.on_empty_zone) and room.cpp: the "allies" effect of an
+            # attack is still given when its zone caught nobody.
+            "on_empty_zone",
         }
         for field in effect.keys():
             if field not in allowed_effect_fields:
