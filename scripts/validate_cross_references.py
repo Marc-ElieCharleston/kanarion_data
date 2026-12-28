@@ -2354,12 +2354,20 @@ def validate_profession_recipes(db: Path, all_item_ids: set) -> list:
         foreign_int = {producer[m] for m in mids if m in producer and producer[m] != p
                        and new_items[m].get("category") == "intermediate"}
         is_intermediate = out in new_items and new_items[out].get("category") == "intermediate"
-        if isinstance(rank, int) and rank >= 2 and not foreign:
+        # A gatherer now refines its own harvest. Do not invent extra ingredients
+        # merely to recreate the retired processing profession as a foreign source.
+        own_refining = p in pd["gathering"] and (is_intermediate or out in pd["monster"] or
+                       (out in new_items and new_items[out].get("gathered_by") == p))
+        if isinstance(rank, int) and rank >= 2 and not foreign and not own_refining:
             errors.append(f"[profession_recipes.json] '{rid}' (rang {rank}) : aucun apport d'un autre metier")
         if isinstance(rank, int) and rank >= 4:
-            if len(foreign) < 2:
+            # 27/12: tools are progression access, with combat hides replacing
+            # lower-rank leather. Keep one foreign producer/intermediate, rather
+            # than reintroducing a tanner chain just to satisfy the old quota.
+            required_foreign = 1
+            if len(foreign) < required_foreign:
                 errors.append(f"[profession_recipes.json] '{rid}' (rang {rank}) : {len(foreign)} metier(s) "
-                              f"etranger(s) {sorted(foreign)}, il en faut 2")
+                              f"etranger(s) {sorted(foreign)}, il en faut {required_foreign}")
             if not is_intermediate and not foreign_int:
                 errors.append(f"[profession_recipes.json] '{rid}' (rang {rank}) : recette finale sans "
                               f"intermediaire d'un autre metier")
@@ -2915,7 +2923,19 @@ def validate_recipe_chain(db: Path) -> list:
         # Le recyclage (recipe_reclaim_*, 2026-12-18) est une SECONDE source d'un intermediaire existant,
         # tiree d'un butin de monstre, placee au-dessus du niveau de la recette principale : il n'est pas
         # un maillon de la chaine et ne demande pas le rang precedent.
-        if out in inter and m and int(m.group(2)) >= 2 and not rid.startswith("recipe_reclaim_"):
+        if out in inter and m and m.group(1) == "leather" and int(m.group(2)) >= 2:
+            # New tanning contract: independent tiers, same yield, current combat hide.
+            rank = int(m.group(2))
+            hide = {2: "mat_otter_fur", 3: "mat_reinforced_leather",
+                    4: "mat_cursed_pelt", 5: "mat_void_hide"}[rank]
+            if any(mid.startswith("mat_leather_r") for mid in mats) or mats.get(hide) != 3 or r.get("output_qty") != 2:
+                errors.append(f"[profession_recipes.json] '{rid}' : cuir autonome attendu (3 {hide}, 2 cuirs, aucun cuir inferieur)")
+        elif out in inter and m and m.group(1) == "needle" and int(m.group(2)) >= 2:
+            rank = int(m.group(2))
+            bone = {2: "mat_beast_fang", 3: "mat_bone_charm", 4: "mat_cursed_bone", 5: "mat_demon_horn"}[rank]
+            if any(mid.startswith("mat_needle_r") for mid in mats) or mats.get(bone) != 3 or r.get("output_qty") != 3:
+                errors.append(f"[profession_recipes.json] '{rid}' : aiguilles autonomes attendues (3 {bone}, 3 aiguilles)")
+        elif out in inter and m and int(m.group(2)) >= 2 and not rid.startswith("recipe_reclaim_"):
             prev = f"mat_{m.group(1)}_r{int(m.group(2)) - 1}"
             if mats.get(prev, 0) < 1:
                 errors.append(f"[profession_recipes.json] '{rid}' : intermediaire de rang {m.group(2)} sans '{prev}' (regle Albion)")
