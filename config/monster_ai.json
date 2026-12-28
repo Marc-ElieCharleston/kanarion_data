@@ -94,8 +94,6 @@
       "has_phases": true
     }
   },
-  "fallback_role": "brute",
-  "_fallback_role_note": "Role applique a un monstre dont le role est inconnu de ai_roles (ancien role de repli code en dur dans monster_ai.cpp, memes valeurs que brute pour la seule chose qu'il pilotait : la fuite).",
   "_base_range_note": "ai_roles.<role>.base_range = portee de base (Manhattan) d'un monstre de ce role, SOURCE UNIQUE lue par server-combat room.cpp spawn_monster (ancien tableau code en dur : melee 2, artillerie 6, le reste a la portee par defaut 5 ; bruiser passe de 5 a 2 le 2026-10-17, decision Charleston au vu de leur puissance). Un role absent de ai_roles prend game.json combat_reach.default_base_range. Le serveur refuse de demarrer si un role n'a pas de base_range.",
   "melee_reach": {
     "_decision": "Charleston 2026-10-23 : les monstres bruiser puissants frappent a 1 case de portee, pour qu'un guerrier, un voleur ou un artisan puisse les kiter avec ses competences de deplacement. VALEURS A VALIDER par Charleston (selection et portee proposees par l'equilibrage du 23/10).",
@@ -105,7 +103,7 @@
     "threat_tiers": ["standard", "tough", "elite", "boss"],
     "skill_tag": "melee",
     "exclude_monsters": [],
-    "_selection_note": "Brutes et berserkers hors fodder (56 monstres actifs au 23/10). Les brutes fodder (rats, larves) gardent 2. Aucun de ces monstres n'a de competence de deplacement ; Deferlante du Rat Rongeur (boss, sort a distance sans tag melee) garde sa portee 7."
+    "_selection_note": "Brutes et berserkers hors fodder (56 monstres actifs au 23/10). Les brutes fodder (rats, larves) gardent 2. Deferlante du Rat Rongeur (boss, sort a distance sans tag melee) garde sa portee 7."
   },
   "melee_movement": {
     "_decision": "Charleston 2026-11-03 : le deplacement d'une case des monstres de MELEE recharge plus vite que celui du joueur, pour qu'ils puissent le rattraper. Lanceurs de sorts et archers gardent la recharge commune (server-combat/config/combat.json combat.movement_cooldown, 10 s depuis 0a7885ec0 ; Charleston pensait 8 s).",
@@ -128,8 +126,8 @@
     "retry_seconds": 3.0
   },
   "ai_maneuvers": {
-    "_decision": "Charleston 2026-11-11 (0.21.6) : les assassins de niveau 30+ plongent sur la ligne arriere (teleportation DANS LE DOS de la cible, movement.landing behind, regle ecrite pour Pas de l'ombre dans balance/assassin-gap-closer ; le Pas de l'ombre joueur est revenu a la 0.21.4 en 0.21.6 : une case libre au contact, que les recrues et mercenaires Rogue lancent avec ce meme ciblage, case choisie par le serveur, rangee arriere d'abord), invisibles en plus au niveau 60+ ; deplacement d'une case des assassins plus rapide ; bond de poursuite de 2 cases pour les monstres de melee de niveau 60+ ; Racines fletries pour les tanks de niveau 60+. Les recrues d'arene et mercenaires Rogue lancent aussi Pas de l'ombre avec le meme ciblage.",
-    "_a_valider": "TOUTES les valeurs de ce bloc sont des propositions, a valider en jeu par Charleston : seuils 30 / 60, recharge du saut 20 s, invisibilite 3 s, deplacement assassin 7 s, bond 2 cases recharge 12 s, Racines fletries aux tanks 60+, poids de fragilite 4.",
+    "_decision": "Charleston 2026-11-11 (0.21.6) : les assassins de niveau 30+ plongent sur la ligne arriere (teleportation DANS LE DOS de la cible, movement.landing behind, regle ecrite pour Pas de l'ombre dans balance/assassin-gap-closer ; le Pas de l'ombre joueur est revenu a la 0.21.4 en 0.21.6 : une case libre au contact, que les recrues et mercenaires Rogue lancent avec ce meme ciblage, case choisie par le serveur, rangee arriere d'abord), invisibles en plus au niveau 60+ ; deplacement d'une case des assassins plus rapide ; deux deplacements par role des le niveau 30 (24/12, voir level_skills) ; Racines fletries pour les tanks de niveau 60+. Les recrues d'arene et mercenaires Rogue lancent aussi Pas de l'ombre avec le meme ciblage.",
+    "_a_valider": "TOUTES les valeurs de ce bloc sont des propositions, a valider en jeu par Charleston : seuils 30 / 60, recharge commune des deplacements 5 s, recharge du saut 20 s, invisibilite 3 s, deplacement assassin 7 s, bond 2 cases recharge 12 s, Racines fletries aux tanks 60+, poids de fragilite 4.",
     "_comment": "Lu par server-combat (ai/monster_ai.cpp, CLE OBLIGATOIRE : absente = le combat refuse de demarrer). Le niveau est celui du SPAWN (niveau effectif tire dans level_range, ou impose par la zone / le donjon / l'invocation), pas le base_level : le kit est complete une fois pour toutes par RoomManager::build_monster, chemin commun des rencontres et des invocations.",
     "role_movement_cooldown_seconds": {
       "_comment": "Recharge du deplacement d'une case par role d'IA (ai_role du monstre). Prime sur melee_movement. Role absent = melee_movement ou recharge commune.",
@@ -153,9 +151,21 @@
       "missing_hp_weight": 4.0
     },
     "pursuit": {
-      "_comment": "Competences de poursuite : portent pursuit_skill_tag, soit un self_move mode straight (bond de poursuite generique, charge des brutes), soit un teleport_adjacent sur un ennemi (bond des berserkers, landing behind). L'IA les lance quand la cible qu'elle a choisie est hors de portee et qu'elle a deja agi dans ce combat (pas a l'ouverture : la cible s'est enfuie). Ligne droite : le serveur choisit la case (vers la cible, sans la depasser ni s'arreter dessus, trajet libre) ; si la competence exige la ligne de vue et que la case est masquee, le monstre marche. Saut : le serveur le pose dans le dos de la cible.",
+      "_comment": "Competences de poursuite : portent pursuit_skill_tag, soit un self_move mode straight ou diagonal (ruee generique, charge des brutes, pas en diagonale), soit un teleport_adjacent sur un ennemi (bonds des berserkers, landing behind). L'IA les lance quand la cible qu'elle a choisie est hors de portee et qu'elle a deja agi dans ce combat (pas a l'ouverture : la cible s'est enfuie). Ligne droite : le serveur choisit la case (vers la cible, sans la depasser ni s'arreter dessus, trajet libre) ; si la competence exige la ligne de vue et que la case est masquee, le monstre marche. Saut : le serveur le pose dans le dos de la cible.",
       "pursuit_skill_tag": "ai_pursuit"
     },
+    "retreat": {
+      "_comment": "Competences de repli : portent retreat_skill_tag, un self_move mode free ou diagonal. L'IA s'en sert quand un ennemi est AU CONTACT et qu'une case libre l'eloigne de tous ses ennemis en la laissant a portee du plus proche ; jamais sous provocation ni defi. La case est choisie par le serveur (ai/maneuver_cells.hpp retreat_cell). Le pas en diagonale porte aussi pursuit_skill_tag : il sert aussi a revenir a portee.",
+      "retreat_skill_tag": "ai_retreat"
+    },
+    "rally": {
+      "_comment": "Competence de garde : porte rally_skill_tag, un teleport_adjacent sur un allie. L'IA rejoint l'allie le plus blesse sous ally_hp_percent % de ses PV, s'il n'est pas deja a cote et qu'une case voisine est libre ; jamais si elle est elle-meme sous ce seuil, provoquee ou defiee.",
+      "_a_valider": "50 %, a valider en jeu par Charleston.",
+      "rally_skill_tag": "ai_rally",
+      "ally_hp_percent": 50
+    },
+    "_shared_movement_cooldown_note": "Charleston 2026-12-24 : recharge COMMUNE de tous les deplacements d'un monstre, boss compris. Apres un pas (MOVE) ou un sort de deplacement, aucun autre deplacement pendant ce temps, en plus de la recharge propre de chacun. Un deplacement refuse ou subi (poussee, attraction) ne la declenche pas ; les scripts des boss ne sont pas retenus. Joueurs, familiers, mercenaires et recrues : aucune. 0 = regle coupee. CLE OBLIGATOIRE. 5 s, a valider en jeu.",
+    "shared_movement_cooldown_seconds": 5.0,
     "level_skills": [
       {
         "id": "assassin_dive_30",
@@ -173,32 +183,71 @@
         "add_skills": ["skill_mob_assassin_plongee_ombre"]
       },
       {
-        "id": "melee_pursuit_60",
-        "_a_valider": "les monstres de melee (tag melee, ni caster ni ranged) de niveau 60+ qui ne sont pas des cogneurs (tanks, assassins...) : bond de 2 cases, recharge 12 s",
-        "tags": ["melee"],
-        "exclude_tags": ["caster", "ranged"],
-        "exclude_roles": ["brute", "bruiser", "berserker"],
-        "min_level": 60,
-        "add_skills": ["skill_mob_bond_poursuite"]
-      },
-      {
-        "id": "bruiser_charge_60",
-        "_decision": "Charleston 2026-11-11 : « les bruisers doivent avoir un dash en ligne droite OU un bond ». Repartition proposee par role (UN seul des deux, jamais les deux) : brutes (lourdes) et cogneurs = charge en ligne droite avec ligne de vue ; berserkers (agiles) = bond sans ligne de vue. Remplace le bond de poursuite generique pour ces roles.",
-        "_a_valider": "repartition par role, charge 3 cases avec ligne de vue, recharge 12 s, seuil 60 (Charleston doit confirmer s'il la veut des un niveau plus bas)",
+        "id": "bruiser_charge_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Brutes et cogneurs : charge de 3 cases avec ligne de vue, sinon ruee de 2 cases.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
         "roles": ["brute", "bruiser"],
         "tags": ["melee"],
         "exclude_tags": ["caster", "ranged"],
-        "min_level": 60,
-        "add_skills": ["skill_mob_bruiser_charge"]
+        "min_level": 30,
+        "add_skills": ["skill_mob_bruiser_charge", "skill_mob_bond_poursuite"]
       },
       {
-        "id": "berserker_bond_60",
-        "_a_valider": "bond sans ligne de vue dans le dos d'une cible a 2 cases au plus, recharge 12 s, seuil 60 (Charleston doit confirmer s'il le veut des un niveau plus bas)",
+        "id": "berserker_leaps_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Berserkers : saut fracassant annonce au sol (2 cases), sinon bond dans le dos de la cible.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
         "roles": ["berserker"],
         "tags": ["melee"],
         "exclude_tags": ["caster", "ranged"],
-        "min_level": 60,
-        "add_skills": ["skill_mob_bruiser_bond"]
+        "min_level": 30,
+        "add_skills": ["skill_mob_berserker_leap", "skill_mob_bruiser_bond"]
+      },
+      {
+        "id": "melee_pursuit_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Les autres monstres de melee (tanks, assassins, controleurs ou soutiens de melee) : ruee de 2 cases. Les assassins ont en plus leur plongee, les tanks leur garde.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
+        "tags": ["melee"],
+        "exclude_tags": ["caster", "ranged"],
+        "exclude_roles": ["brute", "bruiser", "berserker"],
+        "min_level": 30,
+        "add_skills": ["skill_mob_bond_poursuite"]
+      },
+      {
+        "id": "rally_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Tanks, soigneurs et soutiens (boss exclus) : garde, une teleportation a cote d un allie en danger avec un bouclier.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
+        "roles": ["tank", "healer", "support"],
+        "exclude_tags": ["boss"],
+        "min_level": 30,
+        "add_skills": ["skill_mob_garde"]
+      },
+      {
+        "id": "diagonal_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Controleurs, lanceurs de sorts et artilleurs (boss exclus) : pas en diagonale, pour se replier ou pour revenir a portee.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
+        "roles": ["controller", "tactician", "caster", "artillery"],
+        "exclude_tags": ["boss"],
+        "min_level": 30,
+        "add_skills": ["skill_mob_pas_diagonal"]
+      },
+      {
+        "id": "retreat_ranged_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Monstres a distance (boss exclus) : repli de 2 cases quand un ennemi est au contact.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
+        "roles": ["controller", "tactician", "caster", "artillery", "healer", "support"],
+        "tags": ["caster", "ranged"],
+        "exclude_tags": ["boss"],
+        "min_level": 30,
+        "add_skills": ["skill_mob_repli"]
+      },
+      {
+        "id": "retreat_untagged_30",
+        "_decision": "Charleston 2026-12-24 : deux deplacements par role des le niveau 30 (remplace « un seul des deux » du 11/11). Meme repli pour les monstres de ces roles sans tag melee, caster ni ranged.",
+        "_a_valider": "seuil 30, repartition par role et recharges : propositions, a valider en jeu par Charleston",
+        "roles": ["controller", "tactician", "caster", "artillery", "healer", "support"],
+        "exclude_tags": ["melee", "caster", "ranged", "boss"],
+        "min_level": 30,
+        "add_skills": ["skill_mob_repli"]
       },
       {
         "id": "tank_roots_60",

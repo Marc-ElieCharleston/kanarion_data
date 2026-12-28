@@ -3325,7 +3325,7 @@
             "requires_entity_on_target_tile": false
           },
           "effects": [],
-          "_note_2026_11": "0.21.6 (Charleston 2026-11-11 : « les bruisers doivent avoir un dash en ligne droite OU un bond ») : meme forme que la ruee du Frenetique (skill_warrior_frenzied_maneuver : self_move straight 3, ligne de vue exigee, trajet libre). Donnee aux monstres de role brute / bruiser de melee niveau 60+ par config/monster_ai.json ai_maneuvers.level_skills, a la place du bond de poursuite generique. Tag ai_pursuit : l'IA la lance quand sa cible est hors de portee ; case choisie par le serveur (ai/maneuver_cells.hpp pursuit_cell : la plus proche de la cible sans la depasser, donc au contact quand c'est possible) ; sans ligne de vue, le monstre marche. A VALIDER : 3 cases, recharge 12 s, aucun degat a l'impact, seuil 60."
+          "_note_2026_11": "0.21.6 (Charleston 2026-11-11 : « les bruisers doivent avoir un dash en ligne droite OU un bond ») : meme forme que la ruee du Frenetique (skill_warrior_frenzied_maneuver : self_move straight 3, ligne de vue exigee, trajet libre). Donnee aux monstres de role brute / bruiser de melee par config/monster_ai.json ai_maneuvers.level_skills, des le niveau 30 depuis le 24/12, avec le bond de poursuite. Tag ai_pursuit : l'IA la lance quand sa cible est hors de portee ; case choisie par le serveur (ai/maneuver_cells.hpp pursuit_cell : la plus proche de la cible sans la depasser, donc au contact quand c'est possible) ; sans ligne de vue, le monstre marche. A VALIDER : 3 cases, recharge 12 s, aucun degat a l'impact, seuil 30."
         },
         {
           "id": "skill_mob_brute_heavy_slam",
@@ -3703,7 +3703,7 @@
             "range": 2
           },
           "effects": [],
-          "_note_2026_11": "0.21.6 (Charleston 2026-11-11, decision « go » sur le kite) : donnee a tous les monstres de melee de niveau 60+ (assassins compris) par config/monster_ai.json ai_maneuvers.level_skills, quel que soit leur archetype (rangee ici dans le pool assassin par commodite). Le tag ai_pursuit (ai_maneuvers.pursuit.pursuit_skill_tag) dit a l'IA de s'en servir pour rattraper une cible hors de portee ; la case est choisie par le serveur. A VALIDER : 2 cases, recharge 12 s, seuil 60."
+          "_note_2026_11": "0.21.6 (Charleston 2026-11-11, decision « go » sur le kite) : donnee a tous les monstres de melee (assassins compris), des le niveau 30 depuis le 24/12, par config/monster_ai.json ai_maneuvers.level_skills, quel que soit leur archetype (rangee ici dans le pool assassin par commodite). Le tag ai_pursuit (ai_maneuvers.pursuit.pursuit_skill_tag) dit a l'IA de s'en servir pour rattraper une cible hors de portee ; la case est choisie par le serveur. A VALIDER : 2 cases, recharge 12 s, seuil 30."
         },
         {
           "id": "skill_mob_assassin_quick_strike",
@@ -4197,6 +4197,54 @@
     },
     "healer": {
       "pool": [
+        {
+          "id": "skill_mob_garde",
+          "source_scope": "MONSTER",
+          "name_fr": "Garde",
+          "name_en": "Guard",
+          "tier": "advanced",
+          "target": "ally",
+          "pattern": "single",
+          "damage_type": "none",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 18.0,
+          "cast_time": 0.0,
+          "consumes_gcd": false,
+          "vfx_type": "dash_trail",
+          "description_fr": "Le monstre se téléporte à côté d'un allié en danger (3 cases maximum) et lui donne un Bouclier de 10 % de ses propres PV max pendant 6 s. Recharge 18 s.",
+          "description_en": "The monster teleports next to an ally in danger (up to 3 tiles away) and gives it a Shield worth 10% of its own max HP for 6 s. 18 s cooldown.",
+          "tags": [
+            "movement",
+            "protect",
+            "ai_rally"
+          ],
+          "range": 3,
+          "exclude_caster": true,
+          "movement": {
+            "type": "teleport_adjacent",
+            "range": 3
+          },
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "ally",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "single"
+          },
+          "effects": [
+            {
+              "type": "buff",
+              "stat": "shield_max_hp",
+              "value": 0,
+              "pct": 10,
+              "duration": 6
+            }
+          ],
+          "_note": "Charleston 2026-12-24, deux deplacements par role des le niveau 30 (config/monster_ai.json ai_maneuvers.level_skills). Copie de skill_healer_guardian_swap. A VALIDER : portee 3, bouclier 10 %, 6 s, recharge 18 s."
+        },
         {
           "id": "skill_mob_healer_heal",
           "source_scope": "MONSTER",
@@ -4816,6 +4864,83 @@
     "controller": {
       "pool": [
         {
+          "id": "skill_mob_pas_diagonal",
+          "source_scope": "MONSTER",
+          "name_fr": "Pas de Biais",
+          "name_en": "Sidelong Step",
+          "tier": "advanced",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 12.0,
+          "cast_time": 0.0,
+          "consumes_gcd": false,
+          "vfx_type": "dash_trail",
+          "description_fr": "Le monstre se déplace d'une ou deux cases en diagonale, pour s'écarter d'un ennemi au contact ou revenir à portée. Recharge 12 s.",
+          "description_en": "The monster moves 1 or 2 tiles diagonally, to step away from an adjacent enemy or get back in range. 12 s cooldown.",
+          "tags": [
+            "movement",
+            "reposition",
+            "ai_pursuit",
+            "ai_retreat"
+          ],
+          "movement": {
+            "type": "self_move",
+            "mode": "diagonal",
+            "range": 2
+          },
+          "targeting": {
+            "selection_mode": "tile",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "effects": [],
+          "_note": "Charleston 2026-12-24, deux deplacements par role des le niveau 30 (config/monster_ai.json ai_maneuvers.level_skills). Copie de skill_artisan_grapple. A VALIDER : recharge 12 s."
+        },
+        {
+          "id": "skill_mob_repli",
+          "source_scope": "MONSTER",
+          "name_fr": "Repli",
+          "name_en": "Fall Back",
+          "tier": "advanced",
+          "target": "self",
+          "pattern": "single",
+          "damage_type": "none",
+          "base_power": 0,
+          "scaling_percent": 0,
+          "mana_cost": 0,
+          "cooldown": 15.0,
+          "cast_time": 0.0,
+          "consumes_gcd": false,
+          "vfx_type": "dash_trail",
+          "description_fr": "Quand un ennemi arrive au contact, le monstre se replie de 2 cases au maximum et continue le combat à distance. Recharge 15 s.",
+          "description_en": "When an enemy gets adjacent, the monster falls back up to 2 tiles and keeps fighting from range. 15 s cooldown.",
+          "tags": [
+            "movement",
+            "reposition",
+            "ai_retreat"
+          ],
+          "movement": {
+            "type": "self_move",
+            "mode": "free",
+            "range": 2
+          },
+          "targeting": {
+            "selection_mode": "tile",
+            "valid_target_team": "self",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": false
+          },
+          "effects": [],
+          "_note": "Charleston 2026-12-24, deux deplacements par role des le niveau 30 (config/monster_ai.json ai_maneuvers.level_skills). Copie de skill_mage_blink. A VALIDER : recharge 15 s."
+        },
+        {
           "id": "skill_mob_controller_shackle",
           "source_scope": "MONSTER",
           "name_en": "Shackle",
@@ -5084,6 +5209,49 @@
     "berserker": {
       "pool": [
         {
+          "id": "skill_mob_berserker_leap",
+          "source_scope": "MONSTER",
+          "name_fr": "Saut Fracassant",
+          "name_en": "Crushing Leap",
+          "tier": "advanced",
+          "target": "enemy",
+          "pattern": "rect_2x2",
+          "damage_type": "physical",
+          "scaling_stat": "atk",
+          "base_power": 0,
+          "scaling_percent": 110,
+          "mana_cost": 0,
+          "cooldown": 16.0,
+          "cast_time": 1.5,
+          "range": 2,
+          "vfx_type": "falling",
+          "description_fr": "Quand sa proie s'éloigne, le monstre s'accroupit (1,5 s, l'arrivée est annoncée au sol), bondit et retombe dans son dos : 110 % ATQ dégâts physiques sur le carré de 2x2 annoncé. Sortir de la zone pendant l'incantation évite le coup. Recharge 16 s.",
+          "description_en": "When its prey steps away, the monster crouches (1.5 s, the landing is marked on the ground), leaps and lands behind it: 110% ATK physical damage on the marked 2x2 square. Leaving the area during the cast avoids the hit. 16 s cooldown.",
+          "tags": [
+            "damage",
+            "aoe",
+            "melee",
+            "leap",
+            "movement",
+            "ai_pursuit"
+          ],
+          "effects": [],
+          "targeting": {
+            "selection_mode": "entity",
+            "valid_target_team": "enemy",
+            "requires_line_of_sight": false,
+            "bypasses_los": true,
+            "requires_entity_on_target_tile": true,
+            "aoe_pattern_id": "rect_2x2"
+          },
+          "movement": {
+            "type": "teleport_adjacent",
+            "range": 2,
+            "landing": "behind"
+          },
+          "_note": "Charleston 2026-12-24, deux deplacements par role des le niveau 30 (config/monster_ai.json ai_maneuvers.level_skills). Copie de skill_mob_serre_bond_airain, en plus petit. A VALIDER : 110 %, 1,5 s, recharge 16 s."
+        },
+        {
           "id": "skill_mob_bruiser_bond",
           "source_scope": "MONSTER",
           "name_fr": "Bond Sauvage",
@@ -5122,7 +5290,7 @@
             "aoe_pattern_id": "single"
           },
           "effects": [],
-          "_note_2026_11": "0.21.6 (Charleston 2026-11-11 : « dash en ligne droite OU bond ») : saut sans ligne de vue par-dessus les occupants, case d'arrivee choisie par le serveur avec la regle « dans le dos » de Pas de l'ombre (movement.landing behind : dos de la cible, sinon flanc le plus proche, face, anneau 2 ; room.cpp teleport_landing_cells). Donnee aux monstres de role berserker de melee niveau 60+ par config/monster_ai.json ai_maneuvers.level_skills, a la place du bond de poursuite generique. Tag ai_pursuit : l'IA la lance quand sa cible est hors de portee. movement.range 2 = la cible est a 2 cases au plus (le saut lui-meme peut couvrir 3 cases pour retomber dans son dos). A VALIDER : portee 2, recharge 12 s, aucun degat a l'impact, seuil 60."
+          "_note_2026_11": "0.21.6 (Charleston 2026-11-11 : « dash en ligne droite OU bond ») : saut sans ligne de vue par-dessus les occupants, case d'arrivee choisie par le serveur avec la regle « dans le dos » de Pas de l'ombre (movement.landing behind : dos de la cible, sinon flanc le plus proche, face, anneau 2 ; room.cpp teleport_landing_cells). Donnee aux monstres de role berserker de melee par config/monster_ai.json ai_maneuvers.level_skills, des le niveau 30 depuis le 24/12, avec le Saut Fracassant. Tag ai_pursuit : l'IA la lance quand sa cible est hors de portee. movement.range 2 = la cible est a 2 cases au plus (le saut lui-meme peut couvrir 3 cases pour retomber dans son dos). A VALIDER : portee 2, recharge 12 s, aucun degat a l'impact, seuil 30."
         },
         {
           "id": "skill_mob_berserker_wild_swing",
