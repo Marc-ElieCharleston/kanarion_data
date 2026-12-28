@@ -13,7 +13,7 @@
     "runist": "Pierres de forge : une nouvelle SOURCE (minerais du Mineur + un materiau de monstre), a cote du butin ; la fusion 10 -> 1 du forgeron reste. Stigmates : REACCORD 3 identiques -> 1 du rang au-dessus, jamais de creation a partir de rien (la keystone reste un butin rare). Gemmes : aucune recette tant qu'aucun systeme ne les utilise (aucun consommateur serveur).",
     "equipment_split": "Equipement : Tanneur = armures legeres (tissus, soies, crins) et moyennes (peaux, cuirs) pour tete/torse/jambes/pieds, plus TOUTES les ceintures et capes (la version lourde ajoute du minerai). Sculpteur d'os = les 6 armes, anneaux et amulettes (minerai du Mineur pour les lames et anneaux, bois du Bucheron pour batons, arcs et sceptres). Runiste = les pieces lourdes en metal (tete/torse/jambes/pieds, proprietaire 2026-10-16) : lingots, plaques et metaux de monstre, doublure de cuir tanne du Tanneur, minerai du Mineur aux rangs IV-V ; quantites, or, XP et chainage repris des armures du Tanneur. La Forge du village ne garde que l'amelioration (+N) et la fusion des pierres. Chaque piece sort avec un rang C..SS tire par le serveur. Les pieces de tournoi ne se fabriquent pas. Les sacs du Tanneur attendent une colonne de places par personnage.",
     "rule_recipes": "rule_recipes = une operation sur TOUTE une famille d'objets, au lieu d'une recette par objet (553 sorts Koro x 4 fusions = 2212 lignes sinon). kind : fusion (input_qty objets identiques par 'same' au rang input_rank -> 1 au rang output_rank), reveal (tirage au hasard dans la famille au rang output_rank), copy (1 objet -> output_qty exemplaires du meme id). Les stigmates de keystone restent en recettes explicites (120).",
-    "scribe_breeder": "Parchemins : nouvelle source de buff 'scroll' (un seul actif, 30 min), cumulable avec repas, boisson et elixir ; leurs stats (xp_bonus_percent, gold_find_percent, item_find_percent, move_speed_percent) n'existent pas encore cote serveur. Friandises : nouvel effet 'familiar_buff' sur le familier actif, a creer. Pas d'accelerateur d'incubation (elle dure 2 a 10 minutes) ni de collier (le familier n'a pas d'emplacement d'equipement). Harnais d'entrainement (V2) : effet familiar_buff sur la stat familiar_xp_percent, a creer cote serveur comme les friandises.",
+    "scribe_breeder": "Parchemins : nouvelle source de buff 'scroll' (un seul actif, 30 min), cumulable avec repas, boisson et elixir ; leurs stats sont appliquees cote serveur. item_find_percent ajoute des points de probabilite apres multiplicateurs, sans amplification de qualite pour Trouvaille. Friandises : effet familiar_buff sur le familier actif. Pas d'accelerateur d'incubation (elle dure 2 a 10 minutes) ni de collier (le familier n'a pas d'emplacement d'equipement). Harnais d'entrainement (V2) : effet familiar_buff sur la stat familiar_xp_percent, applique cote serveur comme les friandises.",
     "links": "Fusion 15 metiers (27/12) : le raffinage d'une recolte peut utiliser les ressources de son propre metier. Les recettes finales de rang II-V conservent au moins un fournisseur etranger ; aux rangs IV-V elles utilisent un intermediaire etranger. Les chaines et ingredients existants sont conserves.",
     "intermediates": "Intermediaires (category 'intermediate', id mat_<cle>_r<rang>, quality_cap C : pas de qualite tiree, ils portent la RARETE a la place). 12 familles x 5 rangs : Cuir tanne (Tanneur), Lingot (Runiste), Fiole, Solvant, Encre (Apothicaire), Papier (Scribe), Epices, Farine (Cuisinier), Aiguilles d'os (Sculpteur d'os), Eau-de-vie (Brasseur), Plume taillee (Eleveur), Relique restauree (Collectionneur). Aucun intermediaire ne depend de lui-meme, meme indirectement (le validateur cherche les cycles).",
     "tools": "Outils de recolte (kind 'tool', id tool_<type>_r<rang>) : il faut un outil de rang >= au rang du point pour recolter. L'outil de rang N se fabrique avec des materiaux de rang N-1 (sinon il faudrait l'outil pour recolter de quoi le fabriquer) ; le rang 1 s'achete chez le maitre du metier a Havreden (starter), le rang 2 a Rochebourg chez Harlan (systems/professions.json tools.sellers). Le serveur lit l'outil EQUIPE (emplacement d'outil, systems/professions.json tools.slots), jamais le sac. Usure (une utilisation par recolte) coupee tant que tools.wear_enabled vaut false. Ils lient les metiers de recolte aux artisans : Pioche, Hache, Faucille = Sculpteur d'os ; Canne a peche, Besace de glaneur = Tanneur ; Lanterne de Faille = Runiste.",
@@ -1081,8 +1081,8 @@
       "category": "scroll",
       "name_fr": "Parchemin de Trouvaille I",
       "name_en": "Discovery Scroll I",
-      "description_fr": "Augmente les chances de butin de 5 % pendant 30 minutes.",
-      "description_en": "Increases loot chance by 5% for 30 minutes.",
+      "description_fr": "Augmente de 1 point de pourcentage les chances d'obtenir les butins concernés pendant 30 min, dans la limite de leurs plafonds. Non cumulable avec les autres parchemins de buff.",
+      "description_en": "Increases eligible loot drop chances by 1 percentage point for 30 min, subject to loot caps. Does not stack with other buff scrolls.",
       "rarity": "uncommon",
       "stack_max": 20,
       "sell_price": 19,
@@ -1099,21 +1099,21 @@
           {
             "stat": "item_find_percent",
             "mode": "flat",
-            "value": 5
+            "value": 1
           }
         ]
       },
       "icon": "assets/icons/items/consumables/scrolls/scroll_trouvaille_t1.png",
-      "quality_scales_buff": true
+      "quality_scales_buff": false
     },
     {
       "id": "scroll_trouvaille_t2",
       "kind": "consumable",
       "category": "scroll",
-      "name_fr": "Parchemin de Trouvaille II",
-      "name_en": "Discovery Scroll II",
-      "description_fr": "Augmente les chances de butin de 10 % pendant 30 minutes.",
-      "description_en": "Increases loot chance by 10% for 30 minutes.",
+      "name_fr": "Parchemin de Trouvaille III",
+      "name_en": "Discovery Scroll III",
+      "description_fr": "Augmente de 3 points de pourcentage les chances d'obtenir les butins concernés pendant 30 min, dans la limite de leurs plafonds. Non cumulable avec les autres parchemins de buff.",
+      "description_en": "Increases eligible loot drop chances by 3 percentage points for 30 min, subject to loot caps. Does not stack with other buff scrolls.",
       "rarity": "rare",
       "stack_max": 20,
       "sell_price": 80,
@@ -1130,21 +1130,21 @@
           {
             "stat": "item_find_percent",
             "mode": "flat",
-            "value": 10
+            "value": 3
           }
         ]
       },
       "icon": "assets/icons/items/consumables/scrolls/scroll_trouvaille_t2.png",
-      "quality_scales_buff": true
+      "quality_scales_buff": false
     },
     {
       "id": "scroll_trouvaille_t3",
       "kind": "consumable",
       "category": "scroll",
-      "name_fr": "Parchemin de Trouvaille III",
-      "name_en": "Discovery Scroll III",
-      "description_fr": "Augmente les chances de butin de 15 % pendant 30 minutes.",
-      "description_en": "Increases loot chance by 15% for 30 minutes.",
+      "name_fr": "Parchemin de Trouvaille IV",
+      "name_en": "Discovery Scroll IV",
+      "description_fr": "Augmente de 5 points de pourcentage les chances d'obtenir les butins concernés pendant 30 min, dans la limite de leurs plafonds. Non cumulable avec les autres parchemins de buff.",
+      "description_en": "Increases eligible loot drop chances by 5 percentage points for 30 min, subject to loot caps. Does not stack with other buff scrolls.",
       "rarity": "epic",
       "stack_max": 20,
       "sell_price": 220,
@@ -1161,12 +1161,12 @@
           {
             "stat": "item_find_percent",
             "mode": "flat",
-            "value": 15
+            "value": 5
           }
         ]
       },
       "icon": "assets/icons/items/consumables/scrolls/scroll_trouvaille_t3.png",
-      "quality_scales_buff": true
+      "quality_scales_buff": false
     },
     {
       "id": "scroll_vent_t1",
@@ -5564,10 +5564,10 @@
       "id": "scroll_trouvaille_r2",
       "kind": "consumable",
       "category": "scroll",
-      "name_fr": "Parchemin de Trouvaille intermédiaire",
-      "name_en": "Intermediate Discovery Scroll",
-      "description_fr": "+7 % chances de butin en combat pendant 30 minutes. Remplace le parchemin actif. Bonus relatif aux tirages, avant partage du butin en groupe.",
-      "description_en": "+7% combat item drop chances for 30 minutes. Replaces the active scroll.Relative bonus to rolls, before party loot sharing.",
+      "name_fr": "Parchemin de Trouvaille II",
+      "name_en": "Discovery Scroll II",
+      "description_fr": "Augmente de 2 points de pourcentage les chances d'obtenir les butins concernés pendant 30 min, dans la limite de leurs plafonds. Non cumulable avec les autres parchemins de buff.",
+      "description_en": "Increases eligible loot drop chances by 2 percentage points for 30 min, subject to loot caps. Does not stack with other buff scrolls.",
       "rarity": "common",
       "rank": 2,
       "stack_max": 20,
@@ -5579,16 +5579,16 @@
         "duration": 1800
       },
       "icon": "assets/icons/items/consumables/scrolls/scroll_trouvaille_t1.png",
-      "quality_scales_buff": true
+      "quality_scales_buff": false
     },
     {
       "id": "scroll_trouvaille_r5",
       "kind": "consumable",
       "category": "scroll",
-      "name_fr": "Parchemin de Trouvaille suprême",
-      "name_en": "Supreme Discovery Scroll",
-      "description_fr": "+20 % chances de butin en combat pendant 30 minutes. Remplace le parchemin actif. Bonus relatif aux tirages, avant partage du butin en groupe.",
-      "description_en": "+20% combat item drop chances for 30 minutes. Replaces the active scroll.Relative bonus to rolls, before party loot sharing.",
+      "name_fr": "Parchemin de Trouvaille V",
+      "name_en": "Discovery Scroll V",
+      "description_fr": "Augmente de 10 points de pourcentage les chances d'obtenir les butins concernés pendant 30 min, dans la limite de leurs plafonds. Non cumulable avec les autres parchemins de buff.",
+      "description_en": "Increases eligible loot drop chances by 10 percentage points for 30 min, subject to loot caps. Does not stack with other buff scrolls.",
       "rarity": "common",
       "rank": 5,
       "stack_max": 20,
@@ -5600,7 +5600,7 @@
         "duration": 1800
       },
       "icon": "assets/icons/items/consumables/scrolls/scroll_trouvaille_t3.png",
-      "quality_scales_buff": true
+      "quality_scales_buff": false
     },
     {
       "id": "scroll_vent_r2",
@@ -5643,6 +5643,342 @@
       },
       "icon": "assets/icons/items/consumables/scrolls/scroll_vent_t3.png",
       "quality_scales_buff": true
+    },
+    {
+      "id": "elix_vigueur_r5",
+      "kind": "consumable",
+      "category": "elixir",
+      "name_fr": "Élixir de Vigueur V",
+      "name_en": "Vigor Elixir V",
+      "description_fr": "Augmente tes PV maximum de 15 % pendant 15 min.",
+      "description_en": "Increases your maximum HP by 15% for 15 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 214,
+      "level_req": 80,
+      "effect": {
+        "type": "buff",
+        "status_id": "wbuff_elix_vigueur_r5",
+        "duration": 900
+      },
+      "world_buff": {
+        "source": "elixir",
+        "stats": [
+          {
+            "stat": "hp",
+            "mode": "percent",
+            "value": 15
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/elixirs/elix_vigueur_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Augmente tes PV maximum de {value} % pendant 15 min.",
+      "description_en_template": "Increases your maximum HP by {value}% for 15 min."
+    },
+    {
+      "id": "elix_rage_r5",
+      "kind": "consumable",
+      "category": "elixir",
+      "name_fr": "Élixir de Rage V",
+      "name_en": "Rage Elixir V",
+      "description_fr": "Augmente tes dégâts de 12 % pendant 15 min.",
+      "description_en": "Increases your damage by 12% for 15 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 205,
+      "level_req": 80,
+      "effect": {
+        "type": "buff",
+        "status_id": "wbuff_elix_rage_r5",
+        "duration": 900
+      },
+      "world_buff": {
+        "source": "elixir",
+        "stats": [
+          {
+            "stat": "damage_percent",
+            "mode": "flat",
+            "value": 12
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/elixirs/elix_rage_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Augmente tes dégâts de {value} % pendant 15 min.",
+      "description_en_template": "Increases your damage by {value}% for 15 min."
+    },
+    {
+      "id": "elix_rempart_r5",
+      "kind": "consumable",
+      "category": "elixir",
+      "name_fr": "Élixir de Rempart V",
+      "name_en": "Bulwark Elixir V",
+      "description_fr": "Réduit les dégâts que tu subis de 10 % pendant 15 min.",
+      "description_en": "Reduces damage you take by 10% for 15 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 197,
+      "level_req": 80,
+      "effect": {
+        "type": "buff",
+        "status_id": "wbuff_elix_rempart_r5",
+        "duration": 900
+      },
+      "world_buff": {
+        "source": "elixir",
+        "stats": [
+          {
+            "stat": "damage_reduction",
+            "mode": "flat",
+            "value": 10
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/elixirs/elix_rempart_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Réduit les dégâts que tu subis de {value} % pendant 15 min.",
+      "description_en_template": "Reduces damage you take by {value}% for 15 min."
+    },
+    {
+      "id": "elix_clarte_r5",
+      "kind": "consumable",
+      "category": "elixir",
+      "name_fr": "Élixir de Clarté V",
+      "name_en": "Clarity Elixir V",
+      "description_fr": "Augmente ta régénération de souffle de 32 % pendant 15 min.",
+      "description_en": "Increases your Breath regeneration by 32% for 15 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 217,
+      "level_req": 80,
+      "effect": {
+        "type": "buff",
+        "status_id": "wbuff_elix_clarte_r5",
+        "duration": 900
+      },
+      "world_buff": {
+        "source": "elixir",
+        "stats": [
+          {
+            "stat": "mp_regen",
+            "mode": "percent",
+            "value": 32
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/elixirs/elix_clarte_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Augmente ta régénération de souffle de {value} % pendant 15 min.",
+      "description_en_template": "Increases your Breath regeneration by {value}% for 15 min."
+    },
+    {
+      "id": "pet_treat_vigueur_r5",
+      "kind": "consumable",
+      "category": "pet_treat",
+      "name_fr": "Friandise de Vigueur V",
+      "name_en": "Vigor Treat V",
+      "description_fr": "Augmente les PV de ton familier de 15 % pendant 30 min.",
+      "description_en": "Increases your companion's HP by 15% for 30 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 166,
+      "effect": {
+        "type": "familiar_buff",
+        "duration": 1800,
+        "stats": [
+          {
+            "stat": "hp",
+            "mode": "percent",
+            "value": 15
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/pet/pet_treat_vigueur_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Augmente les PV de ton familier de {value} % pendant 30 min.",
+      "description_en_template": "Increases your companion's HP by {value}% for 30 min."
+    },
+    {
+      "id": "pet_treat_crocs_r5",
+      "kind": "consumable",
+      "category": "pet_treat",
+      "name_fr": "Friandise de Crocs V",
+      "name_en": "Fang Treat V",
+      "description_fr": "Augmente les dégâts de ton familier de 10 % pendant 30 min.",
+      "description_en": "Increases your companion's damage by 10% for 30 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 158,
+      "effect": {
+        "type": "familiar_buff",
+        "duration": 1800,
+        "stats": [
+          {
+            "stat": "damage_percent",
+            "mode": "flat",
+            "value": 10
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/pet/pet_treat_crocs_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Augmente les dégâts de ton familier de {value} % pendant 30 min.",
+      "description_en_template": "Increases your companion's damage by {value}% for 30 min."
+    },
+    {
+      "id": "pet_treat_ecaille_r5",
+      "kind": "consumable",
+      "category": "pet_treat",
+      "name_fr": "Friandise d'Écaille V",
+      "name_en": "Scale Treat V",
+      "description_fr": "Réduit les dégâts subis par ton familier de 10 % pendant 30 min.",
+      "description_en": "Reduces damage taken by your companion by 10% for 30 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 167,
+      "effect": {
+        "type": "familiar_buff",
+        "duration": 1800,
+        "stats": [
+          {
+            "stat": "damage_reduction",
+            "mode": "flat",
+            "value": 10
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/pet/pet_treat_ecaille_t3.png",
+      "quality_scales_buff": true,
+      "rank": 5,
+      "description_fr_template": "Réduit les dégâts subis par ton familier de {value} % pendant 30 min.",
+      "description_en_template": "Reduces damage taken by your companion by {value}% for 30 min."
+    },
+    {
+      "id": "pet_harness_r4",
+      "kind": "consumable",
+      "category": "pet_harness",
+      "name_fr": "Harnais de familier IV",
+      "name_en": "Companion Harness IV",
+      "description_fr": "Augmente de 18 % l'expérience gagnée par ton familier pendant 30 min.",
+      "description_en": "Increases your companion's experience gains by 18% for 30 min.",
+      "rarity": "common",
+      "stack_max": 20,
+      "sell_price": 150,
+      "effect": {
+        "type": "familiar_buff",
+        "duration": 1800,
+        "stats": [
+          {
+            "stat": "familiar_xp_percent",
+            "mode": "flat",
+            "value": 18
+          }
+        ]
+      },
+      "icon": "assets/icons/items/consumables/pet/pet_harness_t2.png",
+      "quality_scales_buff": true,
+      "rank": 4,
+      "description_fr_template": "Augmente de {value} % l'expérience gagnée par ton familier pendant 30 min.",
+      "description_en_template": "Increases your companion's experience gains by {value}% for 30 min."
+    },
+    {
+      "id": "scroll_invisibility_r4",
+      "kind": "consumable",
+      "category": "scroll",
+      "name_fr": "Parchemin d'invisibilité IV",
+      "name_en": "Invisibility Scroll IV",
+      "description_fr": "Te rend invisible aux ennemis pendant 20 s, sauf s'ils te détectent à proximité. Tes alliés te voient toujours. Remplace la détection.\n\nInutilisable en zone de capture ou si tu transportes des ressources de guerre. Une interaction réussie, la participation à une capture ou un engagement en combat met fin à l'invisibilité.\n\nUtilisable uniquement sur la carte de guerre, en vie et disponible, hors combat, engagement et ralliement. Recharge commune des parchemins GvG : 60 s.",
+      "description_en": "Makes you invisible to enemies for 20 sec unless they detect you nearby. Allies can still see you. Replaces detection.\n\nCannot be used in capture zones or while carrying war resources. A successful interaction, participating in a capture or entering combat ends invisibility.\n\nWar map only. Usable while alive and available, outside combat, engagements and rallies. Shared GvG scroll cooldown: 60 sec.",
+      "rarity": "common",
+      "rank": 4,
+      "stack_max": 20,
+      "sell_price": 90,
+      "level_req": 1,
+      "effect": {
+        "type": "war_scroll",
+        "kind": "invisibility",
+        "duration_seconds": 20,
+        "cooldown_seconds": 60,
+        "detection_radius": 0
+      },
+      "icon": "assets/icons/items/consumables/scrolls/scroll_vent_t3.png",
+      "quality_scales_buff": false
+    },
+    {
+      "id": "scroll_detection_r4",
+      "kind": "consumable",
+      "category": "scroll",
+      "name_fr": "Parchemin de détection IV",
+      "name_en": "Detection Scroll IV",
+      "description_fr": "Te permet de voir les ennemis cachés ou invisibles à proximité pendant 10 s. Remplace l'invisibilité.\n\nUtilisable uniquement sur la carte de guerre, en vie et disponible, hors combat, engagement et ralliement. Recharge commune des parchemins GvG : 60 s.",
+      "description_en": "Reveals nearby hidden or invisible enemies to you for 10 sec. Replaces invisibility.\n\nWar map only. Usable while alive and available, outside combat, engagements and rallies. Shared GvG scroll cooldown: 60 sec.",
+      "rarity": "common",
+      "rank": 4,
+      "stack_max": 20,
+      "sell_price": 90,
+      "level_req": 1,
+      "effect": {
+        "type": "war_scroll",
+        "kind": "detection",
+        "duration_seconds": 10,
+        "cooldown_seconds": 60,
+        "detection_radius": 240
+      },
+      "icon": "assets/icons/items/consumables/scrolls/scroll_vent_t3.png",
+      "quality_scales_buff": false
+    },
+    {
+      "id": "scroll_invisibility_r5",
+      "kind": "consumable",
+      "category": "scroll",
+      "name_fr": "Parchemin d'invisibilité V",
+      "name_en": "Invisibility Scroll V",
+      "description_fr": "Te rend invisible aux ennemis pendant 30 s, sauf s'ils te détectent à proximité. Tes alliés te voient toujours. Remplace la détection.\n\nInutilisable en zone de capture ou si tu transportes des ressources de guerre. Une interaction réussie, la participation à une capture ou un engagement en combat met fin à l'invisibilité.\n\nUtilisable uniquement sur la carte de guerre, en vie et disponible, hors combat, engagement et ralliement. Recharge commune des parchemins GvG : 60 s.",
+      "description_en": "Makes you invisible to enemies for 30 sec unless they detect you nearby. Allies can still see you. Replaces detection.\n\nCannot be used in capture zones or while carrying war resources. A successful interaction, participating in a capture or entering combat ends invisibility.\n\nWar map only. Usable while alive and available, outside combat, engagements and rallies. Shared GvG scroll cooldown: 60 sec.",
+      "rarity": "common",
+      "rank": 5,
+      "stack_max": 20,
+      "sell_price": 90,
+      "level_req": 1,
+      "effect": {
+        "type": "war_scroll",
+        "kind": "invisibility",
+        "duration_seconds": 30,
+        "cooldown_seconds": 60,
+        "detection_radius": 0
+      },
+      "icon": "assets/icons/items/consumables/scrolls/scroll_vent_t3.png",
+      "quality_scales_buff": false
+    },
+    {
+      "id": "scroll_detection_r5",
+      "kind": "consumable",
+      "category": "scroll",
+      "name_fr": "Parchemin de détection V",
+      "name_en": "Detection Scroll V",
+      "description_fr": "Te permet de voir les ennemis cachés ou invisibles à proximité pendant 15 s. Remplace l'invisibilité.\n\nUtilisable uniquement sur la carte de guerre, en vie et disponible, hors combat, engagement et ralliement. Recharge commune des parchemins GvG : 60 s.",
+      "description_en": "Reveals nearby hidden or invisible enemies to you for 15 sec. Replaces invisibility.\n\nWar map only. Usable while alive and available, outside combat, engagements and rallies. Shared GvG scroll cooldown: 60 sec.",
+      "rarity": "common",
+      "rank": 5,
+      "stack_max": 20,
+      "sell_price": 90,
+      "level_req": 1,
+      "effect": {
+        "type": "war_scroll",
+        "kind": "detection",
+        "duration_seconds": 15,
+        "cooldown_seconds": 60,
+        "detection_radius": 240
+      },
+      "icon": "assets/icons/items/consumables/scrolls/scroll_vent_t3.png",
+      "quality_scales_buff": false
     }
   ],
   "recipes": [
@@ -30807,6 +31143,454 @@
         },
         {
           "id": "mat_quill_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "recipe_elix_vigueur_r5",
+      "profession": "apothecary",
+      "station": "workshop_apothecary",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "elix_vigueur_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_vial_r5",
+          "qty": 9
+        },
+        {
+          "id": "mat_spirit_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 6
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_soul_essence",
+          "qty": 4
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_elix_rage_r5",
+      "profession": "apothecary",
+      "station": "workshop_apothecary",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "elix_rage_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_vial_r5",
+          "qty": 9
+        },
+        {
+          "id": "mat_spirit_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 6
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_rift_ember_r5",
+          "qty": 1
+        },
+        {
+          "id": "mat_fire_essence",
+          "qty": 4
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_elix_rempart_r5",
+      "profession": "apothecary",
+      "station": "workshop_apothecary",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "elix_rempart_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_vial_r5",
+          "qty": 9
+        },
+        {
+          "id": "mat_spirit_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 6
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_ice_shard",
+          "qty": 4
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_elix_clarte_r5",
+      "profession": "apothecary",
+      "station": "workshop_apothecary",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "elix_clarte_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_vial_r5",
+          "qty": 9
+        },
+        {
+          "id": "mat_spirit_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 6
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_fillet_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_nightmare_essence",
+          "qty": 4
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_pet_treat_vigueur_r5",
+      "profession": "breeder",
+      "station": "workshop_breeder",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "pet_treat_vigueur_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 4
+        },
+        {
+          "id": "mat_flour_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_fillet_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_rift_ember_r5",
+          "qty": 1
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_pet_treat_crocs_r5",
+      "profession": "breeder",
+      "station": "workshop_breeder",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "pet_treat_crocs_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 4
+        },
+        {
+          "id": "mat_flour_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_fillet_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_void_fang",
+          "qty": 4
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_pet_treat_ecaille_r5",
+      "profession": "breeder",
+      "station": "workshop_breeder",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "pet_treat_ecaille_r5",
+      "output_qty": 10,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_herb_cicatrice",
+          "qty": 4
+        },
+        {
+          "id": "mat_flour_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_essence_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_fillet_r5",
+          "qty": 3
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        },
+        {
+          "id": "mat_rift_plate",
+          "qty": 4
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_pet_harness_r4",
+      "profession": "breeder",
+      "station": "workshop_breeder",
+      "profession_level": 60,
+      "rank": 4,
+      "xp": 780,
+      "gold_cost": 900,
+      "output_item": "pet_harness_r4",
+      "output_qty": 1,
+      "quality_cap": "SS",
+      "materials": [
+        {
+          "id": "mat_leather_r4",
+          "qty": 2
+        },
+        {
+          "id": "mat_ingot_r4",
+          "qty": 1
+        },
+        {
+          "id": "mat_wire_r4",
+          "qty": 1
+        },
+        {
+          "id": "mat_breath_ash_r4",
+          "qty": 1
+        }
+      ],
+      "_chain_v1": true
+    },
+    {
+      "id": "recipe_scroll_invisibility_r4",
+      "profession": "scribe",
+      "station": "workshop_scribe",
+      "profession_level": 60,
+      "rank": 4,
+      "xp": 3510,
+      "gold_cost": 900,
+      "output_item": "scroll_invisibility_r4",
+      "output_qty": 10,
+      "quality_cap": "C",
+      "materials": [
+        {
+          "id": "mat_paper_r4",
+          "qty": 9
+        },
+        {
+          "id": "mat_ink_r4",
+          "qty": 4
+        },
+        {
+          "id": "mat_quill_r4",
+          "qty": 4
+        },
+        {
+          "id": "mat_relic_r4",
+          "qty": 4
+        },
+        {
+          "id": "mat_breath_ash_r4",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "recipe_scroll_detection_r4",
+      "profession": "scribe",
+      "station": "workshop_scribe",
+      "profession_level": 60,
+      "rank": 4,
+      "xp": 3510,
+      "gold_cost": 900,
+      "output_item": "scroll_detection_r4",
+      "output_qty": 10,
+      "quality_cap": "C",
+      "materials": [
+        {
+          "id": "mat_paper_r4",
+          "qty": 9
+        },
+        {
+          "id": "mat_ink_r4",
+          "qty": 4
+        },
+        {
+          "id": "mat_quill_r4",
+          "qty": 4
+        },
+        {
+          "id": "mat_relic_r4",
+          "qty": 4
+        },
+        {
+          "id": "mat_breath_ash_r4",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "recipe_scroll_invisibility_r5",
+      "profession": "scribe",
+      "station": "workshop_scribe",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "scroll_invisibility_r5",
+      "output_qty": 10,
+      "quality_cap": "C",
+      "materials": [
+        {
+          "id": "mat_paper_r5",
+          "qty": 9
+        },
+        {
+          "id": "mat_ink_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_quill_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_relic_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_breath_ash_r5",
+          "qty": 2
+        }
+      ]
+    },
+    {
+      "id": "recipe_scroll_detection_r5",
+      "profession": "scribe",
+      "station": "workshop_scribe",
+      "profession_level": 80,
+      "rank": 5,
+      "xp": 8790,
+      "gold_cost": 4500,
+      "output_item": "scroll_detection_r5",
+      "output_qty": 10,
+      "quality_cap": "C",
+      "materials": [
+        {
+          "id": "mat_paper_r5",
+          "qty": 9
+        },
+        {
+          "id": "mat_ink_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_quill_r5",
+          "qty": 4
+        },
+        {
+          "id": "mat_relic_r5",
           "qty": 4
         },
         {
