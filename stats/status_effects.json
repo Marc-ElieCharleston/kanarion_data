@@ -161,6 +161,36 @@
           "max_stacks": 1,
           "total_max": "-15% (une seule charge, donnee par une aura : etendard du Commander, A VALIDER)"
         },
+        "chef_power_dish": {
+          "value_per_stack": 10,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "+10% ATK et MAG (Plat de Force)"
+        },
+        "chef_steady_course": {
+          "value_per_stack": 10,
+          "unit": "percent",
+          "max_stacks": 1,
+          "total_max": "+10% ATK et MAG (Plat Regulier)"
+        },
+        "chef_purifying_spice": {
+          "value_per_stack": 10,
+          "unit": "percent_dmg_dealt",
+          "max_stacks": 1,
+          "total_max": "+10% de degats infliges"
+        },
+        "chef_banquet": {
+          "value_per_stack": 25,
+          "unit": "percent_dmg_dealt",
+          "max_stacks": 1,
+          "total_max": "+25% de degats infliges, +10 points de critique"
+        },
+        "chef_appetite": {
+          "value_per_stack": 3,
+          "unit": "percent_dmg_dealt",
+          "max_stacks": 5,
+          "total_max": "+15% de degats infliges"
+        },
         "damage_percent_up_amp": {
           "value_per_stack": 10,
           "unit": "percent_dmg_dealt",
@@ -198,6 +228,12 @@
           "unit": "percent",
           "max_stacks": 5,
           "total_max": "-25%"
+        },
+        "guitarist_resonance": {
+          "value_per_stack": 4,
+          "unit": "percent",
+          "max_stacks": 3,
+          "total_max": "+12%"
         },
         "damage_reduction_up": {
           "value_per_stack": 5,
@@ -690,13 +726,13 @@
         "impl": "done",
         "damage_type": "magical",
         "true_damage": false,
-        "formula": "tick k (depuis la derniere application) : MAG * (runtime.scaling_percent + runtime.ramp_per_tick * k), soit 0.08, 0.11, 0.14... (croissant). Une reapplication remet la duree a celle du sort (Chatiment : 8 s depuis le 2026-11-06), sans stack (max_stacks 1), et fait REPARTIR la rampe du premier palier (status_manager.cpp, decision Charleston 2026-11-06 : avant, la rampe continuait et grimpait sans limite tant qu on rafraichissait).",
+        "formula": "tick k (depuis l'allumage) : MAG * (min(runtime.scaling_percent + runtime.ramp_per_tick * k, runtime.ramp_max) + bonus de saut), soit 0.08, 0.11 ... 0.29. Une reapplication remet la duree et GARDE la montee (decision Charleston 2026-12-28). A la mort de la cible, saut vers l'ennemi vivant le plus proche a runtime.jump_range cases, +runtime.jump_bonus par saut, sans limite, en plus du maximum.",
         "tick_interval": 1.0,
         "duration_modifiable": true,
-        "tooltip_fr": "Inflige des dégâts croissants à chaque pulsation. Se prolonge si réappliqué.",
-        "tooltip_en": "Deals increasing damage with each pulse. Refreshes on reapply.",
-        "description_fr": "Dégâts CROISSANTS par tick. Une réapplication (Châtiment) remet la durée à neuf et la montée repart du début.",
-        "description_en": "ESCALATING damage per tick. A reapplication (Smite) resets the duration and the build-up starts over.",
+        "tooltip_fr": "Inflige des dégâts croissants à chaque pulsation. Réappliquer l'effet prolonge sa durée.",
+        "tooltip_en": "Deals increasing damage with each tick. Reapplying the effect extends its duration.",
+        "description_fr": "Inflige des dégâts croissants à chaque pulsation. Réappliquer l'effet prolonge sa durée.",
+        "description_en": "Deals increasing damage with each tick. Reapplying the effect extends its duration.",
         "sources": [
           "Healer",
           "Paladin"
@@ -712,6 +748,10 @@
           "_ramp_a_valider": "A VALIDER (decision Charleston 2026-11-07, option A, -30 %) : scaling_percent 0.08 -> 0.05 et ramp_per_tick 0.04 -> 0.03, duree 8 s inchangee. Le serveur compte le premier tick k = 1 (MAG x 0.08, 0.11, 0.14...) : 8 ticks sur 8 s = MAG x (8 x 0.05 + 36 x 0.03) = 1,48 MAG (avant 2,08, -29 %). Chatiment se recharge en 7,5 s : une relance des que pret fait 7 ticks par cycle (la rampe repart a la reapplication), soit MAG x (7 x 0.05 + 28 x 0.03) = 1,19 MAG par 7,5 s = 0,159 MAG/s (avant 1,68 et 0,224), mesure 0,158 par le test combat HolyFireSustainedDamageOverThirtySecondsOfRecasts. Historique : option B du 2026-11-06 (0.1 / 0.05 -> 0.08 / 0.04). Lus par server-combat (status_manager, sans valeur par defaut).",
           "scaling_behavior": "ramp",
           "ramp_per_tick": 0.03,
+          "ramp_max": 0.29,
+          "jump_range": 2,
+          "jump_bonus": 0.05,
+          "_saut_a_valider": "A VALIDER (2026-12-28, refonte des soutiens, decision Charleston) : ramp_max 0.29, jump_range 2, jump_bonus 0.05 sans limite de sauts",
           "damage_ignores_defense": false,
           "vfx_type": "holy_glow"
         }
@@ -1518,6 +1558,161 @@
         "max_stacks": 5,
         "value_per_stack": 5,
         "_audit_note": "2026-08-06: meme inversion que damage_percent_up, corrigee. Applique en debuff sur les ennemis (Volley, Crippling Arrow, Total Shutdown), il leur donnait -X% de degats SUBIS, donc un cadeau defensif. Applique en drawback sur soi par les postures de tank (Iron Stance, Stone Form, Forge Stance, Stoicisme), il offrait -25% de degats subis au lieu du malus offensif voulu par la description."
+      },
+      "chef_power_dish": {
+        "name_fr": "Plat de Force",
+        "name_en": "Power Dish",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 6,
+        "formula": "combined_stat_mods par charge",
+        "tooltip_fr": "+10 % d'Attaque et de Magie.",
+        "tooltip_en": "+10% Attack and Magic.",
+        "description_fr": "+10 % d'Attaque et de Magie.",
+        "description_en": "+10% Attack and Magic.",
+        "sources": [
+          "Artisan (Battle Cook)"
+        ],
+        "value_per_stack": 10,
+        "combined_stat_mods": {
+          "atk_percent": 10,
+          "mag_percent": 10
+        },
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none"
+        }
+      },
+      "chef_steady_course": {
+        "name_fr": "Plat Régulier",
+        "name_en": "Steady Course",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 10,
+        "formula": "combined_stat_mods par charge",
+        "tooltip_fr": "+10 % d'Attaque et de Magie.",
+        "tooltip_en": "+10% Attack and Magic.",
+        "description_fr": "+10 % d'Attaque et de Magie.",
+        "description_en": "+10% Attack and Magic.",
+        "sources": [
+          "Artisan (Battle Cook)"
+        ],
+        "value_per_stack": 10,
+        "combined_stat_mods": {
+          "atk_percent": 10,
+          "mag_percent": 10
+        },
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none"
+        }
+      },
+      "chef_purifying_spice": {
+        "name_fr": "Épice Purifiante",
+        "name_en": "Purifying Spice",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 6,
+        "formula": "combined_stat_mods par charge",
+        "tooltip_fr": "+10 % de dégâts infligés.",
+        "tooltip_en": "+10% damage dealt.",
+        "description_fr": "+10 % de dégâts infligés.",
+        "description_en": "+10% damage dealt.",
+        "sources": [
+          "Artisan (Battle Cook)"
+        ],
+        "value_per_stack": 10,
+        "combined_stat_mods": {
+          "damage_dealt_points": 10
+        },
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none"
+        }
+      },
+      "chef_banquet": {
+        "name_fr": "Banquet Synchronisé",
+        "name_en": "Banquet Timing",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 10,
+        "formula": "combined_stat_mods par charge",
+        "tooltip_fr": "+25 % de dégâts infligés et +10 % de chance de coup critique.",
+        "tooltip_en": "+25% damage dealt and +10% critical hit chance.",
+        "description_fr": "+25 % de dégâts infligés et +10 % de chance de coup critique.",
+        "description_en": "+25% damage dealt and +10% critical hit chance.",
+        "sources": [
+          "Artisan (Battle Cook)"
+        ],
+        "value_per_stack": 25,
+        "combined_stat_mods": {
+          "damage_dealt_points": 25,
+          "crit_chance_points": 10
+        },
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none"
+        }
+      },
+      "chef_appetite": {
+        "name_fr": "Appétit",
+        "name_en": "Appetite",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "max_stacks": 5,
+        "impl": "done",
+        "duration": 6,
+        "formula": "combined_stat_mods par charge",
+        "tooltip_fr": "+3 % de dégâts par charge. Maximum : 5 charges.",
+        "tooltip_en": "+3% damage per stack. Maximum: 5 stacks.",
+        "description_fr": "+3 % de dégâts par charge. Maximum : 5 charges.",
+        "description_en": "+3% damage per stack. Maximum: 5 stacks.",
+        "sources": [
+          "Artisan (Battle Cook)"
+        ],
+        "value_per_stack": 3,
+        "combined_stat_mods": {
+          "damage_dealt_points": 3
+        },
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none"
+        }
+      },
+      "guitarist_resonance": {
+        "name_fr": "Accord Protecteur",
+        "name_en": "Warding Chord",
+        "polarity": "buff",
+        "stacking": "stackable",
+        "impl": "done",
+        "formula": "+4% damage reduction per stack",
+        "stat_mods": {"damage_taken_percent": -0.04},
+        "tooltip_fr": "Réduit les dégâts subis de 4 % par charge pendant 6 s. Maximum 3 charges.",
+        "tooltip_en": "Reduces damage taken by 4% per stack for 6s. Maximum 3 stacks.",
+        "description_fr": "Réduit les dégâts subis de 4 % par charge pendant 6 s. Maximum 3 charges.",
+        "description_en": "Reduces damage taken by 4% per stack for 6s. Maximum 3 stacks.",
+        "duration": 6,
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "stat_mods": {"damage_reduction_percent": "value/100"},
+          "vfx_type": "none"
+        },
+        "max_stacks": 3,
+        "value_per_stack": 4
       },
       "damage_reduction_up": {
         "name_fr": "Réduction Dégâts +",
@@ -3260,6 +3455,56 @@
           "is_hard_cc": false,
           "interrupts_cast": false,
           "vfx_type": "magic_aura"
+        }
+      },
+      "spiced": {
+        "name_fr": "Épicé",
+        "name_en": "Spiced",
+        "polarity": "debuff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 6,
+        "formula": "chaque coup recu du camp du lanceur : 15 % MAG du lanceur a la cible et aux ennemis a 1 case ; le passif du lanceur peut changer la valeur (Spice Master)",
+        "tooltip_fr": "Chaque coup de l'équipe du Chef inflige des dégâts magiques à la cible et aux ennemis à 1 case.",
+        "tooltip_en": "Each hit from the Chef's team deals magic damage to the target and enemies within 1 tile.",
+        "description_fr": "Chaque coup de l'équipe du Chef inflige des dégâts magiques à la cible et aux ennemis à 1 case.",
+        "description_en": "Each hit from the Chef's team deals magic damage to the target and enemies within 1 tile.",
+        "sources": [
+          "Artisan (Chef)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none",
+          "hit_splash": {
+            "mag_pct": 15,
+            "radius": 1,
+            "effect_key": "spice_splash"
+          }
+        }
+      },
+      "chef_second_serving": {
+        "name_fr": "Deuxième Portion",
+        "name_en": "Second Serving",
+        "polarity": "buff",
+        "stacking": "refresh",
+        "max_stacks": 1,
+        "impl": "done",
+        "duration": 10,
+        "formula": "la prochaine competence de degats directs rejoue ses coups a 50 %",
+        "tooltip_fr": "Ta prochaine compétence de dégâts frappe une seconde fois à 50 % de ses dégâts.",
+        "tooltip_en": "Your next damaging skill hits a second time for 50% of its damage.",
+        "description_fr": "Ta prochaine compétence de dégâts frappe une seconde fois à 50 % de ses dégâts.",
+        "description_en": "Your next damaging skill hits a second time for 50% of its damage.",
+        "sources": [
+          "Artisan (Battle Cook)"
+        ],
+        "runtime": {
+          "is_hard_cc": false,
+          "interrupts_cast": false,
+          "vfx_type": "none",
+          "echo_next_skill_pct": 50
         }
       },
       "martyr_penance": {

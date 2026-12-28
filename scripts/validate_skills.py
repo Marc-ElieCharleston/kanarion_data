@@ -24,7 +24,7 @@ ALLOWED_STANDARD_FIELDS = {
     # Identity
     "id", "name_fr", "name_en", "tier", "subclass",
     # Targeting
-    "target", "pattern", "range",
+    "target", "pattern", "range", "range_by_tier3",
     # Damage/scaling
     "damage_type", "scaling_stat", "base_power", "scaling_percent",
     "percent_per_level", "power_per_level", "effect_power_per_level", "rank_scaling_enabled",
@@ -155,6 +155,7 @@ ALLOWED_METADATA_FIELDS = {
     # Written by content_loader at parse time, present in skills.json for traceability.
     "base_class_id", "subclass_id", "tier3_id", "source_scope", "targeting",
     # Misc skill-specific fields (also Phase 4.0 whitelist)
+    "refuse_ally_aim",  # Minor Hymn: attack aimed at its own side = free refusal
     "exclude_caster",   # Artisan resource_share: heal allies but not caster
     "dot_heal_percent", # Martyr intercession: % of DoT damage redirected as healing
     "dot_scaling_stat", # top-level DoT base: "max_hp" (defaut, Intercession) ou "mag" (Ronces vivantes)
@@ -458,6 +459,9 @@ def validate_effects_array(skill, file_path, valid_effect_ids, canonical_grid, e
             # READ: content_loader.cpp (ae.strongest_only) and status_manager.cpp: the
             # strongest application wins instead of adding stacks (Cantor hymns).
             "strongest_only",
+            # READ: content_loader.cpp (ae.on_empty_zone) and room.cpp: the "allies" effect of an
+            # attack is still given when its zone caught nobody.
+            "on_empty_zone",
         }
         for field in effect.keys():
             if field not in allowed_effect_fields:
@@ -556,6 +560,20 @@ def validate_utility_effects_have_value(skill, file_path, errors):
             )
 
 
+def validate_specialization_ranges(skill, file_path, errors):
+    """Optional per-specialization range overrides are explicit non-negative tiles."""
+    if "range_by_tier3" not in skill:
+        return
+    ranges = skill["range_by_tier3"]
+    valid = isinstance(ranges, dict) and bool(ranges)
+    if valid:
+        valid = all(isinstance(key, str) and bool(key.strip()) and
+                    type(value) is int and value >= 0 for key, value in ranges.items())
+    if not valid:
+        errors.append(f"{file_path}: skill '{skill.get('id', '???')}' invalid range_by_tier3: "
+                      "expected a non-empty specialization -> non-negative integer map")
+
+
 def validate_damage_scaling_coherence(skill, file_path, errors):
     """Un sort physique scale sur atk, un sort magique sur mag.
 
@@ -576,7 +594,7 @@ def validate_damage_scaling_coherence(skill, file_path, errors):
         return
     allowed = {
         "physical": {"atk", "armor", "current_shield", "max_hp"},
-        "magical": {"mag", "max_hp", "armor"},
+        "magical": {"mag", "max_hp", "armor", "atk_or_mag"},
     }
     if dt in allowed and st not in allowed[dt]:
         errors.append(
@@ -617,6 +635,7 @@ def main():
             validate_effects_array(skill, skill_file, valid_effect_ids, canonical_grid, errors, warnings)
             validate_legacy_contradiction(skill, skill_file, errors)
             validate_damage_scaling_coherence(skill, skill_file, errors)
+            validate_specialization_ranges(skill, skill_file, errors)
             validate_utility_effects_have_value(skill, skill_file, errors)
 
             # Count legacy usage
