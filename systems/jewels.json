@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "version": "1.0.0",
+    "last_updated": "2026-12-28",
+    "description_fr": "Joyaux d'equipement : familles, valeurs, limites, emplacements, fusion et butin. Source unique, lue par economy (objets, sertissage, stats), combat (butin) et le client (affichage).",
+    "description_en": "Equipment jewels: families, values, limits, sockets, fusion and loot. Single source read by economy, combat and the client (display only)."
+  },
+  "_regles": "Decisions Charleston du 28/12/2026. Rangs internes 1 a 5 = D, C, B, A, S a l'affichage (RankDisplay) ; tous les tableaux par rang suivent cet ordre. Objet = jewel_<famille>_rank_<n>, cree au chargement depuis ce fichier. Les noms et descriptions sont des CLES tant que Charleston n'a pas ecrit les textes.",
+
+  "enabled": false,
+  "_enabled": "false : aucun butin, aucun onglet, aucun effet, le jeu se comporte comme avant. Seul interrupteur du systeme.",
+
+  "sockets": {
+    "unlock_enhancement_levels": [5, 10, 15, 20],
+    "_unlock_enhancement_levels": "Un emplacement par seuil de renforcement, pour toutes les raretes. Une famille au plus une fois par piece ; max_equipped limite la famille sur tout l'equipement porte."
+  },
+
+  "fusion": {
+    "inputs": 3,
+    "_inputs": "3 joyaux de meme rang, non sertis, reussite 100 %, sans or. Meme famille : meme famille au rang superieur. Sinon (2+1 compris) : famille tiree au hasard par le serveur, au rang superieur. Rien au-dessus du rang 5 (S)."
+  },
+
+  "loot": {
+    "_loot": "Par victoire PvE eligible et par personnage : une seule route, un joyau au plus. Les multiplicateurs de butin (Trouvaille, etoiles, Pass, x2, plafond) ne s'appliquent pas. Rang selon le niveau du monstre ou du boss, jamais du joueur. Familles equiprobables.",
+    "ordinary_chance_percent": 2.5,
+    "boss_chance_percent": {
+      "fissure_1": 1,
+      "fissure_2": 5,
+      "fissure_3": 10,
+      "infernal": 30,
+      "outside_dungeon": 10
+    },
+    "_boss_chance_percent": "Histoire = fissure_1, Normal = fissure_2, Heroique = fissure_3. infernal : mode a venir, taux pose d'avance, le mode n'existe pas. outside_dungeon = tout boss vaincu hors d'un donjon a paliers.",
+    "rank_weights_by_level": [
+      { "min_level": 1, "weights": [100, 0, 0, 0, 0] },
+      { "min_level": 21, "weights": [70, 30, 0, 0, 0] },
+      { "min_level": 41, "weights": [30, 60, 10, 0, 0] },
+      { "min_level": 61, "weights": [0, 70, 28, 2, 0] },
+      { "min_level": 81, "weights": [0, 70, 27.9, 2, 0.1] }
+    ],
+    "_rank_weights_by_level": "En pour cent, somme 100, ordre D C B A S. Une tranche haute ne donne jamais moins bien qu'une tranche plus basse (controle au chargement). La derniere tranche est ouverte."
+  },
+
+  "families": {
+    "hp": {"unit": "flat", "value_by_rank": [10, 20, 30, 40, 50], "max_equipped": 10, "name_fr": "JEWEL_HP_NAME", "name_en": "JEWEL_HP_NAME", "description_fr": "JEWEL_HP_DESC", "description_en": "JEWEL_HP_DESC"},
+    "mp": {"unit": "flat", "value_by_rank": [5, 10, 15, 20, 25], "max_equipped": 10, "name_fr": "JEWEL_MP_NAME", "name_en": "JEWEL_MP_NAME", "description_fr": "JEWEL_MP_DESC", "description_en": "JEWEL_MP_DESC"},
+    "atk": {"unit": "flat", "value_by_rank": [2, 4, 6, 8, 10], "max_equipped": 10, "name_fr": "JEWEL_ATK_NAME", "name_en": "JEWEL_ATK_NAME", "description_fr": "JEWEL_ATK_DESC", "description_en": "JEWEL_ATK_DESC"},
+    "mag": {"unit": "flat", "value_by_rank": [2, 4, 6, 8, 10], "max_equipped": 10, "name_fr": "JEWEL_MAG_NAME", "name_en": "JEWEL_MAG_NAME", "description_fr": "JEWEL_MAG_DESC", "description_en": "JEWEL_MAG_DESC"},
+    "armor": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 10, "name_fr": "JEWEL_ARMOR_NAME", "name_en": "JEWEL_ARMOR_NAME", "description_fr": "JEWEL_ARMOR_DESC", "description_en": "JEWEL_ARMOR_DESC"},
+    "magic_resist": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 10, "name_fr": "JEWEL_MAGIC_RESIST_NAME", "name_en": "JEWEL_MAGIC_RESIST_NAME", "description_fr": "JEWEL_MAGIC_RESIST_DESC", "description_en": "JEWEL_MAGIC_RESIST_DESC"},
+    "lifesteal": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_LIFESTEAL_NAME", "name_en": "JEWEL_LIFESTEAL_NAME", "description_fr": "JEWEL_LIFESTEAL_DESC", "description_en": "JEWEL_LIFESTEAL_DESC"},
+    "spell_vamp": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_SPELL_VAMP_NAME", "name_en": "JEWEL_SPELL_VAMP_NAME", "description_fr": "JEWEL_SPELL_VAMP_DESC", "description_en": "JEWEL_SPELL_VAMP_DESC"},
+    "shield_pierce": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_SHIELD_PIERCE_NAME", "name_en": "JEWEL_SHIELD_PIERCE_NAME", "description_fr": "JEWEL_SHIELD_PIERCE_DESC", "description_en": "JEWEL_SHIELD_PIERCE_DESC"},
+    "effect_chance": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_EFFECT_CHANCE_NAME", "name_en": "JEWEL_EFFECT_CHANCE_NAME", "description_fr": "JEWEL_EFFECT_CHANCE_DESC", "description_en": "JEWEL_EFFECT_CHANCE_DESC"},
+    "debuff_duration": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_DEBUFF_DURATION_NAME", "name_en": "JEWEL_DEBUFF_DURATION_NAME", "description_fr": "JEWEL_DEBUFF_DURATION_DESC", "description_en": "JEWEL_DEBUFF_DURATION_DESC"},
+    "hit": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_HIT_NAME", "name_en": "JEWEL_HIT_NAME", "description_fr": "JEWEL_HIT_DESC", "description_en": "JEWEL_HIT_DESC"},
+    "block_chance": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_BLOCK_CHANCE_NAME", "name_en": "JEWEL_BLOCK_CHANCE_NAME", "description_fr": "JEWEL_BLOCK_CHANCE_DESC", "description_en": "JEWEL_BLOCK_CHANCE_DESC"},
+    "block_reduction": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_BLOCK_REDUCTION_NAME", "name_en": "JEWEL_BLOCK_REDUCTION_NAME", "description_fr": "JEWEL_BLOCK_REDUCTION_DESC", "description_en": "JEWEL_BLOCK_REDUCTION_DESC"},
+    "flee": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_FLEE_NAME", "name_en": "JEWEL_FLEE_NAME", "description_fr": "JEWEL_FLEE_DESC", "description_en": "JEWEL_FLEE_DESC"},
+    "effect_resist": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_EFFECT_RESIST_NAME", "name_en": "JEWEL_EFFECT_RESIST_NAME", "description_fr": "JEWEL_EFFECT_RESIST_DESC", "description_en": "JEWEL_EFFECT_RESIST_DESC"},
+    "tenacity": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_TENACITY_NAME", "name_en": "JEWEL_TENACITY_NAME", "description_fr": "JEWEL_TENACITY_DESC", "description_en": "JEWEL_TENACITY_DESC"},
+    "thorns": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 2, "name_fr": "JEWEL_THORNS_NAME", "name_en": "JEWEL_THORNS_NAME", "description_fr": "JEWEL_THORNS_DESC", "description_en": "JEWEL_THORNS_DESC"},
+    "healing_received": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_HEALING_RECEIVED_NAME", "name_en": "JEWEL_HEALING_RECEIVED_NAME", "description_fr": "JEWEL_HEALING_RECEIVED_DESC", "description_en": "JEWEL_HEALING_RECEIVED_DESC"},
+    "heal_power": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_HEAL_POWER_NAME", "name_en": "JEWEL_HEAL_POWER_NAME", "description_fr": "JEWEL_HEAL_POWER_DESC", "description_en": "JEWEL_HEAL_POWER_DESC"},
+    "shield_power": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_SHIELD_POWER_NAME", "name_en": "JEWEL_SHIELD_POWER_NAME", "description_fr": "JEWEL_SHIELD_POWER_DESC", "description_en": "JEWEL_SHIELD_POWER_DESC"},
+    "buff_duration": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 3, "name_fr": "JEWEL_BUFF_DURATION_NAME", "name_en": "JEWEL_BUFF_DURATION_NAME", "description_fr": "JEWEL_BUFF_DURATION_DESC", "description_en": "JEWEL_BUFF_DURATION_DESC"},
+    "parry_chance": {"unit": "percent", "value_by_rank": [1, 2, 3, 4, 5], "max_equipped": 1, "name_fr": "JEWEL_PARRY_CHANCE_NAME", "name_en": "JEWEL_PARRY_CHANCE_NAME", "description_fr": "JEWEL_PARRY_CHANCE_DESC", "description_en": "JEWEL_PARRY_CHANCE_DESC"}
+  }
+}
