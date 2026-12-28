@@ -1551,6 +1551,13 @@
     "substats": {
       "_status": "A VALIDER (Charleston, 2026-11-24, branche feat/tool-substats). Toutes les valeurs de ce bloc.",
       "_rule": "Sous-stats d'un outil FABRIQUE (recolte, besace, lanterne, les neuf outils de fabrication). Tirees par economy a la fabrication (une seule fois, jamais retirees), d'apres la qualite tiree de l'objet (quality, internes C..SS, affichees D..S), et stockees sur l'instance : item_instances.custom_data.tool_substats {id: valeur} (fraction, 0.05 = 5 %), avec custom_data.quality (C..SS), rarity (rarete d'objet de la qualite) et crafted_by. Nombre de sous-stats = count_by_quality ; ids DISTINCTS tires uniformement dans pools[type d'outil], valeur tiree uniformement dans by_quality[qualite] puis arrondie au millieme. Un outil achete chez un PNJ, un outil d'avant cette regle, un outil de qualite C (affiche D) ou un type absent de pools n'a AUCUNE sous-stat. Seul l'outil EQUIPE compte (slot_type 'tool') : economy relit ses sous-stats au gather_check (bornees a la fourchette SS, ids hors du pool ignores) et les rend a presence, qui les applique : duree (gather_speed), quantite principale (double_yield), chances des secondaires (secondary_chance), charge du point (preserve_node). Besace (2026-11-24, lot 2) : economy a chaque jet de Glaneur (gleaning_chance, double_gleaning, second_roll). Lanterne : economy a la fermeture de faille (extra_embers, double_embers), presence pour la prevision (refined_forecast, en niveaux). Outils de fabrication (les neuf, un par metier de fabrication) : economy a chaque execution de recette (material_saving, double_output, quality_bonus), avec la garde de rang, qui se deduit du metier (professions[].kind crafting) et n'a plus de champ en data. Une sous-stat n'a de fourchette que pour les qualites ou elle peut sortir : le tirage ne pioche que parmi celles-la. Aucune n'ajoute d'XP. Retour a l'ecran : chaque effet de chance declenche est renvoye au client (GATHER_RESULT.tool_procs, CraftItemResponse.tool_procs, ProfessionUpdatedPush.tool_procs), qui l'affiche.",
+      "craft_bonus_mapping": {
+        "pickaxe": {"double_yield": "double_output", "preserve_node": "material_saving"},
+        "axe": {"double_yield": "double_output", "preserve_node": "material_saving"},
+        "sickle": {"double_yield": "double_output", "preserve_node": "material_saving"},
+        "fishing_rod": {"double_yield": "double_output", "preserve_node": "material_saving"},
+        "satchel": {"double_gleaning": "double_output", "second_roll": "material_saving"}
+      },
       "count_by_quality": {
         "C": 0,
         "B": 1,
@@ -1765,6 +1772,23 @@
   },
   "masters": {
     "_rule": "Maitre de chaque metier : passer Expert, changer d'Expert, acheter outils de rang I (le rang II se vend a Rochebourg, voir tools.sellers), materiaux de base et plans. Entrees PNJ dans entities/npcs.json (tableau profession_masters, plus Joran le pecheur et Yuki).",
+    "locations": {
+      "npc_fisher_joran": {"zone_id": "havreden_atelier_pecheur", "x": 40, "y": 40, "wander_radius": 45},
+      "npc_koro_collector_yuki": {"zone_id": "rochebourg_atelier_collectionneur", "x": -147, "y": 91, "wander_radius": 0},
+      "npc_master_apothecary": {"zone_id": "havreden_atelier_apothicaire", "x": 108, "y": 6, "wander_radius": 45},
+      "npc_master_bone_carver": {"zone_id": "havreden_atelier_sculpteur_os", "x": 131, "y": 16, "wander_radius": 45},
+      "npc_master_breeder": {"zone_id": "havreden_atelier_eleveur", "x": 162, "y": 32, "wander_radius": 45},
+      "npc_master_brewer": {"zone_id": "havreden_atelier_brasseur", "x": 77, "y": -2, "wander_radius": 45},
+      "npc_master_cook": {"zone_id": "havreden_atelier_cuisinier", "x": 205, "y": 55, "wander_radius": 45},
+      "npc_master_fissure_hunter": {"zone_id": "havreden_atelier_chasseur_failles", "x": 239, "y": 73, "wander_radius": 45},
+      "npc_master_gleaner": {"zone_id": "village", "x": 4300, "y": 975, "wander_radius": 40},
+      "npc_master_herbalist": {"zone_id": "village", "x": 810, "y": 1346, "wander_radius": 60},
+      "npc_master_lumberjack": {"zone_id": "village", "x": 1150, "y": 1243, "wander_radius": 60},
+      "npc_master_miner": {"zone_id": "village", "x": 1800, "y": 1276, "wander_radius": 60},
+      "npc_master_runist": {"zone_id": "havreden_atelier_runiste", "x": 222, "y": 46, "wander_radius": 45},
+      "npc_master_scribe": {"zone_id": "havreden_atelier_scribe", "x": 57, "y": -23, "wander_radius": 45},
+      "npc_master_tanner": {"zone_id": "village", "x": 3385, "y": 885, "wander_radius": 60}
+    },
     "by_profession": {
       "gleaner": "npc_master_gleaner",
       "fissure_hunter": "npc_master_fissure_hunter",
