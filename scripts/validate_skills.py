@@ -155,6 +155,7 @@ ALLOWED_METADATA_FIELDS = {
     # Written by content_loader at parse time, present in skills.json for traceability.
     "base_class_id", "subclass_id", "tier3_id", "source_scope", "targeting",
     # Misc skill-specific fields (also Phase 4.0 whitelist)
+    "refuse_ally_aim",  # Minor Hymn: attack aimed at its own side = free refusal
     "exclude_caster",   # Artisan resource_share: heal allies but not caster
     "dot_heal_percent", # Martyr intercession: % of DoT damage redirected as healing
     "dot_scaling_stat", # top-level DoT base: "max_hp" (defaut, Intercession) ou "mag" (Ronces vivantes)
