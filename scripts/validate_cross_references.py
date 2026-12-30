@@ -3642,8 +3642,8 @@ def validate_event_calendar(db: Path) -> list:
                 continue
             if k not in EVENT_KEYS:
                 errors.append(f"[rewards.events] {name}.{k} : clef inconnue (connues : {', '.join(EVENT_KEYS)})")
-            elif k != "rarity_boost" and not (isinstance(v, (int, float)) and 0 < v <= 5):
-                errors.append(f"[rewards.events] {name}.{k}={v} hors de ]0, 5]")
+            elif k != "rarity_boost" and not (isinstance(v, (int, float)) and 0 < v <= 10):
+                errors.append(f"[rewards.events] {name}.{k}={v} hors de ]0, 10]")
     if "xp_catchup" in cal:
         catchup = cal["xp_catchup"]
         if not isinstance(catchup, dict):
