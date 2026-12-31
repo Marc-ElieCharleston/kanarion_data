@@ -1512,6 +1512,89 @@ def validate_quest_engine(db: Path, all_item_ids: set) -> list:
     return errors
 
 
+TRADE_KINDS = {"gathering": "gathering", "crafting": "crafting"}  # famille -> kind de systems/professions.json
+
+
+def _is_count(value, low: int) -> bool:
+    return type(value) is int and value >= low
+
+
+def validate_trade_contracts(db: Path) -> list:
+    """Contrats de recolte et de fabrication (2026-12-31) : reglages, objectifs, objets finis.
+
+    Miroir des regles de chargement de services/quest (parse_contract_limit, quest_load_errors)
+    et d'economy (finished_item), pour qu'un commit data fautif echoue ici d'abord."""
+    errors = []
+    root = load_json(db / "world" / "quests.json")
+    prof = load_json(db / "systems" / "professions.json")
+    catalog = load_json(db / "items" / "profession_recipes.json")
+    limits = root.get("contract_limits", {})
+    trades = limits.get("trades")
+    if not isinstance(trades, dict) or not isinstance(trades.get("families"), dict):
+        return ["[quests.json] contract_limits.trades absent ou mal forme"]
+    if not _is_count(trades.get("board_cards_max"), 0) or trades["board_cards_max"] > limits.get("board_cards", 0):
+        errors.append("[quests.json] trades.board_cards_max : entier entre 0 et board_cards")
+    if set(trades["families"]) != set(TRADE_KINDS):
+        errors.append(f"[quests.json] trades.families : attendu {sorted(TRADE_KINDS)}")
+    kinds = {p["id"]: p.get("kind") for p in prof.get("professions", [])}
+    templates, crafting = {}, set()
+    for name, fam in trades["families"].items():
+        template = fam.get("template")
+        if template in templates or template not in ("gather_resources", "craft_finished_items"):
+            errors.append(f"[quests.json] trades.{name} : template '{template}' inconnu ou en double")
+        templates[template] = name
+        ids = fam.get("professions")
+        if not isinstance(ids, list) or not ids or len(set(ids)) != len(ids):
+            errors.append(f"[quests.json] trades.{name} : professions vide ou en double")
+            continue
+        for pid in ids:
+            if kinds.get(pid) != TRADE_KINDS.get(name):
+                errors.append(f"[quests.json] trades.{name} : metier '{pid}' inconnu ou pas de type {name}")
+        if name == "crafting":
+            crafting = set(ids)
+        if not _is_count(fam.get("max_held"), 1) or not _is_count(fam.get("daily_turn_ins"), 0):
+            errors.append(f"[quests.json] trades.{name} : max_held >= 1 et daily_turn_ins >= 0 exiges")
+
+    rules = prof.get("rules", {})
+    step = rules.get("levels_per_rank", 0)
+    ranks = rules.get("level_max", 0) // step if step else 0
+    for q in root.get("quests", []):
+        goals = [o for o in q.get("objectives", []) if o.get("template") in templates]
+        if not goals:
+            continue
+        owner = f"[quests.json] '{q.get('id')}'"
+        if len(q["objectives"]) != 1 or not q.get("quest_board") or q.get("tutorial_contract"):
+            errors.append(f"{owner} : objectif de metier reserve a un contrat de tableau a un seul objectif")
+        goal, band = goals[0], q.get("contract_band", [0, 0])
+        rank = goal.get("rank")
+        if not _is_count(rank, 1) or rank > ranks or not _is_count(goal.get("count"), 1):
+            errors.append(f"{owner} : rank 1..{ranks} et count >= 1 exiges")
+        elif band != [(rank - 1) * step + 1, rank * step]:
+            errors.append(f"{owner} : contract_band {band} ne correspond pas au rang {rank}")
+
+    new_items = {i["id"]: i for i in catalog.get("new_items", []) if "id" in i}
+    makers = set()
+    for r in catalog.get("recipes", []) + catalog.get("rule_recipes", []):
+        if "finished_item" in r and type(r["finished_item"]) is not bool:
+            errors.append(f"[profession_recipes] {r['id']} : finished_item doit etre un booleen")
+        out = r.get("output_item", "")
+        item = new_items.get(out, {})
+        intermediate = item.get("category") == "intermediate"
+        if not intermediate and (out.startswith("mat_") or item.get("kind") == "material") \
+                and "finished_item" not in r:
+            errors.append(f"[profession_recipes] {r['id']} : la sortie '{out}' est une matiere, "
+                          f"dire finished_item true ou false (contrats de fabrication)")
+        if not intermediate and r.get("finished_item", True):
+            makers.add((r.get("rank"), r.get("profession")))
+    for _, pid in sorted(makers, key=str):
+        if crafting and pid not in crafting:
+            errors.append(f"[quests.json] trades.crafting : le metier '{pid}' fabrique des objets finis, absent de la liste")
+    for rank in range(1, ranks + 1):
+        if not any(r == rank for r, _ in makers):
+            errors.append(f"[profession_recipes] aucun objet fini de rang {rank} : contrat impossible")
+    return sorted(set(errors))
+
+
 def _talk_targets_reachable(quests: list, npcs: list) -> list:
     """Une etape « parler a X » ou X est cache par requires_flags doit pouvoir etre faite :
     chaque drapeau exige est pose a l'acceptation de la quete elle-meme
@@ -5332,7 +5415,7 @@ def main():
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
     print("[12q/12] Validating the quest engine contract (writers, rewards, flags, windows)...")
-    errs = validate_quest_engine(db, all_item_ids)
+    errs = validate_quest_engine(db, all_item_ids) + validate_trade_contracts(db)
     all_errors.extend(errs)
     print(f"  {'PASS' if not errs else f'FAIL ({len(errs)} errors)'}")
 
