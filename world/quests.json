@@ -11,6 +11,7 @@
       "auto_accept": "Une seule cle d'acceptation automatique au niveau : auto_accept_at_min_level (bool, exige min_level > 0). L'ancienne auto_accept_on_level est refusee au chargement.",
       "accepts_on_turn_in": "Liste d'ids de quetes que le serveur accepte lui-meme quand cette quete est rendue (2026-10-21, q_havreden_arrivee : Tobin lance le tour et la chaine d'Aldric). Memes controles qu'une acceptation automatique (prerequis, drapeaux, adventure_only). Un id inconnu = refus de demarrer.",
       "availability": "available_from / available_until (facultatifs, chaines UTC 'AAAA-MM-JJTHH:MM:SSZ') : fenetre ou la quete peut etre acceptee ET rendue, verifiee par le serveur (erreur QUEST_NOT_AVAILABLE 0x0A02). from < until.",
+      "trade_contracts": "2026-12-31. Gabarits gather_resources {rank, count} (une recolte = 1, point de rang EXACT) et craft_finished_items {rank, count} (une execution de recette = 1, recette de rang EXACT, objets finis seulement : jamais un intermediaire ni une recette finished_item false de items/profession_recipes.json). Reserves aux contrats des tableaux ; reglages dans contract_limits.trades.",
       "resets": "reset_mode daily / weekly : la quete redevient acceptable a l'heure fixe de reset_schedule (5 h Paris), plus 24 h / 7 jours glissants.",
       "moral_choices": "moral_choice / moral_choices[] : moment 'on_completion' = choix fait au rendu, obligatoire au rendu (erreur QUEST_CHOICE_REQUIRED 0x0A04). choice_x : label_fr/label_en, stat, value, sets_flags (facultatif), outcome_fr/outcome_en (facultatif, denouement affiche apres le choix). Les autres moments (room_*) ne sont geres par aucun flux.",
       "story_flags": "requires_flags / forbids_flags (quete ou PNJ de entities/npcs.json) : chaque drapeau doit etre pose par un choix (implicite moral:<quete>:<a|b> ou sets_flags), verifie par validate_cross_references.py.",
@@ -563,7 +564,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 22,
+        "base_xp": 17,
         "gold": 120
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -596,7 +597,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 20,
+        "base_xp": 16,
         "gold": 120
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -630,7 +631,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 26,
+        "base_xp": 21,
         "gold": 120
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -662,7 +663,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 38,
+        "base_xp": 30,
         "gold": 240
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -695,7 +696,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 38,
+        "base_xp": 30,
         "gold": 240
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -729,7 +730,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 50,
+        "base_xp": 40,
         "gold": 240
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -761,7 +762,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 57,
+        "base_xp": 45,
         "gold": 360
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -794,7 +795,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 65,
+        "base_xp": 52,
         "gold": 360
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -828,7 +829,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 93,
+        "base_xp": 74,
         "gold": 360
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -860,7 +861,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 80,
+        "base_xp": 63,
         "gold": 600
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -893,7 +894,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 95,
+        "base_xp": 75,
         "gold": 600
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -927,7 +928,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 142,
+        "base_xp": 113,
         "gold": 600
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -959,7 +960,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 30,
+        "base_xp": 18,
         "gold": 240
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -992,7 +993,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 28,
+        "base_xp": 17,
         "gold": 240
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1026,7 +1027,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 37,
+        "base_xp": 22,
         "gold": 240
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1058,7 +1059,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 53,
+        "base_xp": 32,
         "gold": 480
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1091,7 +1092,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 53,
+        "base_xp": 32,
         "gold": 480
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1125,7 +1126,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 70,
+        "base_xp": 42,
         "gold": 480
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1157,7 +1158,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 79,
+        "base_xp": 47,
         "gold": 720
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1190,7 +1191,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 91,
+        "base_xp": 55,
         "gold": 720
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1224,7 +1225,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 129,
+        "base_xp": 77,
         "gold": 720
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1256,7 +1257,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 112,
+        "base_xp": 67,
         "gold": 1200
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1289,7 +1290,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 132,
+        "base_xp": 79,
         "gold": 1200
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1323,7 +1324,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 198,
+        "base_xp": 119,
         "gold": 1200
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp."
@@ -1355,7 +1356,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 49,
+        "base_xp": 29,
         "gold": 480
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1389,7 +1390,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 45,
+        "base_xp": 27,
         "gold": 480
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1424,7 +1425,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 60,
+        "base_xp": 36,
         "gold": 480
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1457,7 +1458,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 86,
+        "base_xp": 52,
         "gold": 960
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1491,7 +1492,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 86,
+        "base_xp": 52,
         "gold": 960
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1526,7 +1527,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 114,
+        "base_xp": 68,
         "gold": 960
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1559,7 +1560,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 129,
+        "base_xp": 77,
         "gold": 1440
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1593,7 +1594,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 148,
+        "base_xp": 89,
         "gold": 1440
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1628,7 +1629,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 211,
+        "base_xp": 127,
         "gold": 1440
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1661,7 +1662,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 183,
+        "base_xp": 110,
         "gold": 2400
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1695,7 +1696,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 215,
+        "base_xp": 129,
         "gold": 2400
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1730,7 +1731,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 322,
+        "base_xp": 193,
         "gold": 2400
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1763,7 +1764,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 98,
+        "base_xp": 59,
         "gold": 960
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1797,7 +1798,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 90,
+        "base_xp": 54,
         "gold": 960
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1832,7 +1833,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 120,
+        "base_xp": 72,
         "gold": 960
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1865,7 +1866,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 171,
+        "base_xp": 103,
         "gold": 1920
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1899,7 +1900,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 171,
+        "base_xp": 103,
         "gold": 1920
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1934,7 +1935,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 227,
+        "base_xp": 136,
         "gold": 1920
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -1967,7 +1968,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 257,
+        "base_xp": 154,
         "gold": 2880
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -2001,7 +2002,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 295,
+        "base_xp": 177,
         "gold": 2880
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -2036,7 +2037,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 419,
+        "base_xp": 251,
         "gold": 2880
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -2069,7 +2070,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 364,
+        "base_xp": 218,
         "gold": 4800
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -2103,7 +2104,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 428,
+        "base_xp": 257,
         "gold": 4800
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -2138,7 +2139,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 642,
+        "base_xp": 385,
         "gold": 4800
       },
       "_note": "Panneau de contrats de Varn. DEUX AXES INDEPENDANTS, decide avec Charleston le 2026-08-28 : le RANG (C/B/A/S) porte la quantite et la dangerosite, la BANDE de niveau porte l'acces. La bande vit sur le CONTRAT et non sur le joueur, precisement parce que les contrats sont faits pour etre partages : un plancher relatif au joueur empecherait un niveau 30 de recevoir du credit en groupant avec un niveau 15, ce qui pousserait a ne grouper qu'entre egaux. Ici tout le groupe travaille sur la meme bande et recoit la meme chose.\ncontract_rank et le couple min_mob_level/max_mob_level sont lus par le CLIENT pour le panneau. Le SERVEUR filtre le credit sur le niveau des monstres TUES (killed_mob_levels, services/quest db/contract_band_rules.hpp) : un monstre ne compte que s'il est de niveau min_mob_level OU PLUS (pas de plafond, regle 0.20.31 confirmee par Charleston le 2026-11-12, comme le dit le texte affiche) ; max_mob_level ne sert qu'a l'affichage. Depuis la 0.21.6, un combat sans monstre tue (PvP, arene) ne compte pour aucun objectif borne. XP personnelle par niveau selon rewards.base_xp et contract_xp.",
@@ -7147,7 +7148,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 5,
+        "base_xp": 4,
         "gold": 120
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7177,7 +7178,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 11,
+        "base_xp": 9,
         "gold": 240
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7207,7 +7208,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 19,
+        "base_xp": 15,
         "gold": 360
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7237,7 +7238,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 35,
+        "base_xp": 28,
         "gold": 600
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7267,7 +7268,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 5,
+        "base_xp": 3,
         "gold": 240
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7297,7 +7298,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 11,
+        "base_xp": 7,
         "gold": 480
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7327,7 +7328,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 19,
+        "base_xp": 11,
         "gold": 720
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7357,7 +7358,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 36,
+        "base_xp": 22,
         "gold": 1200
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7387,7 +7388,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 6,
+        "base_xp": 4,
         "gold": 480
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7417,7 +7418,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 13,
+        "base_xp": 8,
         "gold": 960
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7447,7 +7448,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 22,
+        "base_xp": 13,
         "gold": 1440
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7477,7 +7478,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 42,
+        "base_xp": 25,
         "gold": 2400
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7507,7 +7508,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 9,
+        "base_xp": 5,
         "gold": 960
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7537,7 +7538,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 20,
+        "base_xp": 12,
         "gold": 1920
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7567,7 +7568,7 @@
         }
       ],
       "rewards": {
-        "base_xp": 36,
+        "base_xp": 22,
         "gold": 2880
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
@@ -7597,10 +7598,1210 @@
         }
       ],
       "rewards": {
-        "base_xp": 67,
+        "base_xp": 40,
         "gold": 4800
       },
       "_note": "Quatrieme famille du panneau : l'ARENE. Template `win_arena`, compteur pur sans cible, deja livre cote serveur (quest_service.cpp, abonne a kanarion.pvp.event.match_ended). Contrairement aux trois familles PvE, la bande de niveau ne filtre RIEN sur l'objectif — l'arene apparie par elle-meme. La bande ne sert donc ici qu'a l'acces (min_level) et au bareme de recompense, propre aux contrats d’arène. Donneur : Dargo, maitre d'arene, et non Varn qui paie a la tete."
+    },
+    {
+      "id": "q_contract_recolte_c_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "C",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang D)",
+      "title_en": "Gathering Contract (rank D)",
+      "summary_fr": "Récolte des ressources de rang I.",
+      "summary_en": "Gather rank I resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 1,
+          "count": 10,
+          "description_fr": "Récolter 10 ressources de rang I.",
+          "description_en": "Gather 10 rank I resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 11,
+        "gold": 60
+      }
+    },
+    {
+      "id": "q_contract_recolte_b_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "B",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang C)",
+      "title_en": "Gathering Contract (rank C)",
+      "summary_fr": "Récolte des ressources de rang I.",
+      "summary_en": "Gather rank I resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 1,
+          "count": 20,
+          "description_fr": "Récolter 20 ressources de rang I.",
+          "description_en": "Gather 20 rank I resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 21,
+        "gold": 120
+      }
+    },
+    {
+      "id": "q_contract_recolte_a_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "A",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang B)",
+      "title_en": "Gathering Contract (rank B)",
+      "summary_fr": "Récolte des ressources de rang I.",
+      "summary_en": "Gather rank I resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 1,
+          "count": 30,
+          "description_fr": "Récolter 30 ressources de rang I.",
+          "description_en": "Gather 30 rank I resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 36,
+        "gold": 180
+      }
+    },
+    {
+      "id": "q_contract_recolte_s_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "S",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang A)",
+      "title_en": "Gathering Contract (rank A)",
+      "summary_fr": "Récolte des ressources de rang I.",
+      "summary_en": "Gather rank I resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 1,
+          "count": 45,
+          "description_fr": "Récolter 45 ressources de rang I.",
+          "description_en": "Gather 45 rank I resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 52,
+        "gold": 300
+      }
+    },
+    {
+      "id": "q_contract_recolte_c_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "C",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang D)",
+      "title_en": "Gathering Contract (rank D)",
+      "summary_fr": "Récolte des ressources de rang II.",
+      "summary_en": "Gather rank II resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 2,
+          "count": 10,
+          "description_fr": "Récolter 10 ressources de rang II.",
+          "description_en": "Gather 10 rank II resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 16,
+        "gold": 120
+      }
+    },
+    {
+      "id": "q_contract_recolte_b_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "B",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang C)",
+      "title_en": "Gathering Contract (rank C)",
+      "summary_fr": "Récolte des ressources de rang II.",
+      "summary_en": "Gather rank II resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 2,
+          "count": 20,
+          "description_fr": "Récolter 20 ressources de rang II.",
+          "description_en": "Gather 20 rank II resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 30,
+        "gold": 240
+      }
+    },
+    {
+      "id": "q_contract_recolte_a_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "A",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang B)",
+      "title_en": "Gathering Contract (rank B)",
+      "summary_fr": "Récolte des ressources de rang II.",
+      "summary_en": "Gather rank II resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 2,
+          "count": 30,
+          "description_fr": "Récolter 30 ressources de rang II.",
+          "description_en": "Gather 30 rank II resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 52,
+        "gold": 360
+      }
+    },
+    {
+      "id": "q_contract_recolte_s_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "S",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de récolte (rang A)",
+      "title_en": "Gathering Contract (rank A)",
+      "summary_fr": "Récolte des ressources de rang II.",
+      "summary_en": "Gather rank II resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 2,
+          "count": 45,
+          "description_fr": "Récolter 45 ressources de rang II.",
+          "description_en": "Gather 45 rank II resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 75,
+        "gold": 600
+      }
+    },
+    {
+      "id": "q_contract_recolte_c_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "C",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang D)",
+      "title_en": "Gathering Contract (rank D)",
+      "summary_fr": "Récolte des ressources de rang III.",
+      "summary_en": "Gather rank III resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 3,
+          "count": 10,
+          "description_fr": "Récolter 10 ressources de rang III.",
+          "description_en": "Gather 10 rank III resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 17,
+        "gold": 240
+      }
+    },
+    {
+      "id": "q_contract_recolte_b_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "B",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang C)",
+      "title_en": "Gathering Contract (rank C)",
+      "summary_fr": "Récolte des ressources de rang III.",
+      "summary_en": "Gather rank III resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 3,
+          "count": 20,
+          "description_fr": "Récolter 20 ressources de rang III.",
+          "description_en": "Gather 20 rank III resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 32,
+        "gold": 480
+      }
+    },
+    {
+      "id": "q_contract_recolte_a_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "A",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang B)",
+      "title_en": "Gathering Contract (rank B)",
+      "summary_fr": "Récolte des ressources de rang III.",
+      "summary_en": "Gather rank III resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 3,
+          "count": 30,
+          "description_fr": "Récolter 30 ressources de rang III.",
+          "description_en": "Gather 30 rank III resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 55,
+        "gold": 720
+      }
+    },
+    {
+      "id": "q_contract_recolte_s_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "S",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang A)",
+      "title_en": "Gathering Contract (rank A)",
+      "summary_fr": "Récolte des ressources de rang III.",
+      "summary_en": "Gather rank III resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 3,
+          "count": 45,
+          "description_fr": "Récolter 45 ressources de rang III.",
+          "description_en": "Gather 45 rank III resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 79,
+        "gold": 1200
+      }
+    },
+    {
+      "id": "q_contract_recolte_c_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "C",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang D)",
+      "title_en": "Gathering Contract (rank D)",
+      "summary_fr": "Récolte des ressources de rang IV.",
+      "summary_en": "Gather rank IV resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 4,
+          "count": 10,
+          "description_fr": "Récolter 10 ressources de rang IV.",
+          "description_en": "Gather 10 rank IV resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 27,
+        "gold": 480
+      }
+    },
+    {
+      "id": "q_contract_recolte_b_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "B",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang C)",
+      "title_en": "Gathering Contract (rank C)",
+      "summary_fr": "Récolte des ressources de rang IV.",
+      "summary_en": "Gather rank IV resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 4,
+          "count": 20,
+          "description_fr": "Récolter 20 ressources de rang IV.",
+          "description_en": "Gather 20 rank IV resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 52,
+        "gold": 960
+      }
+    },
+    {
+      "id": "q_contract_recolte_a_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "A",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang B)",
+      "title_en": "Gathering Contract (rank B)",
+      "summary_fr": "Récolte des ressources de rang IV.",
+      "summary_en": "Gather rank IV resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 4,
+          "count": 30,
+          "description_fr": "Récolter 30 ressources de rang IV.",
+          "description_en": "Gather 30 rank IV resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 89,
+        "gold": 1440
+      }
+    },
+    {
+      "id": "q_contract_recolte_s_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "S",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de récolte (rang A)",
+      "title_en": "Gathering Contract (rank A)",
+      "summary_fr": "Récolte des ressources de rang IV.",
+      "summary_en": "Gather rank IV resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 4,
+          "count": 45,
+          "description_fr": "Récolter 45 ressources de rang IV.",
+          "description_en": "Gather 45 rank IV resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 129,
+        "gold": 2400
+      }
+    },
+    {
+      "id": "q_contract_recolte_c_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "C",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de récolte (rang D)",
+      "title_en": "Gathering Contract (rank D)",
+      "summary_fr": "Récolte des ressources de rang V.",
+      "summary_en": "Gather rank V resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 5,
+          "count": 10,
+          "description_fr": "Récolter 10 ressources de rang V.",
+          "description_en": "Gather 10 rank V resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 54,
+        "gold": 960
+      }
+    },
+    {
+      "id": "q_contract_recolte_b_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "B",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de récolte (rang C)",
+      "title_en": "Gathering Contract (rank C)",
+      "summary_fr": "Récolte des ressources de rang V.",
+      "summary_en": "Gather rank V resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 5,
+          "count": 20,
+          "description_fr": "Récolter 20 ressources de rang V.",
+          "description_en": "Gather 20 rank V resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 103,
+        "gold": 1920
+      }
+    },
+    {
+      "id": "q_contract_recolte_a_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "A",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de récolte (rang B)",
+      "title_en": "Gathering Contract (rank B)",
+      "summary_fr": "Récolte des ressources de rang V.",
+      "summary_en": "Gather rank V resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 5,
+          "count": 30,
+          "description_fr": "Récolter 30 ressources de rang V.",
+          "description_en": "Gather 30 rank V resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 177,
+        "gold": 2880
+      }
+    },
+    {
+      "id": "q_contract_recolte_s_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "S",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de récolte (rang A)",
+      "title_en": "Gathering Contract (rank A)",
+      "summary_fr": "Récolte des ressources de rang V.",
+      "summary_en": "Gather rank V resources.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "gather_resources",
+          "rank": 5,
+          "count": 45,
+          "description_fr": "Récolter 45 ressources de rang V.",
+          "description_en": "Gather 45 rank V resources."
+        }
+      ],
+      "rewards": {
+        "base_xp": 257,
+        "gold": 4800
+      }
+    },
+    {
+      "id": "q_contract_fabrication_c_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "C",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang D)",
+      "title_en": "Crafting Contract (rank D)",
+      "summary_fr": "Fabrique des objets de niveau 1-20.",
+      "summary_en": "Craft level 1-20 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 1,
+          "count": 1,
+          "description_fr": "Fabriquer un objet de niveau 1-20.",
+          "description_en": "Craft one level 1-20 item."
+        }
+      ],
+      "rewards": {
+        "base_xp": 11,
+        "gold": 60
+      }
+    },
+    {
+      "id": "q_contract_fabrication_b_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "B",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang C)",
+      "title_en": "Crafting Contract (rank C)",
+      "summary_fr": "Fabrique des objets de niveau 1-20.",
+      "summary_en": "Craft level 1-20 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 1,
+          "count": 2,
+          "description_fr": "Fabriquer 2 objets de niveau 1-20.",
+          "description_en": "Craft 2 level 1-20 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 21,
+        "gold": 120
+      }
+    },
+    {
+      "id": "q_contract_fabrication_a_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "A",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang B)",
+      "title_en": "Crafting Contract (rank B)",
+      "summary_fr": "Fabrique des objets de niveau 1-20.",
+      "summary_en": "Craft level 1-20 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 1,
+          "count": 3,
+          "description_fr": "Fabriquer 3 objets de niveau 1-20.",
+          "description_en": "Craft 3 level 1-20 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 36,
+        "gold": 180
+      }
+    },
+    {
+      "id": "q_contract_fabrication_s_1",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 1,
+      "contract_rank": "S",
+      "contract_band": [
+        1,
+        20
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang A)",
+      "title_en": "Crafting Contract (rank A)",
+      "summary_fr": "Fabrique des objets de niveau 1-20.",
+      "summary_en": "Craft level 1-20 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 1,
+          "count": 5,
+          "description_fr": "Fabriquer 5 objets de niveau 1-20.",
+          "description_en": "Craft 5 level 1-20 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 52,
+        "gold": 300
+      }
+    },
+    {
+      "id": "q_contract_fabrication_c_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "C",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang D)",
+      "title_en": "Crafting Contract (rank D)",
+      "summary_fr": "Fabrique des objets de niveau 21-40.",
+      "summary_en": "Craft level 21-40 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 2,
+          "count": 1,
+          "description_fr": "Fabriquer un objet de niveau 21-40.",
+          "description_en": "Craft one level 21-40 item."
+        }
+      ],
+      "rewards": {
+        "base_xp": 16,
+        "gold": 120
+      }
+    },
+    {
+      "id": "q_contract_fabrication_b_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "B",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang C)",
+      "title_en": "Crafting Contract (rank C)",
+      "summary_fr": "Fabrique des objets de niveau 21-40.",
+      "summary_en": "Craft level 21-40 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 2,
+          "count": 2,
+          "description_fr": "Fabriquer 2 objets de niveau 21-40.",
+          "description_en": "Craft 2 level 21-40 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 30,
+        "gold": 240
+      }
+    },
+    {
+      "id": "q_contract_fabrication_a_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "A",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang B)",
+      "title_en": "Crafting Contract (rank B)",
+      "summary_fr": "Fabrique des objets de niveau 21-40.",
+      "summary_en": "Craft level 21-40 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 2,
+          "count": 3,
+          "description_fr": "Fabriquer 3 objets de niveau 21-40.",
+          "description_en": "Craft 3 level 21-40 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 52,
+        "gold": 360
+      }
+    },
+    {
+      "id": "q_contract_fabrication_s_21",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 17,
+      "contract_rank": "S",
+      "contract_band": [
+        21,
+        40
+      ],
+      "quest_board": "havreden_contracts",
+      "title_fr": "Contrat de fabrication (rang A)",
+      "title_en": "Crafting Contract (rank A)",
+      "summary_fr": "Fabrique des objets de niveau 21-40.",
+      "summary_en": "Craft level 21-40 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 2,
+          "count": 5,
+          "description_fr": "Fabriquer 5 objets de niveau 21-40.",
+          "description_en": "Craft 5 level 21-40 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 75,
+        "gold": 600
+      }
+    },
+    {
+      "id": "q_contract_fabrication_c_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "C",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang D)",
+      "title_en": "Crafting Contract (rank D)",
+      "summary_fr": "Fabrique des objets de niveau 41-60.",
+      "summary_en": "Craft level 41-60 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 3,
+          "count": 1,
+          "description_fr": "Fabriquer un objet de niveau 41-60.",
+          "description_en": "Craft one level 41-60 item."
+        }
+      ],
+      "rewards": {
+        "base_xp": 17,
+        "gold": 240
+      }
+    },
+    {
+      "id": "q_contract_fabrication_b_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "B",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang C)",
+      "title_en": "Crafting Contract (rank C)",
+      "summary_fr": "Fabrique des objets de niveau 41-60.",
+      "summary_en": "Craft level 41-60 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 3,
+          "count": 2,
+          "description_fr": "Fabriquer 2 objets de niveau 41-60.",
+          "description_en": "Craft 2 level 41-60 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 32,
+        "gold": 480
+      }
+    },
+    {
+      "id": "q_contract_fabrication_a_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "A",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang B)",
+      "title_en": "Crafting Contract (rank B)",
+      "summary_fr": "Fabrique des objets de niveau 41-60.",
+      "summary_en": "Craft level 41-60 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 3,
+          "count": 3,
+          "description_fr": "Fabriquer 3 objets de niveau 41-60.",
+          "description_en": "Craft 3 level 41-60 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 55,
+        "gold": 720
+      }
+    },
+    {
+      "id": "q_contract_fabrication_s_41",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 37,
+      "contract_rank": "S",
+      "contract_band": [
+        41,
+        60
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang A)",
+      "title_en": "Crafting Contract (rank A)",
+      "summary_fr": "Fabrique des objets de niveau 41-60.",
+      "summary_en": "Craft level 41-60 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 3,
+          "count": 5,
+          "description_fr": "Fabriquer 5 objets de niveau 41-60.",
+          "description_en": "Craft 5 level 41-60 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 79,
+        "gold": 1200
+      }
+    },
+    {
+      "id": "q_contract_fabrication_c_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "C",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang D)",
+      "title_en": "Crafting Contract (rank D)",
+      "summary_fr": "Fabrique des objets de niveau 61-80.",
+      "summary_en": "Craft level 61-80 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 4,
+          "count": 1,
+          "description_fr": "Fabriquer un objet de niveau 61-80.",
+          "description_en": "Craft one level 61-80 item."
+        }
+      ],
+      "rewards": {
+        "base_xp": 27,
+        "gold": 480
+      }
+    },
+    {
+      "id": "q_contract_fabrication_b_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "B",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang C)",
+      "title_en": "Crafting Contract (rank C)",
+      "summary_fr": "Fabrique des objets de niveau 61-80.",
+      "summary_en": "Craft level 61-80 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 4,
+          "count": 2,
+          "description_fr": "Fabriquer 2 objets de niveau 61-80.",
+          "description_en": "Craft 2 level 61-80 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 52,
+        "gold": 960
+      }
+    },
+    {
+      "id": "q_contract_fabrication_a_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "A",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang B)",
+      "title_en": "Crafting Contract (rank B)",
+      "summary_fr": "Fabrique des objets de niveau 61-80.",
+      "summary_en": "Craft level 61-80 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 4,
+          "count": 3,
+          "description_fr": "Fabriquer 3 objets de niveau 61-80.",
+          "description_en": "Craft 3 level 61-80 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 89,
+        "gold": 1440
+      }
+    },
+    {
+      "id": "q_contract_fabrication_s_61",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 57,
+      "contract_rank": "S",
+      "contract_band": [
+        61,
+        80
+      ],
+      "quest_board": "rochebourg_contracts",
+      "title_fr": "Contrat de fabrication (rang A)",
+      "title_en": "Crafting Contract (rank A)",
+      "summary_fr": "Fabrique des objets de niveau 61-80.",
+      "summary_en": "Craft level 61-80 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 4,
+          "count": 5,
+          "description_fr": "Fabriquer 5 objets de niveau 61-80.",
+          "description_en": "Craft 5 level 61-80 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 129,
+        "gold": 2400
+      }
+    },
+    {
+      "id": "q_contract_fabrication_c_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "C",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de fabrication (rang D)",
+      "title_en": "Crafting Contract (rank D)",
+      "summary_fr": "Fabrique des objets de niveau 81-100.",
+      "summary_en": "Craft level 81-100 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 5,
+          "count": 1,
+          "description_fr": "Fabriquer un objet de niveau 81-100.",
+          "description_en": "Craft one level 81-100 item."
+        }
+      ],
+      "rewards": {
+        "base_xp": 54,
+        "gold": 960
+      }
+    },
+    {
+      "id": "q_contract_fabrication_b_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "B",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de fabrication (rang C)",
+      "title_en": "Crafting Contract (rank C)",
+      "summary_fr": "Fabrique des objets de niveau 81-100.",
+      "summary_en": "Craft level 81-100 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 5,
+          "count": 2,
+          "description_fr": "Fabriquer 2 objets de niveau 81-100.",
+          "description_en": "Craft 2 level 81-100 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 103,
+        "gold": 1920
+      }
+    },
+    {
+      "id": "q_contract_fabrication_a_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "A",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de fabrication (rang B)",
+      "title_en": "Crafting Contract (rank B)",
+      "summary_fr": "Fabrique des objets de niveau 81-100.",
+      "summary_en": "Craft level 81-100 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 5,
+          "count": 3,
+          "description_fr": "Fabriquer 3 objets de niveau 81-100.",
+          "description_en": "Craft 3 level 81-100 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 177,
+        "gold": 2880
+      }
+    },
+    {
+      "id": "q_contract_fabrication_s_81",
+      "type": "repeatable",
+      "zone": "village",
+      "min_level": 77,
+      "contract_rank": "S",
+      "contract_band": [
+        81,
+        100
+      ],
+      "quest_board": "caer_isthrel_contracts",
+      "title_fr": "Contrat de fabrication (rang A)",
+      "title_en": "Crafting Contract (rank A)",
+      "summary_fr": "Fabrique des objets de niveau 81-100.",
+      "summary_en": "Craft level 81-100 items.",
+      "repeatable": true,
+      "objectives": [
+        {
+          "template": "craft_finished_items",
+          "rank": 5,
+          "count": 5,
+          "description_fr": "Fabriquer 5 objets de niveau 81-100.",
+          "description_en": "Craft 5 level 81-100 items."
+        }
+      ],
+      "rewards": {
+        "base_xp": 257,
+        "gold": 4800
+      }
     },
     {
       "id": "q_keystone_first_resonance",
@@ -8219,6 +9420,27 @@
         "_boards_villes_note": "Decision Charleston du 2026-11-07 : un tableau par ville et par palier de rang. Havreden = rangs I-II (bandes 1-20 et 21-40), Rochebourg = rangs III-IV (41-60 et 61-80), Caer Isthrel = rang V (81-100). Les panneaux sont poses dans kanarion_front/scenes/world/havreden_map.tscn (metadonnee quest_board). Ajouter un tableau = l'ajouter ici et le poser sur la carte, aucun code.",
         "board_cards": 3,
         "reroll_cooldown_seconds": 3600,
+        "trades": {
+            "_comment": "Contrats de recolte et de fabrication (valides par Charleston le 2026-12-31). SEULE source de leurs reglages, lue par services/quest (parse_contract_limit) ; bloc absent ou mal forme : le service des quetes refuse de demarrer.",
+            "board_cards_max": 1,
+            "_board_cards_max_note": "Cartes metier au plus sur les board_cards d'un tableau, relance comprise. Un joueur sans metier eligible n'en voit aucune.",
+            "families": {
+                "gathering": {
+                    "template": "gather_resources",
+                    "professions": ["miner", "lumberjack", "herbalist", "fisher"],
+                    "max_held": 1,
+                    "daily_turn_ins": 0
+                },
+                "crafting": {
+                    "template": "craft_finished_items",
+                    "professions": ["tanner", "bone_carver", "apothecary", "cook", "brewer", "scribe", "breeder", "runist", "collector"],
+                    "max_held": 1,
+                    "daily_turn_ins": 1
+                }
+            },
+            "_families_note": "professions = metiers qui comptent. Glaneur et Chasseur de Failles exclus : ils avancent tout seuls en combattant. max_held = contrats de la famille tenus en meme temps. daily_turn_ins = contrats de la famille rendus par personnage et par journee (reset_schedule, 5 h Paris), tous rangs et toutes tranches confondus ; 0 = pas de limite. Un contrat refuse au rendu pour cette raison reste tenu et se rend le lendemain. Fabriquer est instantane : sans cette limite, fabriquer puis revendre serait de l'or sans fin.",
+            "_level_note": "Niveau de metier exige pour la tranche de rang N : systems/professions.json rules (premier niveau du rang N, soit 0/20/40/60/80). Fabrication a partir de recipe_plans.expert_required_from_rank : Expert d'un metier de fabrication."
+        },
         "_board_note": "Tableau de contrats tenu par le SERVEUR (0.20.31, demande Charleston du 2026-11-03) : chaque tableau affiche TOUJOURS board_cards contrats, tires par le service des quetes et gardes par personnage (table contract_board_offers, migration 129). Un contrat accepte RESTE a sa place jusqu au rendu ou a l abandon, seul son emplacement est alors retire ; accepter une carte ne deplace rien d autre. Le contrat tutoriel (tutorial_contract) s affiche AU MILIEU tant que le joueur le tient ou peut le prendre. Relancer (bouton du tableau) retire toutes les cartes non acceptees, une fois toutes les reroll_cooldown_seconds (horloge du serveur). Bloc absent ou mal forme : le service des quetes refuse de demarrer.",
         "_a_valider": "reroll_cooldown_seconds = 3600 (1 h) est la decision de Charleston du 2026-11-03. board_cards = 3 reprend le nombre de cartes du tableau d avant (egal au plafond max_active), a confirmer."
     },

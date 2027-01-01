@@ -565,7 +565,8 @@ ROTATION_PARAMS = {'first_delay_seconds', 'gap_seconds', 'steps', 'escalation'}
 # seuil de PV), briques beam / leap / zone_on_target.
 # damage_growth (boss de monde, Charleston 16/12) : facultatif, memes bornes que le serveur
 # (server-combat/src/content/boss_mechanic_catalog.cpp). Absent = x1.
-ROTATION_OPTIONAL_PARAMS = {'hp_phases', 'damage_growth'}
+# cast_first_ready (30/12) : facultatif, le boss lance une etape PRETE au lieu d'attendre l'ordre.
+ROTATION_OPTIONAL_PARAMS = {'hp_phases', 'damage_growth', 'cast_first_ready'}
 DAMAGE_GROWTH_KEYS = {'after_seconds', 'per_minute', 'max_multiplier'}
 ROTATION_BRICKS = {
     'telegraphed_cells': {'brick', 'skill_id', 'cells', 'cells_max'},
@@ -580,7 +581,7 @@ ESCALATION_KEYS = {'after_seconds', 'cooldown_multiplier', 'extra_cells', 'beams
 # Cles facultatives par brique. relocate_beams.target_weights (02/12) : le score des cibles du
 # Rayon de givre (meme contrat que le serveur) ; absent = chaque cible vaut 1.
 ROTATION_OPTIONAL = {'relocate_beams': {'target_weights'}, 'beam': {'target_weights', 'axes'},
-                     'leap': {'target_weights'}, 'zone_on_target': {'target_weights'}}
+                     'leap': {'target_weights', 'then_skill_id'}, 'zone_on_target': {'target_weights'}}
 TARGET_WEIGHT_KEYS = {'per_target', 'low_hp_below_percent', 'low_hp_bonus', 'fragile_bonus', 'fragile_classes'}
 
 
@@ -631,6 +632,8 @@ def validate_skill_rotation(root, where, params):
         errors.append(f'{where}: gap_seconds must be >= 0')
     if 'damage_growth' in params:
         errors += validate_damage_growth(f'{where}.damage_growth', params['damage_growth'])
+    if not isinstance(params.get('cast_first_ready', False), bool):
+        errors.append(f'{where}.cast_first_ready: must be true or false')
     steps = params['steps']
     if not (isinstance(steps, list) and steps):
         return errors + [f'{where}: steps must be a non-empty list']
@@ -645,6 +648,8 @@ def validate_skill_rotation(root, where, params):
         if not (keys <= have <= keys | ROTATION_OPTIONAL.get(brick, set())):
             errors.append(f'{w}: keys {sorted(have)} != {sorted(keys)}')
             continue
+        if 'then_skill_id' in st and st['then_skill_id'] not in skills:
+            errors.append(f"{w}: then_skill_id {st['then_skill_id']!r} is not a monster skill")
         if 'target_weights' in st:
             tw = st['target_weights']
             twk = {k for k in tw if not k.startswith('_')} if isinstance(tw, dict) else set()
