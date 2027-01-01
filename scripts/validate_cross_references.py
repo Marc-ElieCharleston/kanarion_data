@@ -5141,6 +5141,8 @@ def validate_familiar_breeders(db: Path) -> list:
 
 
 WORLD_EFFECT_TYPES = ("aura", "aura_large", "trail", "arrival")
+# Effets du monde qui peuvent etre en vente (ui/cosmetics.json acquisition shop).
+SOLD_EFFECT_TYPES = ("aura", "aura_large")
 # Petite aura (aura) et grande aura (aura_large) : deux emplacements, un seul lecteur cote client,
 # donc un visuel d'aura n'appartient qu'a une seule des deux familles (draft/cosmetiques-69).
 AURA_FAMILIES = ("aura", "aura_large")
@@ -5149,8 +5151,8 @@ AURA_FAMILIES = ("aura", "aura_large")
 def validate_cosmetics_catalog(db: Path) -> list:
     """ui/cosmetics.json (2026-12-22) : type connu (_meta.types), id unique tous types confondus,
     et pour les effets du monde aura / aura_large / trail / arrival : champ visual obligatoire, non vide,
-    unique dans son type (et entre petites et grandes auras), jamais vendu en boutique (acquisition !=
-    shop) ; visual absent des autres types.
+    unique dans son type (et entre petites et grandes auras), vendu seulement si c'est une aura
+    hors Fondateur avec un prix > 0 (2027-01-01) ; visual absent des autres types.
     Le client et le serveur lisent visual comme seule correspondance id commercial -> rendu."""
     path = db / "ui" / "cosmetics.json"
     if not path.exists():
@@ -5181,8 +5183,14 @@ def validate_cosmetics_catalog(db: Path) -> list:
                 errors.append(f"{tag} {cid} : visual '{vis}' deja utilise par un autre {ctype}")
             else:
                 seen_visuals[ctype].add(vis)
+            price = c.get("price_diamonds", 0)
             if c.get("acquisition", "shop") == "shop":
-                errors.append(f"{tag} {cid} : un effet {ctype} ne se vend pas en boutique (acquisition shop interdite)")
+                if ctype not in SOLD_EFFECT_TYPES or str(vis).startswith("founder_"):
+                    errors.append(f"{tag} {cid} : un effet {ctype} ne se vend pas en boutique (acquisition shop interdite)")
+                elif not isinstance(price, int) or isinstance(price, bool) or price <= 0:
+                    errors.append(f"{tag} {cid} : en vente sans prix (price_diamonds entier > 0)")
+            elif price != 0:
+                errors.append(f"{tag} {cid} : prix {price} sur un effet qui n'est pas en vente")
         elif "visual" in c:
             errors.append(f"{tag} {cid} : visual reserve aux types {', '.join(WORLD_EFFECT_TYPES)}")
     for vis in seen_visuals["aura"] & seen_visuals["aura_large"]:

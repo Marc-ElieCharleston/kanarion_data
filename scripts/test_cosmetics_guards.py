@@ -44,7 +44,10 @@ CASES = [
     ("type retire de _meta", lambda d: d["_meta"]["types"].remove("arrival"), "type 'arrival' manquant"),
     ("grande aura retiree de _meta", lambda d: d["_meta"]["types"].remove("aura_large"), "type 'aura_large' manquant"),
     ("grande aura sans visual", lambda d: entry(d, "aura_founder_archangel").pop("visual"), "visual obligatoire"),
-    ("grande aura en boutique", lambda d: entry(d, "aura_legend_fox").update(acquisition="shop"), "ne se vend pas"),
+    ("aura Fondateur en boutique", lambda d: entry(d, "aura_founder_archangel").update(
+        acquisition="shop", price_diamonds=1000), "ne se vend pas"),
+    ("aura en vente sans prix", lambda d: entry(d, "aura_legend_fox").update(price_diamonds=0), "en vente sans prix"),
+    ("prix sur un effet pas en vente", lambda d: entry(d, "trail_frost").update(price_diamonds=300), "pas en vente"),
     ("meme visuel petite et grande", lambda d: entry(d, "aura_legend_fox").update(visual="basic_koi"),
      "a la fois petite aura"),
 ]
