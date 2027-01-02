@@ -5142,7 +5142,7 @@ def validate_familiar_breeders(db: Path) -> list:
 
 WORLD_EFFECT_TYPES = ("aura", "aura_large", "trail", "arrival")
 # Effets du monde qui peuvent etre en vente (ui/cosmetics.json acquisition shop).
-SOLD_EFFECT_TYPES = ("aura", "aura_large")
+SOLD_EFFECT_TYPES = ("aura", "aura_large", "trail", "arrival")
 # Petite aura (aura) et grande aura (aura_large) : deux emplacements, un seul lecteur cote client,
 # donc un visuel d'aura n'appartient qu'a une seule des deux familles (draft/cosmetiques-69).
 AURA_FAMILIES = ("aura", "aura_large")
@@ -5151,8 +5151,8 @@ AURA_FAMILIES = ("aura", "aura_large")
 def validate_cosmetics_catalog(db: Path) -> list:
     """ui/cosmetics.json (2026-12-22) : type connu (_meta.types), id unique tous types confondus,
     et pour les effets du monde aura / aura_large / trail / arrival : champ visual obligatoire, non vide,
-    unique dans son type (et entre petites et grandes auras), vendu seulement si c'est une aura
-    hors Fondateur avec un prix > 0 (2027-01-01) ; visual absent des autres types.
+    unique dans son type (et entre petites et grandes auras), vendu seulement hors
+    Fondateur et avec un prix > 0 (traces et apparitions depuis le 2027-01-02) ; visual absent des autres types.
     Le client et le serveur lisent visual comme seule correspondance id commercial -> rendu."""
     path = db / "ui" / "cosmetics.json"
     if not path.exists():

@@ -38,8 +38,8 @@ CASES = [
     ("visual absent", lambda d: entry(d, "arrival_thunder").pop("visual"), "visual obligatoire"),
     ("visual vide", lambda d: entry(d, "aura_basic_ember").update(visual=" "), "visual obligatoire"),
     ("visual en double", lambda d: entry(d, "aura_legend_fox").update(visual="legend_phoenix"), "deja utilise"),
-    ("effet en boutique", lambda d: entry(d, "trail_lightning").update(acquisition="shop"), "ne se vend pas"),
-    ("acquisition absente = shop", lambda d: entry(d, "trail_frost").pop("acquisition"), "ne se vend pas"),
+    ("trace Fondateur en boutique", lambda d: entry(d, "trail_founder_seal").update(acquisition="shop", price_diamonds=300), "ne se vend pas"),
+    ("acquisition absente = shop", lambda d: entry(d, "arrival_founder_seal").pop("acquisition"), "ne se vend pas"),
     ("visual sur un titre", lambda d: entry(d, "title_fondateur").update(visual="thunder"), "reserve aux types"),
     ("type retire de _meta", lambda d: d["_meta"]["types"].remove("arrival"), "type 'arrival' manquant"),
     ("grande aura retiree de _meta", lambda d: d["_meta"]["types"].remove("aura_large"), "type 'aura_large' manquant"),
@@ -47,7 +47,7 @@ CASES = [
     ("aura Fondateur en boutique", lambda d: entry(d, "aura_founder_archangel").update(
         acquisition="shop", price_diamonds=1000), "ne se vend pas"),
     ("aura en vente sans prix", lambda d: entry(d, "aura_legend_fox").update(price_diamonds=0), "en vente sans prix"),
-    ("prix sur un effet pas en vente", lambda d: entry(d, "trail_frost").update(price_diamonds=300), "pas en vente"),
+    ("prix sur un effet pas en vente", lambda d: entry(d, "trail_founder_seal").update(price_diamonds=300), "pas en vente"),
     ("meme visuel petite et grande", lambda d: entry(d, "aura_legend_fox").update(visual="basic_koi"),
      "a la fois petite aura"),
 ]
